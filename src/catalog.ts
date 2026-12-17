@@ -74,7 +74,7 @@ export function parseCatalog(text: string) {
   const input = text.trim();
   const raw: unknown = input.startsWith("[")
     ? JSON.parse(input)
-    : csvRows(input);
+    : csvRows(text.replace(/^[\r\n]+|[\r\n]+$/g, ""));
   if (!Array.isArray(raw) || !raw.length || raw.length > 1000)
     throw Error("Danh mục cần từ 1 đến 1.000 dòng.");
   const items: Product[] = [];

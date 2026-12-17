@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.2
+# Smart AI Commerce 1.3
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -159,3 +159,10 @@ Chạy thêm `python tests/daily.py` với Chromium, Playwright và bản xem tr
 ### Lọc nhanh khi săn sản phẩm
 
 Vào **Săn hàng → Quét thử 3 mẫu → Xem kết quả**. Nhập giá trần, hoa hồng tối thiểu, chọn cách xếp và nhấn **Lưu bộ lọc**. Một bộ lọc chung áp dụng cho các lần quét tiếp theo trên trình duyệt này, kể cả nguồn tự quét. **Xóa bộ lọc** khôi phục thứ tự mặc định. Hoa hồng ước tính bằng giá nhân tỷ lệ nguồn cung cấp, chưa tính giới hạn, phí hoặc hoàn đơn.
+
+### Dùng Google Sheets trên điện thoại
+
+1. Dùng [mẫu CSV](public/mau.csv) hoặc tạo các cột **Mã sản phẩm**, **Tên sản phẩm**, **Giá bán**, **Ngành hàng**, **Hoa hồng**, **Link sản phẩm**. Mỗi mã một dòng, tối đa 1.000 dòng. Nhập giá nguyên bằng đồng và tỷ lệ dạng 8%. Xóa các dòng mẫu trước khi nhập hàng thật.
+2. Với bảng riêng tư, sao chép vùng dữ liệu gồm hàng tiêu đề. Mở **Săn hàng → Dán bảng từ Google Sheets → Quét bảng đã dán**. Nếu ứng dụng chỉ sao chép được một ô, có thể dùng tệp CSV. Dán bảng không tạo mốc so sánh.
+3. Với bảng sản phẩm đã cho phép mọi người có liên kết xem, dán đường dẫn chia sẻ vào **Quét danh mục nhà cung cấp**. Chọn **Quét ngay**, kiểm tra kết quả rồi bật **Tự quét khi mở**. Ứng dụng đọc trang theo gid trên liên kết hoặc trang đầu nếu thiếu gid. Nếu Google chặn đọc chéo miền, dùng cách dán bảng.
+4. Chỉ chia sẻ tệp dành riêng cho dữ liệu công khai. Quyền xem có thể áp dụng cho cả tệp. Không đưa thông tin khách hàng, khóa hoặc dữ liệu nội bộ vào tệp đó. Ứng dụng chỉ đọc khi mở mục săn hàng hoặc quét thủ công.

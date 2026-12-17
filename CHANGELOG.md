@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 1.3.0
+
+- Đọc liên kết Google Sheets công khai theo trang tính, hỗ trợ dán vùng ô từ bảng riêng tư và giữ cột trống cuối dòng.
+
 ## 1.2.0
 
 - Lưu bộ lọc săn hàng trên thiết bị, xem nhanh kết quả và xếp theo điểm, giá hoặc hoa hồng ước tính.

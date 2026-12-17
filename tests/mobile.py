@@ -88,7 +88,7 @@ with sync_playwright() as pw:
  p.get_by_text('Mô phỏng · 3 ứng viên mới').wait_for()
  click('+ Lưu vào kho')
  p.get_by_text('Mô phỏng · 2 ứng viên mới').wait_for()
- p.locator('textarea').fill('Tai nghe mẫu với giá 123.000đ https://shopee.vn/product/123/456')
+ p.locator('textarea:visible').fill('Tai nghe mẫu với giá 123.000đ https://shopee.vn/product/123/456')
  click('Nhận diện và điền thông tin')
  assert p.locator('[name=code]').input_value()=='SH-123-456'
  assert p.locator('[name=price]').input_value()=='123000'

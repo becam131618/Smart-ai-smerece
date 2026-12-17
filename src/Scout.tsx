@@ -1,3 +1,4 @@
+import { catalogURL } from "./sheets";
 import { z } from "zod";
 import { parseCatalog, track, clearHistory } from "./catalog";
 import { useState, useEffect } from "react";
@@ -36,8 +37,13 @@ export function Scout({
   preview: (p: Product) => void;
 }) {
   const [saved, remember] = useState(() => localStorage.getItem(key) || "");
+  const [cells, setCells] = useState("");
   const [url, setUrl] = useState(saved);
-  const [request, scan] = useState<{ url: string; file?: File }>({
+  const [request, scan] = useState<{
+    url: string;
+    file?: File;
+    pasted?: boolean;
+  }>({
     url: saved,
   });
   const [response, setReport] = useState<
@@ -96,7 +102,7 @@ export function Scout({
         let warning = "";
         if (result.invalid)
           warning = "Có dòng lỗi hoặc trùng mã. Giữ nguyên mốc so sánh.";
-        else
+        else if (!request.pasted)
           try {
             history = await track(request.url, result.items, controller.signal);
           } catch {
@@ -111,7 +117,7 @@ export function Scout({
       .catch(() => {
         if (active)
           status(
-            "Không đọc được nguồn. Kiểm tra định dạng CSV/JSON, mã, giá, quyền đọc chéo miền (CORS) hoặc thử tệp mẫu.",
+            "Không đọc được nguồn. Kiểm tra định dạng CSV/JSON, mã, giá, quyền đọc chéo miền (CORS) hoặc thử dán bảng trực tiếp.",
           );
       })
       .finally(() => clearTimeout(timer));
@@ -198,24 +204,59 @@ export function Scout({
           />
         </label>
       </details>
+      <details className="mt-4">
+        <summary>Dán bảng từ Google Sheets</summary>
+        <p className="my-2">
+          Sao chép cả hàng tiêu đề và các dòng sản phẩm. Cách này dùng được với
+          bảng riêng tư. Chỉ xử lý trên thiết bị, không lưu mốc so sánh.
+        </p>
+        <a href="./mau.csv" download>
+          Tải bảng mẫu CSV
+        </a>
+        <textarea
+          className="my-2"
+          rows={3}
+          placeholder="Mã sản phẩm, Tên sản phẩm, Giá bán…"
+          value={cells}
+          onChange={(e) => setCells(e.target.value)}
+        />
+        <button
+          className="primary"
+          disabled={!cells.trim()}
+          onClick={() => {
+            const file = new File([cells], "Bảng đã dán.csv");
+            if (file.size > 5000000) return alert("Bảng tối đa 5 MB.");
+            scan({ url: "paste:", file, pasted: true });
+          }}
+        >
+          Quét bảng đã dán
+        </button>
+      </details>
       <details className="mt-4" open={!!saved}>
         <summary>Quét danh mục nhà cung cấp</summary>
         <p className="my-2">
-          Dùng URL HTTPS công khai theo mẫu CSV hoặc JSON, cho phép đọc từ trình
-          duyệt. Không nhập khóa bí mật. Khi bật tự quét, trình duyệt sẽ liên hệ
-          nguồn này mỗi lần mở mục Săn sản phẩm.
+          Dán liên kết Google Sheets công khai (chỉ xem) hoặc URL HTTPS của tệp
+          CSV, JSON cho phép đọc từ trình duyệt. Chỉ dùng bảng riêng dành cho
+          sản phẩm công khai. Không nhập khóa bí mật. Khi bật tự quét, trình
+          duyệt sẽ liên hệ nguồn này mỗi lần mở mục Săn sản phẩm.
         </p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            scan({ url: url.trim() });
+            try {
+              const source = catalogURL(url);
+              setUrl(source);
+              scan({ url: source });
+            } catch {
+              alert("Kiểm tra liên kết và mã trang tính.");
+            }
           }}
         >
           <input
             type="url"
             required
             pattern="https://.+"
-            placeholder="https://…/san-pham.json"
+            placeholder="Liên kết Google Sheets hoặc CSV, JSON"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
           />
@@ -248,7 +289,11 @@ export function Scout({
               )
             )}
           </div>
-          {saved && <small>Tự quét từ {saved}</small>}
+          {saved && (
+            <small>
+              Tự quét từ <span className="break-all">{saved}</span>
+            </small>
+          )}
         </form>
       </details>
       <details className="mt-4">
