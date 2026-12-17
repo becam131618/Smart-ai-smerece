@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 2.2.0
+
+- Quét danh mục theo lựa chọn trên Tổng quan, áp dụng bộ lọc và duyệt từng sản phẩm vào kho.
+
 ## 2.1.0
 
 - Chuẩn bị yêu cầu phân tích và biên tập để người dùng chuyển sang ChatGPT trên điện thoại. Kiểm tra và áp dụng bản sửa thủ công.

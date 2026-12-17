@@ -1,4 +1,4 @@
-# Smart AI Commerce 2.1
+# Smart AI Commerce 2.2
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -205,3 +205,11 @@ Sau khi tạo bản nháp, Xưởng nội dung nhớ bản mở gần nhất và
 - Trong Xưởng nội dung, mở bản nháp còn khớp với kho rồi chọn **Biên tập cùng ChatGPT**. Chọn cách viết, đọc kỹ nội dung và bỏ thông tin nhạy cảm ở bản gốc trước khi sao chép.
 - Chọn **Sao chép yêu cầu → Mở ChatGPT ở thẻ mới**, tự dán và gửi. Nếu trình duyệt chặn sao chép, chọn văn bản thủ công. ChatGPT cần mạng và có thể yêu cầu đăng nhập hoặc áp dụng giới hạn sử dụng.
 - Để biên tập, quay về thẻ cũ, dán câu trả lời, kiểm tra thông số rồi chọn **Dùng bản sửa → Lưu chỉnh sửa**. Duyệt riêng sau khi kiểm tra. Không có kết nối API, tự gửi hoặc tự đăng. Phần nhận xét nghiên cứu nằm trong cuộc trò chuyện ChatGPT.
+
+### Duyệt sản phẩm trên Tổng quan
+
+Cuộn đến **Sản phẩm chờ duyệt**. Khi chưa bật quét, chọn **Thử duyệt 3 mẫu** để luyện tập với danh mục mẫu bỏ qua giới hạn lọc. Sản phẩm đã có trong kho không hiện lại. Duyệt mẫu sẽ lưu vào kho với nhãn mẫu.
+
+Để dùng danh mục công khai, vào Săn hàng, quét URL rồi chọn **Tự quét khi mở** và lưu bộ lọc. Quay lại Tổng quan → **Bật quét trên Tổng quan**. Trình duyệt liên hệ nguồn khi mở Tổng quan và dùng lại kết quả trong cùng ngày ở phiên hiện tại. Tải lại trang hoặc chọn **Quét lại ngay** để lấy dữ liệu mới. Không chạy khi đóng ứng dụng. Quét trên Tổng quan không cập nhật mốc so sánh của Săn hàng.
+
+Xem tối đa ba mục cùng lúc. Duyệt để thêm từng mục vào kho, hoặc tạm ẩn đến khi rời màn hình hay quét lại. Tắt quét trên Tổng quan vẫn giữ thiết lập ở Săn hàng. Tắt tự quét trong Săn hàng sẽ tắt cả hai. Thử bằng `python tests/inbox.py` với bản xem trước ở cổng 4173.

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { Inbox } from "./Inbox";
 import { clearWorkspace } from "./workspace";
 import { PhoneStart } from "./PhoneStart";
 import { DailyView } from "./DailyView";
@@ -163,7 +164,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.1</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.2</span>
         </footer>
       </aside>
       <header>
@@ -243,6 +244,9 @@ function App({ initial }: { initial: Data }) {
               }
             }}
           />
+        )}
+        {page === 0 && (
+          <Inbox data={data} save={save} now={now} hunt={() => go(2)} />
         )}
         {(target || productCode) && (
           <button className="accent" onClick={() => go(from)}>
