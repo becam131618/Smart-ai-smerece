@@ -164,7 +164,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.3</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.4</span>
         </footer>
       </aside>
       <header>
@@ -262,13 +262,21 @@ function App({ initial }: { initial: Data }) {
         {page < 2 ? (
           <Office {...props} home={!page} go={go} />
         ) : page === 2 ? (
-          <Hunt {...props} editDraft={(id) => go(4, id)} />
+          <Hunt
+            {...props}
+            campaign={(code) => go(5, undefined, code)}
+            editDraft={(id) => go(4, id)}
+          />
         ) : page === 3 ? (
           <Products {...props} composeFor={(code) => go(4, undefined, code)} />
         ) : page === 4 ? (
           <Studio {...props} productCode={productCode} />
         ) : page === 5 ? (
-          <Affiliate {...props} editDraft={(id) => go(4, id)} />
+          <Affiliate
+            {...props}
+            productCode={productCode}
+            editDraft={(id) => go(4, id)}
+          />
         ) : page === 6 ? (
           <Planner {...scheduling} />
         ) : page === 9 ? (

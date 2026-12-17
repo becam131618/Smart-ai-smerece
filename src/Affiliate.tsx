@@ -11,7 +11,8 @@ export function Affiliate({
   data,
   save,
   editDraft,
-}: Props & { editDraft: (id: string) => void }) {
+  productCode,
+}: Props & { productCode?: string; editDraft: (id: string) => void }) {
   const { products } = data;
   const [rows, load] = useState<ReturnType<typeof affiliateRows>>([]);
   const [selected, select] = useState<string[]>([]);
@@ -60,7 +61,12 @@ export function Affiliate({
   }
   return (
     <div className="space-y-4">
-      <Campaign data={data} save={save} editDraft={editDraft} />
+      <Campaign
+        productCode={productCode}
+        data={data}
+        save={save}
+        editDraft={editDraft}
+      />
       <Brand data={data} save={save} />
       <AffiliateStart />
       <section>

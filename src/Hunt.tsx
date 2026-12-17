@@ -37,7 +37,11 @@ export function Hunt({
   data,
   save,
   editDraft,
-}: Props & { editDraft: (id: string) => void }) {
+  campaign,
+}: Props & {
+  campaign: (code: string) => void;
+  editDraft: (id: string) => void;
+}) {
   const { products } = data;
   const [draft, preview] = useState<Product>();
   const [query, setQuery] = useState(""),
@@ -67,7 +71,13 @@ export function Hunt({
   }
   return (
     <div className="space-y-4">
-      <Brief data={data} save={save} editDraft={editDraft} />
+      <Brief
+        campaign={campaign}
+        score={setEdit}
+        data={data}
+        save={save}
+        editDraft={editDraft}
+      />
       <Scout
         products={products}
         insert={insert}

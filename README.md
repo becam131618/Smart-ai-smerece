@@ -1,4 +1,4 @@
-# Smart AI Commerce 2.3
+# Smart AI Commerce 2.4
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -221,3 +221,15 @@ Vào Marketing → Chiến dịch đa kênh → Tạo chiến dịch. Chọn mã
 Chạm từng dòng để sửa và duyệt trong Xưởng nội dung, rồi dùng **← Marketing** để quay lại. Chọn **Thêm vào lịch mô phỏng**, sau đó duyệt riêng trong Lịch đăng bài. Nếu giờ dự kiến đã qua hoặc trùng lịch, chọn giờ khác trong Lịch đăng bài. Kịch bản tư vấn không thể lên lịch đăng. Không có thao tác gửi hay đăng thật.
 
 Chiến dịch nhóm các bản nháp theo trường campaign tùy chọn. Bản sao cũ vẫn mở được, các bản nháp cũ nằm riêng. Xóa hết bản nháp trong một nhóm sẽ loại nhóm đó khỏi Marketing. Dùng bản 2.3 trở lên để nhập dữ liệu có định dạng mới.
+
+### Từ báo cáo đến chiến dịch trên điện thoại
+
+Trong **Săn hàng → Báo cáo nghiên cứu**, nhập chi phí dự kiến mỗi đơn bằng chữ số (ví dụ `10000`, không có dấu phân cách). Để trống khi chưa biết, nhập 0 nếu không có chi phí. Báo cáo dùng số liệu trong kho và tách dữ liệu gắn nhãn mẫu. Mở **Xem báo cáo mẫu** để tập thử. Nếu chưa có mẫu đã chấm, chọn **Quét thử 3 mẫu** ở phần Săn tự động rồi lưu một mục vào kho.
+
+- **Đáng thử** khi điểm và uy tín cùng đạt ít nhất 70/100, cạnh tranh dưới 60/100, lượt tìm tháng này tăng từ mốc dương, tỷ lệ dùng tính hoa hồng khớp phiếu chấm và hoa hồng ước tính vượt chi phí đã nhập.
+- **Tạm hoãn** khi hoa hồng ước tính bằng 0 hoặc không vượt chi phí.
+- **Cần kiểm tra** cho các trường hợp còn lại. Chạm **Bổ sung số liệu** hoặc **Xem lại phiếu chấm** để cập nhật. Nếu phiếu là dữ liệu thực, kiểm tra lựa chọn Số liệu mô phỏng trước khi lưu.
+
+Đây là ngưỡng tham khảo do ứng dụng đặt, không phải dự báo doanh số. Báo cáo ưu tiên nhóm đáng thử rồi xét điểm và hoa hồng. Chạm từng nhóm để lọc toàn kho đang xem. Xem thêm theo từng nhóm ba mục. Yêu cầu chuyển sang ChatGPT chỉ gồm tối đa ba mục đầu của kết quả lọc.
+
+Chạm **Mở chiến dịch cho** mã cần thử để điền sẵn sản phẩm trong Marketing. Kiểm tra sản phẩm, đối tượng và thời gian trước khi nhấn **Tạo 4 bản nháp**. Việc mở biểu mẫu không tạo lịch hay đăng bài.

@@ -862,3 +862,12 @@ input[type="date"] {
     overflow: hidden;
   }
 }
+.brief-filters button {
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 2px;
+}
+.brief-filters button[aria-pressed="true"] {
+  background: #00796b;
+  color: white;
+}

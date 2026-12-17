@@ -6,7 +6,8 @@ export function Campaign({
   data,
   save,
   editDraft,
-}: Props & { editDraft: (id: string) => void }) {
+  productCode,
+}: Props & { productCode?: string; editDraft: (id: string) => void }) {
   const groups = new Map<string, Draft[]>();
   for (const d of data.drafts)
     if (d.campaign) {
@@ -17,7 +18,7 @@ export function Campaign({
   return (
     <section className="break-words space-y-3">
       <h2>Chiến dịch đa kênh</h2>
-      <details>
+      <details open={!!productCode}>
         <summary>Tạo chiến dịch</summary>
         <p>
           Ba ngày liên tiếp cho Facebook, TikTok và YouTube Shorts, kèm kịch bản
@@ -50,10 +51,11 @@ export function Campaign({
           >
             <label>
               Sản phẩm chiến dịch
-              <select name="sku">
+              <select name="sku" defaultValue={productCode}>
                 {data.products.map((p) => (
                   <option key={p.code} value={p.code}>
-                    {p.code} · {p.name} {p.origin === "Mẫu" ? "(Mẫu)" : ""}
+                    {p.code} · {p.name}{" "}
+                    {p.origin === "Mẫu" || p.research?.sample ? "(Mẫu)" : ""}
                   </option>
                 ))}
               </select>

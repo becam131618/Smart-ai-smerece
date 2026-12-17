@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 2.4.0
+
+- Báo cáo chia ba nhóm theo nhu cầu, chi phí và dữ liệu nghiên cứu. Bổ sung số liệu hoặc mở chiến dịch theo đúng mã từ báo cáo.
+
 ## 2.3.0
 
 - Chiến dịch đa kênh trong Marketing, bốn bản nháp theo sản phẩm, ba giờ dự kiến và duyệt lịch mô phỏng từng kênh.
