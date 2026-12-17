@@ -72,7 +72,7 @@ export function Office({
                     ? "Đã xóa"
                     : i !== t.agent
                       ? "Đã chuyển giao"
-                      : t.stage + " " + t.result),
+                      : t.stage + " " + t.result + " " + (t.review ?? "")),
                 ...a.history,
               ],
             }
@@ -134,6 +134,33 @@ export function Office({
           ))}
         </div>
       )}
+      {!home && (
+        <section className="mt-4">
+          <h2>Báo cáo cho giám đốc</h2>
+          <p>
+            {
+              tasks.filter(
+                (t) =>
+                  t.result.trim() && (!t.review || t.review === "Chờ duyệt"),
+              ).length
+            }{" "}
+            kết quả chờ duyệt · Đổi nhân viên trong nhiệm vụ để bàn giao.
+          </p>
+          {tasks
+            .filter((t) => t.result.trim())
+            .map((t) => (
+              <button className="item" key={t.id} onClick={() => set(t)}>
+                <div>
+                  <b>{t.title}</b>
+                  <small>
+                    {agents[t.agent].name} · {t.review ?? "Chờ duyệt"}
+                  </small>
+                  <p>{t.result}</p>
+                </div>
+              </button>
+            ))}
+        </section>
+      )}
       <div className="panels">
         <section>
           <div className="row">
@@ -158,7 +185,8 @@ export function Office({
                   <div className="grow">
                     <b>{t.title}</b>
                     <small>
-                      {agents[t.agent].name} · {roles[t.agent]}
+                      {agents[t.agent].name} · {roles[t.agent]}{" "}
+                      {t.review && " · " + t.review}
                     </small>
                   </div>
                   <span className={"tag s" + stages.indexOf(t.stage)}>
@@ -203,7 +231,12 @@ export function Office({
               e.preventDefault();
               if (!edit.title.trim() || !agents[edit.agent].active)
                 return alert("Cần nội dung và nhân viên sẵn sàng");
-              record(edit);
+              record({
+                ...edit,
+                review: edit.result.trim()
+                  ? (edit.review ?? "Chờ duyệt")
+                  : undefined,
+              });
             }}
           >
             <h2>{edit.id ? "Chi tiết nhiệm vụ" : "Giao nhiệm vụ"}</h2>
@@ -220,7 +253,9 @@ export function Office({
               Nhân viên
               <select
                 value={edit.agent}
-                onChange={(e) => set({ ...edit, agent: +e.target.value })}
+                onChange={(e) =>
+                  set({ ...edit, agent: +e.target.value, review: "Chờ duyệt" })
+                }
               >
                 {agents.map((x, i) => (
                   <option key={i} value={i} disabled={!x.active}>
@@ -247,9 +282,26 @@ export function Office({
               Kết quả
               <textarea
                 value={edit.result}
-                onChange={(e) => set({ ...edit, result: e.target.value })}
+                onChange={(e) =>
+                  set({ ...edit, result: e.target.value, review: "Chờ duyệt" })
+                }
               />
             </label>
+            {edit.result.trim() && (
+              <label>
+                Giám đốc xét duyệt
+                <select
+                  value={edit.review ?? "Chờ duyệt"}
+                  onChange={(e) =>
+                    set({ ...edit, review: e.target.value as Task["review"] })
+                  }
+                >
+                  <option>Chờ duyệt</option>
+                  <option>Đã duyệt</option>
+                  <option>Từ chối</option>
+                </select>
+              </label>
+            )}
             <div className="row">
               {edit.id && (
                 <button

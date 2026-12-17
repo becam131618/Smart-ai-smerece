@@ -1,3 +1,4 @@
+import { Hunt } from "./Hunt";
 import { createRoot } from "react-dom/client";
 import { useState, useRef } from "react";
 import {
@@ -111,7 +112,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.1</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.2</span>
         </footer>
       </aside>
       <header>
@@ -163,6 +164,8 @@ function App({ initial }: { initial: Data }) {
       <main key={page}>
         {page < 2 ? (
           <Office {...props} home={!page} go={go} />
+        ) : page === 2 ? (
+          <Hunt {...props} />
         ) : page === 3 ? (
           <Products {...props} />
         ) : page === 7 ? (
@@ -172,7 +175,7 @@ function App({ initial }: { initial: Data }) {
         ) : (
           <section>
             <h2>{pages[page]} · Chưa triển khai</h2>
-            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.1.</p>
+            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.2.</p>
           </section>
         )}
         <p className="text-xs my-5">

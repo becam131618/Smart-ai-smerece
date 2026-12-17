@@ -1,3 +1,4 @@
+import { research } from "./research";
 import { z } from "zod";
 export const roles = [
   "Giám đốc điều hành",
@@ -22,6 +23,8 @@ export const product = z.object({
   category: required,
   price: z.number().int().positive(),
   url,
+  research: research.optional(),
+  origin: z.enum(["Mẫu", "Tự nhập"]).optional(),
 });
 export type Product = z.infer<typeof product>;
 export const stages = ["Chờ xử lý", "Đang làm", "Hoàn thành"] as const;
@@ -31,6 +34,7 @@ const task = z.object({
   agent: z.number().int().min(0).max(6),
   stage: z.enum(stages),
   result: z.string(),
+  review: z.enum(["Chờ duyệt", "Đã duyệt", "Từ chối"]).optional(),
   time: required,
 });
 export type Task = z.infer<typeof task>;

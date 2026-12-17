@@ -23,6 +23,7 @@ export function seed(): Data {
       "Tai nghe Bluetooth|Loa mini|Bàn phím cơ|Chuột không dây|Pin dự phòng|Nồi chiên không dầu|Máy xay sinh tố|Máy hút bụi|Quạt để bàn|Ấm siêu tốc|Bình giữ nhiệt|Thảm yoga|Đèn đọc sách|Ghế gấp|Gối cổ|Balo laptop|Túi đeo chéo|Ví da|Mũ lưỡi trai|Kính râm"
         .split("|")
         .map((name, i) => ({
+          origin: "Mẫu",
           code: "SP" + String(i + 1).padStart(3, "0"),
           name,
           category: groups[Math.floor(i / 5)],

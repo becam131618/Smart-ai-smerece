@@ -1,4 +1,4 @@
-# Smart AI Commerce 0.1
+# Smart AI Commerce 0.2
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -29,9 +29,9 @@ Mở địa chỉ Network của Vite trên điện thoại, ví dụ http://192.
 - Tổng quan hiển thị số liệu từ dữ liệu hiện có. Lần đầu có 20 sản phẩm với giá mẫu, 7 nhân viên và 4 nhiệm vụ mẫu. Biểu tượng trăng đổi giao diện, chuông báo việc chờ và liên kết thiếu.
 - Gõ “Viết bài giới thiệu bình giữ nhiệt”, chọn Giao việc, kiểm tra người nhận rồi lưu. Chọn nhiệm vụ để đổi trạng thái, nhập kết quả hoặc xóa. Trong Văn phòng AI, chọn nhân viên để xem lịch sử, đổi tên, quyền mô tả hoặc tạm dừng nhận việc. Việc đang giao cho người tạm dừng cần chuyển người hoặc bật lại trước khi sửa.
 - Kho sản phẩm hỗ trợ mã duy nhất, giá nguyên dương, nhóm và liên kết HTTPS tùy chọn. Chọn bút để sửa. Chỉ dùng liên kết đáng tin cậy.
-- Bán hàng AI mô phỏng từng câu độc lập. Thử “Tôi muốn mua SP001” hoặc “tai nghe”. Nếu đã lưu URL cho sản phẩm, tư vấn tự đưa liên kết. Nếu chưa, chỉ hiện thông tin mẫu. Không gọi mô hình, không tạo đơn hay gửi tin.
+- Bán hàng AI mô phỏng và nhớ sản phẩm trong phiên. Thử “Tôi muốn mua SP001” hoặc “tai nghe”. Nếu đã lưu URL cho sản phẩm, tư vấn tự đưa liên kết. Nếu chưa, chỉ hiện thông tin mẫu. Không gọi mô hình, không tạo đơn hay gửi tin.
 - Cài đặt và kết nối lưu địa chỉ dịch vụ dự kiến. Không đưa bí mật vào URL. Xuất JSON trước khi chuyển máy, đổi cổng hoặc xóa dữ liệu trình duyệt. Nhập bản tin cậy sẽ thay toàn bộ dữ liệu sau xác nhận. File không mã hóa. IndexedDB tách theo thiết bị, trình duyệt và nguồn trang. Dùng một tab để tránh ghi đè. Hội thoại thử chỉ tồn tại khi đang mở phòng.
-- Săn sản phẩm, Xưởng nội dung, Marketing, Lịch đăng bài, Khách hàng, Tự động hóa và Báo cáo là các hướng phát triển. Mục Tự động hóa chưa có bộ chạy nền.
+- Xưởng nội dung, Marketing, Lịch đăng bài, Khách hàng, Tự động hóa và Báo cáo là các hướng phát triển. Mục Tự động hóa chưa có bộ chạy nền.
 
 ## Kiểm tra và triển khai
 
@@ -57,3 +57,11 @@ Có thể phục vụ thư mục dist ở gốc máy chủ tĩnh HTTPS trên Doc
 Trang thử nghiệm công khai dùng nhánh gh-pages, thư mục gốc. Chỉ đưa nội dung dist và tệp .nojekyll lên nhánh này. Vite dùng đường dẫn tương đối để tải tài nguyên dưới tên kho. Không đưa tệp sao lưu, cấu hình cá nhân hoặc khóa dịch vụ vào bản phát hành.
 
 Sau khi cập nhật main, chạy npm ci, npm run lint, npm test và npm run build. Kiểm tra bằng npm run preview và bài thử trình duyệt trước khi cập nhật gh-pages. Đẩy main riêng lẻ sẽ không cập nhật trang web. Dữ liệu trên địa chỉ Cloud cũ không tự chuyển sang trang mới.
+
+## Dùng phiên bản 0.2
+
+- Mở Săn sản phẩm, chọn Chấm điểm hoặc tải mẫu JSON rồi nhập lại để thử. Tìm theo nhóm, tên hoặc nhà cung cấp. Dán liên kết HTTPS và tự điền chi tiết để thêm vào kho. Tệp nhập phải là mảng theo mẫu, không trùng mã.
+- Chọn hai sản phẩm đã chấm để so sánh. Với cùng mặt hàng từ hai nguồn cung, dùng hai mã khác nhau. Dữ liệu do người dùng nhập chưa được xác minh. Điểm dùng để sàng lọc theo giả định, không dự báo doanh thu. So sánh lượt tìm của hai tháng tương đương. Quy tắc tính điểm được ghi trong mục nhập JSON.
+- Trong Văn phòng AI, ghi kết quả rồi lưu. Mở báo cáo để duyệt, từ chối hoặc chuyển giao nhiệm vụ. Đây là mô phỏng thủ công trên một thiết bị.
+- Trong Bán hàng AI, thử “SP001”, “đắt quá”, “so sánh”. Gợi ý dựa trên giá và nhóm, có thể gồm mặt hàng khác công dụng. Dùng Cuộc trò chuyện mới để xóa ngữ cảnh.
+- Giữ nguyên IndexedDB smart-v1 và định dạng sao lưu 1. Các trường nguồn, nghiên cứu và duyệt là tùy chọn. Dữ liệu cũ thiếu nguồn hiện “Chưa rõ nguồn”. Đóng tab cũ trước khi dùng phiên bản mới để tránh ghi đè. Sao lưu trước khi nhập tệp thay thế.

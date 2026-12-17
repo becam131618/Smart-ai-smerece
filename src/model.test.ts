@@ -42,3 +42,36 @@ test("Phân công theo nội dung", () => {
   expect(assign("Tư vấn khách hàng")).toBe(5);
   expect(assign("Tìm xu hướng")).toBe(1);
 });
+import { assess } from "./research";
+import { advise } from "./services";
+test("Điểm tối đa và tháng thiếu dữ liệu", () => {
+  const r = {
+    supplier: "A",
+    before: 500,
+    now: 1000,
+    commission: 25,
+    trust: 100,
+    competition: 0,
+    creative: 100,
+    sample: true,
+  };
+  expect(assess(r).total).toBe(100);
+  expect(assess({ ...r, before: 0 }).total).toBe(80);
+  expect(assess({ ...r, competition: 100 }).total).toBe(90);
+});
+test("Đọc bản cũ thiếu nguồn và giữ kết quả mới", () => {
+  const old = seed();
+  delete old.products[0].origin;
+  const next = schema.parse(old);
+  next.tasks[0].review = "Đã duyệt";
+  expect(schema.parse(next)).toEqual(next);
+});
+test("Hỏi tiếp, so sánh và đổi ngân sách", () => {
+  const products = seed().products;
+  const first = advise("SP001", products).matches;
+  expect(advise("xin link", products, first).matches).toEqual(first);
+  expect(advise("so sánh SP002", products, first).reply).toContain("130.000");
+  const cheaper = advise("đắt quá", products, first).matches;
+  expect(cheaper.length).toBeGreaterThan(0);
+  expect(cheaper.every((p) => p.price < first[0].price)).toBe(true);
+});

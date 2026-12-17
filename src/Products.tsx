@@ -8,7 +8,7 @@ import {
   Package,
 } from "lucide-react";
 import { product, normalize, type Props, type Product } from "./model";
-import { money, simulation } from "./services";
+import { money, advise } from "./services";
 export function Link({ p }: { p: Product }) {
   return p.url ? (
     <a href={p.url} target="_blank" rel="noreferrer">
@@ -48,6 +48,8 @@ export function Products({ data: { products }, save }: Props) {
             const raw = Object.fromEntries(new FormData(e.currentTarget));
             const parsed = product.safeParse({
               ...raw,
+              research: edit.research,
+              origin: edit.origin ?? "Tự nhập",
               price: Number(raw.price),
               code: String(raw.code).trim().toUpperCase(),
             });
@@ -151,7 +153,9 @@ export function Products({ data: { products }, save }: Props) {
   );
 }
 export function Sales({ data }: Props) {
-  const [queries, add] = useState<string[]>([]);
+  const [queries, add] = useState<
+    (ReturnType<typeof advise> & { q: string })[]
+  >([]);
   return (
     <section>
       <h2>Phòng kiểm thử tư vấn</h2>
@@ -159,16 +163,14 @@ export function Sales({ data }: Props) {
         Mô phỏng cục bộ · Không gửi tin nhắn ra ngoài. Giá mẫu chỉ để thử
         nghiệm.
       </p>
-      {queries.map((q, i) => {
-        const matches = simulation.recommend(q, data.products);
+      {queries.length > 0 && (
+        <button onClick={() => add([])}>Cuộc trò chuyện mới</button>
+      )}
+      {queries.map(({ q, matches, reply }, i) => {
         return (
           <div className="my-5" key={i}>
             <b>Khách · {q}</b>
-            <p>
-              {matches.length
-                ? "Mình đề xuất sản phẩm sau. Bạn muốn tìm hiểu thêm điều gì?"
-                : "Bạn cho mình biết tên, nhóm hoặc mã sản phẩm nhé."}
-            </p>
+            <p>{reply}</p>
             {matches.map((p) => (
               <div key={p.code} className="my-3">
                 <b>
@@ -192,7 +194,12 @@ export function Sales({ data }: Props) {
         onSubmit={(e) => {
           e.preventDefault();
           const q = String(new FormData(e.currentTarget).get("q")).trim();
-          if (q) add([...queries, q]);
+          if (q) {
+            const previous = [...queries]
+              .reverse()
+              .find((x) => x.matches.length)?.matches;
+            add([...queries, { q, ...advise(q, data.products, previous) }]);
+          }
           e.currentTarget.reset();
         }}
       >
