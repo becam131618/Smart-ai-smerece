@@ -164,7 +164,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.2</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.3</span>
         </footer>
       </aside>
       <header>
@@ -250,11 +250,13 @@ function App({ initial }: { initial: Data }) {
         )}
         {(target || productCode) && (
           <button className="accent" onClick={() => go(from)}>
-            {from === 3
-              ? "← Kho sản phẩm"
-              : from === 2
-                ? "← Săn sản phẩm"
-                : "← Việc hôm nay"}
+            {from === 5
+              ? "← Marketing"
+              : from === 3
+                ? "← Kho sản phẩm"
+                : from === 2
+                  ? "← Săn sản phẩm"
+                  : "← Việc hôm nay"}
           </button>
         )}
         {page < 2 ? (
@@ -266,7 +268,7 @@ function App({ initial }: { initial: Data }) {
         ) : page === 4 ? (
           <Studio {...props} productCode={productCode} />
         ) : page === 5 ? (
-          <Affiliate {...props} />
+          <Affiliate {...props} editDraft={(id) => go(4, id)} />
         ) : page === 6 ? (
           <Planner {...scheduling} />
         ) : page === 9 ? (

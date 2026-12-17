@@ -54,8 +54,10 @@ export const localDirector: DirectorAdapter = {
     const all = /chien dich|ca doi|toan bo/.test(q);
     const tags = [
       /facebook|\bfb\b/,
-      /tiktok|kich ban/,
+      /tiktok|kich ban(?! youtube| shorts| tu van)/,
       /quang cao/,
+      /youtube|shorts/,
+      /kich ban tu van/,
       /tao anh|hinh anh/,
       /tao video|prompt video/,
     ];

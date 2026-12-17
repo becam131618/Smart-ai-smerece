@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 2.3.0
+
+- Chiến dịch đa kênh trong Marketing, bốn bản nháp theo sản phẩm, ba giờ dự kiến và duyệt lịch mô phỏng từng kênh.
+
 ## 2.2.0
 
 - Quét danh mục theo lựa chọn trên Tổng quan, áp dụng bộ lọc và duyệt từng sản phẩm vào kho.

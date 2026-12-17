@@ -1,4 +1,4 @@
-# Smart AI Commerce 2.2
+# Smart AI Commerce 2.3
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -213,3 +213,11 @@ Cuộn đến **Sản phẩm chờ duyệt**. Khi chưa bật quét, chọn **Th
 Để dùng danh mục công khai, vào Săn hàng, quét URL rồi chọn **Tự quét khi mở** và lưu bộ lọc. Quay lại Tổng quan → **Bật quét trên Tổng quan**. Trình duyệt liên hệ nguồn khi mở Tổng quan và dùng lại kết quả trong cùng ngày ở phiên hiện tại. Tải lại trang hoặc chọn **Quét lại ngay** để lấy dữ liệu mới. Không chạy khi đóng ứng dụng. Quét trên Tổng quan không cập nhật mốc so sánh của Săn hàng.
 
 Xem tối đa ba mục cùng lúc. Duyệt để thêm từng mục vào kho, hoặc tạm ẩn đến khi rời màn hình hay quét lại. Tắt quét trên Tổng quan vẫn giữ thiết lập ở Săn hàng. Tắt tự quét trong Săn hàng sẽ tắt cả hai. Thử bằng `python tests/inbox.py` với bản xem trước ở cổng 4173.
+
+### Chiến dịch đa kênh
+
+Vào Marketing → Chiến dịch đa kênh → Tạo chiến dịch. Chọn mã, giờ bắt đầu trong tương lai và nhập thông tin đã kiểm chứng. Nhấn **Tạo 4 bản nháp** để tạo bài Facebook, kịch bản TikTok, YouTube Shorts và tư vấn. Ba kênh công khai có giờ dự kiến cách nhau một ngày theo giờ thiết bị. Chưa tạo tệp video.
+
+Chạm từng dòng để sửa và duyệt trong Xưởng nội dung, rồi dùng **← Marketing** để quay lại. Chọn **Thêm vào lịch mô phỏng**, sau đó duyệt riêng trong Lịch đăng bài. Nếu giờ dự kiến đã qua hoặc trùng lịch, chọn giờ khác trong Lịch đăng bài. Kịch bản tư vấn không thể lên lịch đăng. Không có thao tác gửi hay đăng thật.
+
+Chiến dịch nhóm các bản nháp theo trường campaign tùy chọn. Bản sao cũ vẫn mở được, các bản nháp cũ nằm riêng. Xóa hết bản nháp trong một nhóm sẽ loại nhóm đó khỏi Marketing. Dùng bản 2.3 trở lên để nhập dữ liệu có định dạng mới.

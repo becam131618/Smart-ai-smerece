@@ -61,10 +61,18 @@ export const formats = [
   "Bài Facebook",
   "Kịch bản TikTok",
   "Quảng cáo",
+  "YouTube Shorts",
+  "Tư vấn khách hàng",
   "Câu lệnh tạo ảnh",
   "Câu lệnh tạo video",
 ] as const;
 const draft = z.object({
+  campaign: z
+    .object({
+      id: required,
+      start: z.number().int().min(0).max(253402000000000),
+    })
+    .optional(),
   id: required,
   code: required,
   name: required,
@@ -79,7 +87,13 @@ const draft = z.object({
   updated: z.number().int().nonnegative(),
 });
 export type Draft = z.infer<typeof draft>;
-export const channels = ["Facebook", "TikTok", "Instagram", "Zalo"] as const;
+export const channels = [
+  "Facebook",
+  "TikTok",
+  "Instagram",
+  "Zalo",
+  "YouTube Shorts",
+] as const;
 const timestamp = z.number().int().min(0).max(253402300799999);
 const post = z.object({
   id: required,

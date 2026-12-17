@@ -8,7 +8,7 @@ const p = {
   affiliate: { url: "https://example.org/promo", network: "Test", rate: 10 },
 };
 test("Bài bán hàng dùng đúng liên kết tiếp thị và công khai hoa hồng", () => {
-  for (const format of formats.slice(0, 3)) {
+  for (const format of formats.slice(0, 4)) {
     const d = compose(p, format, "Đặc điểm thử", "sinh viên");
     expect(d.approved).toBe(false);
     const text = renderDraft(d);
@@ -20,7 +20,7 @@ test("Bài bán hàng dùng đúng liên kết tiếp thị và công khai hoa h
   }
 });
 test("Câu lệnh hình ảnh và video không mang URL", () => {
-  for (const format of formats.slice(3))
+  for (const format of formats.filter((f) => f.startsWith("Câu lệnh")))
     expect(renderDraft(compose(p, format, "", ""))).not.toContain("https:");
 });
 test("Giá, sản phẩm và liên kết phải còn khớp", () => {

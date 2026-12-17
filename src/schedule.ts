@@ -5,6 +5,7 @@ export function available(data: Data, d: Draft) {
   return (
     d.approved &&
     !isPrompt(d) &&
+    d.format !== "Tư vấn khách hàng" &&
     current(
       d,
       data.products.find((x) => x.code === d.code),

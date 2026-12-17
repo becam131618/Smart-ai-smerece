@@ -1,3 +1,4 @@
+import { Campaign } from "./Campaign";
 import { Brand } from "./Brand";
 import { AffiliateStart } from "./AffiliateStart";
 import { useState } from "react";
@@ -6,7 +7,11 @@ import { type Props } from "./model";
 import { Link } from "./Products";
 import Papa from "papaparse";
 import { Link2 } from "lucide-react";
-export function Affiliate({ data, save }: Props) {
+export function Affiliate({
+  data,
+  save,
+  editDraft,
+}: Props & { editDraft: (id: string) => void }) {
   const { products } = data;
   const [rows, load] = useState<ReturnType<typeof affiliateRows>>([]);
   const [selected, select] = useState<string[]>([]);
@@ -55,6 +60,7 @@ export function Affiliate({ data, save }: Props) {
   }
   return (
     <div className="space-y-4">
+      <Campaign data={data} save={save} editDraft={editDraft} />
       <Brand data={data} save={save} />
       <AffiliateStart />
       <section>

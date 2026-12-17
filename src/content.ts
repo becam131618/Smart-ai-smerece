@@ -41,6 +41,21 @@ export function compose(
     ? "Quay cận cảnh để minh họa điểm nổi bật sau. " + feature
     : "Quay cận cảnh sản phẩm ở hai góc và minh họa một thao tác sử dụng thực tế.";
   const templates = {
+    "YouTube Shorts": [
+      "0–3 giây · " + subject + " có hợp với bạn?",
+      "3–15 giây · " + script,
+      "15–25 giây · Nêu một tiêu chí chọn mua cho " +
+        scene +
+        ". " +
+        price +
+        ".",
+      "25–30 giây · Bạn muốn xem thử tính năng nào? #Shorts",
+    ],
+    "Tư vấn khách hàng": [
+      "Chào bạn, bạn định dùng " + subject + " trong hoàn cảnh nào?",
+      price + ". " + focus,
+      "Nếu mức giá này vượt ngân sách, bạn cho mình biết khoảng giá để mình tìm lựa chọn khác nhé.",
+    ],
     "Bài Facebook": [
       "Bạn đang cân nhắc " + subject + "?",
       "Gợi ý cho " + scene + ".",
