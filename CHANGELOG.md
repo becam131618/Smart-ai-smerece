@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 1.4.0
+
+- Hướng dẫn đăng ký tiếp thị liên kết trên điện thoại và lưu tiến độ thủ công cho Shopee, TikTok Shop, Lazada.
+
 ## 1.3.0
 
 - Đọc liên kết Google Sheets công khai theo trang tính, hỗ trợ dán vùng ô từ bảng riêng tư và giữ cột trống cuối dòng.

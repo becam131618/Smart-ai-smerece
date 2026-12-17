@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.3
+# Smart AI Commerce 1.4
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -166,3 +166,7 @@ Vào **Săn hàng → Quét thử 3 mẫu → Xem kết quả**. Nhập giá tr�
 2. Với bảng riêng tư, sao chép vùng dữ liệu gồm hàng tiêu đề. Mở **Săn hàng → Dán bảng từ Google Sheets → Quét bảng đã dán**. Nếu ứng dụng chỉ sao chép được một ô, có thể dùng tệp CSV. Dán bảng không tạo mốc so sánh.
 3. Với bảng sản phẩm đã cho phép mọi người có liên kết xem, dán đường dẫn chia sẻ vào **Quét danh mục nhà cung cấp**. Chọn **Quét ngay**, kiểm tra kết quả rồi bật **Tự quét khi mở**. Ứng dụng đọc trang theo gid trên liên kết hoặc trang đầu nếu thiếu gid. Nếu Google chặn đọc chéo miền, dùng cách dán bảng.
 4. Chỉ chia sẻ tệp dành riêng cho dữ liệu công khai. Quyền xem có thể áp dụng cho cả tệp. Không đưa thông tin khách hàng, khóa hoặc dữ liệu nội bộ vào tệp đó. Ứng dụng chỉ đọc khi mở mục săn hàng hoặc quét thủ công.
+
+### Bắt đầu tiếp thị liên kết
+
+Vào **Marketing → Bắt đầu làm Affiliate**, mở một sàn và xem hướng dẫn. Đăng ký trực tiếp với sàn và tự cập nhật trạng thái sau mỗi bước. Tiến độ lưu riêng trong trình duyệt, ngoài tệp sao lưu. Thay đổi trạng thái không gửi hồ sơ, xác minh tài khoản hay kết nối API. Khi được duyệt, dùng liên kết tiếp thị do sàn cấp cho đúng sản phẩm. Không nhập mật khẩu, OTP hoặc giấy tờ vào ứng dụng.

@@ -1,3 +1,4 @@
+import { AffiliateStart } from "./AffiliateStart";
 import { useState } from "react";
 import { affiliateRows, review } from "./affiliate";
 import { type Props } from "./model";
@@ -52,6 +53,7 @@ export function Affiliate({ data: { products }, save }: Props) {
   }
   return (
     <div className="space-y-4">
+      <AffiliateStart />
       <section>
         <div className="row">
           <h2 className="flex gap-2 items-center">

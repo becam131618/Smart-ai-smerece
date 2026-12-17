@@ -126,6 +126,13 @@ with sync_playwright() as pw:
  nav(3)
  assert '150.000' in p.locator('.item').first.inner_text()
  nav(5)
+ click("Shopee · Chưa đăng ký")
+ p.get_by_label("Tiến độ Shopee").select_option(label="Đã gửi hồ sơ")
+ assert p.evaluate("document.documentElement.scrollWidth")<=360
+ p.reload()
+ nav(5)
+ p.get_by_text("Shopee · Đã gửi hồ sơ").wait_for()
+ p.get_by_text("TikTok Shop · Chưa đăng ký").wait_for()
  click('Ghép hàng loạt bằng CSV')
  with p.expect_download() as template:click('Tải mẫu theo kho')
  assert 'QA01' in template.value.path().read_text(encoding='utf-8')
