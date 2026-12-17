@@ -1,3 +1,5 @@
+import { Scout } from "./Scout";
+import { identify, duplicate } from "./scout";
 import { useState } from "react";
 import { z } from "zod";
 import { type Props, type Product, normalize, product } from "./model";
@@ -31,6 +33,7 @@ const template = {
   },
 };
 export function Hunt({ data: { products }, save }: Props) {
+  const [draft, preview] = useState<Product>();
   const [query, setQuery] = useState(""),
     [edit, setEdit] = useState<Product>(),
     [chosen, choose] = useState<string[]>([]);
@@ -44,15 +47,23 @@ export function Hunt({ data: { products }, save }: Props) {
     .sort((a, b) => score(b) - score(a));
   const compared = products.filter((p) => chosen.includes(p.code));
   function insert(batch: Product[]) {
-    const codes = [...products, ...batch].map((p) => p.code);
-    if (new Set(codes).size !== codes.length)
-      return alert("Trùng mã sản phẩm. Chưa nhập dữ liệu.");
+    if (batch.some((p, i) => duplicate(p, [...products, ...batch.slice(0, i)])))
+      return alert("Mã hoặc liên kết sản phẩm đã tồn tại.");
     save({ products: [...batch, ...products] });
+    preview(undefined);
     setEdit(undefined);
     setQuery("");
   }
   return (
     <div className="space-y-4">
+      <Scout
+        products={products}
+        insert={insert}
+        preview={(p) => {
+          preview(p);
+          setEdit({ ...p, code: "" });
+        }}
+      />
       <section>
         <div className="row">
           <h2>Khám phá cơ hội</h2>
@@ -189,7 +200,12 @@ export function Hunt({ data: { products }, save }: Props) {
               </>
             ) : (
               <>
-                <p>Dán URL và điền thông tin thủ công.</p>
+                <p>
+                  {draft
+                    ? identify(draft.url).market +
+                      " · Kiểm tra thông tin gợi ý và bổ sung ô trống trước khi lưu."
+                    : "Dán URL và điền thông tin thủ công."}
+                </p>
                 {Object.entries({
                   url: "Liên kết HTTPS",
                   code: "Mã sản phẩm",
@@ -202,6 +218,11 @@ export function Hunt({ data: { products }, save }: Props) {
                     <input
                       required
                       name={k}
+                      defaultValue={
+                        draft?.[
+                          k as "name" | "category" | "code" | "price" | "url"
+                        ] || ""
+                      }
                       type={
                         k === "price" ? "number" : k === "url" ? "url" : "text"
                       }
@@ -211,7 +232,13 @@ export function Hunt({ data: { products }, save }: Props) {
               </>
             )}
             <div className="row">
-              <button type="button" onClick={() => setEdit(undefined)}>
+              <button
+                type="button"
+                onClick={() => {
+                  preview(undefined);
+                  setEdit(undefined);
+                }}
+              >
                 Hủy
               </button>
               <button className="primary">Lưu</button>
@@ -235,7 +262,12 @@ export function Hunt({ data: { products }, save }: Props) {
                     {p.name} · {a.total}/100
                   </b>
                   <p>
-                    {r.supplier} · {r.sample ? "Mô phỏng" : "Tự nhập"}
+                    {r.supplier} ·{" "}
+                    {r.sample
+                      ? "Mô phỏng"
+                      : p.origin === "Danh mục"
+                        ? "Danh mục"
+                        : "Tự nhập"}
                   </p>
                   <p>
                     {money(p)} · {r.commission}%
@@ -276,8 +308,13 @@ export function Hunt({ data: { products }, save }: Props) {
               </small>
               {r && (
                 <p className="my-2">
-                  {r.supplier} · {r.sample ? "Mô phỏng" : "Tự nhập"} · {r.now}{" "}
-                  lượt ({assess(r).trend}) · Hoa hồng {r.commission}%
+                  {r.supplier} ·{" "}
+                  {r.sample
+                    ? "Mô phỏng"
+                    : p.origin === "Danh mục"
+                      ? "Danh mục"
+                      : "Tự nhập"}{" "}
+                  · {r.now} lượt ({assess(r).trend}) · Hoa hồng {r.commission}%
                 </p>
               )}
               <Link p={p} />

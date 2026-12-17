@@ -112,7 +112,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.2</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.3</span>
         </footer>
       </aside>
       <header>
@@ -175,7 +175,7 @@ function App({ initial }: { initial: Data }) {
         ) : (
           <section>
             <h2>{pages[page]} · Chưa triển khai</h2>
-            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.2.</p>
+            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.3.</p>
           </section>
         )}
         <p className="text-xs my-5">

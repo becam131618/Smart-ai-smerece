@@ -1,6 +1,10 @@
 # Lịch sử cập nhật
 
 
+## 0.3.0
+
+- Nhận diện nội dung chia sẻ Shopee, Lazada, TikTok Shop. Quét nguồn JSON công khai khi mở, lọc trùng, xếp hạng và duyệt từng mục trước khi lưu.
+
 ## 0.2.0
 
 - Thêm chấm điểm cơ hội, so sánh hai nhà cung cấp, nhập sản phẩm từ JSON và liên kết kèm thông tin thủ công.

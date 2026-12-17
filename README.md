@@ -1,4 +1,4 @@
-# Smart AI Commerce 0.2
+# Smart AI Commerce 0.3
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -65,3 +65,11 @@ Sau khi cập nhật main, chạy npm ci, npm run lint, npm test và npm run bui
 - Trong Văn phòng AI, ghi kết quả rồi lưu. Mở báo cáo để duyệt, từ chối hoặc chuyển giao nhiệm vụ. Đây là mô phỏng thủ công trên một thiết bị.
 - Trong Bán hàng AI, thử “SP001”, “đắt quá”, “so sánh”. Gợi ý dựa trên giá và nhóm, có thể gồm mặt hàng khác công dụng. Dùng Cuộc trò chuyện mới để xóa ngữ cảnh.
 - Giữ nguyên IndexedDB smart-v1 và định dạng sao lưu 1. Các trường nguồn, nghiên cứu và duyệt là tùy chọn. Dữ liệu cũ thiếu nguồn hiện “Chưa rõ nguồn”. Đóng tab cũ trước khi dùng phiên bản mới để tránh ghi đè. Sao lưu trước khi nhập tệp thay thế.
+
+## Săn tự động 0.3
+
+Trong Săn sản phẩm, chọn Quét thử 3 mẫu để chạy với public/demo.json. Mọi kết quả cần được bạn chọn lưu. Chế độ dán đọc một sản phẩm từ nội dung chia sẻ HTTPS. Tên, mã và nhóm là gợi ý. Kiểm tra giá, biến thể và đích đến trước khi lưu. Nếu thiếu mã, ứng dụng sinh mã nội bộ. Không giải mã link rút gọn, đọc trang sàn hay tạo link tiếp thị.
+
+Để săn theo danh mục, dùng URL JSON công khai do nhà cung cấp cho phép truy cập từ trình duyệt (CORS). Dùng mảng theo public/demo.json, giá bằng đồng, bỏ origin mẫu và đặt research.sample thành false cho số liệu thật. Nếu thiếu research, ứng dụng không tính điểm. Quét tối đa 1.000 dòng, bỏ dòng lỗi, mã hoặc liên kết trùng và mặt hàng đã có trong kho. Lọc theo từ khóa, mức giá trần và hoa hồng tối thiểu. Kết quả không tự cập nhật giá các mặt hàng đã lưu.
+
+Sau khi quét thành công, có thể bật Tự quét khi mở. Chỉ URL được lưu riêng trong localStorage trên trình duyệt hiện tại, không nằm trong sao lưu. Tắt tự quét để xóa URL. Không có tiến trình nền khi đóng trang. Tuyệt đối không nhập URL chứa thông tin bí mật.
