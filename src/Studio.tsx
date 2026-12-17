@@ -1,0 +1,267 @@
+import { useState } from "react";
+import { Clipboard, FilePenLine, Trash2, Check, PenLine } from "lucide-react";
+import { type Props, type Draft, formats } from "./model";
+import { compose, current, renderDraft, isPrompt } from "./content";
+import { money } from "./services";
+export function Studio({ data: { products, drafts }, save }: Props) {
+  const [code, pick] = useState(products[0]?.code || "");
+  const [format, choose] = useState<Draft["format"]>(formats[0]);
+  const [id, open] = useState(drafts[0]?.id);
+  const [message, tell] = useState("");
+  const p = products.find((x) => x.code === code);
+  const draft = drafts.find((d) => d.id === id);
+  function write(d: Draft) {
+    save({ drafts: [d, ...drafts.filter((x) => x.id !== d.id)] });
+    open(d.id);
+    tell("");
+  }
+  function show(d: Draft) {
+    open(d.id);
+    tell("");
+    requestAnimationFrame(() =>
+      document.getElementById("preview")?.scrollIntoView({ block: "start" }),
+    );
+  }
+  return (
+    <div className="space-y-4">
+      <section>
+        <div className="row">
+          <h2 className="flex items-center gap-2">
+            <FilePenLine />
+            Soạn nội dung
+          </h2>
+          <span className="tag s2">Mẫu cục bộ</span>
+        </div>
+        <p className="mt-2">
+          Tạo văn bản theo mẫu trên thiết bị. Chưa gọi AI, tạo tệp ảnh, video
+          hay đăng bài.
+        </p>
+        {p ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              const d = compose(
+                p,
+                format,
+                String(f.get("feature")),
+                String(f.get("audience")),
+              );
+              if (/https?:\/\//i.test(d.body))
+                return alert(
+                  "Hãy bỏ URL trong nội dung. Liên kết được lấy từ kho.",
+                );
+              write(d);
+              show(d);
+            }}
+          >
+            <div className="grid gap-x-4 sm:grid-cols-2">
+              <label>
+                Sản phẩm
+                <select value={code} onChange={(e) => pick(e.target.value)}>
+                  {products.map((x) => (
+                    <option key={x.code} value={x.code}>
+                      {x.code} · {x.name}
+                    </option>
+                  ))}
+                </select>
+                <small>
+                  {money(p)} · {p.origin ?? "Chưa rõ nguồn"} ·{" "}
+                  {p.affiliate
+                    ? "Có liên kết tiếp thị"
+                    : p.url
+                      ? "Có liên kết gốc"
+                      : "Chưa có liên kết"}
+                </small>
+              </label>
+              <label>
+                Định dạng
+                <select
+                  value={format}
+                  onChange={(e) => choose(e.target.value as Draft["format"])}
+                >
+                  {formats.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div key={code}>
+              <label>
+                Khách hàng mục tiêu (tùy chọn)
+                <input
+                  name="audience"
+                  placeholder="Ví dụ: sinh viên đi học bằng xe buýt"
+                  maxLength={160}
+                />
+              </label>
+              <label>
+                Điểm nổi bật đã kiểm chứng (tùy chọn)
+                <textarea
+                  name="feature"
+                  rows={2}
+                  maxLength={600}
+                  placeholder="Chỉ nhập thông tin có căn cứ"
+                />
+              </label>
+            </div>
+            <button className="primary">
+              <PenLine /> Tạo bản nháp
+            </button>
+          </form>
+        ) : (
+          <p>Hãy thêm sản phẩm vào kho trước.</p>
+        )}
+      </section>
+      {draft && (
+        <Editor
+          key={draft.id + draft.updated + String(draft.approved)}
+          d={draft}
+          valid={current(
+            draft,
+            products.find((x) => x.code === draft.code),
+          )}
+          write={write}
+          tell={tell}
+          message={message}
+          remove={() => {
+            if (!confirm("Xóa bản nháp này?")) return;
+            const rest = drafts.filter((x) => x.id !== id);
+            save({ drafts: rest });
+            open(rest[0]?.id);
+            tell("");
+          }}
+        />
+      )}
+      <section>
+        <h2>Thư viện ({drafts.length})</h2>
+        {!drafts.length && <p>Bản nháp sẽ xuất hiện ở đây.</p>}
+        {drafts.map((d) => (
+          <button className="item" key={d.id} onClick={() => show(d)}>
+            <div className="grow">
+              <b>
+                {d.format} · {d.name}
+              </b>
+              <small>
+                {d.code} · {new Date(d.updated).toLocaleString("vi-VN")}
+              </small>
+            </div>
+            <span className={"tag " + (d.approved ? "s2" : "s0")}>
+              {!current(
+                d,
+                products.find((x) => x.code === d.code),
+              )
+                ? "Cần tạo lại"
+                : d.approved
+                  ? "Đã duyệt"
+                  : "Nháp"}
+            </span>
+          </button>
+        ))}
+      </section>
+    </div>
+  );
+}
+function Editor({
+  d,
+  valid,
+  write,
+  remove,
+  tell,
+  message,
+}: {
+  d: Draft;
+  valid: boolean;
+  write: (d: Draft) => void;
+  remove: () => void;
+  tell: (s: string) => void;
+  message: string;
+}) {
+  const [body, change] = useState(d.body);
+  const dirty = body !== d.body;
+  const text = renderDraft({ ...d, body });
+  function commit(approved: boolean) {
+    if (!body.trim() || /https?:\/\//i.test(body))
+      return alert("Nội dung không được trống hoặc chứa URL riêng.");
+    write({ ...d, body: body.trim(), approved, updated: Date.now() });
+  }
+  return (
+    <section id="preview">
+      <div className="row">
+        <h2>
+          {d.format} · {d.code}
+        </h2>
+        <button title="Xóa bản nháp" onClick={remove}>
+          <Trash2 />
+        </button>
+      </div>
+      <p>
+        {d.name} ·{" "}
+        {dirty ? "Chưa lưu" : d.approved && valid ? "Đã duyệt" : "Bản nháp"}
+      </p>
+      {!valid && (
+        <p role="alert">
+          Thông tin trong kho đã đổi hoặc sản phẩm không còn tồn tại. Tạo bản
+          mới trước khi duyệt hoặc sao chép.
+        </p>
+      )}
+      <label>
+        Nội dung
+        <textarea
+          rows={8}
+          value={body}
+          onChange={(e) => {
+            change(e.target.value);
+            tell("");
+          }}
+        />
+      </label>
+      <small>
+        Nhớ lưu trước khi đổi bản hoặc rời trang. Chỉnh sửa sẽ cần duyệt lại.
+      </small>
+      {!isPrompt(d) && !d.link && (
+        <p>Chưa có URL. Bài viết sẽ mời khách nhắn tin.</p>
+      )}
+      <div className="my-4 rounded-xl bg-teal-500/10 p-4">
+        <b>Xem trước</b>
+        <div className="whitespace-pre-wrap mt-2">{text}</div>
+      </div>
+      <div className="row">
+        {dirty ? (
+          <button className="primary" onClick={() => commit(false)}>
+            Lưu chỉnh sửa
+          </button>
+        ) : (
+          valid &&
+          (!d.approved ? (
+            <button className="primary" onClick={() => commit(true)}>
+              <Check />
+              Duyệt nội dung
+            </button>
+          ) : (
+            <>
+              <button onClick={() => commit(false)}>Hủy duyệt</button>
+              <button
+                className="primary"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(text);
+                    tell("Đã sao chép");
+                  } catch {
+                    tell(
+                      "Trình duyệt chặn sao chép. Hãy chọn văn bản trong phần xem trước.",
+                    );
+                  }
+                }}
+              >
+                <Clipboard />
+                Sao chép
+              </button>
+            </>
+          ))
+        )}
+      </div>
+      <p role="status">{message}</p>
+    </section>
+  );
+}

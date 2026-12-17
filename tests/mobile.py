@@ -141,8 +141,33 @@ with sync_playwright() as pw:
  p.locator('input').fill('QA01')
  p.get_by_title('Gửi thử').click()
  assert p.locator('a').get_attribute('href')=='https://example.org/promo'
+ nav(4)
+ p.locator('select').first.select_option('QA01')
+ p.locator('[name=feature]').fill('Chi tiết thử')
+ click('Tạo bản nháp')
+ editor=p.locator('#preview')
+ assert 'https://example.org/promo' in editor.inner_text()
+ assert 'https://example.org/test' not in editor.inner_text()
+ click('Duyệt nội dung')
+ editor.locator('textarea').fill('Nội dung đã sửa')
+ click('Lưu chỉnh sửa')
+ assert editor.get_by_text('Sao chép',exact=True).count()==0
+ click('Duyệt nội dung')
+ p.context.grant_permissions(['clipboard-write','clipboard-read'])
+ click('Sao chép')
+ p.get_by_text('Đã sao chép',exact=True).wait_for()
+ assert 'https://example.org/promo' in p.evaluate('navigator.clipboard.readText()')
+ assert p.evaluate('document.documentElement.scrollWidth')<=360
+ p.reload()
+ nav(4)
+ assert editor.locator('textarea').input_value()=='Nội dung đã sửa'
  nav(5)
  click('Gỡ')
+ nav(4)
+ editor.get_by_role('alert').wait_for()
+ assert editor.get_by_text('Sao chép',exact=True).count()==0
+ p.get_by_title('Xóa bản nháp').click()
+ assert editor.count()==0
  nav(7)
  p.locator('input').fill('QA01')
  p.get_by_title('Gửi thử').click()

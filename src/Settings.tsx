@@ -5,8 +5,8 @@ export function Settings({ data, save }: Props) {
       <section>
         <h2>Dữ liệu trên thiết bị</h2>
         <p>
-          Sao lưu gồm kho, nhiệm vụ, nhân viên và cấu hình. Không bao gồm cuộc
-          tư vấn thử.
+          Sao lưu gồm kho, bản nháp, nhiệm vụ, nhân viên và cấu hình. Không bao
+          gồm cuộc tư vấn thử.
         </p>
         <button
           className="primary my-4"

@@ -1,4 +1,4 @@
-# Smart AI Commerce 0.5
+# Smart AI Commerce 0.6
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -31,7 +31,7 @@ Mở địa chỉ Network của Vite trên điện thoại, ví dụ http://192.
 - Kho sản phẩm hỗ trợ mã duy nhất, giá nguyên dương, nhóm và liên kết HTTPS tùy chọn. Chọn bút để sửa. Chỉ dùng liên kết đáng tin cậy.
 - Bán hàng AI mô phỏng và nhớ sản phẩm trong phiên. Thử “Tôi muốn mua SP001” hoặc “tai nghe”. Nếu đã lưu URL cho sản phẩm, tư vấn tự đưa liên kết. Nếu chưa, chỉ hiện thông tin mẫu. Không gọi mô hình, không tạo đơn hay gửi tin.
 - Cài đặt và kết nối lưu địa chỉ dịch vụ dự kiến. Không đưa bí mật vào URL. Xuất JSON trước khi chuyển máy, đổi cổng hoặc xóa dữ liệu trình duyệt. Nhập bản tin cậy sẽ thay toàn bộ dữ liệu sau xác nhận. File không mã hóa. IndexedDB tách theo thiết bị, trình duyệt và nguồn trang. Dùng một tab để tránh ghi đè. Hội thoại thử chỉ tồn tại khi đang mở phòng.
-- Xưởng nội dung, Lịch đăng bài, Khách hàng, Tự động hóa và Báo cáo là các hướng phát triển. Mục Tự động hóa chưa có bộ chạy nền.
+- Lịch đăng bài, Khách hàng, Tự động hóa và Báo cáo là các hướng phát triển. Mục Tự động hóa chưa có bộ chạy nền.
 
 ## Kiểm tra và triển khai
 
@@ -89,3 +89,11 @@ Trong Marketing, chọn mã trong kho, nhập tên chương trình, tỷ lệ ph
 Để ghép nhiều mã, tải mẫu theo kho trong Ghép hàng loạt bằng CSV. Giữ mã khớp với kho, điền ba cột cuối và xóa dòng không dùng. Tệp CSV UTF-8 tối đa 5 MB, 1.000 dòng. Tỷ lệ 8,5 hoặc 8,5% tương ứng 8,5 phần trăm. Dùng dấu chấm phẩy làm dấu phân cách hoặc đặt số thập phân có dấu phẩy trong dấu ngoặc kép nếu dùng CSV phân cách bằng dấu phẩy.
 
 Liên kết đã duyệt được ưu tiên trong kho và phòng tư vấn. Chọn Gỡ trong Marketing để trở lại liên kết gốc. Sửa tên, mã hoặc liên kết gốc yêu cầu xác nhận gỡ. Trường affiliate là tùy chọn trong bản sao lưu cũ. Bản sao lưu mới chứa URL tiếp thị, cần giữ riêng tư. Danh mục quét không thể tự đặt trường affiliate. Tỷ lệ tự nhập tách khỏi số liệu nghiên cứu. Số tiền dự kiến chưa tính điều kiện của từng chương trình. Chưa có API, theo dõi lượt nhấp hoặc đối soát đơn.
+
+## Xưởng nội dung 0.6
+
+Chọn sản phẩm và một trong năm định dạng. Có thể thêm nhóm khách hàng và điểm nổi bật đã xác minh. Tạo bản nháp sẽ lưu ngay một bản mới trong thư viện. Sau khi sửa văn bản, chọn Lưu chỉnh sửa trước khi chuyển trang. Kiểm tra giá, thông tin và đích đến rồi chọn Duyệt nội dung để bật Sao chép. Nếu trình duyệt chặn quyền sao chép, chọn văn bản xem trước để sao chép thủ công.
+
+Bài Facebook, kịch bản TikTok và quảng cáo ưu tiên liên kết tiếp thị kèm thông báo hoa hồng, sau đó dùng liên kết gốc. Thiếu cả hai thì mời nhắn tin. Câu lệnh tạo ảnh và video chỉ là văn bản. Các mẫu chạy cục bộ, không dùng mô hình AI hoặc đăng bài. Nội dung từ sản phẩm mẫu có nhãn thử nghiệm.
+
+Bản nháp ghi lại thông tin sản phẩm lúc tạo. Khi giá, tên, nhóm hoặc liên kết dùng trong bài thay đổi, cần tạo lại trước khi duyệt hoặc dùng nút sao chép. Tệp sao lưu chứa bản nháp và có thể chứa liên kết tiếp thị cũ. Tệp trước 0.6 được đọc với thư viện trống. Giữ bản sao lưu riêng tư.

@@ -51,17 +51,41 @@ const agent = z.object({
   active: z.boolean(),
   history: z.array(z.string()),
 });
+export const formats = [
+  "Bài Facebook",
+  "Kịch bản TikTok",
+  "Quảng cáo",
+  "Câu lệnh tạo ảnh",
+  "Câu lệnh tạo video",
+] as const;
+const draft = z.object({
+  id: required,
+  code: required,
+  name: required,
+  category: required,
+  price: z.number().int().positive(),
+  link: url,
+  affiliate: z.boolean(),
+  sample: z.boolean(),
+  format: z.enum(formats),
+  body: required,
+  approved: z.boolean(),
+  updated: z.number().int().nonnegative(),
+});
+export type Draft = z.infer<typeof draft>;
 export const schema = z
   .object({
     version: z.literal(1),
     dark: z.boolean(),
     products: z.array(product),
+    drafts: z.array(draft).default([]),
     agents: z.array(agent).length(7),
     tasks: z.array(task),
     connections: z.array(url).length(3),
   })
   .refine(
     (d) =>
+      new Set(d.drafts.map((x) => x.id)).size === d.drafts.length &&
       new Set(d.products.map((p) => p.code)).size === d.products.length &&
       new Set(d.tasks.map((t) => t.id)).size === d.tasks.length,
   );

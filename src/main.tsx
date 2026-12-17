@@ -1,3 +1,4 @@
+import { Studio } from "./Studio";
 import { Affiliate } from "./Affiliate";
 import { Hunt } from "./Hunt";
 import { createRoot } from "react-dom/client";
@@ -113,7 +114,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.5</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.6</span>
         </footer>
       </aside>
       <header>
@@ -169,6 +170,8 @@ function App({ initial }: { initial: Data }) {
           <Hunt {...props} />
         ) : page === 3 ? (
           <Products {...props} />
+        ) : page === 4 ? (
+          <Studio {...props} />
         ) : page === 5 ? (
           <Affiliate {...props} />
         ) : page === 7 ? (
@@ -178,7 +181,7 @@ function App({ initial }: { initial: Data }) {
         ) : (
           <section>
             <h2>{pages[page]} · Chưa triển khai</h2>
-            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.5.</p>
+            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.6.</p>
           </section>
         )}
         <p className="text-xs my-5">

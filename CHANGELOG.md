@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 0.6.0
+
+- Thêm Xưởng nội dung với năm mẫu văn bản, thư viện cục bộ, duyệt và kiểm tra liên kết trước khi sao chép.
+
 ## 0.5.0
 
 - Thêm duyệt liên kết tiếp thị theo mã, nhập CSV và khôi phục liên kết gốc khi gỡ.
