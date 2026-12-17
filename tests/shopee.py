@@ -23,6 +23,11 @@ with sync_playwright() as pw:
     box = page.get_by_placeholder("Dán tên, giá", exact=False)
     box.wait_for()
     assert box.input_value() == url
+    assert page.get_by_text("Minh họa AI", exact=True).count() == 0
+    assert page.get_by_text("Nhận diện sản phẩm Shopee", exact=True).is_visible()
+    page.reload()
+    box.wait_for()
+    assert box.input_value() == url
     assert not calls
     submit = page.get_by_text("Nhận diện và điền thông tin", exact=True)
     submit.tap()
@@ -49,4 +54,18 @@ with sync_playwright() as pw:
     assert page.locator(".modal [name=photo]").input_value() == photo
     assert calls == [url,photo]
     assert page.evaluate("document.documentElement.scrollWidth") <= 360
+    page.get_by_text("Lưu",exact=True).tap()
+    page.get_by_text("Sản phẩm đã có trong kho",exact=True).wait_for()
+    assert page.locator(".product-image img").get_attribute("src")==photo
+    assert page.get_by_text("Minh họa AI", exact=True).count() == 0
+    page.get_by_text("Về danh sách săn hàng",exact=True).tap()
+    page.get_by_text("Sản phẩm trong kho",exact=True).wait_for()
+    assert page.evaluate("location.hash")==""
+    page.evaluate("location.hash='shopee/Abc123'")
+    page.get_by_text("Sản phẩm đã có trong kho",exact=True).wait_for()
+    assert page.locator(".product-image img").count()==1
+    page.evaluate("location.hash='shopee/Next123'")
+    box.wait_for()
+    assert box.input_value()=="https://vn.shp.ee/Next123"
+    assert calls.count(url)==1
     print("SHOPEE PASS")

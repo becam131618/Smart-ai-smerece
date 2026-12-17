@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 2.4.3
+
+- Mở riêng liên kết Shopee trên điện thoại, giữ liên kết khi tải lại và tách kết quả khỏi danh sách mẫu. Hiện đúng sản phẩm khi liên kết đã có trong kho.
+
 ## 2.4.2
 
 - Mở sẵn liên kết rút gọn Shopee trong Săn hàng. Hỗ trợ đường dẫn ảnh Shopee không có đuôi tệp và ảnh đi kèm khi dán nội dung từ trang sản phẩm.

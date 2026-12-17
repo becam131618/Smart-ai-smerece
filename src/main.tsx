@@ -74,8 +74,9 @@ const icons = [
   Settings2,
 ];
 function App({ initial }: { initial: Data }) {
+  const [shared, setShared] = useState(() => shopeePrefill(location.hash));
   const [data, update] = useState(initial),
-    [page, route] = useState(() => (shopeePrefill(location.hash) ? 2 : 0)),
+    [page, route] = useState(shared ? 2 : 0),
     [open, toggle] = useState(false),
     [notice, show] = useState(false),
     [toast, tell] = useState(""),
@@ -86,7 +87,34 @@ function App({ initial }: { initial: Data }) {
   const [target, focus] = useState<string>();
   const [from, back] = useState(0);
   const [productCode, selectProduct] = useState<string>();
+  function closeShare() {
+    setShared("");
+    if (shopeePrefill(location.hash))
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    function receive() {
+      const url = shopeePrefill(location.hash);
+      setShared(url);
+      if (url) {
+        route(2);
+        selectProduct(undefined);
+        focus(undefined);
+        toggle(false);
+        show(false);
+        window.scrollTo(0, 0);
+      }
+    }
+    window.addEventListener("hashchange", receive);
+    return () => window.removeEventListener("hashchange", receive);
+  }, []);
   function go(i: number, id?: string, code?: string) {
+    if (shared) closeShare();
     back(page);
     selectProduct(code);
     focus(id);
@@ -165,7 +193,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.4.2</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.4.3</span>
         </footer>
       </aside>
       <header>
@@ -264,6 +292,9 @@ function App({ initial }: { initial: Data }) {
           <Office {...props} home={!page} go={go} />
         ) : page === 2 ? (
           <Hunt
+            key={shared}
+            shared={shared}
+            closeShare={closeShare}
             {...props}
             campaign={(code) => go(5, undefined, code)}
             editDraft={(id) => go(4, id)}

@@ -19,7 +19,6 @@ import {
   rank,
   identify,
   parseShare,
-  shopeePrefill,
   shareWithPhoto,
 } from "./scout";
 import { money } from "./services";
@@ -107,15 +106,6 @@ export function Scout({
       notify("Không lưu được bộ lọc trên thiết bị.");
     }
   }
-  const [share, paste] = useState(() => shopeePrefill(location.hash));
-  useEffect(() => {
-    if (shopeePrefill(location.hash))
-      history.replaceState(
-        history.state,
-        "",
-        location.pathname + location.search,
-      );
-  }, []);
   useEffect(() => {
     setReport(undefined);
     if (!request.url) {
@@ -207,41 +197,7 @@ export function Scout({
         Dán nội dung chia sẻ từ Shopee, TikTok Shop hoặc Lazada. Khi nhận diện,
         ứng dụng thử lấy ảnh từ trang sản phẩm nếu trang cho phép.
       </p>
-      <textarea
-        rows={2}
-        placeholder="Dán tên, giá và liên kết sản phẩm…"
-        value={share}
-        onPaste={(e) => {
-          const text = e.clipboardData.getData("text/plain");
-          const rich = shareWithPhoto(
-            text,
-            e.clipboardData.getData("text/html"),
-          );
-          if (rich === text) return;
-          e.preventDefault();
-          const input = e.currentTarget;
-          paste(
-            share.slice(0, input.selectionStart) +
-              rich +
-              share.slice(input.selectionEnd),
-          );
-        }}
-        onChange={(e) => paste(e.target.value)}
-      />
-      <button
-        className="primary mt-2"
-        onClick={() => {
-          try {
-            preview(parseShare(share));
-          } catch {
-            alert(
-              "Cần liên kết HTTPS hợp lệ, không chứa tài khoản hoặc mật khẩu.",
-            );
-          }
-        }}
-      >
-        Nhận diện và điền thông tin
-      </button>
+      <ShareEntry preview={preview} />
       <details className="mt-4">
         <summary>Quét tệp CSV hoặc JSON từ điện thoại</summary>
         <p className="my-2">
@@ -554,5 +510,55 @@ export function Scout({
         </div>
       )}
     </section>
+  );
+}
+
+export function ShareEntry({
+  initial = "",
+  preview,
+}: {
+  initial?: string;
+  preview: (p: Product) => void;
+}) {
+  const [share, paste] = useState(initial);
+  return (
+    <>
+      <textarea
+        rows={2}
+        aria-label="Nội dung chia sẻ sản phẩm"
+        placeholder="Dán tên, giá và liên kết sản phẩm…"
+        value={share}
+        onPaste={(e) => {
+          const text = e.clipboardData.getData("text/plain");
+          const rich = shareWithPhoto(
+            text,
+            e.clipboardData.getData("text/html"),
+          );
+          if (rich === text) return;
+          e.preventDefault();
+          const input = e.currentTarget;
+          paste(
+            share.slice(0, input.selectionStart) +
+              rich +
+              share.slice(input.selectionEnd),
+          );
+        }}
+        onChange={(e) => paste(e.target.value)}
+      />
+      <button
+        className={initial ? "primary w-full mt-3" : "primary mt-2"}
+        onClick={() => {
+          try {
+            preview(parseShare(share));
+          } catch {
+            alert(
+              "Cần liên kết HTTPS hợp lệ, không chứa tài khoản hoặc mật khẩu.",
+            );
+          }
+        }}
+      >
+        Nhận diện và điền thông tin
+      </button>
+    </>
   );
 }

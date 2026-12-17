@@ -1,7 +1,7 @@
 import { Photo, SourceDialog, ProductSource, photoReady } from "./Photo";
 import { catalogPhoto } from "./catalog";
 import { Brief } from "./Brief";
-import { Scout } from "./Scout";
+import { Scout, ShareEntry } from "./Scout";
 import { identify, duplicate } from "./scout";
 import { useState } from "react";
 import { z } from "zod";
@@ -40,11 +40,23 @@ export function Hunt({
   save,
   editDraft,
   campaign,
+  shared,
+  closeShare,
 }: Props & {
+  shared: string;
+  closeShare: () => void;
   campaign: (code: string) => void;
   editDraft: (id: string) => void;
 }) {
   const { products } = data;
+  const [savedCode, markSaved] = useState("");
+  const saved = products.find(
+    (p) => p.code === savedCode || (p.url === shared && !!shared),
+  );
+  function reviewProduct(p: Product) {
+    preview(p);
+    setEdit({ ...p, code: "" });
+  }
   const [finding, find] = useState<Product>();
   function updatePhoto(item: Product) {
     save({
@@ -78,9 +90,10 @@ export function Hunt({
     preview(undefined);
     setEdit(undefined);
     setQuery("");
+    if (shared) markSaved(batch[0].code);
   }
-  return (
-    <div className="space-y-4">
+  const dialogs = (
+    <>
       {finding && (
         <SourceDialog
           p={finding}
@@ -88,83 +101,6 @@ export function Hunt({
           close={() => find(undefined)}
         />
       )}
-      <Brief
-        campaign={campaign}
-        score={setEdit}
-        data={data}
-        save={save}
-        editDraft={editDraft}
-      />
-      <Scout
-        updatePhoto={updatePhoto}
-        products={products}
-        insert={insert}
-        preview={(p) => {
-          preview(p);
-          setEdit({ ...p, code: "" });
-        }}
-      />
-      <section>
-        <div className="row">
-          <h2>Khám phá cơ hội</h2>
-          <button
-            className="primary"
-            onClick={() =>
-              setEdit({ code: "", name: "", price: 0, url: "", category: "" })
-            }
-          >
-            + Từ liên kết
-          </button>
-        </div>
-        <p className="my-3">
-          Xếp hạng theo số liệu bạn nhập. Chưa lấy dữ liệu trực tiếp từ sàn.
-        </p>
-        <details>
-          <summary>Nhập tệp JSON và xem cách tính điểm</summary>
-          <p className="my-2">
-            Tải mẫu rồi thay thông tin. Đặt origin thành “Tự nhập” và sample
-            thành false khi dùng số liệu của bạn. Sản phẩm mới được thêm vào
-            kho. Đặt trường photo hoặc imageUrl bằng URL ảnh HTTPS từ nguồn.
-          </p>
-          <a
-            download="san-pham.json"
-            href={
-              "data:application/json;charset=utf-8," +
-              encodeURIComponent(JSON.stringify([template], null, 2))
-            }
-          >
-            Tải mẫu JSON
-          </a>
-          <label>
-            Nhập sản phẩm từ tệp
-            <input
-              type="file"
-              accept=".json"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (!file) return;
-                try {
-                  const batch = z
-                    .array(z.preprocess(catalogPhoto, product))
-                    .min(1)
-                    .parse(JSON.parse(await file.text()));
-                  if (confirm("Thêm " + batch.length + " sản phẩm vào kho?"))
-                    insert(batch);
-                } catch {
-                  alert("Tệp không hợp lệ. Hãy kiểm tra theo mẫu.");
-                }
-              }}
-            />
-          </label>
-          <p>
-            Nhu cầu đạt tối đa ở 1.000 lượt/tháng. Tăng trưởng từ −50% đến +50%
-            tương ứng 0–20 điểm, thiếu tháng gốc được 0 điểm. Hoa hồng tối đa
-            điểm ở 20%. Uy tín và nội dung tính thuận, cạnh tranh tính nghịch.
-            Làm tròn từng tiêu chí.
-          </p>
-        </details>
-      </section>
       {edit && (
         <div className="overlay">
           <form
@@ -286,6 +222,131 @@ export function Hunt({
           </form>
         </div>
       )}
+    </>
+  );
+  if (shared)
+    return (
+      <>
+        {dialogs}{" "}
+        <section className="space-y-3">
+          <h2>
+            {saved ? "Sản phẩm đã có trong kho" : "Nhận diện sản phẩm Shopee"}
+          </h2>
+          {saved ? (
+            <>
+              <div className="with-photo">
+                <Photo p={saved} onFind={find} />
+                <div>
+                  <b>{saved.name}</b>
+                  <small>
+                    {saved.code} · {money(saved)}
+                  </small>
+                </div>
+              </div>
+              <Link p={saved} />
+            </>
+          ) : (
+            <>
+              <p>
+                Đã điền liên kết bạn mở. Nhấn nút bên dưới để thử lấy ảnh từ
+                Shopee và kiểm tra thông tin trước khi lưu.
+              </p>
+              <ShareEntry initial={shared} preview={reviewProduct} />
+              <small>
+                Nếu trang không cho phép đọc ảnh, ứng dụng sẽ báo ngay trong
+                biểu mẫu.
+              </small>
+            </>
+          )}
+          <button className="accent w-full" onClick={closeShare}>
+            Về danh sách săn hàng
+          </button>
+        </section>
+      </>
+    );
+  return (
+    <div className="space-y-4">
+      {dialogs}
+      <Brief
+        campaign={campaign}
+        score={setEdit}
+        data={data}
+        save={save}
+        editDraft={editDraft}
+      />
+      <Scout
+        updatePhoto={updatePhoto}
+        products={products}
+        insert={insert}
+        preview={reviewProduct}
+      />
+      <section>
+        <div className="row">
+          <h2>Khám phá cơ hội</h2>
+          <button
+            className="primary"
+            onClick={() =>
+              setEdit({
+                code: "",
+                name: "",
+                price: 0,
+                url: "",
+                category: "",
+              })
+            }
+          >
+            + Từ liên kết
+          </button>
+        </div>
+        <p className="my-3">
+          Xếp hạng theo số liệu bạn nhập. Chưa lấy dữ liệu trực tiếp từ sàn.
+        </p>
+        <details>
+          <summary>Nhập tệp JSON và xem cách tính điểm</summary>
+          <p className="my-2">
+            Tải mẫu rồi thay thông tin. Đặt origin thành “Tự nhập” và sample
+            thành false khi dùng số liệu của bạn. Sản phẩm mới được thêm vào
+            kho. Đặt trường photo hoặc imageUrl bằng URL ảnh HTTPS từ nguồn.
+          </p>
+          <a
+            download="san-pham.json"
+            href={
+              "data:application/json;charset=utf-8," +
+              encodeURIComponent(JSON.stringify([template], null, 2))
+            }
+          >
+            Tải mẫu JSON
+          </a>
+          <label>
+            Nhập sản phẩm từ tệp
+            <input
+              type="file"
+              accept=".json"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                try {
+                  const batch = z
+                    .array(z.preprocess(catalogPhoto, product))
+                    .min(1)
+                    .parse(JSON.parse(await file.text()));
+                  if (confirm("Thêm " + batch.length + " sản phẩm vào kho?"))
+                    insert(batch);
+                } catch {
+                  alert("Tệp không hợp lệ. Hãy kiểm tra theo mẫu.");
+                }
+              }}
+            />
+          </label>
+          <p>
+            Nhu cầu đạt tối đa ở 1.000 lượt/tháng. Tăng trưởng từ −50% đến +50%
+            tương ứng 0–20 điểm, thiếu tháng gốc được 0 điểm. Hoa hồng tối đa
+            điểm ở 20%. Uy tín và nội dung tính thuận, cạnh tranh tính nghịch.
+            Làm tròn từng tiêu chí.
+          </p>
+        </details>
+      </section>
       {compared.length === 2 && (
         <section>
           <div className="row">
@@ -327,6 +388,7 @@ export function Hunt({
         </section>
       )}
       <section>
+        <h2 className="mb-3">Sản phẩm trong kho</h2>
         <input
           placeholder="Tên, ngành hàng, nhà cung cấp…"
           value={query}
