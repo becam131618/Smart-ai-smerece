@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import { Campaign } from "./Campaign";
 import { Brand } from "./Brand";
 import { AffiliateStart } from "./AffiliateStart";
@@ -119,6 +120,7 @@ export function Affiliate({
                   ))}
                 </select>
               </label>
+              <Photo p={active} />
               <div className="grid grid-cols-2 gap-3">
                 <label>
                   Nền tảng
@@ -198,6 +200,7 @@ export function Affiliate({
             <div key={i} className="border-b border-slate-400/20 py-3">
               {p ? (
                 <>
+                  <Photo p={p} />
                   <b>
                     {code} · {p.name} · {p.origin ?? "Chưa rõ nguồn"}
                   </b>
@@ -249,6 +252,7 @@ export function Affiliate({
           <h2>Đang sử dụng</h2>
           {linked.map((p) => (
             <div className="py-3" key={p.code}>
+              <Photo p={p} />
               <b>
                 {p.code} · {p.name}
               </b>

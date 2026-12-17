@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 2.4.1
+
+- Hiện ảnh từ danh mục CSV, Google Sheets, JSON và trang sản phẩm cho phép đọc. Chạm xem lớn từ Săn hàng, Kho, báo cáo và tư vấn.
+- Hỗ trợ lấy lại ảnh, xem trước khi cập nhật từ nguồn, giữ dữ liệu cũ và phân biệt ảnh minh họa của sản phẩm mẫu.
+
 ## 2.4.0
 
 - Báo cáo chia ba nhóm theo nhu cầu, chi phí và dữ liệu nghiên cứu. Bổ sung số liệu hoặc mở chiến dịch theo đúng mã từ báo cáo.

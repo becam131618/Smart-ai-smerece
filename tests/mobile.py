@@ -110,10 +110,12 @@ with sync_playwright() as pw:
  p.get_by_text('Mô phỏng · 3 ứng viên mới').wait_for()
  click('+ Lưu vào kho')
  p.get_by_text('Mô phỏng · 2 ứng viên mới').wait_for()
+ p.route('https://shopee.vn/product/123/456',lambda route:route.abort())
  p.locator('textarea:visible').fill('Tai nghe mẫu với giá 123.000đ https://shopee.vn/product/123/456')
  click('Nhận diện và điền thông tin')
  assert p.locator('[name=code]').input_value()=='SH-123-456'
  assert p.locator('[name=price]').input_value()=='123000'
+ p.get_by_text('Không đọc được ảnh.',exact=False).wait_for()
  click('Lưu')
  p.route('https://example.org/list.json',lambda route:route.fulfill(path='public/demo.json',headers={'Access-Control-Allow-Origin':'*'}))
  click('Quét danh mục nhà cung cấp')

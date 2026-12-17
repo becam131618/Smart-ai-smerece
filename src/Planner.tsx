@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -227,6 +228,11 @@ export function Planner({ data, save, now, go, target }: Options) {
                   {status}
                 </span>
               </div>
+              <Photo
+                p={data.products.find(
+                  (x) => x.code === p.source.code && x.name === p.source.name,
+                )}
+              />
               <p>
                 {p.source.name} · {p.source.format}
               </p>
@@ -335,6 +341,11 @@ export function Automation({ data, save, now, auto, toggleAuto, go }: Options) {
         {!history.length && <p>Chưa chạy bài nào.</p>}
         {history.map((p) => (
           <article className="py-3" key={p.id}>
+            <Photo
+              p={data.products.find(
+                (x) => x.code === p.source.code && x.name === p.source.name,
+              )}
+            />
             <b>
               {p.channel} · {p.source.name}
             </b>

@@ -23,6 +23,13 @@ export const affiliate = z.object({
   rate: z.number().min(0).max(100),
   network: required,
 });
+export const photoSource = z.union([
+  z
+    .string()
+    .max(900000)
+    .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/),
+  z.string().max(4096).pipe(url.refine(Boolean)),
+]);
 export const product = z.object({
   code: required.regex(/^[A-Z0-9_-]+$/),
   name: required,
@@ -30,11 +37,7 @@ export const product = z.object({
   price: z.number().int().positive(),
   url,
   affiliate: affiliate.optional(),
-  photo: z
-    .string()
-    .max(900000)
-    .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/)
-    .optional(),
+  photo: photoSource.optional(),
   research: research.optional(),
   feedCommission: z.number().min(0).max(100).optional(),
   origin: z.enum(["Mẫu", "Tự nhập", "Danh mục"]).optional(),

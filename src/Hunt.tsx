@@ -1,3 +1,5 @@
+import { Photo, SourceDialog, ProductSource, photoReady } from "./Photo";
+import { catalogPhoto } from "./catalog";
 import { Brief } from "./Brief";
 import { Scout } from "./Scout";
 import { identify, duplicate } from "./scout";
@@ -43,6 +45,14 @@ export function Hunt({
   editDraft: (id: string) => void;
 }) {
   const { products } = data;
+  const [finding, find] = useState<Product>();
+  function updatePhoto(item: Product) {
+    save({
+      products: products.map((p) =>
+        p.code === item.code ? { ...p, photo: item.photo } : p,
+      ),
+    });
+  }
   const [draft, preview] = useState<Product>();
   const [query, setQuery] = useState(""),
     [edit, setEdit] = useState<Product>(),
@@ -71,6 +81,13 @@ export function Hunt({
   }
   return (
     <div className="space-y-4">
+      {finding && (
+        <SourceDialog
+          p={finding}
+          apply={updatePhoto}
+          close={() => find(undefined)}
+        />
+      )}
       <Brief
         campaign={campaign}
         score={setEdit}
@@ -79,6 +96,7 @@ export function Hunt({
         editDraft={editDraft}
       />
       <Scout
+        updatePhoto={updatePhoto}
         products={products}
         insert={insert}
         preview={(p) => {
@@ -106,7 +124,7 @@ export function Hunt({
           <p className="my-2">
             Tải mẫu rồi thay thông tin. Đặt origin thành “Tự nhập” và sample
             thành false khi dùng số liệu của bạn. Sản phẩm mới được thêm vào
-            kho.
+            kho. Đặt trường photo hoặc imageUrl bằng URL ảnh HTTPS từ nguồn.
           </p>
           <a
             download="san-pham.json"
@@ -128,7 +146,7 @@ export function Hunt({
                 if (!file) return;
                 try {
                   const batch = z
-                    .array(product)
+                    .array(z.preprocess(catalogPhoto, product))
                     .min(1)
                     .parse(JSON.parse(await file.text()));
                   if (confirm("Thêm " + batch.length + " sản phẩm vào kho?"))
@@ -155,8 +173,10 @@ export function Hunt({
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               if (!edit.code) {
+                if (!photoReady(e.currentTarget)) return;
                 const parsed = product.safeParse({
                   ...Object.fromEntries(f),
+                  photo: f.get("photo") || undefined,
                   code: String(f.get("code")).trim().toUpperCase(),
                   price: Number(f.get("price")),
                   origin: "Tự nhập",
@@ -185,6 +205,7 @@ export function Hunt({
             <h2>{edit.name || "Thêm vào kho từ liên kết"}</h2>
             {edit.code ? (
               <>
+                <Photo p={edit} />
                 <label>
                   Nhà cung cấp
                   <input
@@ -228,8 +249,8 @@ export function Hunt({
                       " · Kiểm tra thông tin gợi ý và bổ sung ô trống trước khi lưu."
                     : "Dán URL và điền thông tin thủ công."}
                 </p>
+                <ProductSource item={draft} />
                 {Object.entries({
-                  url: "Liên kết HTTPS",
                   code: "Mã sản phẩm",
                   name: "Tên sản phẩm",
                   category: "Nhóm",
@@ -241,13 +262,10 @@ export function Hunt({
                       required
                       name={k}
                       defaultValue={
-                        draft?.[
-                          k as "name" | "category" | "code" | "price" | "url"
-                        ] || ""
+                        draft?.[k as "name" | "category" | "code" | "price"] ||
+                        ""
                       }
-                      type={
-                        k === "price" ? "number" : k === "url" ? "url" : "text"
-                      }
+                      type={k === "price" ? "number" : "text"}
                     />
                   </label>
                 ))}
@@ -280,6 +298,9 @@ export function Hunt({
               const a = assess(r);
               return (
                 <div key={p.code}>
+                  <div>
+                    <Photo p={p} />
+                  </div>
                   <b>
                     {p.name} · {a.total}/100
                   </b>
@@ -318,16 +339,21 @@ export function Hunt({
           const r = p.research;
           return (
             <div className="py-4 border-t border-slate-400/20" key={p.code}>
-              <div className="row">
-                <b>{p.name}</b>
-                <span className="tag s2">
-                  {r ? score(p) + "/100" : "Chưa chấm"}
-                </span>
+              <div className="with-photo">
+                <Photo p={p} onFind={find} />
+                <div>
+                  <b>{p.name}</b>
+                  <small>
+                    {p.code} · {p.category} · {p.origin ?? "Chưa rõ nguồn"}
+                  </small>
+                  <div className="row mt-1">
+                    <b className="text-sm">{money(p)}</b>
+                    <span className="tag s2">
+                      {r ? score(p) + "/100" : "Chưa chấm"}
+                    </span>
+                  </div>
+                </div>
               </div>
-              <small>
-                {p.code} · {p.category} · {money(p)} ·{" "}
-                {p.origin ?? "Chưa rõ nguồn"}
-              </small>
               {r && (
                 <p className="my-2">
                   {r.supplier} ·{" "}

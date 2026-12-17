@@ -21,7 +21,8 @@ export function Settings({ data, save }: Props) {
           Sao lưu gồm kho và ảnh sản phẩm, lịch sử lệnh, khách hàng, đơn hàng,
           bản nháp, lịch mô phỏng, nhiệm vụ, nhân viên và cấu hình. Không bao
           gồm cuộc tư vấn thử, lối tắt, bộ lọc, nguồn tự quét và trạng thái đăng
-          ký Affiliate. Tệp chưa mã hóa, chỉ lưu ở nơi riêng tư.
+          ký Affiliate. Với ảnh từ nguồn ngoài, tệp chỉ lưu đường dẫn. Tệp chưa
+          mã hóa, chỉ lưu ở nơi riêng tư.
         </p>
         <p className="my-2 break-words">{summary(data)}</p>
         <p>

@@ -1,5 +1,5 @@
 import { parseCatalog, rateOf } from "./catalog";
-import { normalize, type Product } from "./model";
+import { photoSource, normalize, type Product } from "./model";
 import { assess } from "./research";
 export const markets = [
   {
@@ -64,7 +64,14 @@ function category(name: string) {
   return rules.find(([, pattern]) => pattern.test(text))?.[0];
 }
 export function parseShare(raw: string): Product {
-  const link = raw.match(/https:\/\/[^\s<>"']+/i)?.[0].replace(/[),.!;]+$/, "");
+  const links = (raw.match(/https:\/\/[^\s<>"']+/gi) ?? []).map((value) =>
+    value.replace(/[),.!;]+$/, ""),
+  );
+  const picture = links.find((value) =>
+    /\.(png|jpe?g|webp|avif)(?:[?#]|$)/i.test(value),
+  );
+  const link = links.find((value) => value !== picture);
+  const photo = photoSource.safeParse(picture);
   if (!link)
     throw Error("Hãy dán liên kết HTTPS hoặc nội dung chia sẻ có liên kết.");
   const info = identify(link);
@@ -86,6 +93,7 @@ export function parseShare(raw: string): Product {
       .trim() || info.slug;
   return {
     url: link,
+    photo: photo.success ? photo.data : undefined,
     name,
     category: category(name) ?? "",
     price,

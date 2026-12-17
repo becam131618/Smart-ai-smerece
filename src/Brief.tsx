@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import { Assist } from "./Assist";
 import { researchPrompt } from "./assist";
 import { useState } from "react";
@@ -148,9 +149,12 @@ export function Brief({
                           key={p.code}
                           className="border-t border-slate-400/20 py-3 space-y-2"
                         >
-                          <b>
-                            {p.name} · {p.code}
-                          </b>
+                          <div className="with-photo">
+                            <Photo p={p} />
+                            <b>
+                              {p.name} · {p.code}
+                            </b>
+                          </div>
                           <p>
                             {cash(p.price)} · {p.category}
                           </p>

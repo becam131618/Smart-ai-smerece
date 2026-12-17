@@ -1,4 +1,4 @@
-# Smart AI Commerce 2.4
+# Smart AI Commerce 2.4.1
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -23,6 +23,15 @@ npm run preview -- --host 0.0.0.0 --port 4173 --strictPort
 ```
 
 Mở địa chỉ Network của Vite trên điện thoại, ví dụ http://192.168.1.20:4173 với IP thực của máy tính. Chỉ cho phép qua tường lửa mạng riêng. Không dùng localhost trên điện thoại. Dừng bằng Ctrl+C. Máy đám mây không nằm trên Wi-Fi của bạn.
+
+## Ảnh từ nguồn sản phẩm trên điện thoại
+
+- Trong **Săn hàng**, dán chia sẻ có liên kết HTTPS rồi bấm **Nhận diện và điền thông tin**. Nếu văn bản có URL ảnh riêng, ứng dụng ưu tiên URL đó. Nếu thiếu, ứng dụng thử đọc dữ liệu Product trong JSON-LD, Open Graph hoặc Twitter Card trên trang sản phẩm. Hãy kiểm tra ảnh và biến thể trước khi lưu. Chạm ảnh để xem lớn và kiểm tra tên miền ảnh.
+- Khi quét CSV hoặc dán Google Sheets, dùng cột **Ảnh sản phẩm** chứa đường dẫn ảnh HTTPS trực tiếp, mỗi dòng một sản phẩm. Ảnh chèn trong ô không đi kèm văn bản đã sao chép. JSON nhận trường `photo`, `imageUrl`, `image_url`, `image`, `images` hoặc `thumbnail`. Dùng link mua hàng riêng trong `url`. Xóa nhãn Mẫu khi sửa tệp mẫu thành danh mục của mình.
+- Với hàng thiếu ảnh, chọn **Lấy ảnh** tại Săn hàng để thử đọc trang có liên kết. Khi nguồn đổi ảnh, quét lại và mở **Ảnh mới cho … sản phẩm trong kho**. Chỉ đề nghị thay khi trùng mã, tên và đường dẫn. Xem trước rồi chọn **Cập nhật ảnh kho**. Ảnh riêng đã lưu trên máy không bị thay bằng danh mục. Giá, liên kết mua, liên kết tiếp thị và điểm số được giữ nguyên.
+- GitHub Pages chỉ đọc được trang cho phép trình duyệt truy cập (CORS). Sàn có thể yêu cầu đăng nhập, chặn tải ảnh, chỉ hiển thị sau khi chạy JavaScript hoặc dùng ảnh đại diện chung. Lúc đó ưu tiên danh mục chính thức từ nhà cung cấp. Không cần tải ảnh từ điện thoại. Không lấy ảnh từ sản phẩm khác theo tên. Các mặt hàng mẫu tích hợp không có trang bán dùng ảnh có nhãn **Minh họa AI**.
+- Dùng nguồn đáng tin cậy và ảnh được phép sử dụng. Khi xem ảnh, trình duyệt liên hệ máy chủ ảnh. Ảnh trực tuyến cần mạng và có thể hết hạn. Chỉ URL ảnh được lưu trong kho và bản sao lưu. Trường `photo` tùy chọn vẫn đọc ảnh JPEG cũ, không cần đặt lại dữ liệu.
+- Chạy `python tests/photos.py` khi bản preview đang chạy ở cổng 4173 để thử bằng nguồn mô phỏng trên màn hình 360 px.
 
 ## Dùng thử
 
@@ -68,7 +77,7 @@ Sau khi cập nhật main, chạy npm ci, npm run lint, npm test và npm run bui
 
 ## Săn tự động 0.3
 
-Trong Săn sản phẩm, chọn Quét thử 3 mẫu để chạy với public/demo.json. Mọi kết quả cần được bạn chọn lưu. Chế độ dán đọc một sản phẩm từ nội dung chia sẻ HTTPS. Tên, mã và nhóm là gợi ý. Kiểm tra giá, biến thể và đích đến trước khi lưu. Nếu thiếu mã, ứng dụng sinh mã nội bộ. Không giải mã link rút gọn, đọc trang sàn hay tạo link tiếp thị.
+Trong Săn sản phẩm, chọn Quét thử 3 mẫu để chạy với public/demo.json. Mọi kết quả cần được bạn chọn lưu. Chế độ dán đọc một sản phẩm từ nội dung chia sẻ HTTPS. Tên, mã và nhóm là gợi ý. Kiểm tra giá, biến thể và đích đến trước khi lưu. Nếu thiếu mã, ứng dụng sinh mã nội bộ. Trình duyệt thử đọc ảnh công khai từ trang sản phẩm. Ứng dụng không tạo link tiếp thị.
 
 Để săn theo danh mục, dùng URL JSON công khai do nhà cung cấp cho phép truy cập từ trình duyệt (CORS). Dùng mảng theo public/demo.json, giá bằng đồng, bỏ origin mẫu và đặt research.sample thành false cho số liệu thật. Nếu thiếu research, ứng dụng không tính điểm. Quét tối đa 1.000 dòng, bỏ dòng lỗi, mã hoặc liên kết trùng và mặt hàng đã có trong kho. Lọc theo từ khóa, mức giá trần và hoa hồng tối thiểu. Kết quả không tự cập nhật giá các mặt hàng đã lưu.
 

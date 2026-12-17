@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import { Assist } from "./Assist";
 import { editPrompt } from "./assist";
 import { buffer, recover, recentDraft, rememberDraft } from "./workspace";
@@ -77,6 +78,7 @@ export function Studio({
               show(d);
             }}
           >
+            <Photo p={p} />
             <div className="grid gap-x-4 sm:grid-cols-2">
               <label>
                 Sản phẩm
@@ -161,6 +163,10 @@ export function Studio({
         {!drafts.length && <p>Bản nháp sẽ xuất hiện ở đây.</p>}
         {drafts.map((d) => (
           <button className="item" key={d.id} onClick={() => show(d)}>
+            <Photo
+              p={products.find((p) => p.code === d.code && p.name === d.name)}
+              compact
+            />
             <div className="grow">
               <b>
                 {d.format} · {d.name}

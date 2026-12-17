@@ -1,3 +1,5 @@
+import { Photo } from "./Photo";
+import { useState } from "react";
 import { bundle, slot } from "./campaign";
 import { available, localTime, plan, state } from "./schedule";
 import { current } from "./content";
@@ -8,6 +10,7 @@ export function Campaign({
   editDraft,
   productCode,
 }: Props & { productCode?: string; editDraft: (id: string) => void }) {
+  const [sku, choose] = useState(productCode ?? data.products[0]?.code);
   const groups = new Map<string, Draft[]>();
   for (const d of data.drafts)
     if (d.campaign) {
@@ -51,7 +54,11 @@ export function Campaign({
           >
             <label>
               Sản phẩm chiến dịch
-              <select name="sku" defaultValue={productCode}>
+              <select
+                name="sku"
+                value={sku}
+                onChange={(e) => choose(e.target.value)}
+              >
                 {data.products.map((p) => (
                   <option key={p.code} value={p.code}>
                     {p.code} · {p.name}{" "}
@@ -60,6 +67,7 @@ export function Campaign({
                 ))}
               </select>
             </label>
+            <Photo p={data.products.find((x) => x.code === sku)} />
             <label>
               Điểm nổi bật đã kiểm chứng
               <input name="feature" />
@@ -94,6 +102,7 @@ export function Campaign({
               {ds.filter((d) => d.approved && current(d, product)).length}/4 đã
               duyệt
             </summary>
+            <Photo p={product?.name === first.name ? product : undefined} />
             {ds.length < 4 && <small>Đã xóa một phần bản nháp.</small>}
             {ds
               .sort(

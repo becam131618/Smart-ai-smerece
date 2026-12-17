@@ -1,4 +1,5 @@
-import { Photo, PhotoInput } from "./Photo";
+import { Photo, ProductSource, photoReady } from "./Photo";
+
 import { useState } from "react";
 import { Plus, Trash2, Pencil, ExternalLink, Send } from "lucide-react";
 import { product, normalize, type Props, type Product } from "./model";
@@ -45,8 +46,7 @@ export function Products({
           key={edit.code}
           onSubmit={(e) => {
             e.preventDefault();
-            if (e.currentTarget.querySelector("input[type=file]:disabled"))
-              return alert("Hãy chờ ảnh xử lý xong.");
+            if (!photoReady(e.currentTarget)) return;
             const raw = Object.fromEntries(new FormData(e.currentTarget));
             const parsed = product.safeParse({
               ...raw,
@@ -89,28 +89,25 @@ export function Products({
             filter("");
           }}
         >
-          {(["code", "name", "category", "price", "url"] as const).map(
-            (k, i) => (
-              <label key={k}>
-                {
-                  [
-                    "Mã (A–Z, 0–9, _ hoặc -)",
-                    "Tên sản phẩm",
-                    "Nhóm",
-                    "Giá (đồng)",
-                    "Liên kết mua hàng HTTPS (tùy chọn)",
-                  ][i]
-                }
-                <input
-                  name={k}
-                  defaultValue={edit[k] || ""}
-                  required={k !== "url"}
-                  type={k === "price" ? "number" : k === "url" ? "url" : "text"}
-                />
-              </label>
-            ),
-          )}
-          <PhotoInput initial={edit.photo} />
+          {(["code", "name", "category", "price"] as const).map((k, i) => (
+            <label key={k}>
+              {
+                [
+                  "Mã (A–Z, 0–9, _ hoặc -)",
+                  "Tên sản phẩm",
+                  "Nhóm",
+                  "Giá (đồng)",
+                ][i]
+              }
+              <input
+                name={k}
+                defaultValue={edit[k] || ""}
+                required
+                type={k === "price" ? "number" : "text"}
+              />
+            </label>
+          ))}
+          <ProductSource item={edit} warehouse />
           <button className="primary">Lưu sản phẩm</button>{" "}
           <button type="button" onClick={() => select(undefined)}>
             Hủy
@@ -196,7 +193,7 @@ export function Sales({ data }: Props) {
             <p>{reply}</p>
             {matches.map((p) => (
               <div key={p.code} className="my-3">
-                {p.photo && <Photo p={p} />}
+                <Photo p={p} />
                 <b>
                   {p.name} · {p.code} · {money(p)}
                 </b>

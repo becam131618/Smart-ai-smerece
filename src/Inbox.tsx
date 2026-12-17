@@ -1,3 +1,5 @@
+import { Photo, SourceDialog } from "./Photo";
+import type { Product } from "./model";
 import { useEffect, useState } from "react";
 import { today } from "./business";
 import { key, autoKey, readPreset } from "./preferences";
@@ -84,6 +86,7 @@ export function Inbox({
   );
 }
 function Queue({ data, save, url, day }: Props & { url: string; day: string }) {
+  const [finding, find] = useState<Product>();
   const [feed, set] = useState<Feed>();
   const [error, fail] = useState(false);
   const [retry, refresh] = useState(0);
@@ -125,6 +128,18 @@ function Queue({ data, save, url, day }: Props & { url: string; day: string }) {
   ).filter((p) => !skip.includes(p.code));
   return (
     <div className="mt-2">
+      {finding && feed && (
+        <SourceDialog
+          p={finding}
+          close={() => find(undefined)}
+          apply={(item) =>
+            set({
+              ...feed,
+              items: feed.items.map((p) => (p.code === item.code ? item : p)),
+            })
+          }
+        />
+      )}
       {feed ? (
         <>
           <b>
@@ -139,7 +154,10 @@ function Queue({ data, save, url, day }: Props & { url: string; day: string }) {
             const amount = payout(p);
             return (
               <div className="border-t border-slate-400/20 py-3" key={p.code}>
-                <b>{p.name}</b>
+                <div className="with-photo">
+                  <Photo p={p} onFind={find} />
+                  <b>{p.name}</b>
+                </div>
                 <small className="block">
                   {p.code} · {money(p)} ·{" "}
                   {p.origin === "Mẫu" || p.research?.sample

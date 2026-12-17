@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import { useState } from "react";
 import { Plus, Trash2, Pencil, Users, ChartColumn } from "lucide-react";
 import { normalize, type Props } from "./model";
@@ -83,6 +84,11 @@ export function Customers({ data, save, now, target }: View) {
             </div>
             <p>{c.contact}</p>
             <p>{c.need}</p>
+            <Photo
+              p={data.products.find(
+                (p) => p.code + " · " + p.name === c.interest,
+              )}
+            />
             <small>{c.interest && "Quan tâm · " + c.interest}</small>
             {c.follow && c.phase !== "Ngừng chăm sóc" && (
               <b
@@ -261,6 +267,9 @@ export function Reports({ data, save, now, target }: View) {
         {stats.items.map(([item, amount]) => (
           <div className="my-3" key={item}>
             <div className="row">
+              <Photo
+                p={data.products.find((p) => p.code + " · " + p.name === item)}
+              />
               <b>{item}</b>
               <span>{money(amount)}</span>
             </div>
@@ -284,6 +293,9 @@ export function Reports({ data, save, now, target }: View) {
               </b>
               <span className="tag s1">{o.status}</span>
             </div>
+            <Photo
+              p={data.products.find((p) => p.code + " · " + p.name === o.item)}
+            />
             <p>
               {o.item} · {money(o.amount)}
             </p>

@@ -22,11 +22,10 @@ with sync_playwright() as pw:
     p.reload()
     p.wait_for_selector("h1")
     p.locator('.dock button').nth(2).click()
-    p.wait_for_selector("img.thumb")
-    assert p.locator("img.thumb").first.evaluate("e=>e.naturalWidth") == 192
+    p.wait_for_function("document.querySelector('.item .product-image img')?.naturalWidth === 192")
     assert p.evaluate("document.documentElement.scrollWidth") <=390
     p.get_by_title("Sửa",exact=True).first.click()
     p.get_by_text("Gỡ ảnh").click()
     p.get_by_text("Lưu sản phẩm").click()
-    assert p.locator("img.thumb").count()==0
+    assert p.locator(".item img.sheet").count()==20
     print("PWA PASS")

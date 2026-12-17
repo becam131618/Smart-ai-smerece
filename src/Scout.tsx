@@ -1,3 +1,5 @@
+import { Photo, SourceDialog } from "./Photo";
+import { matchingPhotos } from "./photos";
 import { catalogURL } from "./sheets";
 import {
   key,
@@ -15,15 +17,43 @@ import { fetchCatalog, payout, rank, identify, parseShare } from "./scout";
 import { money } from "./services";
 import { assess } from "./research";
 import { Link } from "./Products";
+function PhotoUpdate({
+  p,
+  update,
+}: {
+  p: Product;
+  update: (item: Product) => void;
+}) {
+  const [ready, enable] = useState(false);
+  return (
+    <div className="with-photo">
+      <Photo p={p} onLoad={() => enable(true)} />
+      <div>
+        <b>
+          {p.name} · {p.code}
+        </b>
+        {ready && (
+          <button className="accent" onClick={() => update(p)}>
+            Cập nhật ảnh kho
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Scout({
   products,
+  updatePhoto,
   insert,
   preview,
 }: {
   products: Product[];
+  updatePhoto: (item: Product) => void;
   insert: (p: Product[]) => void;
   preview: (p: Product) => void;
 }) {
+  const [finding, find] = useState<Product>();
   const [saved, remember] = useState(() => localStorage.getItem(key) || "");
   const [cells, setCells] = useState("");
   const [url, setUrl] = useState(saved);
@@ -123,9 +153,22 @@ export function Scout({
     Number(min),
     order,
   );
+  const updates = matchingPhotos(products, report?.items ?? []);
   const demo = request.url === "./demo.json";
   return (
     <section>
+      {finding && report && (
+        <SourceDialog
+          p={finding}
+          close={() => find(undefined)}
+          apply={(item) =>
+            setReport({
+              ...report,
+              items: report.items.map((p) => (p.code === item.code ? item : p)),
+            })
+          }
+        />
+      )}
       <div className="row">
         <h2 className="flex items-center gap-2">
           <Radar /> Săn tự động
@@ -145,8 +188,8 @@ export function Scout({
         </button>
       )}
       <p className="my-2">
-        Dán nội dung chia sẻ từ Shopee, TikTok Shop hoặc Lazada. Hệ thống chỉ
-        đọc thông tin có sẵn trong văn bản và đường dẫn.
+        Dán nội dung chia sẻ từ Shopee, TikTok Shop hoặc Lazada. Khi nhận diện,
+        ứng dụng thử lấy ảnh từ trang sản phẩm nếu trang cho phép.
       </p>
       <textarea
         rows={2}
@@ -172,7 +215,8 @@ export function Scout({
         <summary>Quét tệp CSV hoặc JSON từ điện thoại</summary>
         <p className="my-2">
           Chọn tệp UTF-8 có mã, tên và giá bằng đồng. Dùng cùng tên tệp cho các
-          lần cập nhật của một nguồn. Tệp được đọc ngay trên thiết bị.
+          lần cập nhật của một nguồn. Ảnh lấy từ cột Ảnh sản phẩm hoặc trường
+          imageUrl trong JSON.
         </p>
         <a href="./mau.csv" download>
           Tải mẫu CSV
@@ -196,7 +240,7 @@ export function Scout({
         <summary>Dán bảng từ Google Sheets</summary>
         <p className="my-2">
           Sao chép cả hàng tiêu đề và các dòng sản phẩm. Cách này dùng được với
-          bảng riêng tư. Chỉ xử lý trên thiết bị, không lưu mốc so sánh.
+          bảng riêng tư. Thêm cột Ảnh sản phẩm chứa URL ảnh HTTPS để hiện ảnh.
         </p>
         <a href="./mau.csv" download>
           Tải bảng mẫu CSV
@@ -225,8 +269,9 @@ export function Scout({
         <p className="my-2">
           Dán liên kết Google Sheets công khai (chỉ xem) hoặc URL HTTPS của tệp
           CSV, JSON cho phép đọc từ trình duyệt. Chỉ dùng bảng riêng dành cho
-          sản phẩm công khai. Không nhập khóa bí mật. Khi bật tự quét, trình
-          duyệt sẽ liên hệ nguồn này mỗi lần mở mục Săn sản phẩm.
+          sản phẩm công khai. Dùng cột Ảnh sản phẩm hoặc trường photo cho URL
+          ảnh HTTPS. Không nhập khóa bí mật. Khi bật tự quét, trình duyệt sẽ
+          liên hệ nguồn này mỗi lần mở mục Săn sản phẩm.
         </p>
         <form
           onSubmit={(e) => {
@@ -317,6 +362,18 @@ export function Scout({
               (demo ? "Mô phỏng" : identify(request.url).market)}{" "}
             · {results.length} ứng viên mới
           </b>
+          {updates.length > 0 && (
+            <details>
+              <summary>Ảnh mới cho {updates.length} sản phẩm trong kho</summary>
+              {updates.map((p) => (
+                <PhotoUpdate
+                  key={JSON.stringify([p.code, p.photo])}
+                  p={p}
+                  update={updatePhoto}
+                />
+              ))}
+            </details>
+          )}
           {report.history && (
             <div className="rounded-xl bg-teal-500/10 p-3">
               {report.history.time ? (
@@ -330,6 +387,7 @@ export function Scout({
                       <summary>Xem biến động toàn nguồn</summary>
                       {report.history.changes.map(({ p, changes }) => (
                         <div className="py-2" key={p.code}>
+                          <Photo p={p} />
                           <b>
                             {p.name} · {p.code}
                           </b>
@@ -420,7 +478,8 @@ export function Scout({
           )}
           {results.map((p, i) => (
             <div key={p.code} className="border-t border-slate-400/20 pt-3">
-              <div className="row">
+              <div className="with-photo">
+                <Photo p={p} onFind={find} />
                 <b>
                   {i + 1}. {p.name}
                 </b>

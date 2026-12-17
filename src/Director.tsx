@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { type Props } from "./model";
@@ -75,6 +76,7 @@ export function Director({
       </div>
       {preview && query.trim() === preview.query && (
         <div className="mt-4 space-y-3">
+          <Photo p={preview.product} />
           <b>
             {preview.product.code} · {preview.product.name} ·{" "}
             {money(preview.product)} ·{" "}

@@ -1,3 +1,4 @@
+import { imageFrom } from "./photos";
 import Papa from "papaparse";
 import { normalize, product, type Product } from "./model";
 import { get, set, del } from "idb-keyval";
@@ -57,6 +58,28 @@ function csvRows(text: string) {
         "product link",
         "affiliate link",
       ),
+      photo:
+        read(
+          "anh",
+          "hinh anh",
+          "anh san pham",
+          "link anh",
+          "url anh",
+          "hinh anh san pham",
+          "photo",
+          "image",
+          "image url",
+          "imageurl",
+          "product image",
+          "product image url",
+          "item image",
+          "image link",
+          "link hinh anh",
+          "anh dai dien",
+          "link anh san pham",
+          "hinh",
+          "thumbnail",
+        ) || undefined,
       price: /^(?:\d+|\d{1,3}(?:[.,]\d{3})+)$/.test(price)
         ? Number(price.replace(/[.,]/g, ""))
         : NaN,
@@ -70,6 +93,25 @@ function csvRows(text: string) {
   });
 }
 
+export function catalogPhoto(row: unknown) {
+  if (!row || typeof row !== "object" || Array.isArray(row)) return row;
+  const data = row as Record<string, unknown>;
+  const photo = imageFrom([
+    data.photo,
+    data.imageUrl,
+    data.image_url,
+    data.image,
+    data.images,
+    data.imageLink,
+    data.image_link,
+    data.product_image,
+    data.productImage,
+    data.thumbnail,
+    data.thumbnailUrl,
+  ]);
+  return { ...data, photo };
+}
+
 export function parseCatalog(text: string) {
   const input = text.trim();
   const raw: unknown = input.startsWith("[")
@@ -80,7 +122,7 @@ export function parseCatalog(text: string) {
   const items: Product[] = [];
   const codes = new Set<string>();
   for (const row of raw) {
-    const result = product.safeParse(row);
+    const result = product.safeParse(catalogPhoto(row));
     if (!result.success || codes.has(result.data.code)) continue;
     codes.add(result.data.code);
     items.push({
