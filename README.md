@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.8
+# Smart AI Commerce 1.9
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -186,3 +186,9 @@ Trong **Săn hàng → Báo cáo nghiên cứu**, xem tối đa ba sản phẩm 
 Nhập chi phí bình quân mỗi đơn bằng đồng. Tỷ lệ lần lượt lấy từ liên kết Affiliate, phiếu chấm hoặc danh mục. Số còn lại bằng giá nhân tỷ lệ, làm tròn đến đồng rồi trừ chi phí nhập trong lần xem. Phép tính chưa xét trần, hoàn đơn hay khả năng chuyển đổi.
 
 Chọn **Duyệt ý tưởng và tạo nháp** để lưu kịch bản TikTok vào Xưởng nội dung và ghi lịch sử nhân viên nghiên cứu. Kịch bản vẫn cần duyệt riêng. Phân tích dùng quy tắc cục bộ, không đăng bài hoặc truy vấn sàn.
+
+### Dùng riêng trên iPhone
+
+Mở Tổng quan → Bắt đầu trên điện thoại. Dùng cùng một trình duyệt để giữ dữ liệu. Có thể săn hàng, chọn thương hiệu và soạn bản nháp theo mẫu mà chưa cần kết nối laptop. Trong Cài đặt, chọn Xuất sao lưu hoặc mở bảng chia sẻ nếu có hỗ trợ rồi chọn Lưu vào Tệp. Kiểm tra tệp JSON trong ứng dụng Tệp. Tệp chưa mã hóa, cần bảo quản riêng tư.
+
+Khi chuyển máy sau này, sao lưu cả hai kho trước. Xem số liệu trong hộp xác nhận và hủy nếu cần giữ dữ liệu đích. Nhập tệp thay toàn bộ kho, chưa hỗ trợ gộp hoặc đồng bộ tự động. Tùy chọn trình duyệt, nguồn tự quét, mốc so sánh và trạng thái đăng ký Affiliate không đi kèm.

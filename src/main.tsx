@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { PhoneStart } from "./PhoneStart";
 import { DailyView } from "./DailyView";
 import { daily, loadDock, shortcuts } from "./daily";
 import { Customers, Reports } from "./BusinessViews";
@@ -154,7 +155,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v1.8</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v1.9</span>
         </footer>
       </aside>
       <header>
@@ -215,6 +216,7 @@ function App({ initial }: { initial: Data }) {
         )}
       </header>
       <main key={page}>
+        {page === 0 && <PhoneStart data={data} go={go} />}
         {page === 0 && (
           <DailyView
             groups={daily(data, now)}

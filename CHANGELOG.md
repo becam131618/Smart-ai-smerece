@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 1.9.0
+
+- Hướng dẫn bắt đầu trên điện thoại, lưu tệp JSON có thời gian, hỗ trợ bảng chia sẻ và so sánh trước khi nhập.
+
 ## 1.8.0
 
 - Chế độ biên tập trên iPhone qua Tailscale Serve, mã ghép nối theo phiên và hướng dẫn Windows 11.

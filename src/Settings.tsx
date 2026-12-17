@@ -1,7 +1,94 @@
+import { backupFile, summary } from "./backup";
 import { services, schema, type Props } from "./model";
 export function Settings({ data, save }: Props) {
   return (
     <>
+      <section className="mb-4">
+        <h2>Cài trên điện thoại</h2>
+        <p>
+          Trên iPhone, mở trang bằng Safari, chọn Chia sẻ rồi Thêm vào Màn hình
+          chính. Trên Android, mở trình đơn Chrome và chọn Cài đặt ứng dụng.
+        </p>
+        <small>
+          Hãy xuất bản sao lưu trước khi chuyển sang biểu tượng mới. Dữ liệu có
+          thể tách riêng giữa các trình duyệt. Quét nguồn trực tuyến cần có
+          mạng.
+        </small>
+      </section>
+      <section>
+        <h2>Dữ liệu trên thiết bị</h2>
+        <p>
+          Sao lưu gồm kho và ảnh sản phẩm, lịch sử lệnh, khách hàng, đơn hàng,
+          bản nháp, lịch mô phỏng, nhiệm vụ, nhân viên và cấu hình. Không bao
+          gồm cuộc tư vấn thử, lối tắt, bộ lọc, nguồn tự quét và trạng thái đăng
+          ký Affiliate. Tệp chưa mã hóa, chỉ lưu ở nơi riêng tư.
+        </p>
+        <p className="my-2 break-words">{summary(data)}</p>
+        <p>
+          Trên iPhone, chọn Lưu vào Tệp trong bảng chia sẻ hoặc tải tệp bằng
+          Xuất sao lưu. Kiểm tra tệp trong ứng dụng Tệp.
+        </p>
+        <button
+          className="primary my-4"
+          onClick={() => {
+            const link = document.createElement("a");
+            const file = backupFile(data);
+            link.href = URL.createObjectURL(file);
+            link.download = file.name;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+          }}
+        >
+          Xuất sao lưu
+        </button>
+        {typeof navigator.canShare === "function" &&
+          navigator.canShare({
+            files: [
+              new File(["{}"], "test.json", { type: "application/json" }),
+            ],
+          }) && (
+            <button
+              className="accent w-full mb-3"
+              onClick={async () => {
+                try {
+                  await navigator.share({ files: [backupFile(data)] });
+                } catch (e) {
+                  if (!(e instanceof DOMException && e.name === "AbortError"))
+                    alert("Hãy dùng Xuất sao lưu để tải tệp.");
+                }
+              }}
+            >
+              Mở bảng chia sẻ để lưu vào Tệp
+            </button>
+          )}
+        <label>
+          Nhập sao lưu JSON
+          <input
+            type="file"
+            accept=".json"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              try {
+                const next = schema.parse(JSON.parse(await file.text()));
+                if (
+                  confirm(
+                    "Hiện tại · " +
+                      summary(data) +
+                      "\n\nTrong tệp · " +
+                      summary(next) +
+                      "\n\nThay toàn bộ dữ liệu hiện tại? Hai kho sẽ không được gộp.",
+                  )
+                )
+                  save(next);
+              } catch {
+                alert("Tệp không hợp lệ. Giữ nguyên dữ liệu.");
+              }
+            }}
+          />
+        </label>
+      </section>
       <section className="mb-4">
         <details>
           <summary>AI trên laptop Windows</summary>
@@ -23,59 +110,6 @@ export function Settings({ data, save }: Props) {
             Hướng dẫn cài đặt từng bước
           </a>
         </details>
-      </section>
-      <section className="mb-4">
-        <h2>Cài trên điện thoại</h2>
-        <p>
-          Trên iPhone, mở trang bằng Safari, chọn Chia sẻ rồi Thêm vào Màn hình
-          chính. Trên Android, mở trình đơn Chrome và chọn Cài đặt ứng dụng.
-        </p>
-        <small>
-          Hãy xuất bản sao lưu trước khi chuyển sang biểu tượng mới. Dữ liệu có
-          thể tách riêng giữa các trình duyệt. Quét nguồn trực tuyến cần có
-          mạng.
-        </small>
-      </section>
-      <section>
-        <h2>Dữ liệu trên thiết bị</h2>
-        <p>
-          Sao lưu gồm kho và ảnh sản phẩm, lịch sử lệnh, khách hàng, đơn hàng,
-          bản nháp, lịch mô phỏng, nhiệm vụ, nhân viên và cấu hình. Không bao
-          gồm cuộc tư vấn thử.
-        </p>
-        <button
-          className="primary my-4"
-          onClick={() => {
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(
-              new Blob([JSON.stringify(data)], { type: "application/json" }),
-            );
-            link.download = "smart-ai.json";
-            link.click();
-            setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-          }}
-        >
-          Xuất sao lưu
-        </button>
-        <label>
-          Nhập sao lưu JSON
-          <input
-            type="file"
-            accept=".json"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
-              try {
-                const next = schema.parse(JSON.parse(await file.text()));
-                if (confirm("Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu?"))
-                  save(next);
-              } catch {
-                alert("Tệp không hợp lệ. Giữ nguyên dữ liệu.");
-              }
-            }}
-          />
-        </label>
       </section>
       <section className="mt-5">
         <h2>Kết nối dịch vụ</h2>
