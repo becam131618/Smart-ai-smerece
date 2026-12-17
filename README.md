@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.0
+# Smart AI Commerce 1.1
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -147,3 +147,11 @@ Mở http://127.0.0.1:4317 trên chính máy đó. Tạo bản nháp trong Xư�
 Máy chủ thử nghiệm chỉ nghe loopback, nhận POST cùng nguồn với JSON chứa body tối đa 6.000 ký tự và chỉ gọi Ollama tại 127.0.0.1 cổng 11434. Không mở cổng ra Internet. Chưa có xác thực nhiều người dùng. Trên thiết bị khác hoặc GitHub Pages không có nút gọi mô hình này.
 
 Chạy npm run test:server để thử máy chủ. Khi Ollama đã tắt, dùng OLLAMA_MODEL=mock với npm run ai và chạy python tests/local_ai.py ở terminal khác để thử đầu cuối bằng phản hồi giả lập. Chạy python tests/pwa.py với bản preview ở cổng 4173 để kiểm tra ảnh và tải lại khi mất mạng.
+
+## Dùng hằng ngày trên điện thoại
+
+Ở Tổng quan, chạm một ô trong **Việc hôm nay** để mở danh sách. Hẹn khách gồm cả các hẹn quá hạn. Công việc và bản nháp gồm cả mục còn chờ duyệt từ trước. Chạm từng dòng để xử lý rồi chọn **← Việc hôm nay** để trở lại. Dùng **Thêm khách** hoặc **Ghi đơn** để nhập nhanh.
+
+Chạm biểu tượng điều chỉnh cạnh ngày để chọn bốn lối tắt bên cạnh Tổng quan. Chọn một mục đã có để đổi chỗ rồi nhấn **Lưu lối tắt**. Tùy chọn này chỉ lưu ở trình duyệt hiện tại, không nằm trong bản sao lưu. Danh sách cập nhật khi mở lại ứng dụng, không gửi thông báo nền.
+
+Chạy thêm `python tests/daily.py` với Chromium, Playwright và bản xem trước ở cổng 4173 để kiểm tra thao tác chạm.

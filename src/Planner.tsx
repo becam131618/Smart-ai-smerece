@@ -20,7 +20,7 @@ const display = (ts: number) =>
     dateStyle: "short",
     timeStyle: "short",
   });
-export function Planner({ data, save, now, go }: Options) {
+export function Planner({ data, save, now, go, target }: Options) {
   const [editing, select] = useState<Post>(),
     [day, filter] = useState(""),
     [channel, limit] = useState(""),
@@ -209,7 +209,11 @@ export function Planner({ data, save, now, go }: Options) {
           const status = state(data, p, now);
           const done = p.completed !== undefined;
           return (
-            <article className="py-4 border-t border-slate-400/20" key={p.id}>
+            <article
+              id={target === p.id ? "focus-post" : undefined}
+              className="py-4 border-t border-slate-400/20"
+              key={p.id}
+            >
               <div className="row">
                 <b>
                   {p.channel} · {display(p.at)}

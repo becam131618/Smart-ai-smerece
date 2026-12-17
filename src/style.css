@@ -719,3 +719,146 @@ input[type="date"] {
     height: 46px;
   }
 }
+.daily {
+  margin-bottom: 18px;
+  padding: 14px 20px;
+}
+.daily > .row {
+  justify-content: flex-start;
+}
+.daily > .row small {
+  margin-left: auto;
+}
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0;
+}
+.daily-tile {
+  padding: 10px;
+  display: grid;
+  gap: 3px;
+  justify-content: stretch;
+  font-size: 13px;
+  text-align: left;
+  min-height: 70px;
+}
+.daily-tile span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.daily-tile b {
+  font-size: 19px;
+}
+.daily-tile[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.daily-tile.c0 {
+  color: #007566;
+  background: #d6f8f1;
+}
+.daily-tile.c2 {
+  color: #1456ad;
+}
+.daily-tile.c3 {
+  color: #954900;
+}
+.daily-tile:hover {
+  background: var(--line);
+  color: var(--text);
+}
+.daily-actions {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.daily-actions button {
+  color: var(--accent);
+  min-height: 44px;
+}
+.daily-actions button:last-child,
+.adjust {
+  display: none;
+}
+.today-list {
+  padding: 8px 0;
+  max-height: 42dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#focus-post {
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 12px;
+}
+@media (max-width: 1120px) {
+  .daily-actions button:last-child {
+    display: flex;
+  }
+}
+@media (max-width: 840px) {
+  .daily {
+    padding: 6px 12px 2px;
+    margin-bottom: 12px;
+  }
+  .daily-grid {
+    gap: 5px;
+    margin: 0 0 3px;
+  }
+  .daily-tile {
+    font-size: clamp(10px, 2.9vw, 13px);
+    padding: 7px;
+    min-height: 65px;
+  }
+  .daily-tile svg {
+    width: 17px;
+  }
+  .daily .adjust {
+    display: flex;
+    color: var(--muted);
+    height: 44px;
+    width: 44px;
+  }
+  .daily .row {
+    gap: 4px;
+  }
+  .daily-actions button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 4px;
+  }
+  .daily-actions svg {
+    width: 16px;
+  }
+  header button,
+  main button:not(.calendar-day) {
+    min-height: 44px;
+  }
+  main input:not([type="checkbox"]),
+  main select,
+  main textarea,
+  .hero input {
+    font-size: 16px;
+  }
+  .hero input::placeholder {
+    font-size: 12px;
+  }
+  .modal label {
+    margin: 10px 0;
+  }
+  .overlay:has(.modal) {
+    align-items: end;
+    padding: 0;
+  }
+  .modal {
+    width: min(100vw, 560px);
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  body:has(.overlay) {
+    overflow: hidden;
+  }
+}

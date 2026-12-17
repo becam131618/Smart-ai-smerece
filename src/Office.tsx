@@ -30,11 +30,14 @@ export function Office({
   data,
   save,
   home,
+  target,
   go,
 }: { home: boolean; go: (n: number) => void } & Props) {
   const analyze = useRef<HTMLButtonElement>(null);
   const { agents, tasks } = data;
-  const [edit, set] = useState<Task>(),
+  const [edit, set] = useState<Task | undefined>(() =>
+      tasks.find((t) => t.id === target),
+    ),
     [person, pick] = useState<number>(),
     [query, type] = useState("");
   function create() {

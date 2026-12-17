@@ -4,10 +4,10 @@ import { Clipboard, FilePenLine, Trash2, Check, PenLine } from "lucide-react";
 import { type Props, type Draft, formats } from "./model";
 import { compose, current, renderDraft, isPrompt } from "./content";
 import { money } from "./services";
-export function Studio({ data: { products, drafts }, save }: Props) {
+export function Studio({ data: { products, drafts }, save, target }: Props) {
   const [code, pick] = useState(products[0]?.code || "");
   const [format, choose] = useState<Draft["format"]>(formats[0]);
-  const [id, open] = useState(drafts[0]?.id);
+  const [id, open] = useState(target ?? drafts[0]?.id);
   const [message, tell] = useState("");
   const p = products.find((x) => x.code === code);
   const draft = drafts.find((d) => d.id === id);

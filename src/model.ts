@@ -129,6 +129,7 @@ export const schema = z
   );
 export type Data = z.infer<typeof schema>;
 export interface Props {
+  target?: string;
   data: Data;
   save: (patch: Partial<Data>, message?: string) => void;
 }

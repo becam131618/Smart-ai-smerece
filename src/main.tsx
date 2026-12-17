@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { DailyView } from "./DailyView";
+import { daily, loadDock, shortcuts } from "./daily";
 import { Customers, Reports } from "./BusinessViews";
 import { due, today } from "./business";
 import { Planner, Automation } from "./Planner";
@@ -75,7 +77,11 @@ function App({ initial }: { initial: Data }) {
     [toast, tell] = useState(""),
     [error, fail] = useState(false);
   const timer = useRef(0);
-  function go(i: number) {
+  const [dock, setDock] = useState(loadDock);
+  const [selected, choose] = useState(-1);
+  const [target, focus] = useState<string>();
+  function go(i: number, id?: string) {
+    focus(id);
     setNow(Date.now());
     route(i);
     toggle(false);
@@ -110,9 +116,20 @@ function App({ initial }: { initial: Data }) {
   });
   useEffect(() => {
     const timer = window.setInterval(() => tick(), 10000);
-    return () => clearInterval(timer);
+    const resume = () => tick();
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", resume);
+    };
   }, []);
-  const props = { data, save };
+  useEffect(() => {
+    if (target && (page === 4 || page === 6))
+      document
+        .getElementById(page === 4 ? "preview" : "focus-post")
+        ?.scrollIntoView({ block: "start" });
+  }, [target, page]);
+  const props = { data, save, target };
   const scheduling = { ...props, go, now, auto, toggleAuto };
   return (
     <div className={data.dark ? "app dark" : "app"}>
@@ -137,7 +154,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v1.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v1.1</span>
         </footer>
       </aside>
       <header>
@@ -198,6 +215,30 @@ function App({ initial }: { initial: Data }) {
         )}
       </header>
       <main key={page}>
+        {page === 0 && (
+          <DailyView
+            groups={daily(data, now)}
+            now={now}
+            visit={go}
+            selected={selected}
+            choose={choose}
+            menu={() => toggle(true)}
+            dock={dock}
+            configure={(ids) => {
+              setDock(ids);
+              try {
+                localStorage.setItem("smart-dock", JSON.stringify(ids));
+              } catch {
+                alert("Chỉ áp dụng trong lần mở này.");
+              }
+            }}
+          />
+        )}
+        {target && (
+          <button className="accent" onClick={() => go(0)}>
+            ← Việc hôm nay
+          </button>
+        )}
         {page < 2 ? (
           <Office {...props} home={!page} go={go} />
         ) : page === 2 ? (
@@ -227,7 +268,7 @@ function App({ initial }: { initial: Data }) {
         </p>
       </main>
       <div className="dock" role="navigation" aria-label="Lối tắt">
-        {[0, 2, 3, 4, 7].map((n, i) => {
+        {[0, ...dock].map((n) => {
           const Icon = icons[n];
           return (
             <button
@@ -236,7 +277,7 @@ function App({ initial }: { initial: Data }) {
               onClick={() => go(n)}
             >
               <Icon />
-              {["Tổng quan", "Săn hàng", "Kho", "Nội dung", "Tư vấn"][i]}
+              {shortcuts[n]}
             </button>
           );
         })}

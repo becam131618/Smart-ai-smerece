@@ -25,8 +25,10 @@ function Products({ data }: Pick<Props, "data">) {
     </datalist>
   );
 }
-export function Customers({ data, save, now }: View) {
-  const [edit, select] = useState<Customer | null>(),
+export function Customers({ data, save, now, target }: View) {
+  const [edit, select] = useState<Customer | null | undefined>(() =>
+      target === "new" ? null : data.customers.find((c) => c.id === target),
+    ),
     [q, search] = useState(""),
     [only, filter] = useState(false);
   const day = today(now);
@@ -204,8 +206,10 @@ export function Customers({ data, save, now }: View) {
     </div>
   );
 }
-export function Reports({ data, save, now }: View) {
-  const [edit, select] = useState<Order | null>(),
+export function Reports({ data, save, now, target }: View) {
+  const [edit, select] = useState<Order | null | undefined>(
+      target === "new" ? null : undefined,
+    ),
     [month, filter] = useState("");
   const stats = report(data.orders, month);
   return (

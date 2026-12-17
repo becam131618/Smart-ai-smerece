@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 1.1.0
+
+- Thêm Việc hôm nay, mở trực tiếp hồ sơ, lịch, bản nháp và nhiệm vụ.
+- Tùy chỉnh thanh điều hướng dưới và cải thiện biểu mẫu cảm ứng.
+
 ## 1.0.0
 
 - Thêm chế độ cài đặt PWA, bộ nhớ đệm ngoại tuyến, điều hướng di động, biểu đồ, ảnh sản phẩm và chân dung nhân viên.
