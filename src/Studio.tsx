@@ -1,13 +1,32 @@
+import { buffer, recover, recentDraft, rememberDraft } from "./workspace";
 import { LocalEditor } from "./LocalEditor";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Clipboard, FilePenLine, Trash2, Check, PenLine } from "lucide-react";
 import { type Props, type Draft, formats } from "./model";
 import { compose, current, renderDraft, isPrompt } from "./content";
 import { money } from "./services";
-export function Studio({ data: { products, drafts }, save, target }: Props) {
-  const [code, pick] = useState(products[0]?.code || "");
+export function Studio({
+  data: { products, drafts },
+  save,
+  target,
+  productCode,
+}: Props & { productCode?: string }) {
+  const initial = productCode
+    ? undefined
+    : target
+      ? drafts.find((d) => d.id === target)
+      : (recentDraft(drafts) ?? drafts[0]);
+  const [code, pick] = useState(
+    productCode ??
+      products.find((x) => x.code === initial?.code)?.code ??
+      products[0]?.code ??
+      "",
+  );
   const [format, choose] = useState<Draft["format"]>(formats[0]);
-  const [id, open] = useState(target ?? drafts[0]?.id);
+  const [id, open] = useState(initial?.id);
+  useEffect(() => {
+    if (id) rememberDraft(id);
+  }, [id]);
   const [message, tell] = useState("");
   const p = products.find((x) => x.code === code);
   const draft = drafts.find((d) => d.id === id);
@@ -127,6 +146,7 @@ export function Studio({ data: { products, drafts }, save, target }: Props) {
           message={message}
           remove={() => {
             if (!confirm("Xóa bản nháp này?")) return;
+            buffer(draft, draft.body);
             const rest = drafts.filter((x) => x.id !== id);
             save({ drafts: rest });
             open(rest[0]?.id);
@@ -178,12 +198,18 @@ function Editor({
   tell: (s: string) => void;
   message: string;
 }) {
-  const [body, change] = useState(d.body);
+  const [body, update] = useState(() => recover(d));
+  const [temporary, stored] = useState(true);
+  function change(text: string) {
+    update(text);
+    stored(buffer(d, text));
+  }
   const dirty = body !== d.body;
   const text = renderDraft({ ...d, body });
   function commit(approved: boolean) {
     if (!body.trim() || /https?:\/\//i.test(body))
       return alert("Nội dung không được trống hoặc chứa URL riêng.");
+    buffer(d, d.body);
     write({ ...d, body: body.trim(), approved, updated: Date.now() });
   }
   return (
@@ -218,8 +244,22 @@ function Editor({
         />
       </label>
       <small>
-        Nhớ lưu trước khi đổi bản hoặc rời trang. Chỉnh sửa sẽ cần duyệt lại.
+        {dirty
+          ? temporary
+            ? "Đang giữ tạm trong thẻ này. Hãy lưu trước khi đóng."
+            : "Không giữ được bản tạm. Hãy lưu ngay."
+          : "Chỉnh sửa sẽ cần duyệt lại."}
       </small>
+      {dirty && (
+        <button
+          className="accent block"
+          onClick={() => {
+            if (confirm("Bỏ các thay đổi chưa lưu?")) change(d.body);
+          }}
+        >
+          Bỏ chỉnh sửa
+        </button>
+      )}
       {valid && <LocalEditor body={body} change={change} />}
       {!isPrompt(d) && !d.link && (
         <p>Chưa có URL. Bài viết sẽ mời khách nhắn tin.</p>

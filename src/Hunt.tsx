@@ -33,7 +33,11 @@ const template = {
     sample: true,
   },
 };
-export function Hunt({ data, save }: Props) {
+export function Hunt({
+  data,
+  save,
+  editDraft,
+}: Props & { editDraft: (id: string) => void }) {
   const { products } = data;
   const [draft, preview] = useState<Product>();
   const [query, setQuery] = useState(""),
@@ -63,7 +67,7 @@ export function Hunt({ data, save }: Props) {
   }
   return (
     <div className="space-y-4">
-      <Brief data={data} save={save} />
+      <Brief data={data} save={save} editDraft={editDraft} />
       <Scout
         products={products}
         insert={insert}

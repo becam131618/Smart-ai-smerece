@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { clearWorkspace } from "./workspace";
 import { PhoneStart } from "./PhoneStart";
 import { DailyView } from "./DailyView";
 import { daily, loadDock, shortcuts } from "./daily";
@@ -81,7 +82,11 @@ function App({ initial }: { initial: Data }) {
   const [dock, setDock] = useState(loadDock);
   const [selected, choose] = useState(-1);
   const [target, focus] = useState<string>();
-  function go(i: number, id?: string) {
+  const [from, back] = useState(0);
+  const [productCode, selectProduct] = useState<string>();
+  function go(i: number, id?: string, code?: string) {
+    back(page);
+    selectProduct(code);
     focus(id);
     setNow(Date.now());
     route(i);
@@ -90,7 +95,10 @@ function App({ initial }: { initial: Data }) {
     window.scrollTo(0, 0);
   }
   const save: Props["save"] = async (patch) => {
-    if (patch.version) toggleAuto(false);
+    if (patch.version) {
+      toggleAuto(false);
+      clearWorkspace();
+    }
     const next = { ...data, ...patch };
     update(next);
     try {
@@ -155,7 +163,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v1.9</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.0</span>
         </footer>
       </aside>
       <header>
@@ -236,19 +244,23 @@ function App({ initial }: { initial: Data }) {
             }}
           />
         )}
-        {target && (
-          <button className="accent" onClick={() => go(0)}>
-            ← Việc hôm nay
+        {(target || productCode) && (
+          <button className="accent" onClick={() => go(from)}>
+            {from === 3
+              ? "← Kho sản phẩm"
+              : from === 2
+                ? "← Săn sản phẩm"
+                : "← Việc hôm nay"}
           </button>
         )}
         {page < 2 ? (
           <Office {...props} home={!page} go={go} />
         ) : page === 2 ? (
-          <Hunt {...props} />
+          <Hunt {...props} editDraft={(id) => go(4, id)} />
         ) : page === 3 ? (
-          <Products {...props} />
+          <Products {...props} composeFor={(code) => go(4, undefined, code)} />
         ) : page === 4 ? (
-          <Studio {...props} />
+          <Studio {...props} productCode={productCode} />
         ) : page === 5 ? (
           <Affiliate {...props} />
         ) : page === 6 ? (

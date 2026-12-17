@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.9
+# Smart AI Commerce 2.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -192,3 +192,9 @@ Chọn **Duyệt ý tưởng và tạo nháp** để lưu kịch bản TikTok v�
 Mở Tổng quan → Bắt đầu trên điện thoại. Dùng cùng một trình duyệt để giữ dữ liệu. Có thể săn hàng, chọn thương hiệu và soạn bản nháp theo mẫu mà chưa cần kết nối laptop. Trong Cài đặt, chọn Xuất sao lưu hoặc mở bảng chia sẻ nếu có hỗ trợ rồi chọn Lưu vào Tệp. Kiểm tra tệp JSON trong ứng dụng Tệp. Tệp chưa mã hóa, cần bảo quản riêng tư.
 
 Khi chuyển máy sau này, sao lưu cả hai kho trước. Xem số liệu trong hộp xác nhận và hủy nếu cần giữ dữ liệu đích. Nhập tệp thay toàn bộ kho, chưa hỗ trợ gộp hoặc đồng bộ tự động. Tùy chọn trình duyệt, nguồn tự quét, mốc so sánh và trạng thái đăng ký Affiliate không đi kèm.
+
+### Soạn và tiếp tục trên điện thoại
+
+Trong Kho, nhấn **Soạn nội dung** dưới sản phẩm để chọn sẵn mã. Trong Săn hàng → Báo cáo nghiên cứu, chọn **Mở bản nháp TikTok** nếu đã có kịch bản chưa duyệt khớp với thông tin hiện tại.
+
+Sau khi tạo bản nháp, Xưởng nội dung nhớ bản mở gần nhất và giữ tạm văn bản đang sửa trong cùng thẻ trình duyệt nếu được phép. Nhấn **Lưu chỉnh sửa** trước khi đóng thẻ hoặc sao lưu. Bản tạm không có trong tệp sao lưu. **Bỏ chỉnh sửa** khôi phục văn bản đã lưu. Nhập một bản sao lưu sẽ xóa bản tạm của thẻ hiện tại.

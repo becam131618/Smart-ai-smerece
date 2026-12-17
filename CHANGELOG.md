@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 2.0.0
+
+- Mở trình soạn theo mã trong kho, mở kịch bản từ báo cáo và tiếp tục chỉnh sửa trong cùng thẻ.
+
 ## 1.9.0
 
 - Hướng dẫn bắt đầu trên điện thoại, lưu tệp JSON có thời gian, hỗ trợ bảng chia sẻ và so sánh trước khi nhập.

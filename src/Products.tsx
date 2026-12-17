@@ -14,7 +14,11 @@ export function Link({ p }: { p: Product }) {
     <small>Chưa có liên kết mua hàng</small>
   );
 }
-export function Products({ data: { products }, save }: Props) {
+export function Products({
+  data: { products },
+  save,
+  composeFor,
+}: Props & { composeFor: (code: string) => void }) {
   const [q, search] = useState(""),
     [cat, filter] = useState(""),
     [edit, select] = useState<Product>();
@@ -141,6 +145,9 @@ export function Products({ data: { products }, save }: Props) {
                 " · Hoa hồng nguồn " + p.feedCommission + "%"}
             </small>
             <Link p={p} />
+            <button className="accent block" onClick={() => composeFor(p.code)}>
+              Soạn nội dung
+            </button>
           </div>
           <button
             title="Sửa"

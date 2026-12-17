@@ -3,7 +3,11 @@ import { briefing } from "./briefing";
 import { compose, current } from "./content";
 import type { Props } from "./model";
 const cash = (v: number) => v.toLocaleString("vi-VN") + " ₫";
-export function Brief({ data, save }: Props) {
+export function Brief({
+  data,
+  save,
+  editDraft,
+}: Props & { editDraft: (id: string) => void }) {
   const [sample, toggle] = useState(false);
   const [input, set] = useState("");
   const agent = data.agents[1];
@@ -50,7 +54,7 @@ export function Brief({ data, save }: Props) {
                 {report.top.map(
                   ({ p, rating, rate, gross, source, balance, idea }) => {
                     const r = p.research;
-                    const pending = data.drafts.some(
+                    const pending = data.drafts.find(
                       (d) =>
                         !d.approved &&
                         d.format === "Kịch bản TikTok" &&
@@ -106,7 +110,15 @@ export function Brief({ data, save }: Props) {
                           )}
                         <p>Video · {idea}</p>
                         {pending ? (
-                          <p>Đã có bản nháp TikTok trong Xưởng nội dung.</p>
+                          <>
+                            <p>Đã có bản nháp TikTok trong Xưởng nội dung.</p>
+                            <button
+                              className="accent"
+                              onClick={() => editDraft(pending.id)}
+                            >
+                              Mở bản nháp TikTok
+                            </button>
+                          </>
                         ) : (
                           <button
                             className="primary"
