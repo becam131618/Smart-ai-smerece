@@ -1,4 +1,4 @@
-# Smart AI Commerce 2.4.1
+# Smart AI Commerce 2.4.2
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -25,6 +25,8 @@ npm run preview -- --host 0.0.0.0 --port 4173 --strictPort
 Mở địa chỉ Network của Vite trên điện thoại, ví dụ http://192.168.1.20:4173 với IP thực của máy tính. Chỉ cho phép qua tường lửa mạng riêng. Không dùng localhost trên điện thoại. Dừng bằng Ctrl+C. Máy đám mây không nằm trên Wi-Fi của bạn.
 
 ## Ảnh từ nguồn sản phẩm trên điện thoại
+
+Với liên kết rút gọn dạng `https://vn.shp.ee/MÃ`, có thể mở ứng dụng kèm `#shopee/MÃ` để điền sẵn liên kết vào Săn hàng. Bấm **Nhận diện và điền thông tin** để thử tải ảnh, không tự lưu sản phẩm. Nếu không đọc được ảnh, chọn **Mở sản phẩm trên Shopee** và thử lại bằng URL đầy đủ nếu có. Khi dán nội dung chia sẻ kèm đúng một đường dẫn ảnh Shopee được hỗ trợ, ứng dụng có thể nhận cả ảnh không có đuôi tệp. Tùy trình duyệt và nội dung sao chép, liên kết rút gọn có thể chỉ chứa văn bản. Chạy `python tests/shopee.py` với máy chủ xem thử tại cổng 4173 để kiểm tra bằng dữ liệu mô phỏng.
 
 - Trong **Săn hàng**, dán chia sẻ có liên kết HTTPS rồi bấm **Nhận diện và điền thông tin**. Nếu văn bản có URL ảnh riêng, ứng dụng ưu tiên URL đó. Nếu thiếu, ứng dụng thử đọc dữ liệu Product trong JSON-LD, Open Graph hoặc Twitter Card trên trang sản phẩm. Hãy kiểm tra ảnh và biến thể trước khi lưu. Chạm ảnh để xem lớn và kiểm tra tên miền ảnh.
 - Khi quét CSV hoặc dán Google Sheets, dùng cột **Ảnh sản phẩm** chứa đường dẫn ảnh HTTPS trực tiếp, mỗi dòng một sản phẩm. Ảnh chèn trong ô không đi kèm văn bản đã sao chép. JSON nhận trường `photo`, `imageUrl`, `image_url`, `image`, `images` hoặc `thumbnail`. Dùng link mua hàng riêng trong `url`. Xóa nhãn Mẫu khi sửa tệp mẫu thành danh mục của mình.

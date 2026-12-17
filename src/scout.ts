@@ -63,14 +63,48 @@ function category(name: string) {
   ];
   return rules.find(([, pattern]) => pattern.test(text))?.[0];
 }
+// A fragment can prefill a short code, never an arbitrary host or a request.
+export function shopeePrefill(hash: string) {
+  const code = /^#shopee\/([A-Za-z0-9_-]{1,64})$/.exec(hash)?.[1];
+  return code ? "https://vn.shp.ee/" + code : "";
+}
+
+export function shopeeImage(link: string) {
+  return (
+    /^https:\/\/(?:down-vn\.img\.susercontent\.com|cf\.shopee\.vn)\/file\/[a-z0-9_-]+(?:[.?#].*)?$/i.test(
+      link,
+    ) && photoSource.safeParse(link).success
+  );
+}
+
+export function shareWithPhoto(text: string, html: string) {
+  // Use only a single photo from the copied product card. Do not render clipboard markup.
+  const links = text.match(/https:\/\/[^\s<>"']+/gi) ?? [];
+  if (
+    !html ||
+    html.length > 500000 ||
+    links.length !== 1 ||
+    !/^https:\/\/(?:[\w-]+\.)*(?:shp\.ee|shopee\.vn)\//i.test(links[0])
+  )
+    return text;
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const photos = new Set(
+    [...template.content.querySelectorAll("img[src]")]
+      .map((img) => img.getAttribute("src") || "")
+      .filter(shopeeImage),
+  );
+  return photos.size === 1 ? text + "\n" + [...photos][0] : text;
+}
+
 export function parseShare(raw: string): Product {
   const links = (raw.match(/https:\/\/[^\s<>"']+/gi) ?? []).map((value) =>
     value.replace(/[),.!;]+$/, ""),
   );
-  const picture = links.find((value) =>
-    /\.(png|jpe?g|webp|avif)(?:[?#]|$)/i.test(value),
-  );
-  const link = links.find((value) => value !== picture);
+  const isImage = (value: string) =>
+    shopeeImage(value) || /\.(png|jpe?g|webp|avif)(?:[?#]|$)/i.test(value);
+  const picture = links.find(isImage);
+  const link = links.find((value) => !isImage(value));
   const photo = photoSource.safeParse(picture);
   if (!link)
     throw Error("Hãy dán liên kết HTTPS hoặc nội dung chia sẻ có liên kết.");

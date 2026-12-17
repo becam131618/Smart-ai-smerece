@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 2.4.2
+
+- Mở sẵn liên kết rút gọn Shopee trong Săn hàng. Hỗ trợ đường dẫn ảnh Shopee không có đuôi tệp và ảnh đi kèm khi dán nội dung từ trang sản phẩm.
+- Hiện liên kết mở Shopee khi không đọc được ảnh từ địa chỉ rút gọn.
+
 ## 2.4.1
 
 - Hiện ảnh từ danh mục CSV, Google Sheets, JSON và trang sản phẩm cho phép đọc. Chạm xem lớn từ Săn hàng, Kho, báo cáo và tư vấn.

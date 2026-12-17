@@ -10,6 +10,7 @@ import { Planner, Automation } from "./Planner";
 import { simulate, state } from "./schedule";
 import { Studio } from "./Studio";
 import { Affiliate } from "./Affiliate";
+import { shopeePrefill } from "./scout";
 import { Hunt } from "./Hunt";
 import { createRoot } from "react-dom/client";
 import { useState, useRef, useEffect, useEffectEvent } from "react";
@@ -74,7 +75,7 @@ const icons = [
 ];
 function App({ initial }: { initial: Data }) {
   const [data, update] = useState(initial),
-    [page, route] = useState(0),
+    [page, route] = useState(() => (shopeePrefill(location.hash) ? 2 : 0)),
     [open, toggle] = useState(false),
     [notice, show] = useState(false),
     [toast, tell] = useState(""),
@@ -164,7 +165,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.4.1</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.4.2</span>
         </footer>
       </aside>
       <header>

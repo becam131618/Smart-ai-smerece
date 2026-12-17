@@ -166,6 +166,8 @@ function PhotoInput({
   const [scan, start] = useState(auto && url && !initial ? 1 : 0);
   const [notice, tell] = useState("");
   const local = src.startsWith("data:");
+  const shortShopee =
+    /^https:\/\/(vn\.shp\.ee|s\.shopee\.vn)\/[\w-]+(?:[/?#].*)?$/i.test(url);
   const valid = photoSource.safeParse(src).success;
   useEffect(() => {
     if (!scan) return;
@@ -218,6 +220,18 @@ function PhotoInput({
       <small role="status">
         {scan ? "Đang đọc ảnh từ trang sản phẩm…" : notice}
       </small>
+      {shortShopee && !scan && notice && !src && (
+        <div className="my-2">
+          <a href={url} target="_blank" rel="noreferrer">
+            Mở sản phẩm trên Shopee
+          </a>
+          <small>
+            Nếu Safari hiện địa chỉ đầy đủ, hãy dán địa chỉ đó vào ô liên kết
+            rồi chọn lấy ảnh. Bạn cũng có thể dán đường dẫn ảnh gốc vào ô bên
+            dưới.
+          </small>
+        </div>
+      )}
       {src && (
         <>
           {valid && failed !== src && (

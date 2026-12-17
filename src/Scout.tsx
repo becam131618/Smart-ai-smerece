@@ -13,7 +13,15 @@ import { parseCatalog, track, clearHistory } from "./catalog";
 import { useState, useEffect } from "react";
 import { Radar } from "lucide-react";
 import { type Product } from "./model";
-import { fetchCatalog, payout, rank, identify, parseShare } from "./scout";
+import {
+  fetchCatalog,
+  payout,
+  rank,
+  identify,
+  parseShare,
+  shopeePrefill,
+  shareWithPhoto,
+} from "./scout";
 import { money } from "./services";
 import { assess } from "./research";
 import { Link } from "./Products";
@@ -99,7 +107,15 @@ export function Scout({
       notify("Không lưu được bộ lọc trên thiết bị.");
     }
   }
-  const [share, paste] = useState("");
+  const [share, paste] = useState(() => shopeePrefill(location.hash));
+  useEffect(() => {
+    if (shopeePrefill(location.hash))
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+  }, []);
   useEffect(() => {
     setReport(undefined);
     if (!request.url) {
@@ -195,6 +211,21 @@ export function Scout({
         rows={2}
         placeholder="Dán tên, giá và liên kết sản phẩm…"
         value={share}
+        onPaste={(e) => {
+          const text = e.clipboardData.getData("text/plain");
+          const rich = shareWithPhoto(
+            text,
+            e.clipboardData.getData("text/html"),
+          );
+          if (rich === text) return;
+          e.preventDefault();
+          const input = e.currentTarget;
+          paste(
+            share.slice(0, input.selectionStart) +
+              rich +
+              share.slice(input.selectionEnd),
+          );
+        }}
         onChange={(e) => paste(e.target.value)}
       />
       <button
