@@ -51,3 +51,9 @@ Có thể phục vụ thư mục dist ở gốc máy chủ tĩnh HTTPS trên Doc
 - src/main.tsx điều hướng, giao diện và trạng thái chung. Office, Products, Settings chứa giao diện nghiệp vụ.
 - src/model.ts định nghĩa kiểu, kiểm tra dữ liệu và phân công theo từ khóa. src/seed.ts tạo dữ liệu lần đầu.
 - src/services.ts chứa bộ lưu IndexedDB và SalesAdapter. Khi tích hợp dịch vụ từ xa, thêm lớp máy chủ để giữ bí mật, kiểm tra quyền và chuyển giao diện gọi sang bất đồng bộ.
+
+## GitHub Pages
+
+Trang thử nghiệm công khai dùng nhánh gh-pages, thư mục gốc. Chỉ đưa nội dung dist và tệp .nojekyll lên nhánh này. Vite dùng đường dẫn tương đối để tải tài nguyên dưới tên kho. Không đưa tệp sao lưu, cấu hình cá nhân hoặc khóa dịch vụ vào bản phát hành.
+
+Sau khi cập nhật main, chạy npm ci, npm run lint, npm test và npm run build. Kiểm tra bằng npm run preview và bài thử trình duyệt trước khi cập nhật gh-pages. Đẩy main riêng lẻ sẽ không cập nhật trang web. Dữ liệu trên địa chỉ Cloud cũ không tự chuyển sang trang mới.
