@@ -1,0 +1,201 @@
+import { createRoot } from "react-dom/client";
+import { useState, useRef } from "react";
+import {
+  LayoutDashboard,
+  Bot,
+  Radar,
+  Package,
+  Clapperboard,
+  Megaphone,
+  CalendarDays,
+  MessagesSquare,
+  Users,
+  Workflow,
+  ChartNoAxesCombined,
+  Settings2,
+  Moon,
+  Sun,
+  Menu,
+  Bell,
+  Box,
+  Database,
+  X,
+} from "lucide-react";
+import { Office } from "./Office";
+import { Products, Sales } from "./Products";
+import { Settings } from "./Settings";
+import { storage } from "./services";
+import type { Data, Props } from "./model";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "./style.css";
+const pages = [
+  "Tổng quan",
+  "Văn phòng AI",
+  "Săn sản phẩm",
+  "Kho sản phẩm",
+  "Xưởng nội dung",
+  "Marketing",
+  "Lịch đăng bài",
+  "Bán hàng AI",
+  "Khách hàng",
+  "Tự động hóa",
+  "Báo cáo",
+  "Cài đặt và kết nối",
+];
+const icons = [
+  LayoutDashboard,
+  Bot,
+  Radar,
+  Package,
+  Clapperboard,
+  Megaphone,
+  CalendarDays,
+  MessagesSquare,
+  Users,
+  Workflow,
+  ChartNoAxesCombined,
+  Settings2,
+];
+function App({ initial }: { initial: Data }) {
+  const [data, update] = useState(initial),
+    [page, route] = useState(0),
+    [open, toggle] = useState(false),
+    [notice, show] = useState(false),
+    [toast, tell] = useState(""),
+    [error, fail] = useState(false);
+  const timer = useRef(0);
+  function go(i: number) {
+    route(i);
+    toggle(false);
+    show(false);
+    window.scrollTo(0, 0);
+  }
+  const save: Props["save"] = async (patch) => {
+    const next = { ...data, ...patch };
+    update(next);
+    try {
+      await storage.save(next);
+      fail(false);
+      tell("Đã lưu trên thiết bị");
+      clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => tell(""), 2200);
+    } catch {
+      fail(true);
+      tell("");
+    }
+  };
+  const props = { data, save };
+  return (
+    <div className={data.dark ? "app dark" : "app"}>
+      {open && <div className="overlay" onClick={() => toggle(false)} />}
+      <aside className={open ? "open" : ""}>
+        <div className="brand">
+          <i>
+            <Box />
+          </i>
+          Smart AI <span>Commerce</span>
+        </div>
+        <nav>
+          {icons.map((Icon, i) => (
+            <button
+              key={i}
+              className={page === i ? "selected" : ""}
+              onClick={() => go(i)}
+            >
+              <Icon />
+              {pages[i]}
+            </button>
+          ))}
+        </nav>
+        <footer>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.1</span>
+        </footer>
+      </aside>
+      <header>
+        <button className="mobile" title="Menu" onClick={() => toggle(true)}>
+          <Menu />
+        </button>
+        <h2 className="grow">{pages[page]}</h2>
+        <span className="status">
+          <span className="dot" /> Chế độ thử nghiệm
+        </span>
+        <button
+          title="Đổi giao diện"
+          onClick={() => save({ dark: !data.dark })}
+        >
+          {data.dark ? <Sun /> : <Moon />}
+        </button>
+        <button
+          className="relative"
+          title="Thông báo"
+          onClick={() => show(!notice)}
+        >
+          <Bell />
+          <span className="dot absolute right-2 top-2" />
+        </button>
+        <i className="avatar">GĐ</i>
+        {notice && (
+          <section className="notices">
+            <div className="row">
+              <h2>Thông báo</h2>
+              <button title="Đóng" onClick={() => show(false)}>
+                <X />
+              </button>
+            </div>
+            <p>
+              {data.tasks.filter((t) => t.stage === "Chờ xử lý").length} nhiệm
+              vụ chờ xử lý.
+            </p>
+            <p>
+              {data.products.filter((p) => !p.url).length} sản phẩm thiếu liên
+              kết.
+            </p>
+            <p>
+              Thử nghiệm với dữ liệu mẫu. Nhân viên AI và tư vấn được mô phỏng.
+              Không đăng bài hoặc gửi tin thật.
+            </p>
+          </section>
+        )}
+      </header>
+      <main key={page}>
+        {page < 2 ? (
+          <Office {...props} home={!page} go={go} />
+        ) : page === 3 ? (
+          <Products {...props} />
+        ) : page === 7 ? (
+          <Sales {...props} />
+        ) : page === 11 ? (
+          <Settings {...props} />
+        ) : (
+          <section>
+            <h2>{pages[page]} · Chưa triển khai</h2>
+            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.1.</p>
+          </section>
+        )}
+        <p className="text-xs my-5">
+          Thử nghiệm · Dữ liệu mẫu và dữ liệu bạn nhập được lưu cục bộ. AI mô
+          phỏng.
+        </p>
+      </main>
+      {(error || toast) && (
+        <div className="toast" role="status">
+          {error
+            ? "Không lưu được. Hãy xuất sao lưu trước khi tải lại."
+            : toast}
+        </div>
+      )}
+    </div>
+  );
+}
+const root = createRoot(document.getElementById("root")!);
+storage
+  .load()
+  .then((initial) => root.render(<App initial={initial} />))
+  .catch(() =>
+    root.render(
+      "Không đọc được dữ liệu. Hãy kiểm tra quyền IndexedDB và tải lại trang.",
+    ),
+  );

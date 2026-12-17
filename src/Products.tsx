@@ -1,0 +1,206 @@
+import { useState } from "react";
+import {
+  Plus,
+  Trash2,
+  Pencil,
+  ExternalLink,
+  Send,
+  Package,
+} from "lucide-react";
+import { product, normalize, type Props, type Product } from "./model";
+import { money, simulation } from "./services";
+export function Link({ p }: { p: Product }) {
+  return p.url ? (
+    <a href={p.url} target="_blank" rel="noreferrer">
+      Mở liên kết mua hàng <ExternalLink size={14} />
+    </a>
+  ) : (
+    <small>Chưa có liên kết mua hàng</small>
+  );
+}
+export function Products({ data: { products }, save }: Props) {
+  const [q, search] = useState(""),
+    [cat, filter] = useState(""),
+    [edit, select] = useState<Product>();
+  const list = products.filter(
+    (p) =>
+      (!cat || p.category === cat) &&
+      normalize(p.code + " " + p.name).includes(normalize(q)),
+  );
+  return (
+    <section>
+      <div className="row">
+        <h2>{list.length} sản phẩm</h2>
+        <button
+          className="primary"
+          onClick={() =>
+            select({ name: "", category: "", price: 0, url: "", code: "" })
+          }
+        >
+          <Plus /> Thêm sản phẩm
+        </button>
+      </div>
+      {edit && (
+        <form
+          key={edit.code}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const raw = Object.fromEntries(new FormData(e.currentTarget));
+            const parsed = product.safeParse({
+              ...raw,
+              price: Number(raw.price),
+              code: String(raw.code).trim().toUpperCase(),
+            });
+            if (!parsed.success)
+              return alert(
+                "Kiểm tra mã, tên, nhóm, giá nguyên dương và URL HTTPS.",
+              );
+            const p = parsed.data;
+            if (products.some((x) => x.code === p.code && x.code !== edit.code))
+              return alert("Mã đã tồn tại");
+            save({
+              products: edit.code
+                ? products.map((x) => (x.code === edit.code ? p : x))
+                : [p, ...products],
+            });
+            select(undefined);
+            search("");
+            filter("");
+          }}
+        >
+          {(["code", "name", "category", "price", "url"] as const).map(
+            (k, i) => (
+              <label key={k}>
+                {
+                  [
+                    "Mã (A–Z, 0–9, _ hoặc -)",
+                    "Tên sản phẩm",
+                    "Nhóm",
+                    "Giá (đồng)",
+                    "Liên kết mua hàng HTTPS (tùy chọn)",
+                  ][i]
+                }
+                <input
+                  name={k}
+                  defaultValue={edit[k] || ""}
+                  required={k !== "url"}
+                  type={k === "price" ? "number" : k === "url" ? "url" : "text"}
+                />
+              </label>
+            ),
+          )}
+          <button className="primary">Lưu sản phẩm</button>{" "}
+          <button type="button" onClick={() => select(undefined)}>
+            Hủy
+          </button>
+        </form>
+      )}
+      <div className="row my-4">
+        <input
+          placeholder="Tìm theo tên, mã…"
+          value={q}
+          onChange={(e) => search(e.target.value)}
+        />
+        <select
+          aria-label="Nhóm"
+          value={cat}
+          onChange={(e) => filter(e.target.value)}
+        >
+          <option value="">Tất cả nhóm</option>
+          {[...new Set(products.map((p) => p.category))].map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </div>
+      {list.map((p) => (
+        <div key={p.code} className="item">
+          <i>
+            <Package />
+          </i>
+          <div className="grow">
+            <b>{p.name}</b>
+            <small>
+              {p.code} · {p.category} · {money(p)}
+            </small>
+            <Link p={p} />
+          </div>
+          <button
+            title="Sửa"
+            onClick={() => {
+              select(p);
+              window.scrollTo(0, 0);
+            }}
+          >
+            <Pencil />
+          </button>
+          <button
+            title="Xóa"
+            onClick={() => {
+              if (confirm("Xóa " + p.code + "?")) {
+                save({ products: products.filter((x) => x !== p) });
+                select(undefined);
+                filter("");
+              }
+            }}
+          >
+            <Trash2 />
+          </button>
+        </div>
+      ))}
+    </section>
+  );
+}
+export function Sales({ data }: Props) {
+  const [queries, add] = useState<string[]>([]);
+  return (
+    <section>
+      <h2>Phòng kiểm thử tư vấn</h2>
+      <p>
+        Mô phỏng cục bộ · Không gửi tin nhắn ra ngoài. Giá mẫu chỉ để thử
+        nghiệm.
+      </p>
+      {queries.map((q, i) => {
+        const matches = simulation.recommend(q, data.products);
+        return (
+          <div className="my-5" key={i}>
+            <b>Khách · {q}</b>
+            <p>
+              {matches.length
+                ? "Mình đề xuất sản phẩm sau. Bạn muốn tìm hiểu thêm điều gì?"
+                : "Bạn cho mình biết tên, nhóm hoặc mã sản phẩm nhé."}
+            </p>
+            {matches.map((p) => (
+              <div key={p.code} className="my-3">
+                <b>
+                  {p.name} · {p.code} · {money(p)}
+                </b>
+                <br />
+                <Link p={p} />
+                {!p.url && (
+                  <details>
+                    <summary>Xem sản phẩm (mô phỏng)</summary>
+                    {p.category} · {p.name} · {money(p)}
+                  </details>
+                )}
+              </div>
+            ))}
+          </div>
+        );
+      })}
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const q = String(new FormData(e.currentTarget).get("q")).trim();
+          if (q) add([...queries, q]);
+          e.currentTarget.reset();
+        }}
+      >
+        <input name="q" placeholder="Ví dụ: Tôi cần tai nghe" required />
+        <button title="Gửi thử" className="primary">
+          <Send />
+        </button>
+      </form>
+    </section>
+  );
+}

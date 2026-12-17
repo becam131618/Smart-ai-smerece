@@ -1,0 +1,81 @@
+import { z } from "zod";
+export const roles = [
+  "Giám đốc điều hành",
+  "Nghiên cứu thị trường",
+  "Quản lý sản phẩm",
+  "Sản xuất nội dung",
+  "Marketing",
+  "Bán hàng và CSKH",
+  "Phân tích kinh doanh",
+];
+export const services = ["Mô hình AI", "Sàn thương mại", "Mạng xã hội"];
+const required = z.string().trim().min(1);
+const url = z.union([
+  z.literal(""),
+  z
+    .url({ protocol: /^https$/ })
+    .refine((s) => !new URL(s).username && !new URL(s).password),
+]);
+export const product = z.object({
+  code: required.regex(/^[A-Z0-9_-]+$/),
+  name: required,
+  category: required,
+  price: z.number().int().positive(),
+  url,
+});
+export type Product = z.infer<typeof product>;
+export const stages = ["Chờ xử lý", "Đang làm", "Hoàn thành"] as const;
+const task = z.object({
+  id: required,
+  title: required,
+  agent: z.number().int().min(0).max(6),
+  stage: z.enum(stages),
+  result: z.string(),
+  time: required,
+});
+export type Task = z.infer<typeof task>;
+const agent = z.object({
+  name: required,
+  permission: required,
+  active: z.boolean(),
+  history: z.array(z.string()),
+});
+export const schema = z
+  .object({
+    version: z.literal(1),
+    dark: z.boolean(),
+    products: z.array(product),
+    agents: z.array(agent).length(7),
+    tasks: z.array(task),
+    connections: z.array(url).length(3),
+  })
+  .refine(
+    (d) =>
+      new Set(d.products.map((p) => p.code)).size === d.products.length &&
+      new Set(d.tasks.map((t) => t.id)).size === d.tasks.length,
+  );
+export type Data = z.infer<typeof schema>;
+export interface Props {
+  data: Data;
+  save: (patch: Partial<Data>, message?: string) => void;
+}
+export const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replaceAll("đ", "d")
+    .replace(/[^a-z0-9_-]+/g, " ")
+    .trim();
+export function assign(s: string) {
+  const q = normalize(s);
+  return [
+    /dieu hanh/,
+    /thi truong|xu huong|nghien cuu/,
+    /kho|cap nhat|kiem tra san pham/,
+    /viet|noi dung|video/,
+    /quang cao|marketing/,
+    /khach|tu van|ban hang/,
+    /bao cao|phan tich/,
+  ].findIndex((r) => r.test(q));
+}

@@ -1,0 +1,330 @@
+import { useState } from "react";
+import {
+  Bot,
+  Search,
+  Package,
+  PenTool,
+  Megaphone,
+  Headset,
+  ChartColumn,
+  ArrowRight,
+  Send,
+  ChevronRight,
+  Plus,
+  Trash2,
+  Sparkles,
+  ListChecks,
+} from "lucide-react";
+import { roles, assign, stages, type Props, type Task } from "./model";
+const icons = [Bot, Search, Package, PenTool, Megaphone, Headset, ChartColumn];
+export function Office({
+  data,
+  save,
+  home,
+  go,
+}: { home: boolean; go: (n: number) => void } & Props) {
+  const { agents, tasks } = data;
+  const [edit, set] = useState<Task>(),
+    [person, pick] = useState<number>(),
+    [query, type] = useState("");
+  function create() {
+    const suggested = assign(query);
+    set({
+      id: "",
+      title: query,
+      agent:
+        suggested >= 0 && agents[suggested].active
+          ? suggested
+          : Math.max(
+              0,
+              agents.findIndex((a) => a.active),
+            ),
+      stage: stages[0],
+      time: "",
+      result: "",
+    });
+  }
+  function record(t: Task, remove = false) {
+    const time = new Date().toLocaleString("vi-VN");
+    const next = {
+      ...t,
+      title: t.title.trim(),
+      time,
+      id: t.id || Date.now().toString(),
+    };
+    const previous = tasks.find((x) => x.id === t.id);
+    save({
+      tasks: remove
+        ? tasks.filter((x) => x.id !== t.id)
+        : previous
+          ? tasks.map((x) => (x.id === t.id ? next : x))
+          : [next, ...tasks],
+      agents: agents.map((a, i) =>
+        i === t.agent || i === previous?.agent
+          ? {
+              ...a,
+              history: [
+                time +
+                  " · " +
+                  t.title +
+                  " · " +
+                  (remove
+                    ? "Đã xóa"
+                    : i !== t.agent
+                      ? "Đã chuyển giao"
+                      : t.stage + " " + t.result),
+                ...a.history,
+              ],
+            }
+          : a,
+      ),
+    });
+    set(undefined);
+    type("");
+  }
+  const active = agents.filter((a) => a.active).length;
+  const running = tasks.filter((t) => t.stage === stages[1]).length;
+  const metrics = [
+    ["Nhân viên sẵn sàng", active, Bot, 1],
+    ["Nhiệm vụ đang làm", running, ListChecks, 1],
+    ["Sản phẩm trong kho", data.products.length, Package, 3],
+  ] as const;
+  const a = agents[person ?? 0];
+  return (
+    <>
+      <section className="hero">
+        <strong>
+          <Sparkles size={16} /> TRUNG TÂM ĐIỀU HÀNH AI
+        </strong>
+        <h1>{home ? "Xin chào, Giám đốc!" : "Giao việc cho đội ngũ AI"}</h1>
+        <p>{active} nhân viên sẵn sàng nhận nhiệm vụ của bạn.</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            create();
+          }}
+        >
+          <input
+            value={query}
+            onChange={(e) => type(e.target.value)}
+            placeholder="Bạn muốn giao việc gì hôm nay?"
+          />
+          <button className="primary" title="Giao việc">
+            <Send />
+            <span>Giao việc</span>
+          </button>
+        </form>
+      </section>
+      {home && (
+        <div className="metrics">
+          {metrics.map(([title, count, Icon, id], i) => (
+            <button key={title} onClick={() => go(id)}>
+              <i className={"c" + i}>
+                <Icon />
+              </i>
+              <div>
+                <small>{title}</small>
+                <strong>
+                  {count}
+                  {!i && <em> / 7</em>}
+                </strong>
+              </div>
+              <ChevronRight className="ml-auto" />
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="panels">
+        <section>
+          <div className="row">
+            <h2>
+              {home ? "Nhiệm vụ gần đây" : "Nhiệm vụ (" + tasks.length + ")"}
+            </h2>
+            <button className="accent" onClick={create}>
+              <Plus /> Thêm mới
+            </button>
+          </div>
+          {!tasks.length && <p>Chưa có nhiệm vụ</p>}
+          {[...tasks]
+            .sort((x, y) => Number(y.id) - Number(x.id))
+            .slice(0, home ? 4 : undefined)
+            .map((t) => {
+              const Icon = icons[t.agent];
+              return (
+                <button className="item" key={t.id} onClick={() => set(t)}>
+                  <i className={"c" + t.agent}>
+                    <Icon />
+                  </i>
+                  <div className="grow">
+                    <b>{t.title}</b>
+                    <small>
+                      {agents[t.agent].name} · {roles[t.agent]}
+                    </small>
+                  </div>
+                  <span className={"tag s" + stages.indexOf(t.stage)}>
+                    {t.stage}
+                  </span>
+                </button>
+              );
+            })}
+          {home && (
+            <button className="accent mx-auto mt-3" onClick={() => go(1)}>
+              Xem tất cả nhiệm vụ <ArrowRight />
+            </button>
+          )}
+        </section>
+        <section>
+          <div className="row">
+            <h2>Đội ngũ AI</h2>
+            <span className="tag s2">{active}/7 sẵn sàng</span>
+          </div>
+          {agents.map((x, i) => (
+            <button className="item agent" key={i} onClick={() => pick(i)}>
+              <i className={"c" + i}>
+                <Bot />
+              </i>
+              <div className="grow">
+                <b>{x.name}</b>
+                <small>{roles[i]}</small>
+              </div>
+              <span
+                title={x.active ? "Sẵn sàng" : "Tạm dừng"}
+                className={x.active ? "dot" : "dot off"}
+              />
+            </button>
+          ))}
+        </section>
+      </div>
+      {edit && (
+        <div className="overlay">
+          <form
+            className="modal"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!edit.title.trim() || !agents[edit.agent].active)
+                return alert("Cần nội dung và nhân viên sẵn sàng");
+              record(edit);
+            }}
+          >
+            <h2>{edit.id ? "Chi tiết nhiệm vụ" : "Giao nhiệm vụ"}</h2>
+            <small>Phân công theo từ khóa · Cập nhật kết quả thủ công</small>
+            <label>
+              Nội dung
+              <textarea
+                required
+                value={edit.title}
+                onChange={(e) => set({ ...edit, title: e.target.value })}
+              />
+            </label>
+            <label>
+              Nhân viên
+              <select
+                value={edit.agent}
+                onChange={(e) => set({ ...edit, agent: +e.target.value })}
+              >
+                {agents.map((x, i) => (
+                  <option key={i} value={i} disabled={!x.active}>
+                    {x.name} · {roles[i]}
+                    {!x.active && " (tạm dừng)"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Trạng thái
+              <select
+                value={edit.stage}
+                onChange={(e) =>
+                  set({ ...edit, stage: e.target.value as Task["stage"] })
+                }
+              >
+                {stages.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Kết quả
+              <textarea
+                value={edit.result}
+                onChange={(e) => set({ ...edit, result: e.target.value })}
+              />
+            </label>
+            <div className="row">
+              {edit.id && (
+                <button
+                  type="button"
+                  title="Xóa nhiệm vụ"
+                  onClick={() => confirm("Xóa nhiệm vụ?") && record(edit, true)}
+                >
+                  <Trash2 />
+                </button>
+              )}
+              <button type="button" onClick={() => set(undefined)}>
+                Hủy
+              </button>
+              <button className="primary">Lưu nhiệm vụ</button>
+            </div>
+          </form>
+        </div>
+      )}
+      {person !== undefined && (
+        <div className="overlay">
+          <form
+            className="modal"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              const name = String(f.get("name")).trim(),
+                permission = String(f.get("permission")).trim();
+              if (!name || !permission)
+                return alert("Vui lòng nhập đủ thông tin");
+              save({
+                agents: agents.map((x, i) =>
+                  i === person
+                    ? { ...a, name, permission, active: f.has("active") }
+                    : x,
+                ),
+              });
+              pick(undefined);
+            }}
+          >
+            <h2>{roles[person]}</h2>
+            <label>
+              Tên
+              <input name="name" defaultValue={a.name} />
+            </label>
+            <label>
+              Quyền hạn mô phỏng
+              <input name="permission" defaultValue={a.permission} />
+            </label>
+            <label>
+              <input type="checkbox" name="active" defaultChecked={a.active} />{" "}
+              Nhận nhiệm vụ
+            </label>
+            <h3>Công việc và kết quả</h3>
+            {tasks
+              .filter((t) => t.agent === person)
+              .map((t) => (
+                <p key={t.id}>
+                  {t.title} · {t.stage} {t.result}
+                </p>
+              ))}
+            <details>
+              <summary>Lịch sử ({a.history.length})</summary>
+              {a.history.map((h, i) => (
+                <p key={i}>{h}</p>
+              ))}
+            </details>
+            <div className="row mt-4">
+              <button type="button" onClick={() => pick(undefined)}>
+                Đóng
+              </button>
+              <button className="primary">Lưu nhân viên</button>
+            </div>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
