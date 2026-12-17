@@ -1,4 +1,4 @@
-# Smart AI Commerce 0.7
+# Smart AI Commerce 0.8
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -31,7 +31,7 @@ Mở địa chỉ Network của Vite trên điện thoại, ví dụ http://192.
 - Kho sản phẩm hỗ trợ mã duy nhất, giá nguyên dương, nhóm và liên kết HTTPS tùy chọn. Chọn bút để sửa. Chỉ dùng liên kết đáng tin cậy.
 - Bán hàng AI mô phỏng và nhớ sản phẩm trong phiên. Thử “Tôi muốn mua SP001” hoặc “tai nghe”. Nếu đã lưu URL cho sản phẩm, tư vấn tự đưa liên kết. Nếu chưa, chỉ hiện thông tin mẫu. Không gọi mô hình, không tạo đơn hay gửi tin.
 - Cài đặt và kết nối lưu địa chỉ dịch vụ dự kiến. Không đưa bí mật vào URL. Xuất JSON trước khi chuyển máy, đổi cổng hoặc xóa dữ liệu trình duyệt. Nhập bản tin cậy sẽ thay toàn bộ dữ liệu sau xác nhận. File không mã hóa. IndexedDB tách theo thiết bị, trình duyệt và nguồn trang. Dùng một tab để tránh ghi đè. Hội thoại thử chỉ tồn tại khi đang mở phòng.
-- Khách hàng và Báo cáo là các hướng phát triển.
+- Khách hàng quản lý hồ sơ và ngày hẹn. Báo cáo tổng hợp sổ đơn hàng và hoạt động cục bộ.
 
 ## Kiểm tra và triển khai
 
@@ -105,3 +105,11 @@ Bản nháp ghi lại thông tin sản phẩm lúc tạo. Khi giá, tên, nhóm 
 3. Xem trước và duyệt lịch từng kênh. Giờ hiện tại hay quá khứ dùng để thử ngay. Sửa lịch phải duyệt lại. Nếu bản nháp bị xóa, sửa, hủy duyệt hoặc thông tin sản phẩm không còn khớp, lịch chuyển sang Cần lập lại. Chọn một bản hợp lệ khác hoặc xóa lịch.
 4. Trong Tự động hóa, chạy thử các lịch đã đến hạn hoặc bật tự chạy. Ứng dụng kiểm tra khoảng 10 giây một lần khi trang hiển thị, kể cả lúc đang xem mục khác. Tải lại trang hoặc nhập bản sao lưu sẽ tắt tự chạy. Chỉ sử dụng một tab để tránh ghi đè. Không có kết nối đăng bài, gửi tin hay chạy nền khi trình duyệt đóng.
 5. Nhật ký phân biệt thời gian dự kiến và lúc mô phỏng. Lịch đã chạy giữ một bản nội dung gồm cả URL cũ cho tới khi xóa lịch. Sao lưu JSON bao gồm các lịch và nhật ký. Bản cũ chưa có trường posts sẽ khởi tạo danh sách trống.
+
+## Khách hàng và Báo cáo 0.8
+
+Trong Khách hàng, dùng biệt danh, thêm nhu cầu, sản phẩm quan tâm và ngày hẹn. Cập nhật hồ sơ để ghi thêm lịch sử tư vấn. Chuông và bộ lọc đến hẹn tính cả ngày hôm nay và các hẹn quá hạn theo thiết bị. Sau khi liên hệ, đổi hoặc xóa ngày hẹn. Giai đoạn Ngừng chăm sóc tắt nhắc. Không tự gửi tin. Khi xóa khách, ghi chú trong hồ sơ bị xóa, đơn hàng vẫn còn và bỏ liên kết với khách. Không ghi thông tin cá nhân vào trường mã đơn hay tên hàng.
+
+Trong Báo cáo, chọn Ghi đơn để nhập một đơn đã phát sinh. Dùng mã đơn duy nhất và giá trị bằng đồng. Chọn một sản phẩm hoặc nhập tên nhóm cho cả đơn. Báo cáo gộp theo nhãn sản phẩm đã nhập. Tháng lọc theo ngày đặt. Chỉ đơn Hoàn tất được cộng vào giá trị đơn và hoa hồng. Sửa trạng thái sang Hoàn trả hoặc Đã hủy để loại đơn khỏi tổng. Chưa xử lý hoàn một phần hoặc đối soát với sàn. Số liệu hoạt động là tổng toàn thời gian trên thiết bị, bao gồm cả mẫu và mô phỏng.
+
+Dữ liệu nằm trong trình duyệt của bạn trên cùng nguồn web. Không có tài khoản riêng hay mã hóa trong ứng dụng. Chỉ dùng dữ liệu tối thiểu được phép lưu và tránh thông tin nhạy cảm. Tệp sao lưu chứa cả hồ sơ khách, ghi chú và đơn. Không tải tệp lên kho công khai. Xóa hồ sơ không xóa các bản sao lưu trước đó. Tệp cũ thiếu customers và orders được mở với hai danh sách trống.

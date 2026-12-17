@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 0.8.0
+
+- Quản lý khách hàng, ghi chú, ngày hẹn và nhắc việc trong ứng dụng.
+- Thêm sổ đơn thủ công, tổng hợp theo tháng, sản phẩm, hoa hồng xác nhận và thống kê hoạt động riêng.
+
 ## 0.7.0
 
 - Lịch đăng đa kênh, duyệt từng lịch, chạy thử thủ công hoặc theo giờ khi mở trang và nhật ký mô phỏng.

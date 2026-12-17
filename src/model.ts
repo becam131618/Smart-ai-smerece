@@ -1,3 +1,4 @@
+import { customer, order } from "./business";
 import { research } from "./research";
 import { z } from "zod";
 export const roles = [
@@ -90,6 +91,8 @@ export const schema = z
     version: z.literal(1),
     dark: z.boolean(),
     products: z.array(product),
+    customers: z.array(customer).default([]),
+    orders: z.array(order).default([]),
     posts: z.array(post).default([]),
     drafts: z.array(draft).default([]),
     agents: z.array(agent).length(7),
@@ -98,6 +101,11 @@ export const schema = z
   })
   .refine(
     (d) =>
+      new Set(d.customers.map((c) => c.id)).size === d.customers.length &&
+      new Set(d.orders.map((o) => o.ref)).size === d.orders.length &&
+      d.orders.every(
+        (o) => !o.customerId || d.customers.some((c) => c.id === o.customerId),
+      ) &&
       new Set(d.posts.map((x) => x.id)).size === d.posts.length &&
       new Set(d.drafts.map((x) => x.id)).size === d.drafts.length &&
       new Set(d.products.map((p) => p.code)).size === d.products.length &&

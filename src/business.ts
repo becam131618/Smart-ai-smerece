@@ -1,0 +1,67 @@
+import { z } from "zod";
+import type { Data } from "./model";
+import { localTime } from "./time";
+
+const required = z.string().trim().min(1);
+export const phases = [
+  "Mới",
+  "Đang tư vấn",
+  "Đã mua",
+  "Ngừng chăm sóc",
+] as const;
+export const customer = z.object({
+  id: required,
+  name: required,
+  contact: z.string(),
+  need: z.string(),
+  interest: z.string(),
+  phase: z.enum(phases),
+  follow: z.union([z.literal(""), z.iso.date()]),
+  notes: z.array(z.object({ time: required, body: required })),
+});
+export type Customer = z.infer<typeof customer>;
+export const states = [
+  "Chờ xác nhận",
+  "Hoàn tất",
+  "Đã hủy",
+  "Hoàn trả",
+] as const;
+export const order = z
+  .object({
+    ref: required.toUpperCase(),
+    date: z.iso.date(),
+    customerId: z.string(),
+    item: required,
+    amount: z.number().int().positive(),
+    commission: z.number().int().nonnegative(),
+    status: z.enum(states),
+  })
+  .refine((o) => o.commission <= o.amount);
+export type Order = z.infer<typeof order>;
+export const today = (time = Date.now()) => localTime(time).slice(0, 10);
+export const due = (c: Customer, date: string) =>
+  !!c.follow && c.follow <= date && c.phase !== "Ngừng chăm sóc";
+export function removeCustomer(data: Data, id: string) {
+  return {
+    customers: data.customers.filter((c) => c.id !== id),
+    orders: data.orders.map((o) =>
+      o.customerId === id ? { ...o, customerId: "" } : o,
+    ),
+  };
+}
+export function report(orders: Order[], month: string) {
+  const rows = orders
+    .filter((o) => o.date.startsWith(month))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const completed = rows.filter((o) => o.status === "Hoàn tất");
+  const items = new Map<string, number>();
+  for (const o of completed)
+    items.set(o.item, (items.get(o.item) ?? 0) + o.amount);
+  return {
+    rows,
+    count: completed.length,
+    amount: completed.reduce((sum, o) => sum + o.amount, 0),
+    commission: completed.reduce((sum, o) => sum + o.commission, 0),
+    items: [...items].sort((a, b) => b[1] - a[1]),
+  };
+}

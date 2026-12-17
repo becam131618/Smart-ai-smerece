@@ -36,12 +36,7 @@ export function simulate(
     state(data, p, now) === "Đến hạn" ? { ...p, completed: now, mode } : p,
   );
 }
-export function localTime(at: number) {
-  const date = new Date(at);
-  return new Date(at - date.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
-}
+export { localTime } from "./time";
 export function plan(
   data: Data,
   source: Draft,

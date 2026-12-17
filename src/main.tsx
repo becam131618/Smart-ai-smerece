@@ -1,3 +1,5 @@
+import { Customers, Reports } from "./BusinessViews";
+import { due, today } from "./business";
 import { Planner, Automation } from "./Planner";
 import { simulate, state } from "./schedule";
 import { Studio } from "./Studio";
@@ -134,7 +136,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.7</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.8</span>
         </footer>
       </aside>
       <header>
@@ -183,6 +185,10 @@ function App({ initial }: { initial: Data }) {
               }{" "}
               lịch đến hạn · Xem lịch
             </button>
+            <button className="accent" onClick={() => go(8)}>
+              {data.customers.filter((c) => due(c, today(now))).length} khách
+              đến hẹn chăm sóc
+            </button>
             <p>
               Thử nghiệm với dữ liệu mẫu. Nhân viên AI và tư vấn được mô phỏng.
               Không đăng bài hoặc gửi tin thật.
@@ -207,13 +213,12 @@ function App({ initial }: { initial: Data }) {
           <Automation {...scheduling} />
         ) : page === 7 ? (
           <Sales {...props} />
-        ) : page === 11 ? (
-          <Settings {...props} />
+        ) : page === 8 ? (
+          <Customers {...props} now={now} />
+        ) : page === 10 ? (
+          <Reports {...props} now={now} />
         ) : (
-          <section>
-            <h2>{pages[page]} · Chưa triển khai</h2>
-            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.7.</p>
-          </section>
+          <Settings {...props} />
         )}
         <p className="text-xs my-5">
           Thử nghiệm · Dữ liệu mẫu và dữ liệu bạn nhập được lưu cục bộ. AI mô
