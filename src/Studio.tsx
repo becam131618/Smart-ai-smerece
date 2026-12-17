@@ -1,3 +1,5 @@
+import { Assist } from "./Assist";
+import { editPrompt } from "./assist";
 import { buffer, recover, recentDraft, rememberDraft } from "./workspace";
 import { LocalEditor } from "./LocalEditor";
 import { useState, useEffect } from "react";
@@ -259,6 +261,9 @@ function Editor({
         >
           Bỏ chỉnh sửa
         </button>
+      )}
+      {valid && (
+        <Assist prompt={(style) => editPrompt(d, body, style)} apply={change} />
       )}
       {valid && <LocalEditor body={body} change={change} />}
       {!isPrompt(d) && !d.link && (

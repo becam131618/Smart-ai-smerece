@@ -1,4 +1,4 @@
-# Smart AI Commerce 2.0
+# Smart AI Commerce 2.1
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -198,3 +198,10 @@ Khi chuyển máy sau này, sao lưu cả hai kho trước. Xem số liệu tron
 Trong Kho, nhấn **Soạn nội dung** dưới sản phẩm để chọn sẵn mã. Trong Săn hàng → Báo cáo nghiên cứu, chọn **Mở bản nháp TikTok** nếu đã có kịch bản chưa duyệt khớp với thông tin hiện tại.
 
 Sau khi tạo bản nháp, Xưởng nội dung nhớ bản mở gần nhất và giữ tạm văn bản đang sửa trong cùng thẻ trình duyệt nếu được phép. Nhấn **Lưu chỉnh sửa** trước khi đóng thẻ hoặc sao lưu. Bản tạm không có trong tệp sao lưu. **Bỏ chỉnh sửa** khôi phục văn bản đã lưu. Nhập một bản sao lưu sẽ xóa bản tạm của thẻ hiện tại.
+
+### Dùng ChatGPT trên iPhone
+
+- Trong Săn hàng → Báo cáo nghiên cứu, chọn kho đã nhập hoặc mẫu rồi chọn **Phân tích cùng ChatGPT**. Yêu cầu chứa tối đa ba sản phẩm cùng các chỉ số liên quan.
+- Trong Xưởng nội dung, mở bản nháp còn khớp với kho rồi chọn **Biên tập cùng ChatGPT**. Chọn cách viết, đọc kỹ nội dung và bỏ thông tin nhạy cảm ở bản gốc trước khi sao chép.
+- Chọn **Sao chép yêu cầu → Mở ChatGPT ở thẻ mới**, tự dán và gửi. Nếu trình duyệt chặn sao chép, chọn văn bản thủ công. ChatGPT cần mạng và có thể yêu cầu đăng nhập hoặc áp dụng giới hạn sử dụng.
+- Để biên tập, quay về thẻ cũ, dán câu trả lời, kiểm tra thông số rồi chọn **Dùng bản sửa → Lưu chỉnh sửa**. Duyệt riêng sau khi kiểm tra. Không có kết nối API, tự gửi hoặc tự đăng. Phần nhận xét nghiên cứu nằm trong cuộc trò chuyện ChatGPT.

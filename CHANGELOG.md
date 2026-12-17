@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 2.1.0
+
+- Chuẩn bị yêu cầu phân tích và biên tập để người dùng chuyển sang ChatGPT trên điện thoại. Kiểm tra và áp dụng bản sửa thủ công.
+
 ## 2.0.0
 
 - Mở trình soạn theo mã trong kho, mở kịch bản từ báo cáo và tiếp tục chỉnh sửa trong cùng thẻ.

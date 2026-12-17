@@ -1,3 +1,5 @@
+import { Assist } from "./Assist";
+import { researchPrompt } from "./assist";
 import { useState } from "react";
 import { briefing } from "./briefing";
 import { compose, current } from "./content";
@@ -33,6 +35,9 @@ export function Brief({
               {sample ? "Mô phỏng · Kho mẫu" : "Kho đã nhập"} · {report.scored}/
               {report.total} đã chấm
             </h3>
+            {report.total > 0 && (
+              <Assist prompt={() => researchPrompt(report, sample)} />
+            )}
             {!report.total ? (
               <p>Thêm sản phẩm vào kho từ kết quả quét hoặc nhập thủ công.</p>
             ) : (
