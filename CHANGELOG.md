@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 1.7.0
+
+- Báo cáo ba sản phẩm ưu tiên trong Săn hàng, ước tính hoa hồng sau chi phí và tạo nháp TikTok từ ý tưởng được chọn.
+
 ## 1.6.0
 
 - Thêm kế hoạch 30 ngày theo thương hiệu, theo dõi tiến độ và nhắc việc đến hạn trên Tổng quan.

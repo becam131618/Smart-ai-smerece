@@ -1,3 +1,4 @@
+import { Brief } from "./Brief";
 import { Scout } from "./Scout";
 import { identify, duplicate } from "./scout";
 import { useState } from "react";
@@ -32,7 +33,8 @@ const template = {
     sample: true,
   },
 };
-export function Hunt({ data: { products }, save }: Props) {
+export function Hunt({ data, save }: Props) {
+  const { products } = data;
   const [draft, preview] = useState<Product>();
   const [query, setQuery] = useState(""),
     [edit, setEdit] = useState<Product>(),
@@ -61,6 +63,7 @@ export function Hunt({ data: { products }, save }: Props) {
   }
   return (
     <div className="space-y-4">
+      <Brief data={data} save={save} />
       <Scout
         products={products}
         insert={insert}

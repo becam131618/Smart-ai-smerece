@@ -9,7 +9,7 @@ function details(p: Product) {
     category: p.category,
     link: p.affiliate?.url || p.url,
     affiliate: !!p.affiliate,
-    sample: p.origin === "Mẫu",
+    sample: p.origin === "Mẫu" || !!p.research?.sample,
   };
 }
 export function current(d: Draft, p?: Product) {

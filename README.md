@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.6
+# Smart AI Commerce 1.7
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -178,3 +178,11 @@ Vào Marketing, mở danh sách đề xuất ngành hàng, chỉnh tên rồi ch
 ### Kế hoạch 30 ngày
 
 Trong Marketing, chọn thương hiệu rồi nhấn **Bắt đầu kế hoạch 30 ngày**. Ngày đầu là ngày bấm theo giờ thiết bị. Tổng quan → Việc hôm nay → Công việc gom các ngày đến hạn chưa xong thành một dòng. Chạm để mở việc đầu tiên. Mở toàn bộ kế hoạch để thay đổi dấu hoàn thành. Lộ trình dùng mẫu cố định theo tên và ngành, không tự đăng bài. Tiến độ nằm trong bản sao lưu. Bản cũ thiếu brand.plan vẫn dùng được và chưa bắt đầu kế hoạch. Bỏ hoặc thay thương hiệu sẽ xóa tiến độ sau khi xác nhận.
+
+### Báo cáo nghiên cứu trên điện thoại
+
+Trong **Săn hàng → Báo cáo nghiên cứu**, xem tối đa ba sản phẩm ưu tiên theo điểm nghiên cứu rồi đến tiền hoa hồng ước tính. Khi kho trống, chọn **Xem báo cáo mẫu**. Sản phẩm gắn nhãn mẫu hoặc có phiếu chấm mẫu nằm riêng. Nếu chưa có điểm, thứ tự không phản ánh nhu cầu thị trường.
+
+Nhập chi phí bình quân mỗi đơn bằng đồng. Tỷ lệ lần lượt lấy từ liên kết Affiliate, phiếu chấm hoặc danh mục. Số còn lại bằng giá nhân tỷ lệ, làm tròn đến đồng rồi trừ chi phí nhập trong lần xem. Phép tính chưa xét trần, hoàn đơn hay khả năng chuyển đổi.
+
+Chọn **Duyệt ý tưởng và tạo nháp** để lưu kịch bản TikTok vào Xưởng nội dung và ghi lịch sử nhân viên nghiên cứu. Kịch bản vẫn cần duyệt riêng. Phân tích dùng quy tắc cục bộ, không đăng bài hoặc truy vấn sàn.

@@ -70,5 +70,11 @@ with sync_playwright() as pw:
     p.locator("input[type=url]").fill("https://docs.google.com/spreadsheets/d/abc/edit#gid=42")
     p.get_by_text("Quét ngay", exact=True).tap()
     p.get_by_text("docs.google.com · 2 ứng viên mới").wait_for()
+    p.get_by_text("Báo cáo nghiên cứu ·", exact=False).tap()
+    p.get_by_text("Xem báo cáo mẫu").tap()
+    p.get_by_label("Chi phí dự kiến mỗi đơn").fill("2000")
+    p.get_by_text("Duyệt ý tưởng và tạo nháp").first.tap()
+    p.get_by_text("Đã có bản nháp TikTok", exact=False).wait_for()
+    assert p.evaluate("document.documentElement.scrollWidth") <= 360
     browser.close()
     print("Daily PASS")
