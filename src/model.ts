@@ -30,6 +30,11 @@ export const product = z.object({
   price: z.number().int().positive(),
   url,
   affiliate: affiliate.optional(),
+  photo: z
+    .string()
+    .max(900000)
+    .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/)
+    .optional(),
   research: research.optional(),
   feedCommission: z.number().min(0).max(100).optional(),
   origin: z.enum(["Mẫu", "Tự nhập", "Danh mục"]).optional(),

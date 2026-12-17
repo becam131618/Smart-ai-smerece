@@ -1,3 +1,4 @@
+import { LocalEditor } from "./LocalEditor";
 import { useState } from "react";
 import { Clipboard, FilePenLine, Trash2, Check, PenLine } from "lucide-react";
 import { type Props, type Draft, formats } from "./model";
@@ -33,8 +34,8 @@ export function Studio({ data: { products, drafts }, save }: Props) {
           <span className="tag s2">Mẫu cục bộ</span>
         </div>
         <p className="mt-2">
-          Tạo văn bản theo mẫu trên thiết bị. Chưa gọi AI, tạo tệp ảnh, video
-          hay đăng bài.
+          Tạo văn bản theo mẫu trên thiết bị. Không tự tạo tệp ảnh, video hay
+          đăng bài.
         </p>
         {p ? (
           <form
@@ -219,6 +220,7 @@ function Editor({
       <small>
         Nhớ lưu trước khi đổi bản hoặc rời trang. Chỉnh sửa sẽ cần duyệt lại.
       </small>
+      {valid && <LocalEditor body={body} change={change} />}
       {!isPrompt(d) && !d.link && (
         <p>Chưa có URL. Bài viết sẽ mời khách nhắn tin.</p>
       )}

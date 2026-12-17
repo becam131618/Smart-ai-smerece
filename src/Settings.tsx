@@ -2,11 +2,24 @@ import { services, schema, type Props } from "./model";
 export function Settings({ data, save }: Props) {
   return (
     <>
+      <section className="mb-4">
+        <h2>Cài trên điện thoại</h2>
+        <p>
+          Trên iPhone, mở trang bằng Safari, chọn Chia sẻ rồi Thêm vào Màn hình
+          chính. Trên Android, mở trình đơn Chrome và chọn Cài đặt ứng dụng.
+        </p>
+        <small>
+          Hãy xuất bản sao lưu trước khi chuyển sang biểu tượng mới. Dữ liệu có
+          thể tách riêng giữa các trình duyệt. Quét nguồn trực tuyến cần có
+          mạng.
+        </small>
+      </section>
       <section>
         <h2>Dữ liệu trên thiết bị</h2>
         <p>
-          Sao lưu gồm kho, lịch sử lệnh, khách hàng, đơn hàng, bản nháp, lịch mô
-          phỏng, nhiệm vụ, nhân viên và cấu hình. Không bao gồm cuộc tư vấn thử.
+          Sao lưu gồm kho và ảnh sản phẩm, lịch sử lệnh, khách hàng, đơn hàng,
+          bản nháp, lịch mô phỏng, nhiệm vụ, nhân viên và cấu hình. Không bao
+          gồm cuộc tư vấn thử.
         </p>
         <button
           className="primary my-4"

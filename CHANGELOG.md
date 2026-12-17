@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 1.0.0
+
+- Thêm chế độ cài đặt PWA, bộ nhớ đệm ngoại tuyến, điều hướng di động, biểu đồ, ảnh sản phẩm và chân dung nhân viên.
+- Thêm máy chủ biên tập cục bộ tùy chọn cho Ollama và kiểm thử giả lập.
+
 ## 0.9.0
 
 - Thêm trợ lý lập chiến dịch theo quy tắc, phân việc theo vai trò, lưu ngữ cảnh, tạo bản nháp và lọc theo ngân sách.

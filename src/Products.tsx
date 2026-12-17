@@ -1,12 +1,6 @@
+import { Photo, PhotoInput } from "./Photo";
 import { useState } from "react";
-import {
-  Plus,
-  Trash2,
-  Pencil,
-  ExternalLink,
-  Send,
-  Package,
-} from "lucide-react";
+import { Plus, Trash2, Pencil, ExternalLink, Send } from "lucide-react";
 import { product, normalize, type Props, type Product } from "./model";
 import { money, advise } from "./services";
 export function Link({ p }: { p: Product }) {
@@ -47,9 +41,12 @@ export function Products({ data: { products }, save }: Props) {
           key={edit.code}
           onSubmit={(e) => {
             e.preventDefault();
+            if (e.currentTarget.querySelector("input[type=file]:disabled"))
+              return alert("Hãy chờ ảnh xử lý xong.");
             const raw = Object.fromEntries(new FormData(e.currentTarget));
             const parsed = product.safeParse({
               ...raw,
+              photo: raw.photo || undefined,
               affiliate: edit.affiliate,
               research: edit.research,
               feedCommission: edit.feedCommission,
@@ -109,6 +106,7 @@ export function Products({ data: { products }, save }: Props) {
               </label>
             ),
           )}
+          <PhotoInput initial={edit.photo} />
           <button className="primary">Lưu sản phẩm</button>{" "}
           <button type="button" onClick={() => select(undefined)}>
             Hủy
@@ -134,9 +132,7 @@ export function Products({ data: { products }, save }: Props) {
       </div>
       {list.map((p) => (
         <div key={p.code} className="item">
-          <i>
-            <Package />
-          </i>
+          <Photo p={p} />
           <div className="grow">
             <b>{p.name}</b>
             <small>
@@ -193,6 +189,7 @@ export function Sales({ data }: Props) {
             <p>{reply}</p>
             {matches.map((p) => (
               <div key={p.code} className="my-3">
+                {p.photo && <Photo p={p} />}
                 <b>
                   {p.name} · {p.code} · {money(p)}
                 </b>

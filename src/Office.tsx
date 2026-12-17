@@ -1,3 +1,4 @@
+import { Overview, Portrait } from "./Overview";
 import { Director } from "./Director";
 import { useState, useRef } from "react";
 import {
@@ -153,6 +154,7 @@ export function Office({
           ))}
         </div>
       )}
+      {home && <Overview data={data} />}
       {!home && (
         <section className="mt-4">
           <h2>Báo cáo cho giám đốc</h2>
@@ -228,7 +230,7 @@ export function Office({
           {agents.map((x, i) => (
             <button className="item agent" key={i} onClick={() => pick(i)}>
               <i className={"c" + i}>
-                <Bot />
+                <Portrait i={i} />
               </i>
               <div className="grow">
                 <b>{x.name}</b>

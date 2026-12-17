@@ -1,6 +1,6 @@
-# Smart AI Commerce 0.9
+# Smart AI Commerce 1.0
 
-Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
 ## Cài và chạy
 
@@ -122,3 +122,28 @@ Trong Tổng quan hoặc Văn phòng AI, nhập “Lập chiến dịch Facebook
 - Kết quả cục bộ chuyển đến Văn phòng AI để xem xét. Bản nháp mới nằm trong Xưởng nội dung, chưa được duyệt và chưa lên lịch. Các vai trò mô phỏng dùng chung thông tin sản phẩm, không gọi mô hình bên ngoài hay truy cập sàn.
 - Lệnh “Phân tích hoa hồng cho mẫu này” dùng sản phẩm gần nhất đã xác nhận nếu mã và tên vẫn khớp. Xóa lịch sử lệnh sẽ xóa ngữ cảnh, giữ nhiệm vụ và bản nháp. Tệp sao lưu cũ thiếu commands được đọc với lịch sử trống. Không điền bí mật trong lệnh.
 - Trong Bán hàng AI, thử “Tai nghe dưới 500k” hoặc “Công nghệ tối đa 300.000đ”. Có thể hỏi tiếp “Ngân sách 1,5 triệu”. Gợi ý dựa trên mã, nhóm hoặc phần đầu tên sản phẩm, không xác nhận tồn kho hay giá trực tuyến.
+
+## Cài đặt và sử dụng 1.0
+
+- Trên iPhone, mở trang bằng Safari, chọn Chia sẻ, Thêm vào Màn hình chính rồi Thêm. Nếu có tùy chọn Mở dưới dạng ứng dụng web, hãy bật. Android dùng Cài đặt ứng dụng trong Chrome.
+- Xuất sao lưu trước khi chuyển môi trường. Mở biểu tượng lần đầu khi có mạng và đợi trang tải xong. Nếu thư viện trống, nhập bản sao lưu trong Cài đặt. Hệ điều hành có thể tách dữ liệu trang web đã cài khỏi dữ liệu trình duyệt hoặc xóa bộ nhớ đệm. Ứng dụng không đồng bộ qua mạng.
+- Bản build dùng service worker theo phạm vi thư mục. Có thể mở lại giao diện ngoại tuyến sau khi lưu đệm thành công. Cần mạng để tải danh mục bên ngoài, mở liên kết hoặc nhận cập nhật. Nếu vẫn dùng bản cũ, đóng tất cả cửa sổ ứng dụng và mở lại khi có mạng. Không xóa dữ liệu trang khi chưa sao lưu.
+- Biểu đồ 7 ngày tính lượt mô phỏng theo thời điểm chạy hoặc giá trị đơn hoàn tất theo ngày đặt. Tiến độ tính toàn bộ nhiệm vụ, kể cả mẫu.
+- Trong Kho, chọn Sửa rồi chọn ảnh JPEG, PNG hoặc WebP tối đa 10 MB. Trình duyệt thu nhỏ cạnh dài tối đa 640 px, chuyển thành JPEG. Trường photo tùy chọn tương thích bản sao lưu cũ. Dùng ảnh bạn có quyền sử dụng. Ảnh lưu trên thiết bị và làm tăng kích thước tệp sao lưu.
+
+### Biên tập bằng Ollama tùy chọn trên máy cá nhân
+
+GitHub Pages chỉ phục vụ ứng dụng tĩnh. Không đặt khóa API trong Vite hay kho mã. Chế độ sau dành cho phát triển trên máy cá nhân với Node 24, Ollama và một mô hình đã có sẵn trong máy. Đặt OLLAMA_NO_CLOUD=1 cho tiến trình Ollama và khởi động lại dịch vụ trước khi sử dụng. Chọn đúng tên mô hình cục bộ từ ollama list.
+
+Trong PowerShell, chạy npm ci và npm run build, sau đó đặt biến và khởi động máy chủ như sau.
+
+```powershell
+$env:OLLAMA_MODEL = "ten-mo-hinh-cuc-bo"
+npm run ai
+```
+
+Mở http://127.0.0.1:4317 trên chính máy đó. Tạo bản nháp trong Xưởng nội dung rồi chọn Biên tập với Ollama. Chỉ khi nhấn nút, ứng dụng gửi phần văn bản đang sửa đến máy chủ cục bộ, không đính kèm kho, hồ sơ khách hoặc chân bài tự sinh. Không nhập thông tin nhạy cảm. Kiểm tra đề xuất, chọn Dùng đề xuất rồi lưu và duyệt lại. Mô hình có thể tạo thông tin sai.
+
+Máy chủ thử nghiệm chỉ nghe loopback, nhận POST cùng nguồn với JSON chứa body tối đa 6.000 ký tự và chỉ gọi Ollama tại 127.0.0.1 cổng 11434. Không mở cổng ra Internet. Chưa có xác thực nhiều người dùng. Trên thiết bị khác hoặc GitHub Pages không có nút gọi mô hình này.
+
+Chạy npm run test:server để thử máy chủ. Khi Ollama đã tắt, dùng OLLAMA_MODEL=mock với npm run ai và chạy python tests/local_ai.py ở terminal khác để thử đầu cuối bằng phản hồi giả lập. Chạy python tests/pwa.py với bản preview ở cổng 4173 để kiểm tra ảnh và tải lại khi mất mạng.

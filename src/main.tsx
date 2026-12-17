@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { Customers, Reports } from "./BusinessViews";
 import { due, today } from "./business";
 import { Planner, Automation } from "./Planner";
@@ -136,7 +137,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.9</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v1.0</span>
         </footer>
       </aside>
       <header>
@@ -225,6 +226,21 @@ function App({ initial }: { initial: Data }) {
           phỏng.
         </p>
       </main>
+      <div className="dock" role="navigation" aria-label="Lối tắt">
+        {[0, 2, 3, 4, 7].map((n, i) => {
+          const Icon = icons[n];
+          return (
+            <button
+              key={n}
+              aria-current={page === n ? "page" : undefined}
+              onClick={() => go(n)}
+            >
+              <Icon />
+              {["Tổng quan", "Săn hàng", "Kho", "Nội dung", "Tư vấn"][i]}
+            </button>
+          );
+        })}
+      </div>
       {(error || toast) && (
         <div className="toast" role="status">
           {error
@@ -244,3 +260,8 @@ storage
       "Không đọc được dữ liệu. Hãy kiểm tra quyền IndexedDB và tải lại trang.",
     ),
   );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  navigator.serviceWorker
+    .register("./sw.js", { updateViaCache: "none" })
+    .catch(() => console.warn("Chưa thể bật chế độ ngoại tuyến."));
