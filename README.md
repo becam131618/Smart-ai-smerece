@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.1
+# Smart AI Commerce 1.2
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -155,3 +155,7 @@ Chạy npm run test:server để thử máy chủ. Khi Ollama đã tắt, dùng 
 Chạm biểu tượng điều chỉnh cạnh ngày để chọn bốn lối tắt bên cạnh Tổng quan. Chọn một mục đã có để đổi chỗ rồi nhấn **Lưu lối tắt**. Tùy chọn này chỉ lưu ở trình duyệt hiện tại, không nằm trong bản sao lưu. Danh sách cập nhật khi mở lại ứng dụng, không gửi thông báo nền.
 
 Chạy thêm `python tests/daily.py` với Chromium, Playwright và bản xem trước ở cổng 4173 để kiểm tra thao tác chạm.
+
+### Lọc nhanh khi săn sản phẩm
+
+Vào **Săn hàng → Quét thử 3 mẫu → Xem kết quả**. Nhập giá trần, hoa hồng tối thiểu, chọn cách xếp và nhấn **Lưu bộ lọc**. Một bộ lọc chung áp dụng cho các lần quét tiếp theo trên trình duyệt này, kể cả nguồn tự quét. **Xóa bộ lọc** khôi phục thứ tự mặc định. Hoa hồng ước tính bằng giá nhân tỷ lệ nguồn cung cấp, chưa tính giới hạn, phí hoặc hoàn đơn.

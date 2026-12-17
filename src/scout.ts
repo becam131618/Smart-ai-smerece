@@ -106,6 +106,7 @@ export function rank(
   query: string,
   max: number,
   min: number,
+  order = "score",
 ) {
   const codes = new Set(items.map((p) => p.code));
   const links = new Set(
@@ -125,6 +126,11 @@ export function rank(
     );
   });
   const score = (p: Product) => (p.research ? assess(p.research).total : -1);
+  if (order === "income")
+    return candidates.sort(
+      (a, b) => payout(b) - payout(a) || score(b) - score(a),
+    );
+  if (order === "price") return candidates.sort((a, b) => a.price - b.price);
   return candidates.sort((a, b) => score(b) - score(a) || a.price - b.price);
 }
 export async function fetchCatalog(url: string, signal: AbortSignal) {
@@ -137,4 +143,9 @@ export async function fetchCatalog(url: string, signal: AbortSignal) {
   });
   if (!res.ok) throw Error("Không tải được danh mục.");
   return parseCatalog(await res.text());
+}
+
+export function payout(p: Product) {
+  const rate = rateOf(p);
+  return rate == null ? -1 : Math.round((p.price * rate) / 100);
 }

@@ -35,3 +35,18 @@ test("Lọc sản phẩm mới theo giá và hoa hồng", () => {
   expect(rank([a, b], [b], "", 350000, 0)).toEqual([]);
   expect(rank([a, b], [], "", 0, 5)).toEqual([]);
 });
+test("Ưu tiên tiền hoa hồng mỗi đơn, đưa mục thiếu tỷ lệ xuống cuối", () => {
+  const [a, b, c] = seed().products;
+  const rows = [
+    { ...a, price: 100000, feedCommission: 20 },
+    { ...b, price: 300000, feedCommission: 10 },
+    { ...c, price: 50000 },
+  ];
+  expect(rank(rows, [], "", 0, 0, "income")).toEqual([
+    rows[1],
+    rows[0],
+    rows[2],
+  ]);
+  expect(rank(rows, [], "", 200000, 10, "income")).toEqual([rows[0]]);
+  expect(rank(rows, [], "", 0, 0, "price")[0]).toEqual(rows[2]);
+});

@@ -1,12 +1,31 @@
+import { z } from "zod";
 import { parseCatalog, track, clearHistory } from "./catalog";
 import { useState, useEffect } from "react";
 import { Radar } from "lucide-react";
 import { type Product } from "./model";
-import { fetchCatalog, rank, identify, parseShare } from "./scout";
+import { fetchCatalog, payout, rank, identify, parseShare } from "./scout";
 import { money } from "./services";
 import { assess } from "./research";
 import { Link } from "./Products";
 const key = "smart-scout-source";
+const filterKey = "smart-scout-filter";
+const defaults = { q: "", max: "", min: "", order: "score" } as const;
+const numeric = z
+  .string()
+  .refine((v) => v === "" || (Number.isFinite(Number(v)) && Number(v) >= 0));
+const filter = z.object({
+  q: z.string(),
+  max: numeric,
+  min: numeric.refine((v) => Number(v) <= 100),
+  order: z.enum(["score", "price", "income"]),
+});
+function readPreset() {
+  try {
+    return filter.parse(JSON.parse(localStorage.getItem(filterKey) || "null"));
+  } catch {
+    return defaults;
+  }
+}
 export function Scout({
   products,
   insert,
@@ -29,9 +48,33 @@ export function Scout({
   >();
   const report = response?.request === request ? response : undefined;
   const [message, status] = useState("");
-  const [q, search] = useState(""),
-    [max, price] = useState(""),
-    [min, commission] = useState("");
+  const [preset, setPreset] = useState(readPreset);
+  const [q, search] = useState(preset.q),
+    [max, price] = useState(preset.max),
+    [min, commission] = useState(preset.min),
+    [order, sort] = useState<string>(preset.order);
+  const [notice, notify] = useState("");
+  function persist(reset: boolean) {
+    const next = filter.safeParse(reset ? defaults : { q, max, min, order });
+    if (!next.success)
+      return notify("Kiểm tra giá không âm và hoa hồng từ 0 đến 100%.");
+    try {
+      if (reset) localStorage.removeItem(filterKey);
+      else localStorage.setItem(filterKey, JSON.stringify(next.data));
+      setPreset(next.data);
+      if (reset) {
+        search("");
+        price("");
+        commission("");
+        sort("score");
+      }
+      notify(
+        reset ? "Đã bỏ bộ lọc." : "Đã lưu cho mọi nguồn trên thiết bị này.",
+      );
+    } catch {
+      notify("Không lưu được bộ lọc trên thiết bị.");
+    }
+  }
   const [share, paste] = useState("");
   useEffect(() => {
     setReport(undefined);
@@ -84,6 +127,7 @@ export function Scout({
     q,
     Number(max),
     Number(min),
+    order,
   );
   const demo = request.url === "./demo.json";
   return (
@@ -96,6 +140,16 @@ export function Scout({
           Quét thử 3 mẫu
         </button>
       </div>
+      {report && (
+        <button
+          className="primary w-full my-2"
+          onClick={() =>
+            document.getElementById("scout-results")?.scrollIntoView()
+          }
+        >
+          Xem kết quả · {results.length} phù hợp {demo ? "(mẫu)" : ""}
+        </button>
+      )}
       <p className="my-2">
         Dán nội dung chia sẻ từ Shopee, TikTok Shop hoặc Lazada. Hệ thống chỉ
         đọc thông tin có sẵn trong văn bản và đường dẫn.
@@ -223,7 +277,7 @@ export function Scout({
       </details>
       <div role="status">{message}</div>
       {report && (
-        <div className="mt-4 space-y-3">
+        <div id="scout-results" className="mt-4 space-y-3 scroll-mt-24">
           <b>
             {request.file?.name ??
               (demo ? "Mô phỏng" : identify(request.url).market)}{" "}
@@ -260,30 +314,76 @@ export function Scout({
           )}
           <small>
             {report.items.length} mục hợp lệ · {report.invalid} lỗi · Đã loại
-            mục trùng. Ưu tiên điểm cao, sau đó giá thấp.
+            mục trùng. Giá tối đa bằng 0 nghĩa là không giới hạn.
           </small>
           <input
             placeholder="Lọc theo tên, nhóm, nhà cung cấp"
             value={q}
-            onChange={(e) => search(e.target.value)}
+            onChange={(e) => {
+              notify("");
+              search(e.target.value);
+            }}
           />
           <div className="grid grid-cols-2 gap-2">
             <input
               type="number"
+              inputMode="decimal"
               placeholder="Giá tối đa (₫)"
               min="0"
               value={max}
-              onChange={(e) => price(e.target.value)}
+              onChange={(e) => {
+                notify("");
+                price(e.target.value);
+              }}
             />
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               max="100"
               placeholder="Hoa hồng từ %"
               value={min}
-              onChange={(e) => commission(e.target.value)}
+              onChange={(e) => {
+                notify("");
+                commission(e.target.value);
+              }}
             />
           </div>
+          <label>
+            Xếp theo
+            <select
+              value={order}
+              onChange={(e) => {
+                notify("");
+                sort(e.target.value);
+              }}
+            >
+              <option value="score">Điểm cao nhất</option>
+              <option value="income">Hoa hồng ước tính cao nhất (₫)</option>
+              <option value="price">Giá thấp nhất</option>
+            </select>
+          </label>
+          <div className="row">
+            <button className="accent" onClick={() => persist(false)}>
+              Lưu bộ lọc
+            </button>
+            <button onClick={() => persist(true)}>Xóa bộ lọc</button>
+          </div>
+          <small role="status">
+            {notice ||
+              (q !== preset.q ||
+              min !== preset.min ||
+              max !== preset.max ||
+              order !== preset.order
+                ? "Bộ lọc chưa lưu"
+                : "Khi lưu, bộ lọc áp dụng cho mọi nguồn trên thiết bị.")}
+          </small>
+          {!results.length && (
+            <p>
+              Không có ứng viên phù hợp ngoài kho. Thử xóa bộ lọc hoặc đổi
+              nguồn.
+            </p>
+          )}
           {results.map((p, i) => (
             <div key={p.code} className="border-t border-slate-400/20 pt-3">
               <div className="row">
@@ -314,7 +414,8 @@ export function Scout({
               {p.research && (
                 <p>
                   {p.research.supplier} · Hoa hồng {p.research.commission}% ·{" "}
-                  {assess(p.research).trend}
+                  {assess(p.research).trend} · Ước tính{" "}
+                  {payout(p).toLocaleString("vi-VN")} ₫/đơn
                 </p>
               )}
               <div className="row">

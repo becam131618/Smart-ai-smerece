@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 1.2.0
+
+- Lưu bộ lọc săn hàng trên thiết bị, xem nhanh kết quả và xếp theo điểm, giá hoặc hoa hồng ước tính.
+
 ## 1.1.0
 
 - Thêm Việc hôm nay, mở trực tiếp hồ sơ, lịch, bản nháp và nhiệm vụ.

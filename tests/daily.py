@@ -41,5 +41,25 @@ with sync_playwright() as pw:
     p.get_by_text("Lưu lối tắt", exact=True).tap()
     p.reload()
     assert "Khách" in dock.nth(1).inner_text()
+    p.get_by_title("Tùy chỉnh thanh dưới").tap()
+    p.get_by_text("Mặc định", exact=True).tap()
+    p.get_by_text("Lưu lối tắt", exact=True).tap()
+    def scan():
+        dock.nth(1).tap()
+        p.get_by_text("Quét thử 3 mẫu").tap()
+        p.get_by_text("Xem kết quả ·", exact=False).tap()
+
+    scan()
+    p.get_by_placeholder("Hoa hồng từ %").fill("12")
+    order = p.locator("#scout-results select")
+    order.select_option("income")
+    p.get_by_text("Lưu bộ lọc", exact=True).tap()
+    p.reload()
+    scan()
+    assert order.input_value() == "income"
+    assert "2 ứng viên mới" in p.locator("#scout-results").inner_text()
+    assert p.evaluate("document.documentElement.scrollWidth") <= 360
+    p.get_by_text("Xóa bộ lọc", exact=True).tap()
+    assert order.input_value() == "score"
     browser.close()
     print("Daily PASS")
