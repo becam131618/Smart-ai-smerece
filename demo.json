@@ -1,0 +1,56 @@
+[
+  {
+    "code": "DEMO-01",
+    "name": "Tai nghe thể thao",
+    "price": 295000,
+    "category": "Công nghệ",
+    "url": "",
+    "origin": "Mẫu",
+    "research": {
+      "supplier": "Cửa hàng mẫu A",
+      "before": 700,
+      "now": 1100,
+      "commission": 15,
+      "trust": 90,
+      "competition": 40,
+      "creative": 90,
+      "sample": true
+    }
+  },
+  {
+    "code": "DEMO-02",
+    "name": "Tai nghe chụp tai",
+    "price": 420000,
+    "category": "Công nghệ",
+    "url": "",
+    "origin": "Mẫu",
+    "research": {
+      "supplier": "Cửa hàng mẫu B",
+      "before": 600,
+      "now": 750,
+      "commission": 9,
+      "trust": 85,
+      "competition": 70,
+      "creative": 75,
+      "sample": true
+    }
+  },
+  {
+    "code": "DEMO-03",
+    "name": "Quạt cầm tay",
+    "price": 125000,
+    "category": "Gia dụng",
+    "url": "",
+    "origin": "Mẫu",
+    "research": {
+      "supplier": "Cửa hàng mẫu C",
+      "before": 420,
+      "now": 700,
+      "commission": 12,
+      "trust": 82,
+      "competition": 50,
+      "creative": 85,
+      "sample": true
+    }
+  }
+]
