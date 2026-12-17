@@ -49,6 +49,64 @@ export function advise(
   previous: Product[] = [],
 ) {
   const q = normalize(query);
+  const pricedQuery = normalize(
+    query
+      .replace(/(\d)[.,](?=\d{3}\b)/g, "$1")
+      .replace(/(\d)[.,](\d{1,2})\s*(triệu|trieu|tr)\b/gi, (_, major, minor) =>
+        String(Number(major) * 1000000 + Number(minor.padEnd(6, "0"))),
+      ),
+  );
+  const budget = pricedQuery.match(
+    /\b(duoi|toi da|ngan sach|khong qua|tam)\s*(?:la )?(\d+)\s*(trieu|tr|nghin|ngan|k|dong|d)?\b/,
+  );
+  if (budget) {
+    const ceiling =
+      Number(budget[2]) *
+      (budget[3]?.startsWith("tr")
+        ? 1000000
+        : ["nghin", "ngan", "k"].includes(budget[3])
+          ? 1000
+          : 1);
+    const affordable = products.filter((p) =>
+      budget[1] === "duoi" ? p.price < ceiling : p.price <= ceiling,
+    );
+    const explicit = products.filter((p) =>
+      q.split(" ").includes(normalize(p.code)),
+    );
+    if (/\bsp\d+\b/.test(q) && !explicit.length)
+      return { matches: [], reply: "Bạn kiểm tra lại mã sản phẩm nhé." };
+    const subject = pricedQuery.replace(budget[0], " ").trim();
+    const direct = simulation.recommend(subject, products);
+    const focus = direct[0] ?? previous[0];
+    const sameType = focus
+      ? normalize(focus.name).split(" ").slice(0, 2).join(" ")
+      : "";
+    const category = products.find((p) =>
+      subject.includes(normalize(p.category)),
+    )?.category;
+    const options = affordable
+      .filter((p) =>
+        explicit.length
+          ? explicit.includes(p)
+          : category
+            ? p.category === category
+            : focus
+              ? normalize(p.name).startsWith(sameType)
+              : false,
+      )
+      .sort((a, b) => a.price - b.price);
+    if (!focus && !category)
+      return {
+        matches: [],
+        reply: "Với ngân sách này, bạn cần sản phẩm hoặc nhóm hàng nào?",
+      };
+    return {
+      matches: options.slice(0, 3),
+      reply: options.length
+        ? "Các lựa chọn trong ngân sách của bạn, từ giá thấp đến cao."
+        : "Chưa có mẫu phù hợp với mức giá này. Bạn muốn xem nhóm hàng khác hay điều chỉnh ngân sách?",
+    };
+  }
   const cheap = /dat qua|mac qua|re hon|gia cao|bot tien/.test(q);
   const compare = q.includes("so sanh");
   const other = cheap || /thay the|mau khac|loai khac/.test(q);

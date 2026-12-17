@@ -91,6 +91,17 @@ export const schema = z
     version: z.literal(1),
     dark: z.boolean(),
     products: z.array(product),
+    commands: z
+      .array(
+        z.object({
+          query: required,
+          code: required,
+          name: required,
+          time: required,
+          tasks: z.array(required),
+        }),
+      )
+      .default([]),
     customers: z.array(customer).default([]),
     orders: z.array(order).default([]),
     posts: z.array(post).default([]),

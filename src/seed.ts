@@ -5,6 +5,7 @@ export function seed(): Data {
     version: 1,
     drafts: [],
     posts: [],
+    commands: [],
     customers: [],
     orders: [],
     dark: false,

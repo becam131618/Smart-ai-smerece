@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 0.9.0
+
+- Thêm trợ lý lập chiến dịch theo quy tắc, phân việc theo vai trò, lưu ngữ cảnh, tạo bản nháp và lọc theo ngân sách.
+
 ## 0.8.0
 
 - Quản lý khách hàng, ghi chú, ngày hẹn và nhắc việc trong ứng dụng.

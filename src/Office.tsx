@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Director } from "./Director";
+import { useState, useRef } from "react";
 import {
   Bot,
   Search,
@@ -15,7 +16,14 @@ import {
   Sparkles,
   ListChecks,
 } from "lucide-react";
-import { roles, assign, stages, type Props, type Task } from "./model";
+import {
+  normalize,
+  roles,
+  assign,
+  stages,
+  type Props,
+  type Task,
+} from "./model";
 const icons = [Bot, Search, Package, PenTool, Megaphone, Headset, ChartColumn];
 export function Office({
   data,
@@ -23,6 +31,7 @@ export function Office({
   home,
   go,
 }: { home: boolean; go: (n: number) => void } & Props) {
+  const analyze = useRef<HTMLButtonElement>(null);
   const { agents, tasks } = data;
   const [edit, set] = useState<Task>(),
     [person, pick] = useState<number>(),
@@ -101,7 +110,9 @@ export function Office({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            create();
+            if (/chien dich|ca doi|mau nay|san pham nay/.test(normalize(query)))
+              analyze.current?.click();
+            else create();
           }}
         >
           <input
@@ -115,6 +126,14 @@ export function Office({
           </button>
         </form>
       </section>
+      <Director
+        analyzeRef={analyze}
+        data={data}
+        save={save}
+        go={go}
+        query={query}
+        type={type}
+      />
       {home && (
         <div className="metrics">
           {metrics.map(([title, count, Icon, id], i) => (

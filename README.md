@@ -1,4 +1,4 @@
-# Smart AI Commerce 0.8
+# Smart AI Commerce 0.9
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -113,3 +113,12 @@ Trong Khách hàng, dùng biệt danh, thêm nhu cầu, sản phẩm quan tâm v
 Trong Báo cáo, chọn Ghi đơn để nhập một đơn đã phát sinh. Dùng mã đơn duy nhất và giá trị bằng đồng. Chọn một sản phẩm hoặc nhập tên nhóm cho cả đơn. Báo cáo gộp theo nhãn sản phẩm đã nhập. Tháng lọc theo ngày đặt. Chỉ đơn Hoàn tất được cộng vào giá trị đơn và hoa hồng. Sửa trạng thái sang Hoàn trả hoặc Đã hủy để loại đơn khỏi tổng. Chưa xử lý hoàn một phần hoặc đối soát với sàn. Số liệu hoạt động là tổng toàn thời gian trên thiết bị, bao gồm cả mẫu và mô phỏng.
 
 Dữ liệu nằm trong trình duyệt của bạn trên cùng nguồn web. Không có tài khoản riêng hay mã hóa trong ứng dụng. Chỉ dùng dữ liệu tối thiểu được phép lưu và tránh thông tin nhạy cảm. Tệp sao lưu chứa cả hồ sơ khách, ghi chú và đơn. Không tải tệp lên kho công khai. Xóa hồ sơ không xóa các bản sao lưu trước đó. Tệp cũ thiếu customers và orders được mở với hai danh sách trống.
+
+## Trợ lý điều hành 0.9
+
+Trong Tổng quan hoặc Văn phòng AI, nhập “Lập chiến dịch Facebook và TikTok cho SP001” rồi chọn Phân tích lệnh. Có thể bấm Thử chiến dịch để dùng sản phẩm đầu tiên. Kiểm tra sản phẩm, các phần việc và số bản nháp trước khi xác nhận. Khi một nhân viên cần thiết đang tạm dừng, lệnh chưa được lưu.
+
+- Dùng một mã hoặc tên đầy đủ. Các cụm “nghiên cứu thị trường”, “kiểm tra kho”, “viết bài Facebook”, “kịch bản TikTok”, “tiếp thị”, “tư vấn” và “phân tích hoa hồng” chọn các phần việc tương ứng. Kiểm tra kỹ phần xem trước vì bộ quy tắc không hiểu mọi cách diễn đạt.
+- Kết quả cục bộ chuyển đến Văn phòng AI để xem xét. Bản nháp mới nằm trong Xưởng nội dung, chưa được duyệt và chưa lên lịch. Các vai trò mô phỏng dùng chung thông tin sản phẩm, không gọi mô hình bên ngoài hay truy cập sàn.
+- Lệnh “Phân tích hoa hồng cho mẫu này” dùng sản phẩm gần nhất đã xác nhận nếu mã và tên vẫn khớp. Xóa lịch sử lệnh sẽ xóa ngữ cảnh, giữ nhiệm vụ và bản nháp. Tệp sao lưu cũ thiếu commands được đọc với lịch sử trống. Không điền bí mật trong lệnh.
+- Trong Bán hàng AI, thử “Tai nghe dưới 500k” hoặc “Công nghệ tối đa 300.000đ”. Có thể hỏi tiếp “Ngân sách 1,5 triệu”. Gợi ý dựa trên mã, nhóm hoặc phần đầu tên sản phẩm, không xác nhận tồn kho hay giá trực tuyến.
