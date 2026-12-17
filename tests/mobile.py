@@ -161,8 +161,33 @@ with sync_playwright() as pw:
  p.reload()
  nav(4)
  assert editor.locator('textarea').input_value()=='Nội dung đã sửa'
+ nav(6)
+ p.locator('[name=draft]').select_option(index=1)
+ for channel in ['Facebook','TikTok','Zalo']:
+  p.locator(f'[value="{channel}"]').check()
+ click('Tạo lịch')
+ assert p.locator('article').count()==3
+ assert p.evaluate('document.documentElement.scrollWidth')<=360
+ click('Duyệt lịch')
+ nav(9)
+ click('Chạy thử 1 bài đến hạn')
+ p.get_by_text('Nhật ký mô phỏng (1)').wait_for()
+ nav(6)
+ click('Duyệt lịch')
+ nav(9)
+ click('Bật tự chạy')
+ p.get_by_text('Nhật ký mô phỏng (2)').wait_for(timeout=15000)
+ p.reload()
+ nav(9)
+ p.get_by_text('Bật tự chạy').wait_for()
+ p.get_by_text('Nhật ký mô phỏng (2)').wait_for()
+ nav(6)
+ click('Duyệt lịch')
  nav(5)
  click('Gỡ')
+ nav(6)
+ p.get_by_text('Cần lập lại',exact=True).wait_for()
+ assert p.get_by_text('Đã mô phỏng',exact=True).count()==2
  nav(4)
  editor.get_by_role('alert').wait_for()
  assert editor.get_by_text('Sao chép',exact=True).count()==0

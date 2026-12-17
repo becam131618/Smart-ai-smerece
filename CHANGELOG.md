@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 0.7.0
+
+- Lịch đăng đa kênh, duyệt từng lịch, chạy thử thủ công hoặc theo giờ khi mở trang và nhật ký mô phỏng.
+
 ## 0.6.0
 
 - Thêm Xưởng nội dung với năm mẫu văn bản, thư viện cục bộ, duyệt và kiểm tra liên kết trước khi sao chép.

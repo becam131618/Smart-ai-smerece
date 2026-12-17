@@ -1,8 +1,10 @@
+import { Planner, Automation } from "./Planner";
+import { simulate, state } from "./schedule";
 import { Studio } from "./Studio";
 import { Affiliate } from "./Affiliate";
 import { Hunt } from "./Hunt";
 import { createRoot } from "react-dom/client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useEffectEvent } from "react";
 import {
   LayoutDashboard,
   Bot,
@@ -71,12 +73,14 @@ function App({ initial }: { initial: Data }) {
     [error, fail] = useState(false);
   const timer = useRef(0);
   function go(i: number) {
+    setNow(Date.now());
     route(i);
     toggle(false);
     show(false);
     window.scrollTo(0, 0);
   }
   const save: Props["save"] = async (patch) => {
+    if (patch.version) toggleAuto(false);
     const next = { ...data, ...patch };
     update(next);
     try {
@@ -90,7 +94,23 @@ function App({ initial }: { initial: Data }) {
       tell("");
     }
   };
+  const [auto, toggleAuto] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  const tick = useEffectEvent(() => {
+    if (document.hidden) return;
+    const time = Date.now();
+    setNow(time);
+    if (auto && !error) {
+      const posts = simulate(data, time, "Tự động");
+      if (posts.some((p, i) => p !== data.posts[i])) save({ posts });
+    }
+  });
+  useEffect(() => {
+    const timer = window.setInterval(() => tick(), 10000);
+    return () => clearInterval(timer);
+  }, []);
   const props = { data, save };
+  const scheduling = { ...props, go, now, auto, toggleAuto };
   return (
     <div className={data.dark ? "app dark" : "app"}>
       {open && <div className="overlay" onClick={() => toggle(false)} />}
@@ -114,7 +134,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.6</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.7</span>
         </footer>
       </aside>
       <header>
@@ -156,6 +176,13 @@ function App({ initial }: { initial: Data }) {
               {data.products.filter((p) => !p.url && !p.affiliate).length} sản
               phẩm thiếu liên kết.
             </p>
+            <button className="accent" onClick={() => go(6)}>
+              {
+                data.posts.filter((p) => state(data, p, now) === "Đến hạn")
+                  .length
+              }{" "}
+              lịch đến hạn · Xem lịch
+            </button>
             <p>
               Thử nghiệm với dữ liệu mẫu. Nhân viên AI và tư vấn được mô phỏng.
               Không đăng bài hoặc gửi tin thật.
@@ -174,6 +201,10 @@ function App({ initial }: { initial: Data }) {
           <Studio {...props} />
         ) : page === 5 ? (
           <Affiliate {...props} />
+        ) : page === 6 ? (
+          <Planner {...scheduling} />
+        ) : page === 9 ? (
+          <Automation {...scheduling} />
         ) : page === 7 ? (
           <Sales {...props} />
         ) : page === 11 ? (
@@ -181,7 +212,7 @@ function App({ initial }: { initial: Data }) {
         ) : (
           <section>
             <h2>{pages[page]} · Chưa triển khai</h2>
-            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.6.</p>
+            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.7.</p>
           </section>
         )}
         <p className="text-xs my-5">

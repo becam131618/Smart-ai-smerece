@@ -4,6 +4,7 @@ export function seed(): Data {
   return {
     version: 1,
     drafts: [],
+    posts: [],
     dark: false,
     connections: ["", "", ""],
     agents: roles.map((_, i) => ({

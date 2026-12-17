@@ -1,4 +1,4 @@
-# Smart AI Commerce 0.6
+# Smart AI Commerce 0.7
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -31,7 +31,7 @@ Mở địa chỉ Network của Vite trên điện thoại, ví dụ http://192.
 - Kho sản phẩm hỗ trợ mã duy nhất, giá nguyên dương, nhóm và liên kết HTTPS tùy chọn. Chọn bút để sửa. Chỉ dùng liên kết đáng tin cậy.
 - Bán hàng AI mô phỏng và nhớ sản phẩm trong phiên. Thử “Tôi muốn mua SP001” hoặc “tai nghe”. Nếu đã lưu URL cho sản phẩm, tư vấn tự đưa liên kết. Nếu chưa, chỉ hiện thông tin mẫu. Không gọi mô hình, không tạo đơn hay gửi tin.
 - Cài đặt và kết nối lưu địa chỉ dịch vụ dự kiến. Không đưa bí mật vào URL. Xuất JSON trước khi chuyển máy, đổi cổng hoặc xóa dữ liệu trình duyệt. Nhập bản tin cậy sẽ thay toàn bộ dữ liệu sau xác nhận. File không mã hóa. IndexedDB tách theo thiết bị, trình duyệt và nguồn trang. Dùng một tab để tránh ghi đè. Hội thoại thử chỉ tồn tại khi đang mở phòng.
-- Lịch đăng bài, Khách hàng, Tự động hóa và Báo cáo là các hướng phát triển. Mục Tự động hóa chưa có bộ chạy nền.
+- Khách hàng và Báo cáo là các hướng phát triển.
 
 ## Kiểm tra và triển khai
 
@@ -97,3 +97,11 @@ Chọn sản phẩm và một trong năm định dạng. Có thể thêm nhóm k
 Bài Facebook, kịch bản TikTok và quảng cáo ưu tiên liên kết tiếp thị kèm thông báo hoa hồng, sau đó dùng liên kết gốc. Thiếu cả hai thì mời nhắn tin. Câu lệnh tạo ảnh và video chỉ là văn bản. Các mẫu chạy cục bộ, không dùng mô hình AI hoặc đăng bài. Nội dung từ sản phẩm mẫu có nhãn thử nghiệm.
 
 Bản nháp ghi lại thông tin sản phẩm lúc tạo. Khi giá, tên, nhóm hoặc liên kết dùng trong bài thay đổi, cần tạo lại trước khi duyệt hoặc dùng nút sao chép. Tệp sao lưu chứa bản nháp và có thể chứa liên kết tiếp thị cũ. Tệp trước 0.6 được đọc với thư viện trống. Giữ bản sao lưu riêng tư.
+
+## Lịch đăng bài và Tự động hóa 0.7
+
+1. Trong Xưởng nội dung, tạo và duyệt bài Facebook, kịch bản TikTok hoặc quảng cáo. Câu lệnh tạo ảnh và video không dùng để lên lịch.
+2. Mở Lịch đăng bài, chọn bản đã duyệt, một hoặc nhiều kênh và giờ theo thiết bị. Chọn Tạo lịch. Mỗi kênh có một lịch riêng. Không đặt hai lịch đang chờ cùng kênh trong cùng một phút. Dùng bộ lọc ngày và kênh để tìm bài.
+3. Xem trước và duyệt lịch từng kênh. Giờ hiện tại hay quá khứ dùng để thử ngay. Sửa lịch phải duyệt lại. Nếu bản nháp bị xóa, sửa, hủy duyệt hoặc thông tin sản phẩm không còn khớp, lịch chuyển sang Cần lập lại. Chọn một bản hợp lệ khác hoặc xóa lịch.
+4. Trong Tự động hóa, chạy thử các lịch đã đến hạn hoặc bật tự chạy. Ứng dụng kiểm tra khoảng 10 giây một lần khi trang hiển thị, kể cả lúc đang xem mục khác. Tải lại trang hoặc nhập bản sao lưu sẽ tắt tự chạy. Chỉ sử dụng một tab để tránh ghi đè. Không có kết nối đăng bài, gửi tin hay chạy nền khi trình duyệt đóng.
+5. Nhật ký phân biệt thời gian dự kiến và lúc mô phỏng. Lịch đã chạy giữ một bản nội dung gồm cả URL cũ cho tới khi xóa lịch. Sao lưu JSON bao gồm các lịch và nhật ký. Bản cũ chưa có trường posts sẽ khởi tạo danh sách trống.

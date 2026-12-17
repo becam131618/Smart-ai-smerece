@@ -73,11 +73,24 @@ const draft = z.object({
   updated: z.number().int().nonnegative(),
 });
 export type Draft = z.infer<typeof draft>;
+export const channels = ["Facebook", "TikTok", "Instagram", "Zalo"] as const;
+const timestamp = z.number().int().min(0).max(253402300799999);
+const post = z.object({
+  id: required,
+  channel: z.enum(channels),
+  at: timestamp,
+  source: draft,
+  approved: z.boolean(),
+  completed: timestamp.optional(),
+  mode: z.enum(["Thủ công", "Tự động"]).optional(),
+});
+export type Post = z.infer<typeof post>;
 export const schema = z
   .object({
     version: z.literal(1),
     dark: z.boolean(),
     products: z.array(product),
+    posts: z.array(post).default([]),
     drafts: z.array(draft).default([]),
     agents: z.array(agent).length(7),
     tasks: z.array(task),
@@ -85,6 +98,7 @@ export const schema = z
   })
   .refine(
     (d) =>
+      new Set(d.posts.map((x) => x.id)).size === d.posts.length &&
       new Set(d.drafts.map((x) => x.id)).size === d.drafts.length &&
       new Set(d.products.map((p) => p.code)).size === d.products.length &&
       new Set(d.tasks.map((t) => t.id)).size === d.tasks.length,
