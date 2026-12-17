@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.4
+# Smart AI Commerce 1.5
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -170,3 +170,7 @@ Vào **Săn hàng → Quét thử 3 mẫu → Xem kết quả**. Nhập giá tr�
 ### Bắt đầu tiếp thị liên kết
 
 Vào **Marketing → Bắt đầu làm Affiliate**, mở một sàn và xem hướng dẫn. Đăng ký trực tiếp với sàn và tự cập nhật trạng thái sau mỗi bước. Tiến độ lưu riêng trong trình duyệt, ngoài tệp sao lưu. Thay đổi trạng thái không gửi hồ sơ, xác minh tài khoản hay kết nối API. Khi được duyệt, dùng liên kết tiếp thị do sàn cấp cho đúng sản phẩm. Không nhập mật khẩu, OTP hoặc giấy tờ vào ứng dụng.
+
+### Chọn thương hiệu đầu tiên
+
+Vào Marketing, mở danh sách đề xuất ngành hàng, chỉnh tên rồi chọn thử hoặc duyệt. Danh sách tính lại theo kho. Khi có dữ liệu ngoài mẫu, các mục gắn nhãn mẫu bị loại. Đặt ngành cho sản phẩm chưa phân nhóm và chấm điểm ở Săn hàng. Điểm trung bình chỉ tính các sản phẩm đã chấm, không đại diện toàn thị trường. Tên dựa trên mẫu gợi ý, cần tự kiểm tra trước khi đăng ký. Duyệt chỉ lưu một lựa chọn, không tạo kênh. Bản sao lưu cũ thiếu trường brand sẽ khôi phục với lựa chọn trống.

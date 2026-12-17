@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 1.5.0
+
+- Đề xuất ngành hàng, tên thương hiệu và chủ đề video trong Marketing. Tách chọn thử từ dữ liệu mẫu và duyệt từ kho người dùng.
+
 ## 1.4.0
 
 - Hướng dẫn đăng ký tiếp thị liên kết trên điện thoại và lưu tiến độ thủ công cho Shopee, TikTok Shop, Lazada.

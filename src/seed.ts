@@ -3,6 +3,7 @@ const groups = ["Công nghệ", "Gia dụng", "Đời sống", "Phụ kiện"];
 export function seed(): Data {
   return {
     version: 1,
+    brand: null,
     drafts: [],
     posts: [],
     commands: [],

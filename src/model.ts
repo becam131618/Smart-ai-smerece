@@ -94,6 +94,14 @@ export type Post = z.infer<typeof post>;
 export const schema = z
   .object({
     version: z.literal(1),
+    brand: z
+      .object({
+        name: z.string().trim().min(1).max(80),
+        category: required,
+        demo: z.boolean(),
+      })
+      .nullable()
+      .default(null),
     dark: z.boolean(),
     products: z.array(product),
     commands: z
