@@ -25,7 +25,7 @@ export async function rewrite(text) {
   if (!result.ok) throw Error("Không kết nối được Ollama");
   return (await result.json()).response;
 }
-export function api(generate = rewrite) {
+export function api(generate = rewrite, phone) {
   return async (req, res, next) => {
     if (req.url !== "/api/rewrite") return next();
     res.setHeader("Content-Type", "application/json");
@@ -34,9 +34,19 @@ export function api(generate = rewrite) {
       res.statusCode = status;
       res.end(JSON.stringify(payload));
     }
-    if (
-      req.headers.host !== "127.0.0.1:4317" ||
-      req.headers.origin !== "http://127.0.0.1:4317"
+    const local = "127.0.0.1:4317";
+    if (phone) {
+      if (
+        !phone.token ||
+        !phone.host ||
+        req.headers.origin !== "https://" + phone.host ||
+        ![phone.host, local].includes(req.headers.host) ||
+        req.headers.authorization !== "Bearer " + phone.token
+      )
+        return send(403);
+    } else if (
+      req.headers.host !== local ||
+      req.headers.origin !== "http://" + local
     )
       return send(403);
     if (

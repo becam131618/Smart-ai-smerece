@@ -1,6 +1,6 @@
 {
   "name": "smart-ai-commerce",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "postbuild": "node scripts/offline.mjs",
     "ai": "node server/local.mjs",
-    "test:server": "node --test server/check.mjs"
+    "test:server": "node --test server/check.mjs",
+    "ai:phone": "node server/local.mjs --phone"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",

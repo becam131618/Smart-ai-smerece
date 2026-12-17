@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.7
+# Smart AI Commerce 1.8
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -144,7 +144,7 @@ npm run ai
 
 Mở http://127.0.0.1:4317 trên chính máy đó. Tạo bản nháp trong Xưởng nội dung rồi chọn Biên tập với Ollama. Chỉ khi nhấn nút, ứng dụng gửi phần văn bản đang sửa đến máy chủ cục bộ, không đính kèm kho, hồ sơ khách hoặc chân bài tự sinh. Không nhập thông tin nhạy cảm. Kiểm tra đề xuất, chọn Dùng đề xuất rồi lưu và duyệt lại. Mô hình có thể tạo thông tin sai.
 
-Máy chủ thử nghiệm chỉ nghe loopback, nhận POST cùng nguồn với JSON chứa body tối đa 6.000 ký tự và chỉ gọi Ollama tại 127.0.0.1 cổng 11434. Không mở cổng ra Internet. Chưa có xác thực nhiều người dùng. Trên thiết bị khác hoặc GitHub Pages không có nút gọi mô hình này.
+Máy chủ thử nghiệm chỉ nghe loopback, nhận POST cùng nguồn với JSON chứa body tối đa 6.000 ký tự và chỉ gọi Ollama tại 127.0.0.1 cổng 11434. Không mở cổng ra Internet. Chưa có xác thực nhiều người dùng. Để dùng iPhone, xem [hướng dẫn kết nối riêng](PHONE.md). GitHub Pages không gọi mô hình này.
 
 Chạy npm run test:server để thử máy chủ. Khi Ollama đã tắt, dùng OLLAMA_MODEL=mock với npm run ai và chạy python tests/local_ai.py ở terminal khác để thử đầu cuối bằng phản hồi giả lập. Chạy python tests/pwa.py với bản preview ở cổng 4173 để kiểm tra ảnh và tải lại khi mất mạng.
 

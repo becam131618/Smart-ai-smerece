@@ -3,6 +3,28 @@ export function Settings({ data, save }: Props) {
   return (
     <>
       <section className="mb-4">
+        <details>
+          <summary>AI trên laptop Windows</summary>
+          <p>
+            Chạy Ollama cục bộ và mở chế độ điện thoại trên laptop. Kết nối hai
+            thiết bị qua Tailscale, sau đó mở đúng địa chỉ HTTPS hiện trên
+            laptop bằng Safari.
+          </p>
+          <p>
+            Trong Xưởng nội dung, tạo bản nháp rồi nhập mã ghép nối để biên tập.
+            Mã được giữ trong bộ nhớ đến khi tải lại. Mỗi địa chỉ có kho riêng.
+            Sao lưu trước khi chuyển.
+          </p>
+          <a
+            href="https://github.com/becam131618/Smart-ai-smerece/blob/main/PHONE.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Hướng dẫn cài đặt từng bước
+          </a>
+        </details>
+      </section>
+      <section className="mb-4">
         <h2>Cài trên điện thoại</h2>
         <p>
           Trên iPhone, mở trang bằng Safari, chọn Chia sẻ rồi Thêm vào Màn hình

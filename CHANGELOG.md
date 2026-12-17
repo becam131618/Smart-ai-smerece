@@ -1,5 +1,8 @@
 # Lịch sử cập nhật
 
+## 1.8.0
+
+- Chế độ biên tập trên iPhone qua Tailscale Serve, mã ghép nối theo phiên và hướng dẫn Windows 11.
 ## 1.7.0
 
 - Báo cáo ba sản phẩm ưu tiên trong Săn hàng, ước tính hoa hồng sau chi phí và tạo nháp TikTok từ ý tưởng được chọn.
