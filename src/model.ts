@@ -99,6 +99,15 @@ export const schema = z
         name: z.string().trim().min(1).max(80),
         category: required,
         demo: z.boolean(),
+        plan: z
+          .object({
+            start: z.iso.date(),
+            done: z
+              .array(z.number().int().min(1).max(30))
+              .max(30)
+              .refine((a) => new Set(a).size === a.length),
+          })
+          .optional(),
       })
       .nullable()
       .default(null),

@@ -1,3 +1,4 @@
+import { launch } from "./launch";
 import type { Data } from "./model";
 import { due, today } from "./business";
 import { state } from "./schedule";
@@ -74,6 +75,22 @@ export function daily(data: Data, now: number) {
           ? "Chờ duyệt"
           : t.stage),
     }));
+  if (data.brand) {
+    const b = data.brand;
+    const pending = launch(b, day).filter((r) => r.due && !r.done);
+    if (pending.length)
+      tasks.unshift({
+        id: "launch",
+        page: 5,
+        title:
+          (b.demo ? "Mẫu · " : "") +
+          b.name +
+          " · " +
+          pending.length +
+          " việc đến hạn",
+        detail: pending[0].title,
+      });
+  }
   return [clients, schedules, drafts, tasks];
 }
 export const shortcuts = [

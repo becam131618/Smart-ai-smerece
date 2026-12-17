@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 1.6.0
+
+- Thêm kế hoạch 30 ngày theo thương hiệu, theo dõi tiến độ và nhắc việc đến hạn trên Tổng quan.
+
 ## 1.5.0
 
 - Đề xuất ngành hàng, tên thương hiệu và chủ đề video trong Marketing. Tách chọn thử từ dữ liệu mẫu và duyệt từ kho người dùng.

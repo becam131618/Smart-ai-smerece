@@ -1,3 +1,4 @@
+import { LaunchView } from "./LaunchView";
 import { ideas } from "./ideas";
 import type { Props } from "./model";
 
@@ -20,9 +21,10 @@ export function Brand({ data, save }: Props) {
             {chosen.category.toLowerCase()}. Kiểm tra tên kênh và nhãn hiệu
             trước khi sử dụng.
           </p>
+          <LaunchView b={chosen} save={save} />
           <button
             onClick={() => {
-              if (confirm("Bỏ lựa chọn thương hiệu hiện tại?"))
+              if (confirm("Bỏ thương hiệu và xóa tiến độ kế hoạch nếu có?"))
                 save({ brand: null });
             }}
           >
@@ -58,7 +60,7 @@ export function Brand({ data, save }: Props) {
                 if (!name) return alert("Nhập tên thương hiệu.");
                 if (
                   chosen &&
-                  !confirm("Thay lựa chọn hiện tại bằng " + name + "?")
+                  !confirm("Xóa tiến độ cũ và thay lựa chọn bằng " + name + "?")
                 )
                   return;
                 save({ brand: { name, category: r.category, demo } });

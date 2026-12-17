@@ -1,4 +1,4 @@
-# Smart AI Commerce 1.5
+# Smart AI Commerce 1.6
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -174,3 +174,7 @@ Vào **Marketing → Bắt đầu làm Affiliate**, mở một sàn và xem hư�
 ### Chọn thương hiệu đầu tiên
 
 Vào Marketing, mở danh sách đề xuất ngành hàng, chỉnh tên rồi chọn thử hoặc duyệt. Danh sách tính lại theo kho. Khi có dữ liệu ngoài mẫu, các mục gắn nhãn mẫu bị loại. Đặt ngành cho sản phẩm chưa phân nhóm và chấm điểm ở Săn hàng. Điểm trung bình chỉ tính các sản phẩm đã chấm, không đại diện toàn thị trường. Tên dựa trên mẫu gợi ý, cần tự kiểm tra trước khi đăng ký. Duyệt chỉ lưu một lựa chọn, không tạo kênh. Bản sao lưu cũ thiếu trường brand sẽ khôi phục với lựa chọn trống.
+
+### Kế hoạch 30 ngày
+
+Trong Marketing, chọn thương hiệu rồi nhấn **Bắt đầu kế hoạch 30 ngày**. Ngày đầu là ngày bấm theo giờ thiết bị. Tổng quan → Việc hôm nay → Công việc gom các ngày đến hạn chưa xong thành một dòng. Chạm để mở việc đầu tiên. Mở toàn bộ kế hoạch để thay đổi dấu hoàn thành. Lộ trình dùng mẫu cố định theo tên và ngành, không tự đăng bài. Tiến độ nằm trong bản sao lưu. Bản cũ thiếu brand.plan vẫn dùng được và chưa bắt đầu kế hoạch. Bỏ hoặc thay thương hiệu sẽ xóa tiến độ sau khi xác nhận.
