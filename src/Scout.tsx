@@ -1,3 +1,4 @@
+import { parseCatalog, track, clearHistory } from "./catalog";
 import { useState, useEffect } from "react";
 import { Radar } from "lucide-react";
 import { type Product } from "./model";
@@ -17,9 +18,14 @@ export function Scout({
 }) {
   const [saved, remember] = useState(() => localStorage.getItem(key) || "");
   const [url, setUrl] = useState(saved);
-  const [request, scan] = useState({ url: saved });
+  const [request, scan] = useState<{ url: string; file?: File }>({
+    url: saved,
+  });
   const [response, setReport] = useState<
-    Awaited<ReturnType<typeof fetchCatalog>> & { request: typeof request }
+    Awaited<ReturnType<typeof fetchCatalog>> & {
+      request: typeof request;
+      history?: Awaited<ReturnType<typeof track>>;
+    }
   >();
   const report = response?.request === request ? response : undefined;
   const [message, status] = useState("");
@@ -37,17 +43,32 @@ export function Scout({
     const timer = setTimeout(() => controller.abort(), 12000);
     let active = true;
     status("Đang quét danh mục…");
-    fetchCatalog(request.url, controller.signal)
-      .then((result) => {
+    const load = request.file
+      ? request.file.text().then(parseCatalog)
+      : fetchCatalog(request.url, controller.signal);
+    load
+      .then(async (result) => {
+        if (!active) return;
+        let history;
+        let warning = "";
+        if (result.invalid)
+          warning = "Có dòng lỗi hoặc trùng mã. Giữ nguyên mốc so sánh.";
+        else
+          try {
+            history = await track(request.url, result.items, controller.signal);
+          } catch {
+            warning = "Không lưu được mốc so sánh trên thiết bị.";
+          }
+
         if (active) {
-          setReport({ ...result, request });
-          status("");
+          setReport({ ...result, request, history });
+          status(warning);
         }
       })
       .catch(() => {
         if (active)
           status(
-            "Không đọc được nguồn. Kiểm tra URL JSON, quyền đọc chéo miền (CORS) hoặc nhập tệp bên dưới.",
+            "Không đọc được nguồn. Kiểm tra định dạng CSV/JSON, mã, giá, quyền đọc chéo miền (CORS) hoặc thử tệp mẫu.",
           );
       })
       .finally(() => clearTimeout(timer));
@@ -99,10 +120,34 @@ export function Scout({
       >
         Nhận diện và điền thông tin
       </button>
+      <details className="mt-4">
+        <summary>Quét tệp CSV hoặc JSON từ điện thoại</summary>
+        <p className="my-2">
+          Chọn tệp UTF-8 có mã, tên và giá bằng đồng. Dùng cùng tên tệp cho các
+          lần cập nhật của một nguồn. Tệp được đọc ngay trên thiết bị.
+        </p>
+        <a href="./mau.csv" download>
+          Tải mẫu CSV
+        </a>
+        <label>
+          Chọn danh mục
+          <input
+            type="file"
+            accept=".csv,.json"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              if (file.size > 5000000) return alert("Tệp tối đa 5 MB.");
+              scan({ url: "file:" + file.name, file });
+            }}
+          />
+        </label>
+      </details>
       <details className="mt-4" open={!!saved}>
         <summary>Quét danh mục nhà cung cấp</summary>
         <p className="my-2">
-          Dùng URL HTTPS công khai theo mẫu JSON bên dưới, cho phép đọc từ trình
+          Dùng URL HTTPS công khai theo mẫu CSV hoặc JSON, cho phép đọc từ trình
           duyệt. Không nhập khóa bí mật. Khi bật tự quét, trình duyệt sẽ liên hệ
           nguồn này mỗi lần mở mục Săn sản phẩm.
         </p>
@@ -152,13 +197,67 @@ export function Scout({
           {saved && <small>Tự quét từ {saved}</small>}
         </form>
       </details>
+      <details className="mt-4">
+        <summary>Theo dõi biến động</summary>
+        <p className="my-2">
+          Mỗi lần quét hợp lệ được so với lần trước theo mã, kể cả sản phẩm
+          trong kho. Lưu mốc gần nhất cho 10 nguồn trên thiết bị. Giá trong kho
+          không tự thay đổi.
+        </p>
+        <button
+          disabled={message === "Đang quét danh mục…"}
+          onClick={async () => {
+            if (confirm("Xóa các mốc so sánh trên thiết bị?")) {
+              try {
+                await clearHistory();
+                scan({ url: "" });
+                alert("Đã xóa các mốc so sánh.");
+              } catch {
+                alert("Không thể xóa mốc.");
+              }
+            }
+          }}
+        >
+          Xóa mốc so sánh
+        </button>
+      </details>
       <div role="status">{message}</div>
       {report && (
         <div className="mt-4 space-y-3">
           <b>
-            {demo ? "Mô phỏng" : identify(request.url).market} ·{" "}
-            {results.length} ứng viên mới
+            {request.file?.name ??
+              (demo ? "Mô phỏng" : identify(request.url).market)}{" "}
+            · {results.length} ứng viên mới
           </b>
+          {report.history && (
+            <div className="rounded-xl bg-teal-500/10 p-3">
+              {report.history.time ? (
+                <>
+                  <b>
+                    {report.history.changes.length} thay đổi so với{" "}
+                    {new Date(report.history.time).toLocaleString("vi-VN")}
+                  </b>
+                  {report.history.changes.length > 0 && (
+                    <details>
+                      <summary>Xem biến động toàn nguồn</summary>
+                      {report.history.changes.map(({ p, changes }) => (
+                        <div className="py-2" key={p.code}>
+                          <b>
+                            {p.name} · {p.code}
+                          </b>
+                          <p>{changes.join(" · ")}</p>
+                        </div>
+                      ))}
+                    </details>
+                  )}
+                </>
+              ) : (
+                <p>
+                  Đã ghi mốc đầu tiên. Quét lại cùng nguồn để xem biến động.
+                </p>
+              )}
+            </div>
+          )}
           <small>
             {report.items.length} mục hợp lệ · {report.invalid} lỗi · Đã loại
             mục trùng. Ưu tiên điểm cao, sau đó giá thấp.
@@ -203,6 +302,15 @@ export function Scout({
                   : "Nguồn ngoài"}{" "}
                 · {p.code} · {money(p)} · {p.category}
               </small>
+              {!p.research && p.feedCommission != null && (
+                <p>
+                  Hoa hồng {p.feedCommission}% · Ước tính{" "}
+                  {Math.round(
+                    (p.price * p.feedCommission) / 100,
+                  ).toLocaleString("vi-VN")}{" "}
+                  ₫/sản phẩm
+                </p>
+              )}
               {p.research && (
                 <p>
                   {p.research.supplier} · Hoa hồng {p.research.commission}% ·{" "}

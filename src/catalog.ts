@@ -1,0 +1,146 @@
+import Papa from "papaparse";
+import { normalize, product, type Product } from "./model";
+import { get, set, del } from "idb-keyval";
+
+function csvRows(text: string) {
+  const parsed = Papa.parse<Record<string, string>>(text, {
+    header: true,
+    skipEmptyLines: "greedy",
+    delimitersToGuess: [",", ";", "\t"],
+    transformHeader: (h) => normalize(h).replace(/[_-]/g, " "),
+    transform: (s) => s.trim(),
+  });
+  if (
+    parsed.errors.length ||
+    (parsed.meta.renamedHeaders &&
+      Object.keys(parsed.meta.renamedHeaders).length)
+  )
+    throw Error("CSV lỗi cột hoặc dấu phân cách.");
+  return parsed.data.map((row) => {
+    const read = (...keys: string[]) =>
+      keys.map((k) => row[k]).find(Boolean) ?? "";
+    const price = read(
+      "price",
+      "gia",
+      "gia ban",
+      "gia san pham",
+      "product price",
+    ).replace(/\s|₫|đ|vnd/gi, "");
+    const rate = read(
+      "commission",
+      "commission rate",
+      "hoa hong",
+      "ty le hoa hong",
+    )
+      .replace(/%$/, "")
+      .replace(",", ".");
+    return {
+      code: read(
+        "code",
+        "sku",
+        "ma",
+        "ma san pham",
+        "product id",
+        "item id",
+      ).toUpperCase(),
+      name: read("name", "ten", "ten san pham", "product name", "item name"),
+      category:
+        read("category", "nhom", "nganh hang", "danh muc") || "Chưa phân nhóm",
+      url: read(
+        "url",
+        "link",
+        "lien ket",
+        "link san pham",
+        "product link",
+        "affiliate link",
+      ),
+      price: /^(?:\d+|\d{1,3}(?:[.,]\d{3})+)$/.test(price)
+        ? Number(price.replace(/[.,]/g, ""))
+        : NaN,
+      feedCommission: !rate
+        ? undefined
+        : /^\d+(?:\.\d+)?$/.test(rate)
+          ? Number(rate)
+          : NaN,
+      origin: read("nguon", "origin") === "Mẫu" ? "Mẫu" : "Danh mục",
+    };
+  });
+}
+
+export function parseCatalog(text: string) {
+  const input = text.trim();
+  const raw: unknown = input.startsWith("[")
+    ? JSON.parse(input)
+    : csvRows(input);
+  if (!Array.isArray(raw) || !raw.length || raw.length > 1000)
+    throw Error("Danh mục cần từ 1 đến 1.000 dòng.");
+  const items: Product[] = [];
+  const codes = new Set<string>();
+  for (const row of raw) {
+    const result = product.safeParse(row);
+    if (!result.success || codes.has(result.data.code)) continue;
+    codes.add(result.data.code);
+    items.push({
+      ...result.data,
+      origin: result.data.origin === "Mẫu" ? "Mẫu" : "Danh mục",
+    });
+  }
+  if (!items.length)
+    throw Error("Không có sản phẩm hợp lệ. Kiểm tra mã, tên, giá và liên kết.");
+  return { items, invalid: raw.length - items.length };
+}
+export const rateOf = (p: Product) =>
+  p.research?.commission ?? p.feedCommission;
+export function snapshot(items: Product[]) {
+  return {
+    time: Date.now(),
+    rows: items.map((p) => ({ code: p.code, price: p.price, rate: rateOf(p) })),
+  };
+}
+type Snapshot = ReturnType<typeof snapshot>;
+export function compare(items: Product[], previous?: Snapshot) {
+  const old = new Map(previous?.rows.map((r) => [r.code, r]));
+  return items.flatMap((p) => {
+    const before = old.get(p.code);
+    const rate = rateOf(p);
+    const priceChanged = before && p.price !== before.price;
+    const rateChanged = before && rate !== before.rate;
+    if (!previous || (before && !priceChanged && !rateChanged)) return [];
+    const format = (n?: number) => (n == null ? "chưa rõ" : n + "%");
+    const changes = !before
+      ? ["Mới xuất hiện"]
+      : [
+          priceChanged
+            ? "Giá " +
+              before.price.toLocaleString("vi-VN") +
+              " → " +
+              p.price.toLocaleString("vi-VN") +
+              " ₫"
+            : "",
+          rateChanged
+            ? "Hoa hồng " + format(before.rate) + " → " + format(rate)
+            : "",
+        ].filter(Boolean);
+    return [{ p, changes }];
+  });
+}
+const historyKey = "smart-scout-history-v1";
+type Entry = { source: string; data: Snapshot };
+export const clearHistory = () => del(historyKey);
+export async function track(
+  source: string,
+  items: Product[],
+  signal: AbortSignal,
+) {
+  const history: Entry[] = (await get(historyKey)) ?? [];
+  const previous = history.find((x) => x.source === source)?.data;
+  if (!signal.aborted)
+    await set(
+      historyKey,
+      [
+        { source, data: snapshot(items) },
+        ...history.filter((x) => x.source !== source),
+      ].slice(0, 10),
+    );
+  return { time: previous?.time, changes: compare(items, previous) };
+}

@@ -24,6 +24,7 @@ export const product = z.object({
   price: z.number().int().positive(),
   url,
   research: research.optional(),
+  feedCommission: z.number().min(0).max(100).optional(),
   origin: z.enum(["Mẫu", "Tự nhập", "Danh mục"]).optional(),
 });
 export type Product = z.infer<typeof product>;

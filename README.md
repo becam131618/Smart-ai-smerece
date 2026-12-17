@@ -1,4 +1,4 @@
-# Smart AI Commerce 0.3
+# Smart AI Commerce 0.4
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -73,3 +73,11 @@ Trong Săn sản phẩm, chọn Quét thử 3 mẫu để chạy với public/de
 Để săn theo danh mục, dùng URL JSON công khai do nhà cung cấp cho phép truy cập từ trình duyệt (CORS). Dùng mảng theo public/demo.json, giá bằng đồng, bỏ origin mẫu và đặt research.sample thành false cho số liệu thật. Nếu thiếu research, ứng dụng không tính điểm. Quét tối đa 1.000 dòng, bỏ dòng lỗi, mã hoặc liên kết trùng và mặt hàng đã có trong kho. Lọc theo từ khóa, mức giá trần và hoa hồng tối thiểu. Kết quả không tự cập nhật giá các mặt hàng đã lưu.
 
 Sau khi quét thành công, có thể bật Tự quét khi mở. Chỉ URL được lưu riêng trong localStorage trên trình duyệt hiện tại, không nằm trong sao lưu. Tắt tự quét để xóa URL. Không có tiến trình nền khi đóng trang. Tuyệt đối không nhập URL chứa thông tin bí mật.
+
+## Theo dõi danh mục 0.4
+
+Trong Săn sản phẩm, mở Quét tệp CSV hoặc JSON từ điện thoại. Tải tệp mẫu rồi chọn tệp để thử. Nhập tệp cập nhật cùng tên để xem thay đổi. Chỉ dùng cùng tên cho cùng một nguồn. Với URL công khai, dùng cùng địa chỉ HTTPS qua các lần quét. Không đưa khóa hoặc mã truy cập vào URL.
+
+CSV dùng UTF-8, dấu phẩy, chấm phẩy hoặc tab. Mỗi dòng cần mã duy nhất (SKU, Mã sản phẩm hoặc Product ID), tên (Tên sản phẩm hoặc Product Name) và giá nguyên bằng đồng (Giá bán hoặc Price). Tùy chọn Ngành hàng, Hoa hồng (8 hoặc 8% đều là tám phần trăm), Link sản phẩm HTTPS. Xem public/mau.csv. Tệp tối đa 5 MB, danh mục tối đa 1.000 dòng. Ước tính hoa hồng bằng giá nhân tỷ lệ, chưa tính điều kiện của sàn. Không có doanh thu hoặc đơn hàng được ghi nhận.
+
+Lần quét hợp lệ đầu tiên tạo mốc. Các lần sau so mã, giá và tỷ lệ hoa hồng, kể cả sản phẩm trong kho. Không kết luận hết hàng khi mã biến mất. Tệp có dòng lỗi hoặc mã lặp không thay mốc. Mốc được lưu trong IndexedDB riêng cho 10 nguồn gần nhất, nằm ngoài bản sao lưu. Xóa tại Theo dõi biến động. Kho và bản sao lưu cũ vẫn dùng được vì trường feedCommission là tùy chọn. Chưa có kết nối API riêng với sàn.

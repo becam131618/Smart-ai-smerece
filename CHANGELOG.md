@@ -1,6 +1,10 @@
 # Lịch sử cập nhật
 
 
+## 0.4.0
+
+- Quét CSV và JSON từ tệp hoặc URL, lọc theo hoa hồng và đối chiếu giá qua các lần quét. Bổ sung mẫu CSV và kiểm thử trên màn hình hẹp.
+
 ## 0.3.0
 
 - Nhận diện nội dung chia sẻ Shopee, Lazada, TikTok Shop. Quét nguồn JSON công khai khi mở, lọc trùng, xếp hạng và duyệt từng mục trước khi lưu.

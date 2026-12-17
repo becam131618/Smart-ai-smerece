@@ -49,6 +49,7 @@ export function Products({ data: { products }, save }: Props) {
             const parsed = product.safeParse({
               ...raw,
               research: edit.research,
+              feedCommission: edit.feedCommission,
               origin: edit.origin ?? "Tự nhập",
               price: Number(raw.price),
               code: String(raw.code).trim().toUpperCase(),
@@ -123,6 +124,8 @@ export function Products({ data: { products }, save }: Props) {
             <b>{p.name}</b>
             <small>
               {p.code} · {p.category} · {money(p)}
+              {p.feedCommission != null &&
+                " · Hoa hồng nguồn " + p.feedCommission + "%"}
             </small>
             <Link p={p} />
           </div>

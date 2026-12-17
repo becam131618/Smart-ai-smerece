@@ -1,4 +1,5 @@
-import { normalize, product, type Product } from "./model";
+import { parseCatalog, rateOf } from "./catalog";
+import { normalize, type Product } from "./model";
 import { assess } from "./research";
 export const markets = [
   {
@@ -120,7 +121,7 @@ export function rank(
         normalize(query),
       ) &&
       (!max || p.price <= max) &&
-      (!min || (p.research?.commission ?? 0) >= min)
+      (!min || (rateOf(p) ?? 0) >= min)
     );
   });
   const score = (p: Product) => (p.research ? assess(p.research).total : -1);
@@ -135,22 +136,5 @@ export async function fetchCatalog(url: string, signal: AbortSignal) {
     cache: "no-store",
   });
   if (!res.ok) throw Error("Không tải được danh mục.");
-  const raw: unknown = await res.json();
-  if (!Array.isArray(raw) || raw.length > 1000)
-    throw Error("Cần mảng JSON, tối đa 1.000 sản phẩm.");
-  const items = raw.flatMap((row) => {
-    const parsed = product.safeParse(row);
-    return parsed.success
-      ? [
-          {
-            ...parsed.data,
-            origin:
-              parsed.data.origin === "Mẫu"
-                ? ("Mẫu" as const)
-                : ("Danh mục" as const),
-          },
-        ]
-      : [];
-  });
-  return { items, invalid: raw.length - items.length };
+  return parseCatalog(await res.text());
 }
