@@ -1,5 +1,8 @@
 # Lịch sử cập nhật
 
+## 0.5.0
+
+- Thêm duyệt liên kết tiếp thị theo mã, nhập CSV và khôi phục liên kết gốc khi gỡ.
 
 ## 0.4.0
 

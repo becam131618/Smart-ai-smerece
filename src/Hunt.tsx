@@ -49,7 +49,12 @@ export function Hunt({ data: { products }, save }: Props) {
   function insert(batch: Product[]) {
     if (batch.some((p, i) => duplicate(p, [...products, ...batch.slice(0, i)])))
       return alert("Mã hoặc liên kết sản phẩm đã tồn tại.");
-    save({ products: [...batch, ...products] });
+    save({
+      products: [
+        ...batch.map((p) => ({ ...p, affiliate: undefined })),
+        ...products,
+      ],
+    });
     preview(undefined);
     setEdit(undefined);
     setQuery("");

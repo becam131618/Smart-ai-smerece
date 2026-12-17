@@ -1,3 +1,4 @@
+import { Affiliate } from "./Affiliate";
 import { Hunt } from "./Hunt";
 import { createRoot } from "react-dom/client";
 import { useState, useRef } from "react";
@@ -112,7 +113,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.4</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v0.5</span>
         </footer>
       </aside>
       <header>
@@ -151,8 +152,8 @@ function App({ initial }: { initial: Data }) {
               vụ chờ xử lý.
             </p>
             <p>
-              {data.products.filter((p) => !p.url).length} sản phẩm thiếu liên
-              kết.
+              {data.products.filter((p) => !p.url && !p.affiliate).length} sản
+              phẩm thiếu liên kết.
             </p>
             <p>
               Thử nghiệm với dữ liệu mẫu. Nhân viên AI và tư vấn được mô phỏng.
@@ -168,6 +169,8 @@ function App({ initial }: { initial: Data }) {
           <Hunt {...props} />
         ) : page === 3 ? (
           <Products {...props} />
+        ) : page === 5 ? (
+          <Affiliate {...props} />
         ) : page === 7 ? (
           <Sales {...props} />
         ) : page === 11 ? (
@@ -175,7 +178,7 @@ function App({ initial }: { initial: Data }) {
         ) : (
           <section>
             <h2>{pages[page]} · Chưa triển khai</h2>
-            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.4.</p>
+            <p>Chức năng này nằm trong lộ trình sau phiên bản 0.5.</p>
           </section>
         )}
         <p className="text-xs my-5">

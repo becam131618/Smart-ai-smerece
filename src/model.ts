@@ -17,12 +17,18 @@ const url = z.union([
     .url({ protocol: /^https$/ })
     .refine((s) => !new URL(s).username && !new URL(s).password),
 ]);
+export const affiliate = z.object({
+  url: url.refine(Boolean),
+  rate: z.number().min(0).max(100),
+  network: required,
+});
 export const product = z.object({
   code: required.regex(/^[A-Z0-9_-]+$/),
   name: required,
   category: required,
   price: z.number().int().positive(),
   url,
+  affiliate: affiliate.optional(),
   research: research.optional(),
   feedCommission: z.number().min(0).max(100).optional(),
   origin: z.enum(["Mẫu", "Tự nhập", "Danh mục"]).optional(),

@@ -125,4 +125,26 @@ with sync_playwright() as pw:
  assert p.evaluate('document.documentElement.scrollWidth')<=360
  nav(3)
  assert '150.000' in p.locator('.item').first.inner_text()
+ nav(5)
+ click('Ghép hàng loạt bằng CSV')
+ with p.expect_download() as template:click('Tải mẫu theo kho')
+ assert 'QA01' in template.value.path().read_text(encoding='utf-8')
+ batch='SKU,Network,Affiliate Link,Commission\nQA01,Test,https://example.org/promo,12%\nMISS,Test,https://example.org/x,10%'
+ p.locator('[accept=".csv"]').set_input_files(dict(name='test.csv',mimeType='text/csv',buffer=batch.encode()))
+ p.get_by_text('MISS · Không tìm thấy mã trong kho').wait_for()
+ click('Chọn QA01')
+ click('Áp dụng (1)')
+ p.get_by_text('Mua qua liên kết tiếp thị').wait_for()
+ assert p.evaluate('document.documentElement.scrollWidth')<=360
+ p.reload()
+ nav(7)
+ p.locator('input').fill('QA01')
+ p.get_by_title('Gửi thử').click()
+ assert p.locator('a').get_attribute('href')=='https://example.org/promo'
+ nav(5)
+ click('Gỡ')
+ nav(7)
+ p.locator('input').fill('QA01')
+ p.get_by_title('Gửi thử').click()
+ assert p.locator('a').get_attribute('href')=='https://example.org/test'
  print('PASS')

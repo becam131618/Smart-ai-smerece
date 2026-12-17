@@ -10,9 +10,11 @@ import {
 import { product, normalize, type Props, type Product } from "./model";
 import { money, advise } from "./services";
 export function Link({ p }: { p: Product }) {
-  return p.url ? (
-    <a href={p.url} target="_blank" rel="noreferrer">
-      Mở liên kết mua hàng <ExternalLink size={14} />
+  const href = p.affiliate?.url || p.url;
+  return href ? (
+    <a href={href} target="_blank" rel="noreferrer">
+      {p.affiliate ? "Mua qua liên kết tiếp thị" : "Mở liên kết mua hàng"}{" "}
+      <ExternalLink size={14} />
     </a>
   ) : (
     <small>Chưa có liên kết mua hàng</small>
@@ -48,6 +50,7 @@ export function Products({ data: { products }, save }: Props) {
             const raw = Object.fromEntries(new FormData(e.currentTarget));
             const parsed = product.safeParse({
               ...raw,
+              affiliate: edit.affiliate,
               research: edit.research,
               feedCommission: edit.feedCommission,
               origin: edit.origin ?? "Tự nhập",
@@ -59,6 +62,20 @@ export function Products({ data: { products }, save }: Props) {
                 "Kiểm tra mã, tên, nhóm, giá nguyên dương và URL HTTPS.",
               );
             const p = parsed.data;
+            if (
+              edit.affiliate &&
+              (p.code !== edit.code ||
+                p.url !== edit.url ||
+                p.name !== edit.name)
+            ) {
+              if (
+                !confirm(
+                  "Đổi thông tin nhận diện sẽ gỡ liên kết tiếp thị. Tiếp tục?",
+                )
+              )
+                return;
+              delete p.affiliate;
+            }
             if (products.some((x) => x.code === p.code && x.code !== edit.code))
               return alert("Mã đã tồn tại");
             save({
@@ -181,7 +198,7 @@ export function Sales({ data }: Props) {
                 </b>
                 <br />
                 <Link p={p} />
-                {!p.url && (
+                {!p.url && !p.affiliate && (
                   <details>
                     <summary>Xem sản phẩm (mô phỏng)</summary>
                     {p.category} · {p.name} · {money(p)}

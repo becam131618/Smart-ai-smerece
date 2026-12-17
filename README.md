@@ -1,4 +1,4 @@
-# Smart AI Commerce 0.4
+# Smart AI Commerce 0.5
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -31,7 +31,7 @@ Mở địa chỉ Network của Vite trên điện thoại, ví dụ http://192.
 - Kho sản phẩm hỗ trợ mã duy nhất, giá nguyên dương, nhóm và liên kết HTTPS tùy chọn. Chọn bút để sửa. Chỉ dùng liên kết đáng tin cậy.
 - Bán hàng AI mô phỏng và nhớ sản phẩm trong phiên. Thử “Tôi muốn mua SP001” hoặc “tai nghe”. Nếu đã lưu URL cho sản phẩm, tư vấn tự đưa liên kết. Nếu chưa, chỉ hiện thông tin mẫu. Không gọi mô hình, không tạo đơn hay gửi tin.
 - Cài đặt và kết nối lưu địa chỉ dịch vụ dự kiến. Không đưa bí mật vào URL. Xuất JSON trước khi chuyển máy, đổi cổng hoặc xóa dữ liệu trình duyệt. Nhập bản tin cậy sẽ thay toàn bộ dữ liệu sau xác nhận. File không mã hóa. IndexedDB tách theo thiết bị, trình duyệt và nguồn trang. Dùng một tab để tránh ghi đè. Hội thoại thử chỉ tồn tại khi đang mở phòng.
-- Xưởng nội dung, Marketing, Lịch đăng bài, Khách hàng, Tự động hóa và Báo cáo là các hướng phát triển. Mục Tự động hóa chưa có bộ chạy nền.
+- Xưởng nội dung, Lịch đăng bài, Khách hàng, Tự động hóa và Báo cáo là các hướng phát triển. Mục Tự động hóa chưa có bộ chạy nền.
 
 ## Kiểm tra và triển khai
 
@@ -81,3 +81,11 @@ Trong Săn sản phẩm, mở Quét tệp CSV hoặc JSON từ điện thoại. 
 CSV dùng UTF-8, dấu phẩy, chấm phẩy hoặc tab. Mỗi dòng cần mã duy nhất (SKU, Mã sản phẩm hoặc Product ID), tên (Tên sản phẩm hoặc Product Name) và giá nguyên bằng đồng (Giá bán hoặc Price). Tùy chọn Ngành hàng, Hoa hồng (8 hoặc 8% đều là tám phần trăm), Link sản phẩm HTTPS. Xem public/mau.csv. Tệp tối đa 5 MB, danh mục tối đa 1.000 dòng. Ước tính hoa hồng bằng giá nhân tỷ lệ, chưa tính điều kiện của sàn. Không có doanh thu hoặc đơn hàng được ghi nhận.
 
 Lần quét hợp lệ đầu tiên tạo mốc. Các lần sau so mã, giá và tỷ lệ hoa hồng, kể cả sản phẩm trong kho. Không kết luận hết hàng khi mã biến mất. Tệp có dòng lỗi hoặc mã lặp không thay mốc. Mốc được lưu trong IndexedDB riêng cho 10 nguồn gần nhất, nằm ngoài bản sao lưu. Xóa tại Theo dõi biến động. Kho và bản sao lưu cũ vẫn dùng được vì trường feedCommission là tùy chọn. Chưa có kết nối API riêng với sàn.
+
+## Tiếp thị liên kết 0.5
+
+Trong Marketing, chọn mã trong kho, nhập tên chương trình, tỷ lệ phần trăm và liên kết HTTPS do chương trình cấp. Chọn Kiểm tra trước khi lưu, đối chiếu tên miền và sản phẩm, tích chọn rồi áp dụng. Kiểm tra được một số mã sàn trên URL đầy đủ. Tự xác nhận đích của link rút gọn. Không nhập khóa hoặc mật khẩu.
+
+Để ghép nhiều mã, tải mẫu theo kho trong Ghép hàng loạt bằng CSV. Giữ mã khớp với kho, điền ba cột cuối và xóa dòng không dùng. Tệp CSV UTF-8 tối đa 5 MB, 1.000 dòng. Tỷ lệ 8,5 hoặc 8,5% tương ứng 8,5 phần trăm. Dùng dấu chấm phẩy làm dấu phân cách hoặc đặt số thập phân có dấu phẩy trong dấu ngoặc kép nếu dùng CSV phân cách bằng dấu phẩy.
+
+Liên kết đã duyệt được ưu tiên trong kho và phòng tư vấn. Chọn Gỡ trong Marketing để trở lại liên kết gốc. Sửa tên, mã hoặc liên kết gốc yêu cầu xác nhận gỡ. Trường affiliate là tùy chọn trong bản sao lưu cũ. Bản sao lưu mới chứa URL tiếp thị, cần giữ riêng tư. Danh mục quét không thể tự đặt trường affiliate. Tỷ lệ tự nhập tách khỏi số liệu nghiên cứu. Số tiền dự kiến chưa tính điều kiện của từng chương trình. Chưa có API, theo dõi lượt nhấp hoặc đối soát đơn.

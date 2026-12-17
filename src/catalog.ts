@@ -2,7 +2,7 @@ import Papa from "papaparse";
 import { normalize, product, type Product } from "./model";
 import { get, set, del } from "idb-keyval";
 
-function csvRows(text: string) {
+export function readCSV(text: string) {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: "greedy",
@@ -16,7 +16,10 @@ function csvRows(text: string) {
       Object.keys(parsed.meta.renamedHeaders).length)
   )
     throw Error("CSV lỗi cột hoặc dấu phân cách.");
-  return parsed.data.map((row) => {
+  return parsed.data;
+}
+function csvRows(text: string) {
+  return readCSV(text).map((row) => {
     const read = (...keys: string[]) =>
       keys.map((k) => row[k]).find(Boolean) ?? "";
     const price = read(
@@ -82,6 +85,7 @@ export function parseCatalog(text: string) {
     codes.add(result.data.code);
     items.push({
       ...result.data,
+      affiliate: undefined,
       origin: result.data.origin === "Mẫu" ? "Mẫu" : "Danh mục",
     });
   }
