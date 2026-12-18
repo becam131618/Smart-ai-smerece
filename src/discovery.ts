@@ -1,6 +1,7 @@
+import { salesSignal } from "./marketEvidence";
 import { normalize, type Product } from "./model";
 import { rateOf } from "./catalog";
-import { identify, rank } from "./scout";
+import { identify } from "./scout";
 import { assess } from "./research";
 
 // These are research subjects only. No item, supplier or demand is seeded.
@@ -66,6 +67,10 @@ export function parseRequest(raw: string) {
       "Chỉ nhập từ khóa hàng hóa và tiêu chí, không nhập thông tin liên hệ hay liên kết.",
     );
   const text = fold(input);
+  const salesOnly =
+    /\b(?:co )?(?:luot ban|so ban|luong ban) (?:dang )?tang(?: truong)?\b/.exec(
+      text,
+    );
   const marketplace =
     /\b(shopee|lazada|tik\s?tok(?: shop)?|tiki|droppii)\b/.exec(text);
   const market =
@@ -99,6 +104,7 @@ export function parseRequest(raw: string) {
     throw Error("Kiểm tra giá bằng đồng và hoa hồng từ 0 đến 100%.");
   const parts = [
     marketplace,
+    salesOnly,
     price,
     rate,
     ...text.matchAll(
@@ -125,6 +131,7 @@ export function parseRequest(raw: string) {
   return {
     term: group ?? term,
     market,
+    salesOnly: !!salesOnly,
     max:
       limit === undefined ? undefined : limit - Number(price?.[1] === "duoi"),
     minimum,
@@ -175,6 +182,9 @@ export function interest(
 
 export type Offer = {
   p: Product;
+  source?: string;
+  sourceId?: string;
+  change?: string;
   sold?: number;
   rating?: number;
   reviews?: number;
@@ -183,39 +193,68 @@ export function shortlist(
   offers: Offer[],
   stock: Product[],
   q: RequestFilters,
+  at = Date.now(),
 ) {
-  const details = new Map(offers.map((o) => [o.p, o]));
-  const valid = offers
-    .map((o) => o.p)
-    .filter((p) => {
-      if (!p.url || p.origin === "Mẫu" || p.research?.sample) return false;
-      if (q.market && normalize(identify(p.url).market) !== q.market)
-        return false;
-      const rate = rateOf(p);
-      if (
-        q.minimum != null &&
-        (rate == null || (q.strict ? rate <= q.minimum : rate < q.minimum))
-      )
-        return false;
-      if (q.max != null && p.price > q.max) return false;
-      const text = normalize(
-        [p.name, p.category, p.research?.supplier].join(" "),
-      );
-      return normalize(q.term)
-        .split(" ")
-        .every((word) => text.includes(word));
-    });
-  return rank(valid, stock, "", 0, 0)
-    .map((p) => {
+  const known = new Set(
+    stock.filter((p) => p.url).map((p) => identify(p.url).key),
+  );
+  const codes = new Set(stock.map((p) => p.code));
+  const valid = offers.filter(({ p }) => {
+    if (!p.url || p.origin === "Mẫu" || p.research?.sample) return false;
+    if (q.market && normalize(identify(p.url).market) !== q.market)
+      return false;
+    const rate = rateOf(p);
+    if (
+      q.minimum != null &&
+      (rate == null || (q.strict ? rate <= q.minimum : rate < q.minimum))
+    )
+      return false;
+    if (q.max != null && p.price > q.max) return false;
+    const text = normalize(
+      [p.name, p.category, p.seller, p.research?.supplier].join(" "),
+    );
+    return normalize(q.term)
+      .split(" ")
+      .every((word) => text.includes(word));
+  });
+  return valid
+    .filter(({ p }) => {
+      const key = identify(p.url).key;
+      if (known.has(key)) return false;
+      known.add(key);
+      return true;
+    })
+    .map((offer) => {
+      const p = offer.p;
+      // Different merchants may reuse a SKU. Keep their links distinct and show both codes.
+      let suffix = 1;
+      let code = p.code;
+      while (codes.has(code)) code = p.code + "-" + ++suffix;
+      codes.add(code);
+      const sales = salesSignal(p.weeklySales, at);
       const r = p.research;
       const rising = !!r && r.before > 0 && r.now > r.before;
-      return { ...details.get(p)!, rising, score: r ? assess(r) : undefined };
+      return {
+        ...offer,
+        p: code === p.code ? p : { ...p, code, supplierCode: p.code },
+        originalCode: p.code,
+        sales,
+        rising,
+        score: r ? assess(r) : undefined,
+      };
     })
+    .filter((row) => !q.salesOnly || row.sales?.qualified)
     .sort(
       (a, b) =>
+        Number(!!b.sales?.qualified) - Number(!!a.sales?.qualified) ||
+        (b.sales?.qualified ? b.sales.delta : 0) -
+          (a.sales?.qualified ? a.sales.delta : 0) ||
         Number(b.rising) - Number(a.rising) ||
         (b.score?.total ?? -1) - (a.score?.total ?? -1) ||
         (b.sold ?? -1) - (a.sold ?? -1) ||
-        (b.reviews ?? -1) - (a.reviews ?? -1),
+        (b.reviews ?? -1) - (a.reviews ?? -1) ||
+        a.p.price - b.p.price,
     );
 }
+
+export type Candidate = ReturnType<typeof shortlist>[number];

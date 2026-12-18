@@ -20,3 +20,22 @@ function readPreset() {
 }
 export { key, filterKey, defaults, filter, readPreset };
 export const autoKey = "smart-daily-source";
+
+const partnerKey = "smart-finder-partners";
+const list = z
+  .array(
+    z
+      .url({ protocol: /^https$/ })
+      .refine((v) => !new URL(v).username && !new URL(v).password),
+  )
+  .max(4);
+export function loadPartners(): string[] {
+  try {
+    return list.parse(JSON.parse(localStorage.getItem(partnerKey) ?? "[]"));
+  } catch {
+    return [];
+  }
+}
+export function savePartners(next: string[]) {
+  localStorage.setItem(partnerKey, JSON.stringify(list.parse(next)));
+}

@@ -1,0 +1,262 @@
+import { useState } from "react";
+import { ArrowUpRight, GitCompareArrows } from "lucide-react";
+import { Photo } from "./Photo";
+import { money } from "./services";
+import { identify, payout } from "./scout";
+import { rateOf } from "./catalog";
+import { salesText } from "./marketEvidence";
+import type { Candidate } from "./discovery";
+import type { Product } from "./model";
+
+function seller(p: Product) {
+  return p.seller || p.research?.supplier || "Chưa rõ nhà bán";
+}
+function commission(p: Product) {
+  const rate = rateOf(p);
+  return rate == null
+    ? "Chưa rõ"
+    : rate + "% · khoảng " + payout(p).toLocaleString("vi-VN") + " ₫";
+}
+
+function Pair({
+  pair,
+  approve,
+  reset,
+}: {
+  pair: Candidate[];
+  approve: (p: Product) => void;
+  reset: () => void;
+}) {
+  const [a, b] = pair;
+  const samePeriod =
+    !!a.sales?.fresh && !!b.sales?.fresh && a.sales.end === b.sales.end;
+  const gap = Math.abs(a.p.price - b.p.price);
+  return (
+    <div className="market-pair">
+      <div className="row">
+        <b>So sánh hai lựa chọn</b>
+        <button className="accent" onClick={reset}>
+          Bỏ chọn
+        </button>
+      </div>
+      <small>
+        Kiểm tra cùng phiên bản, số lượng và phí vận chuyển. Hoa hồng chỉ là ước
+        tính cho một sản phẩm.
+      </small>
+      <div className="grid grid-cols-2 gap-3 mt-3">
+        {pair.map(({ p, sales, source }) => (
+          <div key={p.url} className="min-w-0">
+            <Photo p={p} />
+            <b className="block">{p.name}</b>
+            <small>
+              {identify(p.url).market} · {seller(p)}
+            </small>
+            <small>{source}</small>
+            <div className="mt-2">
+              <b>{money(p)}</b>
+            </div>
+            <small>Hoa hồng</small>
+            {commission(p)}
+            <small>Lượt bán theo tuần</small>
+            {salesText(sales)}
+            {sales && (
+              <small>
+                Đến {sales.end} · {sales.reason}
+              </small>
+            )}
+            <a href={p.url} target="_blank" rel="noreferrer">
+              Xem nguồn <ArrowUpRight />
+            </a>
+            <button className="primary w-full" onClick={() => approve(p)}>
+              Chọn vào kho
+            </button>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3">
+        {gap
+          ? "Chênh " + gap.toLocaleString("vi-VN") + " ₫ trước phí."
+          : "Giá niêm yết bằng nhau."}{" "}
+        {samePeriod
+          ? "Số bán cùng kỳ theo hai nguồn."
+          : "Chưa đủ số bán mới cùng kỳ để đối chiếu."}
+      </p>
+    </div>
+  );
+}
+export function MarketResults({
+  rows,
+  approve,
+}: {
+  rows: Candidate[];
+  approve: (p: Product) => void;
+}) {
+  const [limit, more] = useState(4);
+  const [picked, select] = useState<string[]>([]);
+  const [risingOnly, filter] = useState(false);
+  const growing = rows.filter((r) => r.sales?.qualified);
+  const list = risingOnly ? growing : rows;
+  function choose(p: Product) {
+    select([]);
+    approve(p);
+    window.requestAnimationFrame(() =>
+      document
+        .getElementById("approved-offer")
+        ?.scrollIntoView({ block: "center" }),
+    );
+  }
+  function compare(url: string) {
+    if (picked.includes(url)) select(picked.filter((item) => item !== url));
+    else {
+      select([...picked, url]);
+      if (picked.length === 1)
+        window.requestAnimationFrame(() =>
+          document
+            .getElementById("comparison")
+            ?.scrollIntoView({ block: "start" }),
+        );
+    }
+  }
+  if (!rows.length) return null;
+  const pair = rows.filter((row) => picked.includes(row.p.url));
+  return (
+    <>
+      <div className="markets-filter">
+        <button
+          aria-pressed={!risingOnly}
+          onClick={() => {
+            filter(false);
+            select([]);
+          }}
+        >
+          Tất cả · {rows.length}
+        </button>
+        <button
+          aria-pressed={risingOnly}
+          onClick={() => {
+            filter(true);
+            select([]);
+          }}
+        >
+          Lượt bán tăng · {growing.length}
+        </button>
+      </div>
+      <small>
+        Ưu tiên lượt bán tăng theo tuần, sau đó xét lượt tìm và điểm nghiên cứu.
+        Số liệu do nguồn cung cấp, chưa đối soát.
+      </small>
+      {!list.length && (
+        <p>Chưa có sản phẩm đạt ngưỡng tăng với hai tuần dữ liệu mới.</p>
+      )}
+      <div id="comparison" className="scroll-mt-20">
+        {pair.length === 2 ? (
+          <Pair pair={pair} approve={choose} reset={() => select([])} />
+        ) : pair.length === 1 ? (
+          <div className="row">
+            <small>Đã chọn {pair[0].p.name}. Chọn thêm một sản phẩm.</small>
+            <button onClick={() => select([])}>Hủy</button>
+          </div>
+        ) : null}
+      </div>
+      {list
+        .slice(0, limit)
+        .map(
+          ({
+            p,
+            sold,
+            rating,
+            reviews,
+            score,
+            rising,
+            source,
+            sales,
+            originalCode,
+            change,
+          }) => (
+            <div className="offer" key={p.url}>
+              <div className="with-photo">
+                <Photo p={p} />
+                <div>
+                  <b>{p.name}</b>
+                  <small>
+                    {identify(p.url).market} · {originalCode}
+                  </small>
+                  {originalCode !== p.code && (
+                    <small>Trùng mã · Mã kho {p.code}</small>
+                  )}
+                  <b>{money(p)}</b>
+                </div>
+              </div>
+              {source && <small>Nguồn {source}</small>}
+              <small>
+                {seller(p)} · Hoa hồng {commission(p)}
+              </small>
+              {change && <p className="sales-evidence">{change}</p>}
+              {sold != null && (
+                <small>Đã bán {sold.toLocaleString("vi-VN")} theo Tiki</small>
+              )}
+              {rating != null && !!reviews && (
+                <small>
+                  {rating}/5 · {reviews} đánh giá
+                </small>
+              )}
+              {sales ? (
+                <div
+                  className={
+                    sales.qualified ? "sales-evidence rising" : "sales-evidence"
+                  }
+                >
+                  <b>{sales.reason}</b>
+                  <div>{salesText(sales)}</div>
+                  <small>Lượt bán 7 ngày trước → 7 ngày đến {sales.end}</small>
+                </div>
+              ) : (
+                <small>Chưa có số bán hai tuần.</small>
+              )}
+              {score && p.research && (
+                <p>
+                  {score.total}/100 · Lượt tìm theo danh mục {p.research.before}{" "}
+                  → {p.research.now} ({score.trend}).{" "}
+                  {rising
+                    ? "Lượt tìm tăng."
+                    : "Cần kiểm tra xu hướng tìm kiếm."}
+                </p>
+              )}
+              <div className="row mt-2">
+                <a target="_blank" rel="noreferrer" href={p.url}>
+                  Xem nguồn
+                  <ArrowUpRight />
+                </a>
+                <button className="primary" onClick={() => choose(p)}>
+                  Duyệt vào kho
+                </button>
+              </div>
+              {list.length > 1 && (
+                <button
+                  className="accent w-full"
+                  aria-pressed={picked.includes(p.url)}
+                  onClick={() =>
+                    pair.length === 2 && !picked.includes(p.url)
+                      ? document.getElementById("comparison")?.scrollIntoView()
+                      : compare(p.url)
+                  }
+                >
+                  <GitCompareArrows />
+                  {picked.includes(p.url)
+                    ? "Bỏ khỏi so sánh"
+                    : pair.length === 2
+                      ? "Xem bảng so sánh"
+                      : "Chọn so sánh"}
+                </button>
+              )}
+            </div>
+          ),
+        )}
+      {list.length > limit && (
+        <button className="accent" onClick={() => more(limit + 4)}>
+          Xem thêm sản phẩm
+        </button>
+      )}
+    </>
+  );
+}

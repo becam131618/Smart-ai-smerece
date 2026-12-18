@@ -1,3 +1,4 @@
+import { key, loadPartners, savePartners } from "./preferences";
 import { Finder } from "./Finder";
 import { Photo, SourceDialog, ProductSource, photoReady } from "./Photo";
 import { catalogPhoto } from "./catalog";
@@ -51,6 +52,17 @@ export function Hunt({
   editDraft: (id: string) => void;
 }) {
   const { products } = data;
+  const [primary, setPrimary] = useState(() => localStorage.getItem(key) || "");
+  const [partners, updatePartners] = useState(loadPartners);
+  function setPartners(next: string[]) {
+    try {
+      savePartners(next);
+      updatePartners(next);
+    } catch {
+      alert("Không thể lưu danh mục trên trình duyệt này.");
+    }
+  }
+  const sources = { primary, partners, setPartners };
   const [revision, refresh] = useState(0);
   const [savedCode, markSaved] = useState("");
   const saved = products.find(
@@ -77,7 +89,7 @@ export function Hunt({
   const list = products
     .filter((p) =>
       normalize(
-        [p.name, p.category, p.code, p.research?.supplier].join(" "),
+        [p.name, p.category, p.code, p.seller, p.research?.supplier].join(" "),
       ).includes(normalize(query)),
     )
     .sort((a, b) => score(b) - score(a));
@@ -264,6 +276,7 @@ export function Hunt({
     <div className="space-y-4">
       {dialogs}
       <Finder
+        {...sources}
         products={products}
         campaign={campaign}
         approve={(p) => insert([p])}
@@ -276,6 +289,8 @@ export function Hunt({
         editDraft={editDraft}
       />
       <Scout
+        {...sources}
+        remember={setPrimary}
         updatePhoto={updatePhoto}
         products={products}
         insert={insert}

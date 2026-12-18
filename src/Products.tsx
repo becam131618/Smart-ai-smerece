@@ -54,6 +54,9 @@ export function Products({
               affiliate: edit.affiliate,
               research: edit.research,
               feedCommission: edit.feedCommission,
+              seller: edit.seller,
+              supplierCode: edit.supplierCode,
+              weeklySales: edit.weeklySales,
               origin: edit.origin ?? "Tự nhập",
               price: Number(raw.price),
               code: String(raw.code).trim().toUpperCase(),
@@ -64,18 +67,29 @@ export function Products({
               );
             const p = parsed.data;
             if (
-              edit.affiliate &&
+              edit.code &&
               (p.code !== edit.code ||
-                p.url !== edit.url ||
-                p.name !== edit.name)
+                p.name !== edit.name ||
+                p.url !== edit.url)
             ) {
               if (
+                (edit.affiliate ||
+                  edit.weeklySales ||
+                  edit.seller ||
+                  edit.supplierCode ||
+                  edit.research ||
+                  edit.feedCommission != null) &&
                 !confirm(
-                  "Đổi thông tin nhận diện sẽ gỡ liên kết tiếp thị. Tiếp tục?",
+                  "Đổi nhận diện sẽ gỡ liên kết tiếp thị, thông tin nhà bán, hoa hồng và đánh giá của sản phẩm cũ. Tiếp tục?",
                 )
               )
                 return;
               delete p.affiliate;
+              delete p.supplierCode;
+              delete p.seller;
+              delete p.weeklySales;
+              delete p.feedCommission;
+              delete p.research;
             }
             if (products.some((x) => x.code === p.code && x.code !== edit.code))
               return alert("Mã đã tồn tại");
@@ -141,6 +155,14 @@ export function Products({
               {p.feedCommission != null &&
                 " · Hoa hồng nguồn " + p.feedCommission + "%"}
             </small>
+            {p.supplierCode && <small>Mã nguồn {p.supplierCode}</small>}
+            {p.seller && <small>{p.seller}</small>}
+            {p.weeklySales && (
+              <small>
+                {p.weeklySales.current} lượt bán trong 7 ngày đến{" "}
+                {p.weeklySales.end} theo nguồn
+              </small>
+            )}
             <Link p={p} />
             <button className="accent block" onClick={() => composeFor(p.code)}>
               Soạn nội dung

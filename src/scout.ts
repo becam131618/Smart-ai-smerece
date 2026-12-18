@@ -47,6 +47,7 @@ export function identify(link: string) {
     path = u.pathname;
   }
   const match = market?.pattern?.exec(path);
+  const spid = market?.prefix === "TK" ? u.searchParams.get("spid") : null;
   const code = match
     ? market!.prefix + "-" + match.slice(1).filter(Boolean).join("-")
     : "";
@@ -62,7 +63,7 @@ export function identify(link: string) {
     market: market?.name ?? u.hostname,
     code,
     slug: slug.replace(/[-_]+/g, " ").trim(),
-    key: code || u.href,
+    key: code ? code + (spid && /^\d+$/.test(spid) ? "-" + spid : "") : u.href,
   };
 }
 export function category(name: string) {
@@ -172,9 +173,9 @@ export function rank(
     codes.add(p.code);
     if (link) links.add(link);
     return (
-      normalize([p.name, p.category, p.research?.supplier].join(" ")).includes(
-        normalize(query),
-      ) &&
+      normalize(
+        [p.name, p.category, p.seller, p.research?.supplier].join(" "),
+      ).includes(normalize(query)) &&
       (!max || p.price <= max) &&
       (!min || (rateOf(p) ?? 0) >= min)
     );

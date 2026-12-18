@@ -1,3 +1,4 @@
+import { clearObservations } from "./observations";
 import { ImportPage } from "./ImportPage";
 import { Photo, SourceDialog } from "./Photo";
 import { matchingPhotos } from "./photos";
@@ -51,18 +52,26 @@ function PhotoUpdate({
 }
 
 export function Scout({
+  primary: saved,
+  remember,
+  partners,
+  setPartners,
   products,
   updatePhoto,
   insert,
   preview,
 }: {
+  primary: string;
+  remember: (s: string) => void;
+  partners: string[];
+  setPartners: (next: string[]) => void;
   products: Product[];
   updatePhoto: (item: Product) => void;
   insert: (p: Product[]) => void;
   preview: (p: Product) => void;
 }) {
   const [finding, find] = useState<Product>();
-  const [saved, remember] = useState(() => localStorage.getItem(key) || "");
+
   const [cells, setCells] = useState("");
   const [url, setUrl] = useState(saved);
   const [request, scan] = useState<{
@@ -298,6 +307,7 @@ export function Scout({
             ) : (
               report &&
               !demo &&
+              !partners.includes(request.url) &&
               request.url === url.trim() && (
                 <button
                   type="button"
@@ -311,11 +321,48 @@ export function Scout({
               )
             )}
           </div>
+          {report &&
+            !request.file &&
+            !demo &&
+            request.url === url.trim() &&
+            request.url !== saved &&
+            (partners.includes(request.url) ? (
+              <small>Đã thêm vào Tìm hàng.</small>
+            ) : partners.length >= 4 ? (
+              <small>
+                Đã đủ 4 nguồn bổ sung. Gỡ bớt trong Nguồn hàng và đăng nhập.
+              </small>
+            ) : (
+              <button
+                type="button"
+                className="accent"
+                onClick={() => setPartners([...partners, request.url])}
+              >
+                Thêm nguồn cho Tìm hàng
+              </button>
+            ))}
+          {(saved || partners.length > 0) && (
+            <button
+              type="button"
+              className="accent"
+              onClick={() =>
+                document
+                  .getElementById("finder")
+                  ?.scrollIntoView({ block: "start" })
+              }
+            >
+              Về Tìm hàng · {Number(!!saved) + partners.length} nguồn đã lưu ↑
+            </button>
+          )}
           {saved && (
             <small>
               Tự quét từ <span className="break-all">{saved}</span>
             </small>
           )}
+          <small>
+            “Thêm nguồn cho Tìm hàng” lưu thêm danh mục để quét khi bấm Tìm
+            hàng. Nguồn tự quét chính vẫn giữ nguyên.
+          </small>
         </form>
       </details>
       <details className="mt-4">
@@ -323,14 +370,16 @@ export function Scout({
         <p className="my-2">
           Mỗi lần quét hợp lệ được so với lần trước theo mã, kể cả sản phẩm
           trong kho. Lưu mốc gần nhất cho 10 nguồn trên thiết bị. Giá trong kho
-          không tự thay đổi.
+          không tự thay đổi. Khi bấm Tìm hàng, ứng dụng cũng lưu mốc giá, hoa
+          hồng và số đã bán từ nguồn trực tuyến. Nút bên dưới xóa cả hai loại
+          mốc.
         </p>
         <button
           disabled={message === "Đang quét danh mục…"}
           onClick={async () => {
             if (confirm("Xóa các mốc so sánh trên thiết bị?")) {
               try {
-                await clearHistory();
+                await Promise.all([clearHistory(), clearObservations()]);
                 scan({ url: "" });
                 alert("Đã xóa các mốc so sánh.");
               } catch {

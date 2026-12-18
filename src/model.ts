@@ -1,3 +1,4 @@
+import { salesPeriod } from "./marketEvidence";
 import { customer, order } from "./business";
 import { research } from "./research";
 import { z } from "zod";
@@ -39,6 +40,9 @@ export const product = z.object({
   affiliate: affiliate.optional(),
   photo: photoSource.optional(),
   research: research.optional(),
+  supplierCode: required.regex(/^[A-Z0-9_-]+$/).optional(),
+  seller: required.max(200).optional(),
+  weeklySales: salesPeriod.optional(),
   feedCommission: z.number().min(0).max(100).optional(),
   origin: z.enum(["Mẫu", "Tự nhập", "Danh mục"]).optional(),
 });

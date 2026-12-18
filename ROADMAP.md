@@ -16,7 +16,8 @@ Tìm ngoài kho → đối chiếu nguồn, ảnh và giá → duyệt vào kho 
 | Mốc | Phạm vi và điều kiện nghiệm thu |
 | --- | --- |
 | 3.0 thử nghiệm | Một nút tìm hàng ngoài kho, tùy chọn gõ yêu cầu, mở cổng nguồn và xem dấu hiệu quan tâm. Lọc trùng, xem nguồn, duyệt vào kho rồi mở đúng chiến dịch. Kiểm chứng khả năng đọc nguồn công khai trên mạng thật trước khi coi nguồn đã hoạt động ổn định. |
-| 3.1 | Dữ liệu thị trường Việt Nam có mốc thời gian, so sánh nhiều nhà cung cấp, đánh giá độ đầy đủ. Khi đủ dữ liệu, thử trọng số xu hướng 25%, nhu cầu 20%, lợi nhuận 15%, cạnh tranh 15%, uy tín 10%, nội dung 10%, rủi ro 5%. Giữ riêng thang điểm cũ để đối chiếu. |
+| 3.1 thử nghiệm | Đã hỗ trợ nhiều danh mục, so sánh hai nhà bán, phát hiện tăng theo số bán hai tuần, kiểm tra độ mới và thay đổi giữa các lần tìm. Cần xác minh nguồn thật tại Việt Nam. |
+| 3.1 tiếp theo | Khi đủ dữ liệu, thử trọng số xu hướng 25%, nhu cầu 20%, lợi nhuận 15%, cạnh tranh 15%, uy tín 10%, nội dung 10%, rủi ro 5%. Giữ riêng thang điểm cũ để đối chiếu. |
 | 3.2 | Kết nối Affiliate theo quyền thực tế của từng đối tác. Đối chiếu mã, biến thể, tình trạng bán và hoa hồng. Giữ bí mật trên máy chủ, hỗ trợ thu hồi quyền. |
 | 3.3 | Bảy nhân viên chuyển việc theo mã sản phẩm. Hiển thị người phụ trách, kết quả, việc chờ duyệt và lịch sử trên điện thoại. |
 | 3.4–3.6 | Nâng cấp bản nháp, lịch phân phối và tư vấn. Thử đầy đủ luồng duyệt, từ chối, chỉnh sửa và dừng trước khi bật kênh thật. |

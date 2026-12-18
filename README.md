@@ -1,4 +1,4 @@
-# Smart AI Commerce 3.0.0
+# Smart AI Commerce 3.1.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -7,12 +7,34 @@ Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc 
 Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang). Chọn **Tìm hàng** để dò tự động hoặc nhập “tai nghe dưới 500k”, “quạt Shopee tối đa 300.000đ, hoa hồng từ 10%”. Bộ lọc theo quy tắc nhận từ khóa, một sàn, trần giá và sàn hoa hồng. “Dưới” và “trên” loại mức bằng ngưỡng. “Tối đa” và “từ” bao gồm mức bằng ngưỡng. Kiểm tra tiêu chí hiển thị sau khi tìm.
 
 - Khi để trống, ứng dụng dò 40 chủ đề tiêu dùng thuộc năm nhóm trên Wikipedia tiếng Việt. Khi nhập từ khóa, ứng dụng thử tra tên bài hoặc nhóm tương ứng. So sánh hai tuần trọn ngày theo UTC, bỏ ngày hiện tại, chấp nhận nguồn chậm tối đa hai ngày so với hôm qua. Bỏ chuỗi thiếu ngày. Chỉ liệt kê chủ đề có ít nhất 30 lượt đọc tuần trước, tăng tối thiểu 10 lượt và 10%. Lượt đọc trên toàn thế giới của bài tiếng Việt chỉ gợi ý chủ đề để kiểm tra thêm. Chưa có bằng chứng về mức tăng đơn hàng tại Việt Nam.
-- Thử đọc danh sách công khai từ Tiki theo từ khóa hoặc tối đa hai chủ đề tăng mạnh nhất. Khi không có tín hiệu và không gõ từ khóa, thử nhóm điện gia dụng. Chỉ giữ sản phẩm có mã khớp URL, ảnh nguồn và giá. Bỏ qua truy vấn Tiki nếu yêu cầu sàn khác hoặc có điều kiện hoa hồng. Nguồn thử nghiệm có thể bị từ chối, đổi định dạng hoặc giới hạn CORS.
-- Trong **Nguồn hàng và đăng nhập**, mở cổng chính thức để đăng nhập trên sàn. Chưa có đồng bộ tài khoản sàn. Các nút tìm trên sàn và Google Trends mở trang bên ngoài theo từ khóa, cần kiểm tra bộ lọc tại đó. Muốn quét hàng từ đối tác, chọn **Kết nối danh mục nhà cung cấp**, dán URL công khai CSV, JSON hoặc Google Sheets, chọn **Quét ngay → Tự quét khi mở**. Sau đó bấm **Tìm hàng** để lấy lại dữ liệu từ URL này. Tệp và bảng dán một lần chỉ áp dụng cho phần **Nhập nguồn**.
-- Danh sách mới loại mẫu đã gắn nhãn, mục thiếu URL, trùng mã hoặc trùng liên kết với kho. Khi lọc hoa hồng, bỏ mục thiếu tỷ lệ. Ưu tiên mặt hàng có lượt tìm tăng qua hai kỳ theo phiếu nghiên cứu của nguồn, tiếp theo là điểm hiện có, số bán và số đánh giá nếu nguồn cung cấp. Chưa xác minh số liệu đối tác. Điểm hiện tại vẫn theo quy tắc 0.2, chưa áp dụng trọng số dự kiến trong [lộ trình](ROADMAP.md).
+- Thử đọc danh sách công khai từ Tiki theo từ khóa hoặc tối đa hai chủ đề tăng mạnh nhất. Khi không có tín hiệu và không gõ từ khóa, thử nhóm điện gia dụng. Chỉ giữ sản phẩm có mã khớp URL, ảnh nguồn và giá. Bỏ qua truy vấn Tiki nếu yêu cầu sàn khác, có điều kiện hoa hồng hoặc chỉ lấy sản phẩm tăng lượt bán theo tuần. Nguồn thử nghiệm có thể bị từ chối, đổi định dạng hoặc giới hạn CORS.
+- Trong **Nguồn hàng và đăng nhập**, mở cổng chính thức để đăng nhập trên sàn. Chưa có đồng bộ tài khoản sàn. Các nút tìm trên sàn và Google Trends mở trang bên ngoài theo từ khóa, cần kiểm tra bộ lọc tại đó. Muốn quét hàng từ đối tác, chọn **Kết nối danh mục nhà cung cấp**, dán URL công khai CSV, JSON hoặc Google Sheets, chọn **Quét ngay → Tự quét khi mở**. Sau đó bấm **Tìm hàng** để lấy lại dữ liệu từ URL này. Để dùng thêm danh mục, xem hướng dẫn bên dưới.
+- Danh sách mới loại mẫu đã gắn nhãn, mục thiếu URL và liên kết trùng với kho hoặc nguồn đã đọc trước. Khi lọc hoa hồng, bỏ mục thiếu tỷ lệ. Ưu tiên mức tăng tuyệt đối của lượt bán theo tuần khi đủ điều kiện. Tiếp theo là lượt tìm có tăng hay không, điểm nghiên cứu, số đã bán và số đánh giá nếu có. Chưa xác minh số liệu đối tác. Điểm hiện tại vẫn theo quy tắc 0.2, chưa áp dụng trọng số dự kiến trong [lộ trình](ROADMAP.md).
 - Kiểm tra **Xem nguồn → Duyệt vào kho → Mở chiến dịch**. Kết quả tìm tạm thời biến mất khi rời màn hình. Kho giữ thông tin sản phẩm đã duyệt theo định dạng sao lưu cũ. Không tự tạo liên kết Affiliate, không gửi bài hay chi tiền.
 - Chỉ nhập từ khóa sản phẩm công khai. Khi tìm, trình duyệt có thể gửi từ khóa đến Wikipedia tiếng Việt và Tiki, liên hệ danh mục đã bật và tải ảnh từ nguồn. Không nhập dữ liệu cá nhân, mật khẩu, OTP hay khóa API. Nếu nguồn bị chặn, mở tìm kiếm trên sàn và dán liên kết sản phẩm để xem lại.
 - Chạy `python tests/finder.py` với bản xem trước cổng 4173, Playwright và Chromium. Kịch bản 360 px sử dụng phản hồi giả lập để kiểm tra cả lúc nguồn không truy cập được.
+
+### Quét nhiều nguồn và so sánh nhà bán
+
+1. Trong **Nguồn hàng và đăng nhập → Kết nối danh mục nhà cung cấp**, dán URL HTTPS công khai, chọn **Quét ngay** rồi **Thêm nguồn cho Tìm hàng**. Lặp lại cho tối đa bốn danh mục bổ sung. Chỉ nguồn chính bật **Tự quét khi mở** được tải mỗi lần vào Săn hàng. Bấm **Tìm hàng** để quét lại cả năm danh mục cùng các nguồn công khai phù hợp. Nguồn lỗi được báo riêng. Gỡ nguồn bổ sung trong **Nguồn hàng và đăng nhập**. Với nguồn chính, chọn **Tắt tự quét**.
+2. Nếu có tệp riêng, nhập tiêu chí nếu muốn, mở **Phân tích tệp nhà cung cấp → Chọn tệp để phân tích**. Tối đa năm tệp CSV hoặc JSON, mỗi tệp tối đa 5 MB và 1.000 dòng. Thao tác này bỏ qua truy vấn trực tuyến, đọc một lần rồi bỏ tệp. Trình duyệt vẫn tải ảnh từ đường dẫn nguồn. Dùng lại tệp nếu đổi từ khóa. Có thể tải mẫu tiêu đề CSV tại đây.
+3. Chạm **Lượt bán tăng** hoặc nhập “tai nghe có lượt bán tăng”. Chọn **Chọn so sánh** trên hai kết quả để đối chiếu nhà bán, giá, hoa hồng dự kiến, nguồn hàng và số bán. Kiểm tra quy cách, ngày kết thúc và phí trước khi chọn. Nếu hai nguồn dùng chung mã nhưng liên kết khác nhau, Tìm hàng cấp hậu tố như `-2` cho mã kho và giữ mã nguồn ban đầu. Mã trong từng danh mục vẫn phải duy nhất. Hệ thống không tự xác nhận hai sản phẩm là cùng biến thể.
+4. Bấm **Chọn vào kho** rồi **Mở chiến dịch** nếu muốn tiếp tục. Tên nhà bán và hai kỳ bán đi kèm sản phẩm đã duyệt. Khi đổi tên, mã hoặc liên kết trong kho, ứng dụng yêu cầu xác nhận trước khi tách thông tin nguồn cũ.
+
+### Quy ước số bán trong danh mục
+
+Dùng các cột hiện có, gồm mã, tên, giá và liên kết HTTPS. Nên kèm URL ảnh gốc, nhà bán, ngành hàng và tỷ lệ hoa hồng. Nếu có số bán theo tuần, điền đủ ba trường cuối, nếu không hãy bỏ trống cả ba. Hai kỳ là hai tuần liên tiếp, không chồng lấn.
+
+| Tiêu đề CSV | Trường JSON | Ý nghĩa |
+| --- | --- | --- |
+| Nhà bán | `seller` | Tên theo nguồn |
+| Đã bán 7 ngày trước | `weeklySales.previous` | Số bán từ ngày kết thúc trừ 13 đến ngày kết thúc trừ 7 |
+| Đã bán 7 ngày | `weeklySales.current` | Số bán từ ngày kết thúc trừ 6 đến hết ngày kết thúc |
+| Đến ngày | `weeklySales.end` | Ngày cuối tuần gần nhất, dạng YYYY-MM-DD |
+
+Trong JSON, `weeklySales` là một đối tượng. Số bán phải là số nguyên không âm. Dòng thiếu một phần hoặc sai ngày bị loại. Bộ lọc thử nghiệm yêu cầu kỳ gần nhất kết thúc từ hôm qua đến bảy ngày trước theo giờ Việt Nam, tuần trước từ 10 lượt bán và tuần sau tăng ít nhất 5 lượt đồng thời đạt mức tăng 10% trở lên. Không tính phần trăm khi mốc trước bằng 0. Số tích lũy trên trang sản phẩm, số lượt đọc Wikipedia và số lượt tìm đều không thay thế được số bán hai tuần. Các ngưỡng này dùng để sàng lọc, không đảm bảo lợi nhuận.
+
+**Mốc trên thiết bị.** Mỗi lần bấm **Tìm hàng** và nhận được kết quả trực tuyến, ứng dụng đối chiếu giá, tỷ lệ hoa hồng và số bán tích lũy nếu có với lần quét trước cùng nguồn, liên kết, mã, tên và nhà bán. Giữ tối đa 5.500 mốc gần nhất trong IndexedDB, bỏ mốc quá 30 ngày ở lần ghi tiếp theo. Nguồn lỗi không xóa dữ liệu của lần quét thành công trước. Dùng **Nhập nguồn → Theo dõi biến động → Xóa mốc so sánh** để xóa các mốc của cả hai chế độ. Mốc và danh sách URL lưu riêng trên thiết bị, không nằm trong sao lưu. Các trường mới trên sản phẩm là tùy chọn, bản sao lưu phiên bản 1 cũ vẫn đọc được. Chạy `python tests/market.py` để thử quy trình trên màn hình 360 px bằng nguồn giả lập.
 
 ## Cài và chạy
 

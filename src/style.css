@@ -1106,3 +1106,41 @@ button.product-image,
   margin-top: 10px;
   padding-top: 14px;
 }
+.markets-filter {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 4px;
+  font-size: 12px;
+}
+.markets-filter button {
+  flex: 1;
+}
+.markets-filter [aria-pressed="true"] {
+  color: white;
+  background: #00796b;
+}
+.sales-evidence,
+.market-pair {
+  margin-top: 12px;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 12px;
+}
+.sales-evidence.rising {
+  background: var(--hero);
+}
+.sales-evidence.rising b {
+  color: var(--accent);
+}
+.market-pair .primary {
+  white-space: normal;
+  padding-inline: 6px;
+}
+.market-pair .product-image {
+  margin-bottom: 8px;
+}
+.finder .source-list small {
+  overflow-wrap: anywhere;
+}

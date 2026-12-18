@@ -1,5 +1,12 @@
 # Lịch sử cập nhật
 
+## 3.1.0 — Đối chiếu nhà bán và lượt bán theo tuần
+
+- Tìm hàng quét một nguồn chính và tối đa bốn danh mục bổ sung hoặc phân tích riêng tối đa năm tệp trên điện thoại.
+- Đối chiếu lượt bán của hai tuần liền nhau, báo dữ liệu cũ, thiếu, chưa kết thúc hoặc có mốc trước quá nhỏ. Ghi thay đổi giá, hoa hồng và số bán tích lũy giữa các lần quét trực tuyến.
+- So sánh hai lựa chọn trước khi duyệt, giữ riêng mã nhà cung cấp khi mã kho bị trùng. Giữ định dạng sao lưu 1 với các trường tùy chọn.
+- Chưa có API tài khoản sàn hoặc xác minh độc lập số bán từ đối tác.
+
 ## 3.0.0 — Tìm hàng ngoài kho (thử nghiệm)
 
 - Thêm lối vào `#tim-hang`, tìm theo nút bấm hoặc yêu cầu có giá, sàn và hoa hồng.

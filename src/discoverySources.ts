@@ -1,3 +1,5 @@
+import { record } from "./observations";
+import { parseCatalog } from "./catalog";
 import { z } from "zod";
 import { fetchCatalog, category } from "./scout";
 import {
@@ -138,26 +140,50 @@ async function tiki(term: string, signal: AbortSignal) {
 
 export async function discover(
   q: RequestFilters,
-  catalog: string,
+  catalogs: (string | File)[],
   signal: AbortSignal,
+  localOnly = false,
 ) {
   const issues: string[] = [];
   const sources: string[] = [];
   const offers: Offer[] = [];
   let loadedProducts = false;
   let signals: Signal[] = [];
-  const useTiki = (!q.market || q.market === "tiki") && q.minimum == null;
-  async function fromCatalog() {
-    if (!catalog) return;
+  const useTiki =
+    (!q.market || q.market === "tiki") && q.minimum == null && !q.salesOnly;
+  async function fromCatalog(catalog: string | File, i: number) {
+    const label =
+      typeof catalog === "string" ? new URL(catalog).hostname : catalog.name;
+    const source = i + 1 + ". " + label;
     try {
-      const { items, invalid } = await fetchCatalog(catalog, signal);
-      loadedProducts = true;
-      offers.push(...items.map((p) => ({ p })));
-      sources.push(new URL(catalog).hostname);
-      if (invalid)
-        issues.push("Bỏ qua " + invalid + " dòng danh mục lỗi hoặc trùng mã.");
+      const { items, invalid } =
+        typeof catalog === "string"
+          ? await fetchCatalog(catalog, signal)
+          : parseCatalog(await catalog.text());
+      const usable = items.filter(
+        (p) => p.origin !== "Mẫu" && !p.research?.sample && p.url,
+      );
+      const omitted = items.length - usable.length;
+      const warnings: string[] = [];
+      if (invalid) warnings.push(invalid + " dòng lỗi hoặc trùng mã");
+      if (omitted) warnings.push(omitted + " dòng mẫu hoặc thiếu liên kết");
+      return {
+        source,
+        items: usable.map((p) => ({
+          p,
+          source,
+          sourceId: typeof catalog === "string" ? catalog : undefined,
+        })),
+        warnings,
+      };
     } catch {
-      issues.push("Không tải được danh mục nhà cung cấp.");
+      return {
+        source,
+        items: null,
+        warnings: [
+          "Không đọc được danh mục. Kiểm tra kết nối, định dạng và quyền truy cập.",
+        ],
+      };
     }
   }
   async function publicSources() {
@@ -186,16 +212,40 @@ export async function discover(
     if (results.some((r) => r.status === "rejected"))
       issues.push("Tiki chưa trả đủ kết quả. Trình duyệt có thể bị chặn.");
   }
-  await Promise.all([fromCatalog(), publicSources()]);
+  const [feeds] = await Promise.all([
+    Promise.all(catalogs.map(fromCatalog)),
+    localOnly ? null : publicSources(),
+  ]);
+  const supplied: Offer[] = [];
+  for (const feed of feeds) {
+    if (feed.items) {
+      loadedProducts = true;
+      supplied.push(...feed.items);
+      sources.push(feed.source);
+    }
+    for (const warning of feed.warnings)
+      issues.push(feed.source + " · " + warning);
+  }
   if (signal.aborted) issues.push("Đã hết thời gian chờ. Bạn có thể tìm lại.");
+  const results = [...supplied, ...offers];
+  const at = Date.now();
+  if (!localOnly && results.length && !signal.aborted) {
+    try {
+      const changes = await record(results, at);
+      for (const offer of results) offer.change = changes.get(offer);
+    } catch {
+      issues.push("Không thể lưu mốc so sánh trên thiết bị này.");
+    }
+  }
   return {
     q,
-    offers,
+    offers: results,
     signals,
+    localOnly,
     sources,
     issues,
-    at: Date.now(),
-    catalog: !!catalog,
+    at,
+    catalog: catalogs.length > 0,
     loadedProducts,
   };
 }

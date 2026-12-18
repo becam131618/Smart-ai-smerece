@@ -38,7 +38,18 @@ function csvRows(text: string) {
     )
       .replace(/%$/, "")
       .replace(",", ".");
+    const previous = read("da ban 7 ngay truoc", "sold previous 7d");
+    const current = read("da ban 7 ngay", "sold 7d");
+    const end = read("den ngay", "ngay ket thuc", "period end");
+    const count = (s: string) => (/^\d+$/.test(s) ? Number(s) : NaN);
     return {
+      seller:
+        read("nha ban", "nha cung cap", "seller", "shop name", "supplier") ||
+        undefined,
+      weeklySales:
+        previous || current || end
+          ? { previous: count(previous), current: count(current), end }
+          : undefined,
       code: read(
         "code",
         "sku",
@@ -88,7 +99,11 @@ function csvRows(text: string) {
         : /^\d+(?:\.\d+)?$/.test(rate)
           ? Number(rate)
           : NaN,
-      origin: read("nguon", "origin") === "Mẫu" ? "Mẫu" : "Danh mục",
+      origin: ["mau", "demo", "sample"].includes(
+        normalize(read("nguon", "origin")),
+      )
+        ? "Mẫu"
+        : "Danh mục",
     };
   });
 }

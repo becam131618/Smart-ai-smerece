@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Radar, Store, TrendingUp } from "lucide-react";
 import { normalize, type Product } from "./model";
-import { rateOf } from "./catalog";
-import { key } from "./preferences";
-import { identify } from "./scout";
-import { money } from "./services";
-import { Photo } from "./Photo";
+import { MarketResults } from "./MarketResults";
 import { parseRequest, shortlist } from "./discovery";
 import { discover } from "./discoverySources";
 import { shopping } from "./platforms";
@@ -49,13 +45,33 @@ function Searches({ term, market }: { term: string; market: string }) {
   );
 }
 
-function Sources() {
+type SourcesProps = {
+  primary: string;
+  partners: string[];
+  setPartners: (next: string[]) => void;
+};
+function Sources({ primary, partners, setPartners }: SourcesProps) {
   return (
     <details className="source-list">
       <summary>
         <Store /> Nguồn hàng và đăng nhập
       </summary>
-      <p>
+      <b>{partners.length + Number(!!primary)} danh mục đã lưu</b>
+      {primary && <small>Nguồn tự quét · {primary}</small>}
+      {partners.map((url, i) => (
+        <div key={url} className="row">
+          <small className="min-w-0 break-all">
+            {i + 1}. {url}
+          </small>
+          <button
+            className="accent shrink-0"
+            onClick={() => setPartners(partners.filter((v) => v !== url))}
+          >
+            Gỡ nguồn
+          </button>
+        </div>
+      ))}
+      <p className="mt-3">
         Mở trang chính thức để đăng nhập hoặc xem hướng dẫn. Ứng dụng chưa kết
         nối tài khoản sàn.
       </p>
@@ -73,8 +89,8 @@ function Sources() {
         Kết nối danh mục nhà cung cấp →
       </button>
       <small>
-        Quét thử URL công khai, sau đó chọn “Tự quét khi mở” để dùng cho các lần
-        tìm hàng.
+        Quét URL công khai rồi chọn “Thêm nguồn cho Tìm hàng”. Có thể dùng 4
+        nguồn bổ sung cùng một nguồn tự quét.
       </small>
     </details>
   );
@@ -84,7 +100,10 @@ export function Finder({
   products,
   approve,
   campaign,
-}: {
+  primary,
+  partners,
+  setPartners,
+}: SourcesProps & {
   products: Product[];
   approve: (p: Product) => void;
   campaign: (code: string) => void;
@@ -93,7 +112,7 @@ export function Finder({
   const [report, show] = useState<Report>();
   const [message, notice] = useState("");
   const [busy, run] = useState(false);
-  const [limit, more] = useState(4);
+
   const [selected, select] = useState<Product>();
   const current = useRef<AbortController | null>(null);
   useEffect(
@@ -103,22 +122,29 @@ export function Finder({
     },
     [],
   );
-  async function search() {
+  async function search(files?: File[]) {
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
     const timer = setTimeout(() => controller.abort(), 12000);
     notice("");
     show(undefined);
-    more(4);
+
     run(true);
     try {
       const q = parseRequest(text);
-      const source = localStorage.getItem(key) || "";
+      if (files && (files.length > 5 || files.some((f) => f.size > 5000000)))
+        throw Error("Chọn tối đa 5 tệp, mỗi tệp tối đa 5 MB.");
+      const urls = [
+        ...new Set(
+          [primary, ...partners].filter((u) => u.startsWith("https://")),
+        ),
+      ];
       const result = await discover(
         q,
-        source.startsWith("https://") ? source : "",
+        files ?? urls,
         controller.signal,
+        !!files,
       );
       if (current.current === controller) show(result);
     } catch (err) {
@@ -129,12 +155,14 @@ export function Finder({
       if (current.current === controller) run(false);
     }
   }
-  const rows = report ? shortlist(report.offers, products, report.q) : [];
+  const rows = report
+    ? shortlist(report.offers, products, report.q, report.at)
+    : [];
   const saved =
     selected &&
     products.find((p) => p.code === selected.code && p.url === selected.url);
   return (
-    <section className="finder">
+    <section id="finder" className="finder scroll-mt-20">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -170,10 +198,50 @@ export function Finder({
         </button>
         <small>
           Từ khóa có thể gửi tới Wikipedia tiếng Việt và Tiki. Ứng dụng cũng
-          quét danh mục bạn đã kết nối.
+          quét danh mục đã nối và lưu mốc so sánh trên thiết bị.
         </small>
       </form>
-      <Sources />
+      <Sources
+        primary={primary}
+        partners={partners}
+        setPartners={setPartners}
+      />
+      <details className="finder-help">
+        <summary>Phân tích tệp nhà cung cấp</summary>
+        <p>
+          Dùng tiêu chí ở trên cho tối đa 5 tệp CSV hoặc JSON. Tệp được đọc trên
+          thiết bị. Ảnh tải từ nguồn khi hiển thị.
+        </p>
+        <small>
+          Cần mã, tên, giá và liên kết HTTPS. Để đo tăng trưởng, dùng đủ ba cột
+          số bán và ngày kết thúc theo mẫu. Định dạng ngày YYYY-MM-DD.
+        </small>
+        <a
+          download="danh-muc-tuan.csv"
+          href={
+            "data:text/csv;charset=utf-8," +
+            encodeURIComponent(
+              "\uFEFFMã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày\r\n",
+            )
+          }
+        >
+          Tải mẫu cột theo tuần
+        </a>
+        <label>
+          Chọn tệp để phân tích
+          <input
+            type="file"
+            multiple
+            disabled={busy}
+            accept=".csv,.json,text/csv,application/json"
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              e.target.value = "";
+              if (files.length) void search(files);
+            }}
+          />
+        </label>
+      </details>
       <details className="finder-help">
         <summary>Cách tìm và đọc kết quả</summary>
         <p>
@@ -186,6 +254,11 @@ export function Finder({
           nhất 30 lượt đọc tuần trước, tăng ít nhất 10 lượt và 10%.
         </p>
         <p>
+          Thử nhập “tai nghe có lượt bán tăng”. Bộ lọc “Lượt bán tăng” cần hai
+          tuần liên tiếp kết thúc trong 7 ngày đã qua theo giờ Việt Nam. Tuần
+          trước có ít nhất 10 lượt bán, tuần sau tăng tối thiểu 5 lượt và 10%.
+        </p>
+        <p>
           Khi đủ điều kiện, ứng dụng thử tìm trên Tiki theo từ khóa hoặc hai chủ
           đề tăng cao nhất. Nếu không có chủ đề tăng, ứng dụng thử nhóm điện gia
           dụng. Chưa lấy hoa hồng từ Tiki.
@@ -193,12 +266,16 @@ export function Finder({
       </details>
       {message && <p role="alert">{message}</p>}
       {saved && (
-        <button className="accent w-full" onClick={() => campaign(saved.code)}>
+        <button
+          id="approved-offer"
+          className="accent w-full"
+          onClick={() => campaign(saved.code)}
+        >
           Đã duyệt {saved.code} · Mở chiến dịch →
         </button>
       )}
       {report && (
-        <div className="space-y-3">
+        <div className="space-y-3" key={report.at}>
           <div role="status">
             <h2>
               {report.loadedProducts
@@ -209,6 +286,7 @@ export function Finder({
               {[
                 report.q.term || "Tự động",
                 report.q.market,
+                report.q.salesOnly ? "Lượt bán tăng" : "",
                 report.q.max != null
                   ? "Giá ≤ " + report.q.max.toLocaleString("vi-VN") + " ₫"
                   : "",
@@ -231,110 +309,55 @@ export function Finder({
             ))}
             {!report.catalog && (!rows.length || report.q.minimum != null) && (
               <small>
-                Chưa nối danh mục. Cần danh mục từ đối tác để lọc hoa hồng hoặc
-                lấy sản phẩm Shopee, Lazada, TikTok Shop hay Droppii.
+                Chưa nối danh mục. Cần nguồn đối tác để lọc số bán theo tuần,
+                hoa hồng hoặc lấy sản phẩm Shopee, Lazada, TikTok Shop hay
+                Droppii.
               </small>
             )}
           </div>
-          {rows.length > 0 && (
-            <small>
-              Ưu tiên lượt tìm tăng, điểm nghiên cứu rồi số đã bán. Kiểm tra
-              nguồn trước khi duyệt.
-            </small>
-          )}
-          {rows
-            .slice(0, limit)
-            .map(({ p, sold, rating, reviews, score, rising }) => (
-              <div className="offer" key={p.code}>
-                <div className="with-photo">
-                  <Photo p={p} />
-                  <div>
-                    <b>{p.name}</b>
-                    <small>
-                      {identify(p.url).market} · {p.code}
-                    </small>
-                    <b>{money(p)}</b>
-                  </div>
-                </div>
-                <small>
-                  {p.research?.supplier || "Chưa rõ nhà cung cấp"} · Hoa hồng{" "}
-                  {rateOf(p) == null ? "chưa rõ" : rateOf(p) + "%"}
-                </small>
-                {sold != null && (
-                  <small>Đã bán {sold.toLocaleString("vi-VN")} theo Tiki</small>
-                )}
-                {rating != null && !!reviews && (
+          <MarketResults
+            rows={rows}
+            approve={(p) => {
+              approve(p);
+              select(p);
+            }}
+          />
+          {!report.localOnly && (
+            <div className="topic-list">
+              <b className="flex items-center gap-2">
+                <TrendingUp /> Chủ đề được đọc nhiều hơn
+              </b>
+              <small>
+                So sánh hai tuần liên tiếp trên Wikipedia tiếng Việt. Lượt đọc
+                chưa chứng minh sức mua hay doanh số trên sàn.
+              </small>
+              {!report.signals.length && (
+                <p className="mt-2">Chưa đủ tín hiệu để đề xuất xu hướng.</p>
+              )}
+              {report.signals.slice(0, 5).map((s) => (
+                <details key={s.title}>
+                  <summary>
+                    {s.title} · +{s.growth}%
+                  </summary>
                   <small>
-                    {rating}/5 · {reviews} đánh giá
+                    {s.before} → {s.now} lượt đọc · 7 ngày so với 7 ngày trước,
+                    đến {s.end} (UTC)
                   </small>
-                )}
-                {score && p.research ? (
-                  <p>
-                    {score.total}/100 · Lượt tìm theo danh mục{" "}
-                    {p.research.before} → {p.research.now} ({score.trend}).{" "}
-                    {rising
-                      ? "Nhu cầu tìm kiếm tăng."
-                      : "Cần kiểm tra xu hướng."}
-                  </p>
-                ) : (
-                  <small>Chưa có hai kỳ để xác minh tăng trưởng.</small>
-                )}
-                <div className="row mt-2">
-                  <a target="_blank" rel="noreferrer" href={p.url}>
-                    Xem nguồn
-                    <ArrowUpRight />
-                  </a>
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      approve(p);
-                      select(p);
-                    }}
+                  <a
+                    href={
+                      "https://vi.wikipedia.org/wiki/" +
+                      encodeURIComponent(s.title)
+                    }
+                    rel="noreferrer"
+                    target="_blank"
                   >
-                    Duyệt vào kho
-                  </button>
-                </div>
-              </div>
-            ))}
-          {rows.length > limit && (
-            <button className="accent" onClick={() => more(limit + 4)}>
-              Xem thêm sản phẩm
-            </button>
+                    Xem chủ đề gốc ↗
+                  </a>
+                  <Searches term={s.title} market={report.q.market} />
+                </details>
+              ))}
+            </div>
           )}
-          <div className="topic-list">
-            <b className="flex items-center gap-2">
-              <TrendingUp /> Chủ đề được đọc nhiều hơn
-            </b>
-            <small>
-              So sánh hai tuần liên tiếp trên Wikipedia tiếng Việt. Lượt đọc
-              chưa chứng minh sức mua hay doanh số trên sàn.
-            </small>
-            {!report.signals.length && (
-              <p className="mt-2">Chưa đủ tín hiệu để đề xuất xu hướng.</p>
-            )}
-            {report.signals.slice(0, 5).map((s) => (
-              <details key={s.title}>
-                <summary>
-                  {s.title} · +{s.growth}%
-                </summary>
-                <small>
-                  {s.before} → {s.now} lượt đọc · 7 ngày so với 7 ngày trước,
-                  đến {s.end} (UTC)
-                </small>
-                <a
-                  href={
-                    "https://vi.wikipedia.org/wiki/" +
-                    encodeURIComponent(s.title)
-                  }
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  Xem chủ đề gốc ↗
-                </a>
-                <Searches term={s.title} market={report.q.market} />
-              </details>
-            ))}
-          </div>
           <b>Mở tìm kiếm trên sàn</b>
           <small>
             Liên kết chỉ dùng từ khóa. Kiểm tra giá và hoa hồng trên sàn. Với
