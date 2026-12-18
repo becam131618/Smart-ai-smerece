@@ -1,3 +1,4 @@
+import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
 import type { ShopeeAccess } from "./shopee";
 import { useEffect, useRef, useState } from "react";
@@ -110,6 +111,13 @@ export function Finder({
   campaign: (code: string) => void;
 }) {
   const [access, connect] = useState<ShopeeAccess>();
+  const [history, setHistory] = useState<History>();
+  const [topicsOnly, setTopicsOnly] = useState(false);
+  useEffect(() => {
+    getHistory()
+      .then(setHistory)
+      .catch(() => notice("Không đọc được mốc Shopee trên thiết bị."));
+  }, []);
   const [text, setText] = useState("");
   const [report, show] = useState<Report>();
   const [message, notice] = useState("");
@@ -124,7 +132,7 @@ export function Finder({
     },
     [],
   );
-  async function search(files?: File[]) {
+  async function search(files?: File[], mode?: "topics" | "saved") {
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
@@ -134,7 +142,11 @@ export function Finder({
 
     run(true);
     try {
-      const q = parseRequest(text);
+      const onlyTopics = mode === "topics";
+      setTopicsOnly(onlyTopics);
+      const q = parseRequest(
+        onlyTopics ? "Shopee" : mode === "saved" ? "" : text,
+      );
       if (files && (files.length > 5 || files.some((f) => f.size > 5000000)))
         throw Error("Chọn tối đa 5 tệp, mỗi tệp tối đa 5 MB.");
       const urls = [
@@ -144,14 +156,15 @@ export function Finder({
       ];
       const result = await discover(
         q,
-        files ?? urls,
+        mode ? [] : (files ?? urls),
         controller.signal,
-        !!files,
-        access,
+        !!files || mode === "saved",
+        mode ? undefined : access,
+        files || onlyTopics ? undefined : history,
       );
       if (current.current === controller) {
         show(result);
-        if (files || access)
+        if (files || access || mode || history)
           window.requestAnimationFrame(() =>
             document
               .getElementById("offer-status")
@@ -210,7 +223,8 @@ export function Finder({
         <small>
           Từ khóa có thể gửi tới Wikipedia tiếng Việt và Tiki. Ứng dụng cũng
           quét danh mục đã nối và lưu mốc so sánh trên thiết bị.{" "}
-          {access && "Đã bật tìm qua Shopee Affiliate."}
+          {access && "Đã bật tìm qua Shopee Affiliate. "}
+          {history && "Có mốc Shopee đã lưu đến " + history.latest + "."}
         </small>
       </form>
       <ShopeePanel
@@ -223,6 +237,17 @@ export function Finder({
         }}
         busy={busy}
         status={report?.shopeeStatus}
+        trends={() => void search(undefined, "topics")}
+        weeks={{
+          history,
+          busy,
+          refresh: (next) => {
+            setHistory(next);
+            show(undefined);
+            notice("");
+          },
+          view: () => void search(undefined, "saved"),
+        }}
         files={() => {
           jump("supplier-files");
           document
@@ -308,9 +333,11 @@ export function Finder({
         <div className="space-y-3" key={report.at}>
           <div role="status" id="offer-status" className="scroll-mt-20">
             <h2>
-              {report.loadedProducts
-                ? rows.length + " sản phẩm mới phù hợp"
-                : "Chưa có dữ liệu sản phẩm"}
+              {topicsOnly
+                ? "Gợi ý để tìm trên Shopee"
+                : report.loadedProducts
+                  ? rows.length + " sản phẩm mới phù hợp"
+                  : "Chưa có dữ liệu sản phẩm"}
             </h2>
             <small>
               {[
@@ -337,7 +364,8 @@ export function Finder({
             {report.issues.map((m) => (
               <small key={m}>{m}</small>
             ))}
-            {!report.catalog &&
+            {!topicsOnly &&
+              !report.catalog &&
               !report.shopeeStatus &&
               (!rows.length || report.q.minimum != null) && (
                 <small>
@@ -367,8 +395,33 @@ export function Finder({
               {!report.signals.length && (
                 <p className="mt-2">Chưa đủ tín hiệu để đề xuất xu hướng.</p>
               )}
+              {topicsOnly && !report.signals.length && (
+                <div className="market-links mt-3">
+                  <small>
+                    Chọn nhóm để tự xem trên Shopee. Các nhóm này chưa có tín
+                    hiệu tăng.
+                  </small>
+                  {[
+                    "Gia dụng",
+                    "Công nghệ",
+                    "Làm đẹp",
+                    "Thể thao",
+                    "Thời trang",
+                  ].map((name) => (
+                    <a
+                      key={name}
+                      target="_blank"
+                      rel="noreferrer"
+                      href={shopping[0].search + encodeURIComponent(name)}
+                    >
+                      {name}
+                      <ArrowUpRight />
+                    </a>
+                  ))}
+                </div>
+              )}
               {report.signals.slice(0, 5).map((s) => (
-                <details key={s.title}>
+                <details key={s.title} open={topicsOnly || undefined}>
                   <summary>
                     {s.title} · +{s.growth}%
                   </summary>

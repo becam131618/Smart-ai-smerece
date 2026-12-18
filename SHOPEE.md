@@ -1,5 +1,9 @@
 # Săn hàng với Shopee Affiliate Việt Nam
 
+## Dò chủ đề khi chưa có tài khoản
+
+Mở [Shopee Affiliate trên iPhone](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) rồi chạm **Dò chủ đề cho Shopee**. Ứng dụng hỏi Wikipedia tiếng Việt về lượt đọc của 40 chủ đề trong hai tuần. Tối đa năm chủ đề tăng đủ mạnh sẽ hiện kèm liên kết tìm trên Shopee và Google Trends. Khi nguồn bị chặn hoặc chưa có tín hiệu, có thể tự xem năm nhóm hàng. Lượt đọc không cho biết số bán hay hoa hồng. Thao tác này không gửi yêu cầu đến API Shopee.
+
 ## Bắt đầu trên iPhone
 
 1. Trong Safari, mở [Săn hàng → Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate). Chạm **Đăng ký hoặc đăng nhập Shopee**. Nếu chưa có tài khoản, làm theo hướng dẫn trên trang chính thức của Shopee. Chỉ cung cấp thông tin đăng ký cho sàn.
@@ -17,6 +21,15 @@ Chọn tối đa 5 tệp CSV hoặc JSON, mỗi tệp tối đa 5 MB và 1.000 s
 - CSV UTF-8 có các cột bắt buộc `Shop ID,Item ID,Product Name,Product Link,Image URL,Price`. Bấm **Các cột trong tệp Shopee → Tải mẫu cột Shopee**. Giá theo đồng, không phân cách hàng nghìn. Có thể thay Price bằng Price Min và Price Max. Các cột tùy chọn gồm Shop Name, Commission Rate (10 hoặc 10% đều là 10%), Offer Link, Sales, Rating Star, Period Start Time và Period End Time (giây Unix).
 - JSON hỗ trợ mảng tại `data.productOfferV2.nodes`, `productOfferV2.nodes` hoặc `nodes`. Trường `commissionRate` dùng tỷ lệ thập phân, ví dụ 0.1 tương ứng 10%.
 - Cần URL HTTPS sản phẩm đầy đủ trên shopee.vn có mã shop và mã hàng khớp, cùng ảnh từ máy chủ Shopee hoặc susercontent.com. Bỏ qua dòng lỗi, trùng mã trong tệp hoặc ngoài thời gian ưu đãi. Liên kết tiếp thị riêng chỉ là đề xuất. Ứng dụng không kiểm tra đích cuối của liên kết rút gọn.
+
+## Tính lượt bán mỗi tuần từ ba mốc
+
+Chỉ dùng cách này nếu có nguồn cung cấp **tổng lượt bán tích lũy** cho từng sản phẩm vào cuối ngày theo giờ Việt Nam. Số bán trong 30 ngày gần nhất, số đã làm tròn hoặc lượt bán của riêng một chiến dịch không phù hợp. Shopee có thể giới hạn quyền xuất dữ liệu. Hãy kiểm tra ý nghĩa cột Sales với bên cung cấp trước khi nhập.
+
+1. Mở **Theo dõi lượt bán theo tuần**. Chọn ngày chốt gần nhất đã kết thúc, chọn tệp CSV hoặc JSON có Sales rồi bấm **Lưu mốc bán hàng**. Mỗi mốc dùng một tệp hoàn chỉnh. Hãy kiểm tra ngày và tên tệp trước khi lưu. Việc thay cùng ngày cần xác nhận và thay toàn bộ mốc đó. Nếu một dòng sai, trùng, thiếu số bán hoặc nằm ngoài kỳ ưu đãi ngày chốt, ứng dụng từ chối cả mốc để giữ dữ liệu cũ.
+2. Chạm hai ngày còn thiếu rồi lần lượt lưu tệp tương ứng. Nếu chưa có lịch sử, lưu thêm sau 7 ngày và 14 ngày. Ứng dụng ghép theo mã shop và mã hàng. Trong ví dụ minh họa với ba tổng 100, 120 và 160, tuần trước bán 20 và tuần này bán 40, tăng 100%. Khi thiếu mốc hoặc tổng giảm, hệ thống bỏ qua kết luận tăng trưởng.
+3. Chọn **Xem sản phẩm từ mốc đã lưu** để xem riêng danh sách mới nhất, có thể tải ảnh từ nguồn. Hoặc bấm **Tìm hàng** để tự kết hợp với các nguồn khác và áp dụng yêu cầu như “tai nghe Shopee có lượt bán tăng”. Để được đánh dấu tăng, tuần trước phải đạt ít nhất 10 lượt, tuần sau tăng ít nhất 5 lượt và 10%. Kết quả loại hàng đã có trong kho, ưu đãi đã hết hạn và danh sách quá 7 ngày. Vẫn cần đối chiếu giá, biến thể và tài khoản tiếp thị trên Shopee trước khi duyệt.
+4. Khi lưu, IndexedDB giữ thông tin sản phẩm, ảnh dạng URL và liên kết tiếp thị nếu có của tệp mới nhất. Các mốc cũ chỉ giữ mã và tổng đã bán. Mốc quá 21 ngày được loại ở lần lưu tiếp theo. **Các mốc đã lưu → Xóa tất cả mốc Shopee** xóa lịch sử riêng trên trình duyệt này và giữ nguyên kho. Lịch sử không nằm trong bản sao lưu. **Chọn tệp sản phẩm** để phân tích một lần vẫn không lưu mốc.
 
 ## Tìm trực tiếp qua laptop Windows 11 khi có quyền API
 

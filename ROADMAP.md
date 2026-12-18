@@ -18,6 +18,7 @@ Tìm ngoài kho → đối chiếu nguồn, ảnh và giá → duyệt vào kho 
 | 3.0 thử nghiệm | Một nút tìm hàng ngoài kho, tùy chọn gõ yêu cầu, mở cổng nguồn và xem dấu hiệu quan tâm. Lọc trùng, xem nguồn, duyệt vào kho rồi mở đúng chiến dịch. Kiểm chứng khả năng đọc nguồn công khai trên mạng thật trước khi coi nguồn đã hoạt động ổn định. |
 | 3.1 thử nghiệm | Đã hỗ trợ nhiều danh mục, so sánh hai nhà bán, phát hiện tăng theo số bán hai tuần, kiểm tra độ mới và thay đổi giữa các lần tìm. Cần xác minh nguồn thật tại Việt Nam. |
 | 3.2 thử nghiệm | Nhập ưu đãi Shopee trên điện thoại, duyệt biến thể và chuyển sang chiến dịch. Đã thử máy chủ riêng với dữ liệu mô phỏng. Cần đối chiếu quyền, định dạng và kết quả thật khi được Shopee cấp quyền. |
+| 3.2.1 | Dò chủ đề cho Shopee và so sánh hai tuần từ ba mốc tổng đã bán. Cần xác nhận cách tính Sales và khả năng xuất tệp với nguồn thực tế. |
 | Tiếp theo | Khi đủ dữ liệu, thử trọng số xu hướng 25%, nhu cầu 20%, lợi nhuận 15%, cạnh tranh 15%, uy tín 10%, nội dung 10%, rủi ro 5%. Giữ riêng thang điểm cũ để đối chiếu. |
 | 3.2 | Kết nối Affiliate theo quyền thực tế của từng đối tác. Đối chiếu mã, biến thể, tình trạng bán và hoa hồng. Giữ bí mật trên máy chủ, hỗ trợ thu hồi quyền. |
 | 3.3 | Bảy nhân viên chuyển việc theo mã sản phẩm. Hiển thị người phụ trách, kết quả, việc chờ duyệt và lịch sử trên điện thoại. |

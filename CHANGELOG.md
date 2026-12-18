@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 3.2.1 — Dò chủ đề và theo dõi lượt bán Shopee trên iPhone
+
+- Dò 40 chủ đề qua Wikipedia tiếng Việt rồi mở tìm kiếm trên Shopee. Có lối xem nhóm hàng khi thiếu tín hiệu.
+- Lưu ba mốc bán hàng cách nhau 7 ngày theo lựa chọn của người dùng. Tự tính tăng trưởng khi tìm hàng, đối chiếu mã shop và mã sản phẩm, loại mốc cũ và ưu đãi hết hạn. Hỗ trợ xóa lịch sử riêng.
+- Kiểm thử trên màn hình 360 px với phản hồi mô phỏng, gồm trường hợp mất kết nối và tải lại trang. Giữ nguyên cấu trúc sao lưu.
+
 ## 3.2.0 — Duyệt sản phẩm Shopee từ điện thoại
 
 - Mở hồ sơ Shopee từ Săn hàng, dùng chung tiến độ với Marketing. Đọc tệp ưu đãi CSV hoặc JSON tại chỗ, kiểm tra mã shop, mã hàng, URL, ảnh nguồn và thời hạn.

@@ -1,3 +1,4 @@
+import { weeklyOffers, type History } from "./shopeeHistory";
 import { loadShopee, readShopeeFile, type ShopeeAccess } from "./shopee";
 import { record } from "./observations";
 import { parseCatalog } from "./catalog";
@@ -145,6 +146,7 @@ export async function discover(
   signal: AbortSignal,
   localOnly = false,
   access?: ShopeeAccess,
+  history?: History,
 ) {
   const issues: string[] = [];
   const sources: string[] = [];
@@ -294,6 +296,42 @@ export async function discover(
       issues.push("Không thể lưu mốc so sánh trên thiết bị này.");
     }
   }
+  const useHistory = history && (!q.market || q.market === "shopee");
+  if (useHistory) {
+    const saved = weeklyOffers(history, at);
+    if (saved.stale) issues.push("Mốc Shopee đã cũ. Hãy cập nhật để tìm lại.");
+    else {
+      loadedProducts = true;
+      sources.push("Tệp Shopee đã lưu · " + history.latest);
+      if (saved.missing || saved.reset || saved.expired)
+        issues.push(
+          "Mốc Shopee · " +
+            saved.missing +
+            " thiếu dữ liệu · " +
+            saved.reset +
+            " có tổng giảm · " +
+            saved.expired +
+            " hết hạn.",
+        );
+      // Live prices and links win. Attach only completed weeks from the same shop and item.
+      const live = new Map(shopee.map((offer) => [offer.p.code, offer]));
+      const older = [];
+      for (const item of saved.offers) {
+        const fresh = live.get(item.p.code);
+        if (!fresh) older.push(item);
+        else if (
+          item.p.weeklySales &&
+          (fresh.sold == null || fresh.sold >= item.sold!)
+        ) {
+          fresh.p = { ...fresh.p, weeklySales: item.p.weeklySales };
+          fresh.change = [fresh.change, "Số bán theo tuần từ tệp Shopee đã lưu"]
+            .filter(Boolean)
+            .join(" · ");
+        }
+      }
+      results.splice(shopee.length, 0, ...older);
+    }
+  }
   return {
     q,
     offers: results,
@@ -303,7 +341,7 @@ export async function discover(
     sources,
     issues,
     at,
-    catalog: catalogs.length > 0,
+    catalog: catalogs.length > 0 || !!useHistory,
     loadedProducts,
   };
 }

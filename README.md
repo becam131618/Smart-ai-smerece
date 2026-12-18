@@ -1,10 +1,10 @@
-# Smart AI Commerce 3.2.0
+# Smart AI Commerce 3.2.1
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
 ## Shopee Affiliate trên iPhone
 
-Mở [Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) để đăng ký trên sàn, dán chia sẻ hoặc phân tích tệp sản phẩm. Kiểm tra biến thể và liên kết tiếp thị trước khi lưu vào kho. [Hướng dẫn sử dụng, định dạng tệp và thiết lập Windows](SHOPEE.md). Truy vấn trực tiếp là tính năng thử nghiệm trên máy chủ riêng khi có quyền Open API, đã kiểm tra với dữ liệu mô phỏng.
+Mở [Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) và bấm **Dò chủ đề cho Shopee** để tìm theo lượt đọc trên Wikipedia tiếng Việt. Nếu có tệp tổng lượt bán tích lũy, dùng **Theo dõi lượt bán theo tuần** lưu ba ngày chốt cách nhau 7 ngày. Khi bạn bấm **Tìm hàng**, ứng dụng tự dùng lại danh sách mới nhất còn hạn và tính mức tăng cho từng mã đủ dữ liệu. Kiểm tra biến thể và liên kết tiếp thị trước khi lưu vào kho. [Hướng dẫn sử dụng, định dạng tệp và thiết lập Windows](SHOPEE.md). Truy vấn trực tiếp là tính năng thử nghiệm trên máy chủ riêng khi có quyền Open API, đã kiểm tra với dữ liệu mô phỏng.
 
 ## Tìm hàng ngoài kho trên điện thoại
 

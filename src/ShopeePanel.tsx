@@ -1,3 +1,4 @@
+import { ShopeeWeeks, type WeeksProps } from "./ShopeeWeeks";
 import { useState, useEffect } from "react";
 import { ShoppingBag } from "lucide-react";
 import { Platform } from "./AffiliateStart";
@@ -9,6 +10,8 @@ export function ShopeePanel({
   connect,
   busy,
   status,
+  weeks,
+  trends,
   files,
   share,
 }: {
@@ -16,6 +19,8 @@ export function ShopeePanel({
   connect: (value?: ShopeeAccess) => void;
   busy: boolean;
   status?: string;
+  weeks: WeeksProps;
+  trends: () => void;
   files: () => void;
   share: () => void;
 }) {
@@ -55,10 +60,13 @@ export function ShopeePanel({
         <b>2. Tìm sản phẩm trên điện thoại</b>
       </p>
       <small>
-        Đăng nhập tại Shopee. Nếu có danh sách sản phẩm, chọn tệp CSV hoặc JSON
-        để phân tích ngay. Bạn cũng có thể dán liên kết một sản phẩm.
+        Chưa có tệp? Dò 40 chủ đề trên Wikipedia tiếng Việt rồi mở tìm kiếm
+        tương ứng trên Shopee. Lượt đọc chỉ gợi ý mặt hàng cần xem thêm.
       </small>
       <div className="grid gap-1 mt-2">
+        <button className="primary" disabled={busy} onClick={trends}>
+          Dò chủ đề cho Shopee
+        </button>
         <a
           href="https://affiliate.shopee.vn/offer/product_offer"
           target="_blank"
@@ -73,6 +81,7 @@ export function ShopeePanel({
           Dán chia sẻ từ Shopee
         </button>
       </div>
+      <ShopeeWeeks {...weeks} />
       <details>
         <summary>Các cột trong tệp Shopee</summary>
         <small>

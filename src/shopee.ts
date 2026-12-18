@@ -112,7 +112,7 @@ export function parseShopee(input: unknown, at = Date.now()) {
 }
 
 // Only explicitly recognized local product files use Shopee's rate convention.
-export function readShopeeFile(text: string) {
+export function readShopeeFile(text: string, at = Date.now()) {
   const input = text.trim();
   if (input.startsWith("{")) {
     const json = JSON.parse(input);
@@ -121,6 +121,7 @@ export function readShopeeFile(text: string) {
       json.data?.productOfferV2?.nodes ??
         json.productOfferV2?.nodes ??
         json.nodes,
+      at,
     );
   }
   if (input.startsWith("[")) return;
@@ -160,6 +161,7 @@ export function readShopeeFile(text: string) {
             : NaN,
       };
     }),
+    at,
   );
 }
 

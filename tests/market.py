@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     def fits():
         assert page.evaluate("document.documentElement.scrollWidth") <= 360
     tap("Phân tích tệp nhà cung cấp")
-    box.locator("input[type=file]").set_input_files([
+    box.locator("#supplier-files input[type=file]").set_input_files([
         {"name": f"{i}.csv", "mimeType":"text/csv","buffer":content.encode()}
         for i,content in enumerate([a,b,"lỗi"])])
     box.get_by_text("2 sản phẩm mới phù hợp").wait_for()

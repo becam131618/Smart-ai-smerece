@@ -1,0 +1,94 @@
+"""Tín hiệu quan tâm và mốc CSV cục bộ trên điện thoại. Không gửi truy vấn thật."""
+from datetime import datetime, timedelta, timezone
+import shutil
+from playwright.sync_api import sync_playwright
+from urllib.parse import parse_qs, urlsplit
+
+today = datetime.now(timezone(timedelta(hours=7))).date()
+utc = datetime.now(timezone.utc).date()
+visits = {str(utc-timedelta(days=i)): 10 if i > 7 else 20 for i in range(1,15)}
+photo = 'https://down-vn.img.susercontent.com/file/test'
+calls = []
+blocked = False
+
+def respond(route):
+    url = route.request.url
+    if url == photo:
+        route.fulfill(path='public/icon-192.png')
+    elif url.startswith("https://vi.wikipedia.org/"):
+        calls.append(url)
+        if blocked:
+            route.abort()
+        else:
+            route.fulfill(json={"query":{"pages":[{"title":"Tai nghe","pageviews":visits}]}},
+                          headers={"Access-Control-Allow-Origin":"*"})
+    else:
+        raise AssertionError(url)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+    page = browser.new_page(viewport={"width":360,"height":790},is_mobile=True,has_touch=True,service_workers="block")
+    page.set_default_timeout(6000)
+    page.route("https://*/**",respond)
+    page.goto("http://localhost:4173/#shopee-affiliate")
+    box = page.locator(".finder")
+    weeks = page.locator(".shopee-weeks")
+    def tap(label):
+        box.get_by_text(label,exact=True).first.tap()
+    def fits():
+        assert page.evaluate("document.documentElement.scrollWidth") <= 360
+    tap("Dò chủ đề cho Shopee")
+    box.get_by_text("Tai nghe · +100%").wait_for()
+    assert len(calls)==1 and len(parse_qs(urlsplit(calls[0]).query)["titles"][0].split("|")) == 40
+    assert box.locator(".topic-list a").nth(1).get_attribute("href") == "https://shopee.vn/search?keyword=Tai%20nghe"
+    assert not box.locator(".offer").count()
+    fits()
+    blocked=True
+    tap("Dò chủ đề cho Shopee")
+    box.get_by_text("Gia dụng",exact=True).first.wait_for()
+    assert not box.locator(".offer").count()
+    calls.clear()
+    tap("Theo dõi lượt bán theo tuần")
+    def add(age, sales):
+        day=today-timedelta(days=age)
+        weeks.locator("input[type=date]").fill(str(day))
+        csv="Shop ID,Item ID,Product Name,Price,Image URL,Product Link,Sales,Commission Rate\n" + (
+            f"12,34,Tai nghe thử,200000,{photo},https://shopee.vn/product/12/34,{sales},12%")
+        with page.expect_file_chooser() as fc:
+            tap("Chọn tệp ngày " + day.strftime("%d/%m/%Y"))
+        fc.value.set_files({"name":"shopee.csv","mimeType":"text/csv","buffer":csv.encode()})
+        tap("Lưu mốc bán hàng")
+        weeks.get_by_text("Đã lưu mốc "+day.strftime("%d/%m/%Y")+".").wait_for()
+    for age,sales in [(1,160),(15,100),(8,120)]:
+        add(age,sales)
+    weeks.get_by_text("1 sản phẩm tăng lượt bán").wait_for()
+    fits()
+    weeks.screenshot(path="/tmp/shopee-weeks.png")
+    page.reload()
+    page.get_by_title("Đổi giao diện").tap()
+    tap("Theo dõi lượt bán theo tuần")
+    tap("Xem sản phẩm từ mốc đã lưu")
+    box.get_by_text("1 sản phẩm mới phù hợp").wait_for()
+    assert not calls
+    assert "20 → 40 (+100%)" in box.inner_text()
+    assert "100 → 120 → 160" in box.inner_text()
+    fits()
+    page.get_by_label("Yêu cầu tìm hàng").fill("Tai nghe Shopee có lượt bán tăng dưới 300k")
+    tap("Tìm hàng")
+    box.get_by_text("Lượt bán tăng · 1").wait_for()
+    assert box.locator(".offer").count() == 1
+    fits()
+    box.locator(".offer").screenshot(path="/tmp/shopee-weeks-result.png")
+    tap("Duyệt vào kho")
+    tap("Xác nhận lưu kho")
+    box.get_by_text("Đã duyệt SH-12-34 · Mở chiến dịch →").wait_for()
+    tap("Các mốc đã lưu (3)")
+    page.once("dialog", lambda d: d.accept())
+    tap("Xóa tất cả mốc Shopee")
+    weeks.get_by_text("Đã xóa các mốc.").wait_for()
+    page.reload()
+    tap("Theo dõi lượt bán theo tuần")
+    assert weeks.get_by_text("Còn thiếu").count()==3
+    page.locator(".dock button").nth(2).tap()
+    assert "Tai nghe thử" in page.locator(".item").first.inner_text()
+    print("SHOPEE WEEKS PASS")

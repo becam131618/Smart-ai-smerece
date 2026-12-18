@@ -234,7 +234,11 @@ export function MarketResults({
               {sold != null && (
                 <small>
                   Đã bán {sold.toLocaleString("vi-VN")} theo{" "}
-                  {shopee ? "nguồn Shopee" : "Tiki"}
+                  {shopee
+                    ? source?.startsWith("Tệp")
+                      ? "tệp Shopee"
+                      : "API Shopee"
+                    : "Tiki"}
                 </small>
               )}
               {rating != null && (!!reviews || shopee) && (
