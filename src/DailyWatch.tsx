@@ -1,0 +1,315 @@
+import { parseRequest } from "./discovery";
+import { useEffect, useRef, useState } from "react";
+import { Radar } from "lucide-react";
+import { vietnamDay } from "./marketEvidence";
+import { key } from "./preferences";
+import { MarketResults } from "./MarketResults";
+import type { Props } from "./model";
+import {
+  loadWatch,
+  saveWatch,
+  clearWatch,
+  scanWatch,
+  dailyPicks,
+  type Watch,
+  type WatchConfig,
+} from "./watch";
+
+export function DailyWatch({
+  data,
+  save,
+  now,
+  go,
+}: Props & {
+  now: number;
+  go: (page: number, id?: string, code?: string) => void;
+}) {
+  const [watch, setWatch] = useState<Watch>();
+  const [editing, edit] = useState(false);
+  const [mode, setMode] = useState<WatchConfig["mode"]>("tiki");
+  const [busy, run] = useState(false);
+  const [error, tell] = useState("");
+  const [tab, select] = useState(0);
+  const [expanded, expand] = useState(false);
+  const [saved, mark] = useState("");
+  const current = useRef<AbortController | null>(null);
+  const day = vietnamDay(now);
+  async function scan(config: WatchConfig, old?: Watch, file?: File) {
+    current.current?.abort();
+    const ctrl = new AbortController();
+    current.current = ctrl;
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    run(true);
+    tell("");
+    try {
+      const result = await scanWatch(config, ctrl.signal, old, file);
+      if (ctrl.signal.aborted) return;
+      await saveWatch(result);
+      setWatch(result);
+      expand(true);
+      edit(false);
+      select(0);
+      mark("");
+    } catch (e) {
+      if (current.current === ctrl)
+        tell(
+          ctrl.signal.aborted
+            ? "Quá thời gian chờ."
+            : e instanceof TypeError
+              ? "Không kết nối được nguồn. Kiểm tra mạng và quyền đọc."
+              : (e as Error).message,
+        );
+    } finally {
+      clearTimeout(timer);
+      if (current.current === ctrl) run(false);
+    }
+  }
+  useEffect(() => {
+    let alive = true;
+    loadWatch()
+      .then((w) => {
+        if (!alive) return;
+        setWatch(w);
+        if (w && w.config.mode !== "file" && vietnamDay(w.at) < day)
+          void scan(w.config, w);
+      })
+      .catch(() => tell("Không đọc được danh sách trên thiết bị."));
+    return () => {
+      alive = false;
+      current.current?.abort();
+      current.current = null;
+    };
+  }, [day]);
+  const picks = watch && dailyPicks(watch, data.products, now);
+  const groups = picks ? [picks.rows, picks.newRows, picks.updates] : [];
+  const rows = groups[tab] ?? [];
+  function setup() {
+    setMode(watch?.config.mode ?? (localStorage.getItem(key) ? "url" : "tiki"));
+    edit(true);
+    tell("");
+  }
+  return (
+    <section className="daily-watch mb-3">
+      <div className="row">
+        <h2 className="flex gap-2 items-center">
+          <Radar />
+          Săn hàng mỗi ngày
+        </h2>
+        {!editing && (
+          <button className="accent" disabled={busy} onClick={setup}>
+            {watch ? "Chỉnh" : "Thiết lập"}
+          </button>
+        )}
+      </div>
+      {!watch && !editing && (
+        <small>
+          Lưu tiêu chí để xem mặt hàng mới, giá và hoa hồng thay đổi trên điện
+          thoại.
+        </small>
+      )}
+      {editing && (
+        <form
+          className="grid gap-3 mt-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            const query = String(form.get("query")).trim();
+            const url = mode === "url" ? String(form.get("url")).trim() : "";
+            if (
+              watch &&
+              (watch.config.mode !== mode ||
+                watch.config.url !== url ||
+                watch.config.query !== query) &&
+              !confirm(
+                "Thay danh sách theo dõi hiện tại sau khi quét thành công?",
+              )
+            )
+              return;
+            void scan({ mode, query, url }, watch, form.get("file") as File);
+          }}
+        >
+          <label>
+            Nguồn theo dõi
+            <select
+              value={mode}
+              onChange={(e) => setMode(e.target.value as WatchConfig["mode"])}
+            >
+              <option value="tiki">Tiki công khai · thử nghiệm</option>
+              <option value="url">URL danh mục CSV hoặc JSON</option>
+              <option value="file">Tệp Shopee hoặc nhà cung cấp</option>
+            </select>
+          </label>
+          {mode === "url" && (
+            <label>
+              URL công khai
+              <input
+                required
+                name="url"
+                type="url"
+                defaultValue={
+                  watch?.config.url || localStorage.getItem(key) || ""
+                }
+                placeholder="https://…"
+              />
+            </label>
+          )}
+          {mode === "file" && (
+            <label>
+              Chọn bản cập nhật
+              <input name="file" type="file" required accept=".csv,.json" />
+            </label>
+          )}
+          <label>
+            Tiêu chí mỗi ngày
+            <input
+              name="query"
+              maxLength={140}
+              defaultValue={watch?.config.query}
+              placeholder="Để trống hoặc nhập tai nghe dưới 500k"
+            />
+          </label>
+          <small>
+            {mode === "file"
+              ? "Chọn lại tệp mới cùng nguồn để so sánh. Tệp không tự cập nhật."
+              : "Tự quét khi mở Tổng quan lần đầu mỗi ngày theo giờ Việt Nam. " +
+                (mode === "tiki"
+                  ? "Từ khóa gửi tới Wikipedia và Tiki. Chưa có hoa hồng."
+                  : "Cần URL HTTPS cho phép trình duyệt đọc, không chứa khóa.")}{" "}
+            Lưu danh sách và liên kết trên thiết bị. Không tự nhập kho.
+          </small>
+          <div className="row">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                edit(false);
+                tell("");
+              }}
+            >
+              Hủy
+            </button>
+            <button className="primary" disabled={busy}>
+              Quét và lưu theo dõi
+            </button>
+          </div>
+        </form>
+      )}
+      {busy && <p role="status">Đang kiểm tra nguồn…</p>}
+      {error && (
+        <p role="alert">
+          {error} {watch && "Vẫn giữ lần quét trước."}
+        </p>
+      )}
+      {watch && picks && !editing && (
+        <>
+          <small>
+            {watch.config.mode === "file"
+              ? "Tệp trên thiết bị"
+              : watch.config.mode === "tiki"
+                ? "Tiki"
+                : new URL(watch.config.url).hostname}{" "}
+            · {watch.config.query || "Mọi mặt hàng"} ·{" "}
+            {new Date(watch.at).toLocaleString("vi-VN")}
+          </small>
+          <small>
+            {watch.previous
+              ? "So với " + new Date(watch.previous).toLocaleString("vi-VN")
+              : "Lần đầu dùng làm mốc so sánh."}{" "}
+            Chỉ tính hàng ngoài kho.
+          </small>
+          {watch.warnings.map((m) => (
+            <small key={m}>{m}</small>
+          ))}
+          <div className="row">
+            <button
+              className="accent"
+              disabled={busy}
+              onClick={() =>
+                watch.config.mode === "file"
+                  ? setup()
+                  : void scan(watch.config, watch)
+              }
+            >
+              {watch.config.mode === "file" ? "Cập nhật tệp" : "Quét lại nguồn"}
+            </button>
+            <button
+              disabled={busy}
+              onClick={async () => {
+                if (
+                  confirm(
+                    "Xóa danh sách và dừng theo dõi? Sản phẩm đã duyệt vẫn ở trong kho.",
+                  )
+                ) {
+                  try {
+                    await clearWatch();
+                    setWatch(undefined);
+                    tell("");
+                    mark("");
+                  } catch {
+                    tell("Không xóa được danh sách.");
+                  }
+                }
+              }}
+            >
+              Dừng theo dõi
+            </button>
+          </div>
+          {!picks.today && (
+            <p>Dữ liệu từ ngày trước. Cập nhật trước khi duyệt.</p>
+          )}
+          <div className="markets-filter">
+            {["Phù hợp", "Mới", "Biến động"].map((label, i) => (
+              <button
+                key={label}
+                aria-pressed={i === tab}
+                onClick={() => {
+                  select(i);
+                  expand(true);
+                }}
+              >
+                {label} · {groups[i].length}
+              </button>
+            ))}
+          </div>
+          {saved && (
+            <button
+              id="approved-offer"
+              className="primary w-full mt-2"
+              onClick={() => go(1, undefined, saved)}
+            >
+              Mở phân công · {saved}
+            </button>
+          )}
+          {picks.today && !busy && (
+            <button
+              className="accent w-full"
+              aria-expanded={expanded}
+              onClick={() => expand(!expanded)}
+            >
+              {expanded ? "Thu gọn danh sách" : "Xem danh sách"}
+            </button>
+          )}
+          {picks.today && !busy && expanded && (
+            <div className="finder space-y-3 mt-2">
+              {rows.length ? (
+                <MarketResults
+                  key={watch.at + "-" + tab}
+                  stock={data.products}
+                  rows={rows}
+                  team={(code) => go(1, undefined, code)}
+                  maxPrice={parseRequest(watch.config.query).max}
+                  approve={(p) => {
+                    save({ products: [p, ...data.products] });
+                    mark(p.code);
+                  }}
+                />
+              ) : (
+                <small>Chưa có mặt hàng trong nhóm này.</small>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

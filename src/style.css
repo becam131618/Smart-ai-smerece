@@ -1365,3 +1365,20 @@ button.product-image,
 .offer-review button {
   min-height: 44px;
 }
+
+.daily-watch button {
+  min-height: 44px;
+}
+.daily-watch .markets-filter button {
+  padding-inline: 3px;
+}
+.daily-watch .row {
+  flex-wrap: wrap;
+}
+.daily-watch input[type=file] {
+  max-width: 100%;
+  padding-inline: 4px;
+}
+.daily-watch form {
+  grid-template-columns: minmax(0, 1fr);
+}

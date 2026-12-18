@@ -1,0 +1,72 @@
+import { expect, test } from "vitest";
+import {
+  dailyPicks,
+  snapshotWatch,
+  scanWatch,
+  type WatchConfig,
+} from "./watch";
+import { seed } from "./seed";
+import type { Offer } from "./discovery";
+
+const config: WatchConfig = {
+  mode: "file",
+  url: "",
+  query: "tai nghe dưới 200k",
+};
+const at = Date.parse("2026-08-21T16:00:00Z");
+function item(n: number, price = 140000): Offer {
+  return {
+    p: {
+      ...seed().products[0],
+      origin: "Danh mục",
+      code: "ID" + n,
+      url: "https://shopee.vn/product/12/" + n,
+      price,
+      feedCommission: 10,
+    },
+    sold: 35,
+  };
+}
+const old = snapshotWatch(config, [item(1), item(2, 240000)], [], at);
+test("Mốc đầu loại trùng và không tự gắn nhãn mới", () => {
+  expect(old.added).toEqual([]);
+  expect(snapshotWatch(config, [item(1), item(1)], [], at).offers).toHaveLength(
+    1,
+  );
+  expect(() =>
+    snapshotWatch(config, [{ p: seed().products[0] }], [], at),
+  ).toThrow();
+});
+test("Mặt hàng giảm giá xuống dưới ngưỡng là biến động, không phải hàng mới", () => {
+  const updated = snapshotWatch(config, [item(2), item(3)], [], at + 100, old);
+  const picks = dailyPicks(updated, [], at);
+  expect(picks.newRows[0].p.code).toBe("ID3");
+  expect(picks.updates[0].change).toContain("240.000 → 140.000");
+  expect(dailyPicks(updated, [item(3).p], at).newRows).toEqual([]);
+});
+test("Theo ngày Việt Nam, lọc ưu đãi hết hạn và không nhầm khi đổi nguồn", () => {
+  const next = snapshotWatch(
+    { ...config, mode: "url", url: "https://example.org" },
+    [{ ...item(1), shopee: { max: 140000, ends: at + 3000 } }],
+    [],
+    at,
+    old,
+  );
+  expect(next.previous).toBeUndefined();
+  expect(dailyPicks(next, [], at + 3600000)).toMatchObject({
+    today: false,
+    rows: [],
+  });
+});
+test("Không tải URL có mật khẩu và không gửi bộ lọc hoa hồng tới Tiki", async () => {
+  const signal = new AbortController().signal;
+  await expect(
+    scanWatch(
+      { ...config, mode: "url", url: "https://u:p@example.org" },
+      signal,
+    ),
+  ).rejects.toThrow(/HTTPS/);
+  await expect(
+    scanWatch({ ...config, mode: "tiki", query: "hoa hồng từ 3%" }, signal),
+  ).rejects.toThrow(/Tiki/);
+});

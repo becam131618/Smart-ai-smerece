@@ -1,6 +1,16 @@
-# Smart AI Commerce 3.7.0
+# Smart AI Commerce 3.8.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+
+## Săn hàng mỗi ngày trên điện thoại
+
+1. Mở [Tổng quan](https://becam131618.github.io/Smart-ai-smerece/#san-moi) → **Săn hàng mỗi ngày → Thiết lập**. Chọn một nguồn theo dõi. Tiki công khai là thử nghiệm, chỉ lọc theo từ khóa và giá, không có hoa hồng. Để trống để dò chủ đề trên Wikipedia tiếng Việt và tìm sản phẩm Tiki. Các dịch vụ có thể chặn truy vấn.
+2. Với Shopee, chọn **Tệp Shopee hoặc nhà cung cấp** để dùng CSV hoặc JSON chuẩn trong [SHOPEE.md](SHOPEE.md), tối đa 5 MB. Dùng **Cập nhật tệp** với bản mới từ cùng nguồn để so sánh. Nếu nhà cung cấp có danh mục công khai HTTPS hỗ trợ CORS, chọn **URL danh mục CSV hoặc JSON** để tự đọc. Chỉ dùng nguồn được phép, không nhập khóa, thông tin cá nhân hoặc URL có mã truy cập.
+3. Nhập tiêu chí như “tai nghe dưới 200k” rồi chọn **Quét và lưu theo dõi**. Tiki và URL được quét lại khi mở Tổng quan sang ngày mới theo giờ Việt Nam hoặc khi Tổng quan đang mở và nhận biết ngày mới. Có thể **Quét lại nguồn** thủ công. Cần mở ứng dụng và có mạng để đọc nguồn trực tuyến. Khi lỗi, ứng dụng giữ kết quả trước đó. Danh sách từ ngày trước cần cập nhật trước khi duyệt.
+4. Lần đầu tạo mốc. **Mới** là mã nguồn hoặc liên kết vừa xuất hiện so với lần quét thành công trước. **Biến động** cho biết thay đổi giá niêm yết thấp nhất, hoa hồng hoặc số đã bán nếu có dữ liệu. Số đã bán thay đổi giữa hai lần quét chưa đủ để kết luận xu hướng. Cả ba nhóm chỉ hiện sản phẩm ngoài kho còn phù hợp. Xem ảnh và kiểm tra liên kết trước khi duyệt. Sau khi duyệt, mở phân công theo mã sản phẩm.
+5. **Dừng theo dõi** xóa danh sách theo dõi riêng, giữ nguyên kho. Bộ lọc, URL, dữ liệu sản phẩm và liên kết của lần quét được lưu cục bộ trong IndexedDB, không mã hóa và không nằm trong bản sao lưu kho. Chỉ duy trì một danh sách trên trình duyệt hiện tại. Tính năng quét danh mục trước đây ở Sản phẩm chờ duyệt có thiết lập riêng.
+
+Thử bằng `python tests/watch.py` trên cổng 4173 với Chromium và Playwright. Kịch bản dùng nguồn mô phỏng và đồng hồ kiểm thử.
 
 ## Săn sản phẩm Shopee trên điện thoại
 

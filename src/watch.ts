@@ -1,0 +1,150 @@
+import { catalogURL } from "./sheets";
+import { get, set, del } from "idb-keyval";
+import { rateOf } from "./catalog";
+import { shortlist, parseRequest, type Offer } from "./discovery";
+import { discover } from "./discoverySources";
+import { vietnamDay } from "./marketEvidence";
+import { publicHttps, type Product } from "./model";
+import { identify } from "./scout";
+
+export type WatchConfig = {
+  mode: "url" | "file" | "tiki";
+  query: string;
+  url: string;
+};
+export type Watch = {
+  config: WatchConfig;
+  at: number;
+  offers: Offer[];
+  warnings: string[];
+  added: string[];
+  changed: string[];
+  previous?: number;
+};
+const key = "smart-watch-v1";
+export const loadWatch = () => get<Watch>(key);
+export const clearWatch = () => del(key);
+export const saveWatch = (watch: Watch) => set(key, watch);
+export const watchId = (row: Offer) => identify(row.p.url).key;
+
+export function snapshotWatch(
+  config: WatchConfig,
+  offers: Offer[],
+  warnings: string[],
+  at: number,
+  old?: Watch,
+): Watch {
+  const unique = new Map<string, Offer>();
+  for (const offer of offers) {
+    const { p, shopee } = offer;
+    if (
+      !p.url ||
+      p.origin === "Mẫu" ||
+      p.research?.sample ||
+      (shopee?.ends && shopee.ends <= at)
+    )
+      continue;
+    const id = watchId(offer);
+    if (!unique.has(id)) unique.set(id, { ...offer, change: undefined });
+  }
+  if (!unique.size)
+    throw Error(
+      "Không có dữ liệu hợp lệ để lập danh sách. Kiểm tra lại nguồn.",
+    );
+  const same =
+    old &&
+    old.config.mode === config.mode &&
+    old.config.url === config.url &&
+    (config.mode !== "tiki" || old.config.query === config.query);
+  const prior = new Map((same ? old.offers : []).map((o) => [watchId(o), o]));
+  const added: string[] = [],
+    changed: string[] = [];
+  const number = (x: number) =>
+    x.toLocaleString("vi-VN", { maximumFractionDigits: 6 });
+  for (const [id, row] of unique) {
+    if (!same) break;
+    const before = prior.get(id);
+    if (!before) {
+      added.push(id);
+      row.change = "Mới xuất hiện so với lần quét trước";
+      continue;
+    }
+    const notes: string[] = [];
+    if (before.p.price !== row.p.price)
+      notes.push(
+        "Giá " + number(before.p.price) + " → " + number(row.p.price) + " ₫",
+      );
+    const a = rateOf(before.p),
+      b = rateOf(row.p);
+    const percent = (n?: number) => (n == null ? "chưa rõ" : number(n) + "%");
+    if (a !== b) notes.push("Hoa hồng " + percent(a) + " → " + percent(b));
+    if (before.sold != null && row.sold != null && before.sold !== row.sold)
+      notes.push("Đã bán " + number(before.sold) + " → " + number(row.sold));
+    if (notes.length) {
+      changed.push(id);
+      row.change = notes.join(" · ");
+    }
+  }
+  return {
+    config,
+    at,
+    offers: [...unique.values()],
+    warnings,
+    added,
+    changed,
+    previous: same ? old.at : undefined,
+  };
+}
+export function dailyPicks(w: Watch, stock: Product[], now: number) {
+  const offers = w.offers.filter((o) => !o.shopee?.ends || o.shopee.ends > now);
+  const rows = shortlist(offers, stock, parseRequest(w.config.query), now);
+  const added = new Set(w.added),
+    changed = new Set(w.changed);
+  return {
+    today: vietnamDay(w.at) === vietnamDay(now),
+    rows,
+    newRows: rows.filter((o) => added.has(watchId(o))),
+    updates: rows.filter((o) => changed.has(watchId(o))),
+  };
+}
+export async function scanWatch(
+  config: WatchConfig,
+  signal: AbortSignal,
+  old?: Watch,
+  file?: File,
+) {
+  const q = parseRequest(config.query);
+  let files: File[] = [];
+  if (config.mode === "tiki") {
+    if ((q.market && q.market !== "tiki") || q.minimum != null || q.salesOnly)
+      throw Error("Nguồn Tiki chỉ hỗ trợ tên hàng và mức giá.");
+  } else {
+    if (config.mode === "url") {
+      if (!publicHttps.safeParse(config.url).success)
+        throw Error("Dùng URL HTTPS công khai.");
+      const response = await fetch(catalogURL(config.url), {
+        signal,
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        cache: "no-store",
+        redirect: "follow",
+      });
+      if (!response.ok)
+        throw Error("Không tải được nguồn. Kiểm tra URL và quyền truy cập.");
+      file = new File(
+        [await response.blob()],
+        new URL(config.url).hostname + ".csv",
+      );
+    }
+    if (!file || file.size > 5000000 || !/\.(csv|json)$/i.test(file.name))
+      throw Error("Chọn một tệp CSV hoặc JSON tối đa 5 MB.");
+    files = [file];
+  }
+  const report = await discover(q, files, signal, config.mode !== "tiki");
+  if (signal.aborted) throw Error("Quá thời gian chờ.");
+  if (report.issues.length && config.mode !== "tiki")
+    throw Error(report.issues.join(" "));
+  if (config.mode === "tiki" && report.issues.some((m) => m.startsWith("Tiki")))
+    throw Error("Tiki chưa trả đủ kết quả. Thử lại sau.");
+  return snapshotWatch(config, report.offers, report.issues, report.at, old);
+}

@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 3.8.0 — Săn hàng mỗi ngày
+
+- Lưu một nguồn và điều kiện lọc ở Tổng quan. Tự quét Tiki hoặc danh mục URL khi mở Tổng quan sang ngày mới theo giờ Việt Nam. Hỗ trợ cập nhật tệp thủ công.
+- Tách hàng mới và biến động giá, hoa hồng, số đã bán giữa hai lần quét. Giữ kết quả trước nếu nguồn lỗi. Duyệt thủ công và mở phân công theo mã.
+- Thêm kiểm thử trên màn hình 360 px với nguồn mô phỏng. Lưu theo dõi riêng trên thiết bị, giữ định dạng sao lưu kho.
+
 ## 3.7.0 — Săn hàng Shopee trên điện thoại
 
 - Thử đọc nhiều sản phẩm từ một bản lưu Safari hoặc HTML. Lọc lại kết quả Shopee ngay trên thiết bị, hiển thị ảnh nguồn và lý do xếp hạng.

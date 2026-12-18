@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { DailyWatch } from "./DailyWatch";
 import { TeamBoard, TeamList } from "./TeamBoard";
 import { teamForTask } from "./handoff";
 import { Inbox } from "./Inbox";
@@ -78,6 +79,7 @@ const icons = [
 ];
 type Place = { page: number; id?: string; code?: string };
 const shortcutsByHash = new Map([
+  ["#san-moi", 0],
   ["#van-phong", 1],
   ["#tim-hang", 2],
   ["#shopee-affiliate", 2],
@@ -245,7 +247,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.7.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.8.0</span>
         </footer>
       </aside>
       <header>
@@ -306,6 +308,7 @@ function App({ initial }: { initial: Data }) {
         )}
       </header>
       <main key={page}>
+        {page === 0 && <DailyWatch {...props} go={go} now={now} />}
         {page === 0 && <PhoneStart data={data} go={go} />}
         {page === 0 && (
           <DailyView
