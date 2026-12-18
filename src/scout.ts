@@ -3,6 +3,18 @@ import { photoSource, normalize, type Product } from "./model";
 import { assess } from "./research";
 export const markets = [
   {
+    name: "Tiki",
+    hosts: ["tiki.vn"],
+    prefix: "TK",
+    pattern: /-p(\d+)\.html$/i,
+  },
+  {
+    name: "Droppii",
+    hosts: ["droppii.com", "droppii.vn"],
+    prefix: "DP",
+    pattern: undefined,
+  },
+  {
     name: "Shopee",
     hosts: ["shopee.vn", "shp.ee"],
     prefix: "SH",
@@ -34,7 +46,7 @@ export function identify(link: string) {
   } catch {
     path = u.pathname;
   }
-  const match = market?.pattern.exec(path);
+  const match = market?.pattern?.exec(path);
   const code = match
     ? market!.prefix + "-" + match.slice(1).filter(Boolean).join("-")
     : "";

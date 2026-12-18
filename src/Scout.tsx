@@ -178,7 +178,7 @@ export function Scout({
       )}
       <div className="row">
         <h2 className="flex items-center gap-2">
-          <Radar /> Săn tự động
+          <Radar /> Nhập nguồn
         </h2>
         <button className="accent" onClick={() => scan({ url: "./demo.json" })}>
           Quét thử 3 mẫu
@@ -252,7 +252,7 @@ export function Scout({
           Quét bảng đã dán
         </button>
       </details>
-      <details className="mt-4" open={!!saved}>
+      <details id="supplier-source" className="mt-4" open={!!saved}>
         <summary>Quét danh mục nhà cung cấp</summary>
         <p className="my-2">
           Dán liên kết Google Sheets công khai (chỉ xem) hoặc URL HTTPS của tệp
@@ -526,6 +526,7 @@ export function ShareEntry({
     <>
       <textarea
         rows={2}
+        id="share-source"
         aria-label="Nội dung chia sẻ sản phẩm"
         placeholder="Dán tên, giá và liên kết sản phẩm…"
         value={share}

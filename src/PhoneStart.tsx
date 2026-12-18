@@ -24,8 +24,8 @@ export function PhoneStart({
             1. Săn sản phẩm · {count} ngoài mẫu trong kho
           </button>
           <small>
-            Dán nội dung chia sẻ từ sàn hoặc quét thử 3 mẫu. Lưu sản phẩm rồi mở
-            Báo cáo nghiên cứu để chọn ý tưởng.
+            Chạm Tìm hàng để dò xu hướng. Kiểm tra nguồn, duyệt sản phẩm vào kho
+            rồi mở chiến dịch.
           </small>
           <button className="accent" onClick={() => go(5)}>
             2.{" "}

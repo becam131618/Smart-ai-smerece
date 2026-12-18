@@ -17,7 +17,7 @@ export function Affiliate({
   const { products } = data;
   const [rows, load] = useState<ReturnType<typeof affiliateRows>>([]);
   const [selected, select] = useState<string[]>([]);
-  const [code, pick] = useState(products[0]?.code ?? "");
+  const [code, pick] = useState(productCode ?? products[0]?.code ?? "");
   const linked = products.filter((p) => p.affiliate);
   const checks = review(rows, products);
   const active = products.find((p) => p.code === code);

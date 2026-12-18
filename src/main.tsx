@@ -76,7 +76,7 @@ const icons = [
 function App({ initial }: { initial: Data }) {
   const [shared, setShared] = useState(() => shopeePrefill(location.hash));
   const [data, update] = useState(initial),
-    [page, route] = useState(shared ? 2 : 0),
+    [page, route] = useState(shared || location.hash === "#tim-hang" ? 2 : 0),
     [open, toggle] = useState(false),
     [notice, show] = useState(false),
     [toast, tell] = useState(""),
@@ -101,7 +101,7 @@ function App({ initial }: { initial: Data }) {
     function receive() {
       const url = shopeePrefill(location.hash);
       setShared(url);
-      if (url) {
+      if (url || location.hash === "#tim-hang") {
         route(2);
         selectProduct(undefined);
         focus(undefined);
@@ -115,6 +115,12 @@ function App({ initial }: { initial: Data }) {
   }, []);
   function go(i: number, id?: string, code?: string) {
     if (shared) closeShare();
+    if (i !== 2 && location.hash === "#tim-hang")
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
     back(page);
     selectProduct(code);
     focus(id);
@@ -193,7 +199,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v2.5.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.0.0</span>
         </footer>
       </aside>
       <header>

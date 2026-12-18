@@ -1,3 +1,4 @@
+import { Finder } from "./Finder";
 import { Photo, SourceDialog, ProductSource, photoReady } from "./Photo";
 import { catalogPhoto } from "./catalog";
 import { Brief } from "./Brief";
@@ -262,6 +263,11 @@ export function Hunt({
   return (
     <div className="space-y-4">
       {dialogs}
+      <Finder
+        products={products}
+        campaign={campaign}
+        approve={(p) => insert([p])}
+      />
       <Brief
         campaign={campaign}
         score={setEdit}

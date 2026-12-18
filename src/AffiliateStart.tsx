@@ -1,28 +1,6 @@
 import { useState } from "react";
 
-const platforms = [
-  {
-    name: "Shopee",
-    url: "https://affiliate.shopee.vn/",
-    action: "Mở Shopee Affiliate",
-    guide:
-      "Đăng nhập bằng tài khoản Shopee. Tìm chương trình dành cho người làm tiếp thị liên kết, kiểm tra yêu cầu về kênh nội dung và điền hồ sơ theo hướng dẫn.",
-  },
-  {
-    name: "TikTok Shop",
-    url: "https://shop.tiktok.com/business/vi/creator",
-    action: "Xem TikTok Shop cho nhà sáng tạo",
-    guide:
-      "Mở TikTok trên điện thoại, vào Hồ sơ → ☰ → TikTok Studio. Tìm TikTok Shop cho nhà sáng tạo trong phần kiếm tiền và kiểm tra điều kiện tài khoản. Tên mục có thể thay đổi.",
-  },
-  {
-    name: "Lazada",
-    url: "https://www.lazada.vn/",
-    action: "Mở Lazada Việt Nam",
-    guide:
-      "Tìm chương trình Tiếp thị liên kết trên trang Lazada Việt Nam. Kiểm tra điều kiện dành cho đối tác và đăng ký theo hướng dẫn của sàn.",
-  },
-];
+import { platforms } from "./platforms";
 const steps = ["Chưa đăng ký", "Đã gửi hồ sơ", "Đã được duyệt", "Cần bổ sung"];
 function key(name: string) {
   return "smart-affiliate-stage:" + name;

@@ -1007,3 +1007,102 @@ button.product-image,
 .safari-source [role="alert"] {
   padding-bottom: 12px;
 }
+
+.finder form {
+  margin: -10px -10px 0;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--hero), #0ebaa612);
+  border: 1px solid #13b89b33;
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+}
+.finder form strong {
+  display: block;
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+.finder form i {
+  background: #007f70;
+  color: white;
+}
+.finder form i svg {
+  width: 25px;
+  height: 25px;
+}
+.finder form p,
+.finder form small {
+  color: var(--text);
+}
+.finder form small {
+  margin: 0;
+  opacity: 0.8;
+}
+.finder form .primary {
+  background: #007f70;
+  font-size: 16px;
+  font-weight: 600;
+}
+.finder form input {
+  font-size: 16px;
+}
+.finder details summary {
+  padding: 12px 0;
+}
+.finder a {
+  min-height: 44px;
+}
+.finder a svg {
+  width: 15px;
+}
+.source-list summary svg {
+  display: inline-block;
+  margin: 0 5px;
+  vertical-align: middle;
+}
+.source-list {
+  margin: 8px 0 -6px;
+}
+.source-list[open] {
+  margin-bottom: 16px;
+}
+.source-list a {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.finder .offer,
+.topic-list {
+  padding: 13px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+}
+.finder .topic-list {
+  background: var(--bg);
+}
+.topic-list details {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+}
+.finder .market-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.market-links a {
+  background: var(--hero);
+  border-radius: 10px;
+  padding: 8px 12px;
+  gap: 4px;
+}
+.finder-help p {
+  margin-bottom: 10px;
+}
+.finder-help {
+  margin-bottom: -8px;
+}
+.finder [role="status"] {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 14px;
+}

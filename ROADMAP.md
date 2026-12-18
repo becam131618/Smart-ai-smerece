@@ -1,7 +1,24 @@
-# Lộ trình dự kiến
+# Định hướng Smart AI Commerce
 
-- 0.1 — Kho, giao việc, cấu hình cục bộ và tư vấn mô phỏng.
-- 0.2 — Săn sản phẩm, đánh giá nguồn hàng, nhà cung cấp và hoa hồng có nguồn kiểm chứng.
-- 0.3 — Xưởng nội dung, Marketing và Lịch đăng bài. Duyệt bản nháp trước khi xuất bản đa kênh.
-- 0.4 — Máy chủ, tài khoản, phân quyền, quản lý bí mật, đồng bộ khách hàng có sự đồng ý. Thêm AI hội thoại, so sánh sản phẩm và xử lý phản đối.
-- 0.5 — Đối soát đơn, hoa hồng và báo cáo từ dữ liệu thật. Tự động hóa có nhật ký, hạn mức, bước phê duyệt và cơ chế dừng.
+## Quyết định của chủ ứng dụng
+
+- **1D** — Hỗ trợ tiếp thị liên kết, dropshipping, bán trực tiếp và mở rộng mô hình khác. Mỗi mặt hàng phải truy về được nguồn gốc và biến thể. Phân biệt liên kết sản phẩm với liên kết tiếp thị.
+- **2B** — Làm cho thị trường Việt Nam và điện thoại trước. Tiếp theo là đồng bộ với laptop Windows 11, rồi mở rộng quốc tế. Giữ khả năng chuyển máy chủ.
+- **3B** — Vận hành bán tự động. AI được nghiên cứu, sàng lọc, đề xuất và chuẩn bị nội dung. Chủ ứng dụng duyệt trước khi chọn bán và thực hiện hành động ra bên ngoài. Không tự đăng bài, nhắn tin, đặt hàng hay chi tiêu.
+- **4B và 4C** — Ưu tiên nguồn miễn phí, sẵn sàng đầu tư khi có lợi ích rõ. Với từng dịch vụ, cần nêu quyền truy cập, dữ liệu gửi đi, chi phí dự kiến, hạn mức, cách dừng và tiêu chí đo hiệu quả. Chỉ kích hoạt sau khi chủ ứng dụng đồng ý riêng.
+
+## Luồng công việc
+
+Tìm ngoài kho → đối chiếu nguồn, ảnh và giá → duyệt vào kho → chọn mô hình bán → kiểm tra quyền tiếp thị và hoa hồng nếu có → chuẩn bị chiến dịch → duyệt nội dung → phân phối → tư vấn → đối soát. Giữ cùng mã sản phẩm ở mỗi bước, kèm lịch sử quyết định. Luôn tách hàng mẫu, tín hiệu quan tâm và số liệu giao dịch.
+
+## Các mốc phát triển
+
+| Mốc | Phạm vi và điều kiện nghiệm thu |
+| --- | --- |
+| 3.0 thử nghiệm | Một nút tìm hàng ngoài kho, tùy chọn gõ yêu cầu, mở cổng nguồn và xem dấu hiệu quan tâm. Lọc trùng, xem nguồn, duyệt vào kho rồi mở đúng chiến dịch. Kiểm chứng khả năng đọc nguồn công khai trên mạng thật trước khi coi nguồn đã hoạt động ổn định. |
+| 3.1 | Dữ liệu thị trường Việt Nam có mốc thời gian, so sánh nhiều nhà cung cấp, đánh giá độ đầy đủ. Khi đủ dữ liệu, thử trọng số xu hướng 25%, nhu cầu 20%, lợi nhuận 15%, cạnh tranh 15%, uy tín 10%, nội dung 10%, rủi ro 5%. Giữ riêng thang điểm cũ để đối chiếu. |
+| 3.2 | Kết nối Affiliate theo quyền thực tế của từng đối tác. Đối chiếu mã, biến thể, tình trạng bán và hoa hồng. Giữ bí mật trên máy chủ, hỗ trợ thu hồi quyền. |
+| 3.3 | Bảy nhân viên chuyển việc theo mã sản phẩm. Hiển thị người phụ trách, kết quả, việc chờ duyệt và lịch sử trên điện thoại. |
+| 3.4–3.6 | Nâng cấp bản nháp, lịch phân phối và tư vấn. Thử đầy đủ luồng duyệt, từ chối, chỉnh sửa và dừng trước khi bật kênh thật. |
+| 3.7–3.8 | Đối soát đơn và hoa hồng theo nguồn. Đồng bộ điện thoại với laptop có kiểm soát xung đột, sao lưu và khôi phục. |
+| 4.0 | Nghiên cứu theo lịch trên máy chủ hoặc laptop. Nhật ký, giới hạn chi phí, phân quyền và cơ chế dừng. Giữ phê duyệt của chủ ứng dụng. |

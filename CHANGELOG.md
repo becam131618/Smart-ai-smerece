@@ -1,5 +1,12 @@
 # Lịch sử cập nhật
 
+## 3.0.0 — Tìm hàng ngoài kho (thử nghiệm)
+
+- Thêm lối vào `#tim-hang`, tìm theo nút bấm hoặc yêu cầu có giá, sàn và hoa hồng.
+- Dò mức quan tâm qua lượt đọc Wikipedia tiếng Việt, thử truy vấn Tiki và danh mục đã bật. Báo riêng khi thiếu nguồn, giữ kết quả từ nguồn đọc được.
+- Mở cổng đối tác, xem nguồn, duyệt sản phẩm và chuyển đúng mã sang chiến dịch và tiếp thị. Không đổi định dạng dữ liệu.
+- Cập nhật lộ trình theo lựa chọn 1D, 2B, 3B, 4B và 4C.
+
 ## 2.5.0
 
 - Nhập trang sản phẩm đã lưu từ Safari (.webarchive) hoặc HTML ngay trên thiết bị, có xem trước ảnh và xác nhận trước khi lưu.
