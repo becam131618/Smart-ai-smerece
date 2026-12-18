@@ -1,3 +1,5 @@
+import type { Prepare } from "./offerDraft";
+import { OfferDraftActions } from "./OfferDraftActions";
 import { analyzeShopee, prioritizeShopee } from "./shopeeAnalysis";
 import { ShopeeReview } from "./ShopeeReview";
 import { useState } from "react";
@@ -100,12 +102,14 @@ function Pair({
   );
 }
 export function MarketResults({
+  prepare,
   rows,
   stock,
   team,
   maxPrice,
   approve,
 }: {
+  prepare: Prepare;
   rows: Candidate[];
   stock: Product[];
   team: (code: string) => void;
@@ -159,6 +163,7 @@ export function MarketResults({
     <>
       {pending && (
         <ShopeeReview
+          prepare={prepare}
           item={pending}
           stock={stock}
           maxPrice={maxPrice}
@@ -325,6 +330,9 @@ export function MarketResults({
                   Duyệt vào kho
                 </button>
               </div>
+              {!shopee && (
+                <OfferDraftActions choose={(format) => prepare(p, format)} />
+              )}
               {list.length > 1 && (
                 <button
                   className="accent w-full"

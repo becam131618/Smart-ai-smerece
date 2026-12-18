@@ -1,3 +1,4 @@
+import { draftAction } from "./offerDraft";
 import { ControlDesk } from "./ControlDesk";
 import { spotlight, type Groups } from "./priorities";
 import { parseRequest } from "./discovery";
@@ -325,6 +326,7 @@ export function DailyWatch({
                 )}
                 {rows.length ? (
                   <MarketResults
+                    prepare={draftAction({ data, save }, (id) => go(4, id))}
                     key={watch.at + "-" + tab}
                     stock={data.products}
                     rows={rows}

@@ -1,3 +1,5 @@
+import { offerFormats, type Prepare } from "./offerDraft";
+import { OfferDraftActions } from "./OfferDraftActions";
 import { estimate, evidence } from "./shopeeAnalysis";
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "./model";
@@ -6,12 +8,14 @@ import { review } from "./affiliate";
 import { Photo } from "./Photo";
 
 export function ShopeeReview({
+  prepare,
   item,
   stock,
   close,
   approve,
   maxPrice,
 }: {
+  prepare: Prepare;
   item: Candidate;
   stock: Product[];
   close: () => void;
@@ -61,18 +65,19 @@ export function ShopeeReview({
             : undefined;
           if (maxPrice != null && price > maxPrice)
             return fail("Giá đã chọn vượt ngân sách tìm hàng.");
-          approve(
-            {
-              ...p,
-              name: variant ? p.name + " · " + variant : p.name,
-              price,
-              affiliate: linked,
-              shopeeInfo: evidence(item, Date.now()),
-            },
-            (event.nativeEvent as SubmitEvent).submitter?.getAttribute(
-              "value",
-            ) === "team",
-          );
+          const checked = {
+            ...p,
+            name: variant ? p.name + " · " + variant : p.name,
+            price,
+            affiliate: linked,
+            shopeeInfo: evidence(item, Date.now()),
+          };
+          const action = (
+            event.nativeEvent as SubmitEvent
+          ).submitter?.getAttribute("value");
+          const format = offerFormats.find((f) => f === action);
+          if (format) return prepare(checked, format);
+          approve(checked, action === "team");
         }}
       >
         <h2>Duyệt sản phẩm Shopee</h2>
@@ -171,6 +176,7 @@ export function ShopeeReview({
           </button>
           <button className="primary">Xác nhận lưu kho</button>
         </div>
+        <OfferDraftActions />
         <button className="accent w-full" value="team">
           Lưu kho và mở phân công 7 nhân viên
         </button>

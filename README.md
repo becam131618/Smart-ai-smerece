@@ -1,4 +1,11 @@
-# Smart AI Commerce 3.9.0
+# Smart AI Commerce 4.0.0
+
+## Từ săn hàng đến bản nháp trên điện thoại
+
+1. Mở [Tìm hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang) hoặc chọn sản phẩm đáng xem ở **Điều hành hôm nay**. Kiểm tra ảnh, giá và trang nguồn.
+2. Nếu có bước duyệt Shopee, nhấn **Duyệt vào kho**, kiểm tra phân loại và giá. Chỉ tích gắn liên kết tiếp thị sau khi đối chiếu sản phẩm và tài khoản. Khi bỏ trống, bài dùng liên kết gốc.
+3. Mở **Lưu kho và tạo bản nháp** ngay trên kết quả hoặc trong hộp duyệt. Chọn **Bài Facebook** hoặc **Kịch bản TikTok**. Ứng dụng lưu sản phẩm cùng một bản nháp trên thiết bị rồi mở bài trong Xưởng nội dung.
+4. Kiểm tra thông tin, sửa và duyệt bài. Mẫu soạn cục bộ không tạo video hay tự đăng. Nếu đã lưu riêng vào kho, chọn sản phẩm trong Xưởng nội dung để viết thêm.
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 

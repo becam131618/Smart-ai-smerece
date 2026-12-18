@@ -43,11 +43,18 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     review=page.locator(".offer-review")
     assert not review.locator("input[type=checkbox]").is_checked()
     review.locator("input[name=price]").fill("200000")
-    review.get_by_text("Xác nhận lưu kho").tap()
+    review.get_by_text("Lưu kho và tạo bản nháp").tap()
+    review.get_by_text("Kịch bản TikTok",exact=True).tap()
     assert review.is_visible()
     review.locator("input[name=price]").fill("150000")
     review.screenshot(path="/tmp/shopee-offer.png")
-    review.get_by_text("Xác nhận lưu kho").tap()
+    review.locator("[name=variant]").fill("Màu đen")
+    review.get_by_text("Kịch bản TikTok",exact=True).tap()
+    preview=page.locator("#preview")
+    preview.get_by_text("Kịch bản TikTok · SH-12-34",exact=True).wait_for()
+    assert "Màu đen" in preview.inner_text() and "150.000" in preview.inner_text()
+    assert offer["productLink"] in preview.inner_text() and offer["offerLink"] not in preview.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth")<=360
     page.locator(".dock button").nth(2).tap()
     first=page.locator(".item").first
     assert first.locator("a").get_attribute("href")==offer["productLink"]

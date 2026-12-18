@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V4.0.0 đã triển khai
+
+Từ kết quả tìm mới hoặc theo dõi định kỳ, người dùng có thể duyệt sản phẩm vào kho và tạo ngay bản nháp tiếp thị trên điện thoại. Tiếp tục ưu tiên chất lượng tín hiệu xu hướng và độ mới của dữ liệu từng nguồn.
+
 ## Quyết định của chủ ứng dụng
 
 - **1D** — Hỗ trợ tiếp thị liên kết, dropshipping, bán trực tiếp và mở rộng mô hình khác. Mỗi mặt hàng phải truy về được nguồn gốc và biến thể. Phân biệt liên kết sản phẩm với liên kết tiếp thị.

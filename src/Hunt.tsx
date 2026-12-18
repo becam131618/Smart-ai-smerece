@@ -1,3 +1,4 @@
+import { draftAction } from "./offerDraft";
 import { key, loadPartners, savePartners } from "./preferences";
 import { Finder } from "./Finder";
 import { Photo, SourceDialog, ProductSource, photoReady } from "./Photo";
@@ -281,6 +282,7 @@ export function Hunt({
     <div className="space-y-4">
       {dialogs}
       <Finder
+        prepare={draftAction({ data, save }, editDraft)}
         {...sources}
         products={products}
         team={team}

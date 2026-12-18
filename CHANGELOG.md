@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 4.0.0 — Từ kết quả săn hàng đến bản nháp
+
+- Lưu sản phẩm và tạo bài Facebook hoặc kịch bản TikTok trong một lần từ Tìm hàng và Săn hàng mỗi ngày.
+- Giữ bước đối chiếu Shopee. Bản nháp dùng đúng phiên bản, giá và liên kết đã chọn. Chặn trùng mã, trùng liên kết và URL chèn trong tên.
+- Giữ nguyên định dạng dữ liệu. Kiểm thử giao diện 360 px, khôi phục sau tải lại và trạng thái chưa duyệt.
+
 ## 3.9.0 — Điều hành hôm nay
 
 - Hiển thị ba ưu tiên đầu tiên trên Tổng quan, mở rộng danh sách và đi thẳng đến hồ sơ, lịch hoặc việc cần duyệt.

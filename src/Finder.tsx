@@ -1,3 +1,4 @@
+import type { Prepare } from "./offerDraft";
 import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
 import type { ShopeeAccess } from "./shopee";
@@ -99,6 +100,7 @@ function Sources({ primary, partners, setPartners }: SourcesProps) {
 }
 
 export function Finder({
+  prepare,
   products,
   approve,
   campaign,
@@ -107,6 +109,7 @@ export function Finder({
   partners,
   setPartners,
 }: SourcesProps & {
+  prepare: Prepare;
   products: Product[];
   approve: (p: Product) => void;
   team: (code: string) => void;
@@ -449,6 +452,7 @@ export function Finder({
               )}
           </div>
           <MarketResults
+            prepare={prepare}
             team={team}
             maxPrice={report.q.max}
             stock={products}
