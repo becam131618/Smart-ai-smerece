@@ -11,6 +11,7 @@ export function seed(): Data {
     drafts: [],
     posts: [],
     commands: [],
+    teams: [],
     customers: [],
     orders: [],
     dark: false,

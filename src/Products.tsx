@@ -19,7 +19,11 @@ export function Products({
   data: { products },
   save,
   composeFor,
-}: Props & { composeFor: (code: string) => void }) {
+  team,
+}: Props & {
+  team: (code: string) => void;
+  composeFor: (code: string) => void;
+}) {
   const [q, search] = useState(""),
     [cat, filter] = useState(""),
     [edit, select] = useState<Product>();
@@ -164,6 +168,9 @@ export function Products({
               </small>
             )}
             <Link p={p} />
+            <button className="accent block" onClick={() => team(p.code)}>
+              Văn phòng AI
+            </button>
             <button className="accent block" onClick={() => composeFor(p.code)}>
               Soạn nội dung
             </button>

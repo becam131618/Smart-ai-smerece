@@ -1,3 +1,4 @@
+import { salesSignal, salesText } from "./marketEvidence";
 import {
   normalize,
   formats,
@@ -72,17 +73,26 @@ export const localDirector: DirectorAdapter = {
     function add(agent: number, title: string, result: string) {
       steps.push({ agent, title: p.code + " · " + title, result });
     }
+    const weekly = salesSignal(p.weeklySales, Date.now());
     if (all || /thi truong|xu huong|nghien cuu|cham diem/.test(q)) {
       add(
         1,
         "Đánh giá cơ hội",
-        r
-          ? (r.sample ? "Mô phỏng" : "Dữ liệu kho") +
+        weekly
+          ? "Lượt bán hai tuần đến " +
+              weekly.end +
+              " · " +
+              salesText(weekly) +
+              " · " +
+              weekly.reason +
+              ". Số liệu từ nguồn, chưa đối soát."
+          : r
+            ? (r.sample ? "Mô phỏng" : "Dữ liệu kho") +
               " · " +
               assess(r).total +
               "/100 · Xu hướng " +
               assess(r).trend
-          : "Chưa có dữ liệu nghiên cứu. Bổ sung số liệu trong Săn sản phẩm.",
+            : "Chưa có dữ liệu nghiên cứu. Bổ sung số liệu trong Săn sản phẩm.",
       );
     }
     if (all || /kiem tra|kiem ke|kho|lien ket/.test(q)) {
@@ -90,6 +100,7 @@ export const localDirector: DirectorAdapter = {
         2,
         "Rà soát sản phẩm",
         p.name +
+          (p.seller ? " · " + p.seller : "") +
           " · " +
           money(p) +
           " · " +

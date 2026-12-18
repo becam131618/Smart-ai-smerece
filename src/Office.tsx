@@ -1,3 +1,4 @@
+import { teamForTask } from "./handoff";
 import { Overview, Portrait } from "./Overview";
 import { Director } from "./Director";
 import { useState, useRef } from "react";
@@ -32,7 +33,10 @@ export function Office({
   home,
   target,
   go,
-}: { home: boolean; go: (n: number) => void } & Props) {
+}: {
+  home: boolean;
+  go: (n: number, id?: string, code?: string) => void;
+} & Props) {
   const analyze = useRef<HTMLButtonElement>(null);
   const { agents, tasks } = data;
   const [edit, set] = useState<Task | undefined>(() =>
@@ -40,6 +44,11 @@ export function Office({
     ),
     [person, pick] = useState<number>(),
     [query, type] = useState("");
+  function inspect(t: Task) {
+    const code = teamForTask(data, t.id);
+    if (code) go(1, undefined, code);
+    else set(t);
+  }
   function create() {
     const suggested = assign(query);
     set({
@@ -173,7 +182,7 @@ export function Office({
           {tasks
             .filter((t) => t.result.trim())
             .map((t) => (
-              <button className="item" key={t.id} onClick={() => set(t)}>
+              <button className="item" key={t.id} onClick={() => inspect(t)}>
                 <div>
                   <b>{t.title}</b>
                   <small>
@@ -196,29 +205,26 @@ export function Office({
             </button>
           </div>
           {!tasks.length && <p>Chưa có nhiệm vụ</p>}
-          {[...tasks]
-            .sort((x, y) => Number(y.id) - Number(x.id))
-            .slice(0, home ? 4 : undefined)
-            .map((t) => {
-              const Icon = icons[t.agent];
-              return (
-                <button className="item" key={t.id} onClick={() => set(t)}>
-                  <i className={"c" + t.agent}>
-                    <Icon />
-                  </i>
-                  <div className="grow">
-                    <b>{t.title}</b>
-                    <small>
-                      {agents[t.agent].name} · {roles[t.agent]}{" "}
-                      {t.review && " · " + t.review}
-                    </small>
-                  </div>
-                  <span className={"tag s" + stages.indexOf(t.stage)}>
-                    {t.stage}
-                  </span>
-                </button>
-              );
-            })}
+          {tasks.slice(0, home ? 4 : undefined).map((t) => {
+            const Icon = icons[t.agent];
+            return (
+              <button className="item" key={t.id} onClick={() => inspect(t)}>
+                <i className={"c" + t.agent}>
+                  <Icon />
+                </i>
+                <div className="grow">
+                  <b>{t.title}</b>
+                  <small>
+                    {agents[t.agent].name} · {roles[t.agent]}{" "}
+                    {t.review && " · " + t.review}
+                  </small>
+                </div>
+                <span className={"tag s" + stages.indexOf(t.stage)}>
+                  {t.stage}
+                </span>
+              </button>
+            );
+          })}
           {home && (
             <button className="accent mx-auto mt-3" onClick={() => go(1)}>
               Xem tất cả nhiệm vụ <ArrowRight />

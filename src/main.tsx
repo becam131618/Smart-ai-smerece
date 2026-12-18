@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { TeamBoard, TeamList } from "./TeamBoard";
+import { teamForTask } from "./handoff";
 import { Inbox } from "./Inbox";
 import { clearWorkspace } from "./workspace";
 import { PhoneStart } from "./PhoneStart";
@@ -79,7 +81,9 @@ function App({ initial }: { initial: Data }) {
     [page, route] = useState(
       shared || ["#tim-hang", "#shopee-affiliate"].includes(location.hash)
         ? 2
-        : 0,
+        : location.hash === "#van-phong"
+          ? 1
+          : 0,
     ),
     [open, toggle] = useState(false),
     [notice, show] = useState(false),
@@ -90,6 +94,7 @@ function App({ initial }: { initial: Data }) {
   const [selected, choose] = useState(-1);
   const [target, focus] = useState<string>();
   const [from, back] = useState(0);
+  const [returnTeam, rememberTeam] = useState<string>();
   const [productCode, selectProduct] = useState<string>();
   function closeShare() {
     setShared("");
@@ -105,8 +110,11 @@ function App({ initial }: { initial: Data }) {
     function receive() {
       const url = shopeePrefill(location.hash);
       setShared(url);
-      if (url || ["#tim-hang", "#shopee-affiliate"].includes(location.hash)) {
-        route(2);
+      if (
+        url ||
+        ["#tim-hang", "#shopee-affiliate", "#van-phong"].includes(location.hash)
+      ) {
+        route(location.hash === "#van-phong" ? 1 : 2);
         selectProduct(undefined);
         focus(undefined);
         toggle(false);
@@ -119,13 +127,24 @@ function App({ initial }: { initial: Data }) {
   }, []);
   function go(i: number, id?: string, code?: string) {
     if (shared) closeShare();
-    if (i !== 2 && ["#tim-hang", "#shopee-affiliate"].includes(location.hash))
+    if (
+      (i !== 2 && ["#tim-hang", "#shopee-affiliate"].includes(location.hash)) ||
+      (i !== 1 && location.hash === "#van-phong")
+    )
       history.replaceState(
         history.state,
         "",
         location.pathname + location.search,
       );
-    back(page);
+    if (i === 1 && id) {
+      const team = teamForTask(data, id);
+      if (team) {
+        code = team;
+        id = undefined;
+      }
+    }
+    rememberTeam(page === 1 && i === 4 ? productCode : undefined);
+    back(returnTeam && i === 1 && code === returnTeam ? 1 : page);
     selectProduct(code);
     focus(id);
     setNow(Date.now());
@@ -203,7 +222,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.2.1</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.3.0</span>
         </footer>
       </aside>
       <header>
@@ -288,17 +307,25 @@ function App({ initial }: { initial: Data }) {
           <Inbox data={data} save={save} now={now} hunt={() => go(2)} />
         )}
         {(target || productCode) && (
-          <button className="accent" onClick={() => go(from)}>
-            {from === 5
-              ? "← Marketing"
-              : from === 3
-                ? "← Kho sản phẩm"
-                : from === 2
-                  ? "← Săn sản phẩm"
-                  : "← Việc hôm nay"}
+          <button
+            className="accent"
+            onClick={() => go(from, undefined, returnTeam)}
+          >
+            {from === 1
+              ? "← Văn phòng AI"
+              : from === 5
+                ? "← Marketing"
+                : from === 3
+                  ? "← Kho sản phẩm"
+                  : from === 2
+                    ? "← Săn sản phẩm"
+                    : "← Việc hôm nay"}
           </button>
         )}
-        {page < 2 ? (
+        {page === 1 && !productCode && <TeamList data={data} go={go} />}
+        {page === 1 && productCode ? (
+          <TeamBoard {...props} key={productCode} code={productCode} go={go} />
+        ) : page < 2 ? (
           <Office {...props} home={!page} go={go} />
         ) : page === 2 ? (
           <Hunt
@@ -307,10 +334,15 @@ function App({ initial }: { initial: Data }) {
             closeShare={closeShare}
             {...props}
             campaign={(code) => go(5, undefined, code)}
+            team={(code) => go(1, undefined, code)}
             editDraft={(id) => go(4, id)}
           />
         ) : page === 3 ? (
-          <Products {...props} composeFor={(code) => go(4, undefined, code)} />
+          <Products
+            {...props}
+            team={(code) => go(1, undefined, code)}
+            composeFor={(code) => go(4, undefined, code)}
+          />
         ) : page === 4 ? (
           <Studio {...props} productCode={productCode} />
         ) : page === 5 ? (

@@ -21,7 +21,7 @@ Tìm ngoài kho → đối chiếu nguồn, ảnh và giá → duyệt vào kho 
 | 3.2.1 | Dò chủ đề cho Shopee và so sánh hai tuần từ ba mốc tổng đã bán. Cần xác nhận cách tính Sales và khả năng xuất tệp với nguồn thực tế. |
 | Tiếp theo | Khi đủ dữ liệu, thử trọng số xu hướng 25%, nhu cầu 20%, lợi nhuận 15%, cạnh tranh 15%, uy tín 10%, nội dung 10%, rủi ro 5%. Giữ riêng thang điểm cũ để đối chiếu. |
 | 3.2 | Kết nối Affiliate theo quyền thực tế của từng đối tác. Đối chiếu mã, biến thể, tình trạng bán và hoa hồng. Giữ bí mật trên máy chủ, hỗ trợ thu hồi quyền. |
-| 3.3 | Bảy nhân viên chuyển việc theo mã sản phẩm. Hiển thị người phụ trách, kết quả, việc chờ duyệt và lịch sử trên điện thoại. |
+| 3.3 thử nghiệm | Đã bàn giao tuần tự qua 7 vai trò, yêu cầu sửa và duyệt trên điện thoại. Đã mở bản nháp theo mã sản phẩm. Kết quả theo quy tắc cục bộ, cần nối tiếp với lịch phân phối và tư vấn. |
 | 3.4–3.6 | Nâng cấp bản nháp, lịch phân phối và tư vấn. Thử đầy đủ luồng duyệt, từ chối, chỉnh sửa và dừng trước khi bật kênh thật. |
 | 3.7–3.8 | Đối soát đơn và hoa hồng theo nguồn. Đồng bộ điện thoại với laptop có kiểm soát xung đột, sao lưu và khôi phục. |
 | 4.0 | Nghiên cứu theo lịch trên máy chủ hoặc laptop. Nhật ký, giới hạn chi phí, phân quyền và cơ chế dừng. Giữ phê duyệt của chủ ứng dụng. |

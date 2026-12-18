@@ -43,11 +43,13 @@ export function Hunt({
   save,
   editDraft,
   campaign,
+  team,
   shared,
   closeShare,
 }: Props & {
   shared: string;
   closeShare: () => void;
+  team: (code: string) => void;
   campaign: (code: string) => void;
   editDraft: (id: string) => void;
 }) {
@@ -281,6 +283,7 @@ export function Hunt({
       <Finder
         {...sources}
         products={products}
+        team={team}
         campaign={campaign}
         approve={(p) => insert([p], true)}
       />

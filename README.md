@@ -1,6 +1,16 @@
-# Smart AI Commerce 3.2.1
+# Smart AI Commerce 3.3.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+
+## Bàn giao theo mã sản phẩm trên iPhone
+
+1. Mở [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong), chọn một mặt hàng trong **Sản phẩm trong kho → Xem phân công**. Có thể thử với SP001 (mẫu). Từ kết quả **Tìm hàng** vừa duyệt vào kho, chạm **Giao việc cho 7 nhân viên AI**. Từ **Kho**, chạm **Văn phòng AI** bên dưới sản phẩm.
+2. Kiểm tra tên, mã, giá, nguồn và bảy vai trò. Chọn **Bắt đầu giao việc**. Trợ lý dùng quy tắc và mẫu văn bản trên thiết bị. Mỗi mã chỉ có một quy trình bàn giao tại một thời điểm. Các lệnh giao việc tự do và chiến dịch bốn bản nháp trong Marketing hoạt động riêng.
+3. Chọn **Duyệt và chuyển** để hoàn thành bước hiện tại và tạo nhiệm vụ cho người kế tiếp. Xem kết quả trước đó ở mục **Bàn giao từ**. Nếu cần sửa, chạm **Yêu cầu sửa**, nêu lý do, chọn **Trả lại để sửa**, chỉnh kết quả thủ công và **Trình lại kết quả**. Bật lại nhân viên đang tạm dừng trong Văn phòng AI trước khi giao việc.
+4. Khi đến vai trò sản xuất nội dung, mở từng bản nháp Facebook và TikTok trong **Bản nháp của quy trình**. Duyệt bài riêng trong Xưởng nội dung rồi quay lại bằng **← Văn phòng AI**. Chỉnh kết quả nhiệm vụ không sửa nội dung bài. Duyệt đủ 7 bước không tự đăng, gửi tin hay tạo đơn. Hoa hồng chỉ là ước tính.
+5. Để tiếp tục sau khi tải lại trang, mở **Văn phòng AI → Công việc theo sản phẩm** hoặc chạm nhiệm vụ trong **Việc hôm nay**. Khi thông tin hàng như giá hoặc liên kết đổi, ứng dụng dừng bàn giao. Đối chiếu với kho, đóng quy trình cũ và tạo lại nếu cần. Đóng quy trình loại nhiệm vụ đang chờ và giữ bản nháp, nhiệm vụ đã duyệt cùng lịch sử từng nhân viên.
+
+Vẫn dùng định dạng sao lưu 1. Khi mở dữ liệu cũ, ứng dụng khởi tạo danh sách quy trình rỗng nếu thiếu trường `teams`. Mỗi quy trình lưu thông tin hàng tại thời điểm giao việc (trừ ảnh), mã nhiệm vụ, mã bản nháp và yêu cầu chỉnh sửa nếu có. Bản sao lưu có thể chứa liên kết tiếp thị. Giữ tệp riêng tư và đóng phiên bản cũ trước khi mở bản mới. Kiểm thử tính tương thích bằng `npm test` và kiểm tra luồng chạm bằng `python tests/handoff.py` khi đang chạy bản xem trước cổng 4173.
 
 ## Shopee Affiliate trên iPhone
 

@@ -11,6 +11,7 @@ export function summary(data: Data) {
     data.customers.length + " khách",
     data.orders.length + " đơn",
     data.drafts.length + " bản nháp",
+    data.teams.length + " quy trình bàn giao",
     data.brand?.name ?? "chưa chọn thương hiệu",
   ].join(" · ");
 }

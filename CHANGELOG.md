@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 3.3.0 — Bàn giao công việc theo sản phẩm
+
+- Mở quy trình 7 vai trò từ Săn hàng, Kho hoặc Văn phòng AI. Xem kết quả, yêu cầu sửa, trình lại và duyệt từng bước. Lưu lịch sử theo nhân viên và tiếp tục đúng nhiệm vụ khi mở lại.
+- Dùng số bán hai tuần từ nguồn nếu có. Tạo bản nháp Facebook và TikTok tại bước nội dung, quản lý duyệt bài riêng. Vẫn dùng quy tắc cục bộ.
+- Dừng khi thông tin trong kho thay đổi. Khôi phục bản sao lưu cũ với danh sách quy trình rỗng.
+
 ## 3.2.1 — Dò chủ đề và theo dõi lượt bán Shopee trên iPhone
 
 - Dò 40 chủ đề qua Wikipedia tiếng Việt rồi mở tìm kiếm trên Shopee. Có lối xem nhóm hàng khi thiếu tín hiệu.

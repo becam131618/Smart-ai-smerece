@@ -102,12 +102,14 @@ export function Finder({
   products,
   approve,
   campaign,
+  team,
   primary,
   partners,
   setPartners,
 }: SourcesProps & {
   products: Product[];
   approve: (p: Product) => void;
+  team: (code: string) => void;
   campaign: (code: string) => void;
 }) {
   const [access, connect] = useState<ShopeeAccess>();
@@ -321,13 +323,17 @@ export function Finder({
       </details>
       {message && <p role="alert">{message}</p>}
       {saved && (
-        <button
-          id="approved-offer"
-          className="accent w-full"
-          onClick={() => campaign(saved.code)}
-        >
-          Đã duyệt {saved.code} · Mở chiến dịch →
-        </button>
+        <div id="approved-offer">
+          <button className="primary w-full" onClick={() => team(saved.code)}>
+            Giao việc cho 7 nhân viên AI
+          </button>
+          <button
+            className="accent w-full"
+            onClick={() => campaign(saved.code)}
+          >
+            Đã duyệt {saved.code} · Mở chiến dịch →
+          </button>
+        </div>
       )}
       {report && (
         <div className="space-y-3" key={report.at}>

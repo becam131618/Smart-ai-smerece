@@ -113,6 +113,14 @@ const post = z.object({
   mode: z.enum(["Thủ công", "Tự động"]).optional(),
 });
 export type Post = z.infer<typeof post>;
+export const teamProduct = product.omit({ photo: true });
+const team = z.object({
+  product: teamProduct,
+  tasks: z.array(required).min(1).max(7),
+  drafts: z.array(required).max(2),
+  feedback: z.string().optional(),
+});
+export type Team = z.infer<typeof team>;
 export const schema = z
   .object({
     version: z.literal(1),
@@ -135,6 +143,7 @@ export const schema = z
       .default(null),
     dark: z.boolean(),
     products: z.array(product),
+    teams: z.array(team).default([]),
     commands: z
       .array(
         z.object({
@@ -156,6 +165,8 @@ export const schema = z
   })
   .refine(
     (d) =>
+      new Set(d.teams.map((t) => t.product.code)).size === d.teams.length &&
+      validTeams(d.teams, d.tasks) &&
       new Set(d.customers.map((c) => c.id)).size === d.customers.length &&
       new Set(d.orders.map((o) => o.ref)).size === d.orders.length &&
       d.orders.every(
@@ -166,6 +177,25 @@ export const schema = z
       new Set(d.products.map((p) => p.code)).size === d.products.length &&
       new Set(d.tasks.map((t) => t.id)).size === d.tasks.length,
   );
+function validTeams(teams: Team[], tasks: Task[]) {
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const used = new Set<string>();
+  return teams.every((team) =>
+    team.tasks.every((id, i) => {
+      const task = byId.get(id);
+      if (used.has(id) || !task || task.agent !== i || !task.result.trim())
+        return false;
+      used.add(id);
+      const done = task.review === "Đã duyệt" && task.stage === "Hoàn thành";
+      if (i < team.tasks.length - 1) return done;
+      return (
+        (i === 6 && done) ||
+        (task.stage === "Đang làm" &&
+          (task.review === "Chờ duyệt" || task.review === "Từ chối"))
+      );
+    }),
+  );
+}
 export type Data = z.infer<typeof schema>;
 export interface Props {
   target?: string;

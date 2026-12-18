@@ -71,9 +71,11 @@ export function daily(data: Data, now: number) {
       detail:
         data.agents[t.agent].name +
         " · " +
-        (t.result.trim() && (!t.review || t.review === "Chờ duyệt")
-          ? "Chờ duyệt"
-          : t.stage),
+        (t.review === "Từ chối"
+          ? "Cần sửa"
+          : t.result.trim() && (!t.review || t.review === "Chờ duyệt")
+            ? "Chờ duyệt"
+            : t.stage),
     }));
   if (data.brand) {
     const b = data.brand;

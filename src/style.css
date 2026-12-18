@@ -1221,3 +1221,29 @@ button.product-image,
   margin-top: 4px;
   background: var(--panel);
 }
+
+.team-board .portrait {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+.team-board .step {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--line);
+}
+.team-board .step.done {
+  background: var(--accent);
+}
+.team-board .step.active {
+  background: #e9a12c;
+}
+.team-result {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--hero);
+  white-space: pre-wrap;
+}
+.team-board summary, .team-board button {
+  min-height: 44px;
+}
