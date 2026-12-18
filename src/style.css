@@ -1306,3 +1306,41 @@ button.product-image,
 .care-tools button, .session-summary button {
   min-height: 44px;
 }
+
+.team-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.team-stats > div {
+  padding: 12px 4px;
+  background: var(--bg);
+  border-radius: 12px;
+  text-align: center;
+}
+.team-stats svg {
+  margin: 0 auto;
+  color: var(--accent);
+}
+.team-stats b {
+  display: block;
+  font-size: 18px;
+  margin-top: 4px;
+}
+.team-stats small {
+  font-size: 11px;
+}
+.team-next {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--hero);
+}
+.team-next small {
+  font-weight: 600;
+  color: var(--accent);
+}
+.team-contact {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}

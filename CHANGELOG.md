@@ -1,5 +1,12 @@
 # Lịch sử cập nhật
 
+## 3.6.0 — Điều phối công việc theo sản phẩm
+
+- Từ Trợ lý điều hành, mở quy trình duyệt lần lượt của 7 nhân viên. Xem bài, lịch và khách đến hẹn tại Văn phòng AI. Ưu tiên hẹn cũ nhất và mở đúng hồ sơ.
+- Ghi số liệu lúc Marketing và phân tích nhận việc. Dùng lời tư vấn đã duyệt của đội trong phòng thử mở từ bài liên quan.
+- Tạo lại bản nháp bị thiếu và yêu cầu duyệt lại. Cho chạy mô phỏng riêng một lịch đến hạn. Giữ định dạng sao lưu 1.
+- Kiểm thử luồng từ điều phối đến chăm sóc, gồm sửa lời tư vấn, duyệt riêng lịch, tải lại và ngừng chăm sóc trên màn hình 360 px.
+
 ## 3.5.0 — Tư vấn và hẹn chăm sóc
 
 - Nhận diện nhu cầu, ghi nhớ sản phẩm và giới hạn giá trong phòng thử. Có thể chọn mã hàng, thay đổi hoặc bỏ ngân sách.

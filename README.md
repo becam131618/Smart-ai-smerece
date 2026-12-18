@@ -1,6 +1,16 @@
-# Smart AI Commerce 3.5.0
+# Smart AI Commerce 3.6.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+
+## Việc tiếp theo của cả đội trên điện thoại
+
+1. Mở [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong). Chọn quy trình đang có hoặc chọn sản phẩm → **Xem phân công** → **Bắt đầu giao việc**. Từ Tổng quan, bạn cũng có thể thử lệnh “Lập chiến dịch Facebook và TikTok cho SP001” rồi chọn **Xem quy trình 7 nhân viên**. Đây là quy trình cố định cho hai định dạng trên. Muốn giao đồng thời theo các định dạng khác trong lệnh, dùng **Xác nhận giao việc** ở phần bên dưới.
+2. Duyệt từng kết quả. Từ bước nội dung, mở **Tiến độ theo sản phẩm**. Nút **Việc tiếp theo** dẫn đến đúng bài, lịch hoặc khách cần xử lý. Nút **← Văn phòng AI** đưa bạn trở lại quy trình. Dòng “Khi nhận việc” của Marketing và phân tích kinh doanh ghi số liệu lúc bàn giao. Bảng tiến độ tính lại khi dữ liệu thay đổi.
+3. Chọn **Kiểm tra nội dung** và duyệt từng bài trong Xưởng nội dung. Nếu đã xóa bài, **Tạo bản nháp mới** tạo lại theo mẫu, không phục hồi phần sửa cũ. Kiểm tra các lịch cũ nếu có. Chọn **Đặt lịch cho bài**, kiểm tra giờ, tạo lịch và duyệt riêng. Khi đến hạn, **Chạy thử riêng bài này** chỉ chạy mô phỏng lịch đang chọn. Số lịch đã duyệt bao gồm lịch đã chạy còn khớp với bài trong quy trình.
+4. Chọn **Thử tư vấn** hoặc **Thử tư vấn từ bài này** ở từng bài đã duyệt. Nếu kết quả của nhân viên bán hàng đã được duyệt, phòng thử dùng lời mở đầu đó. Không đưa dữ liệu riêng của khách vào kết quả dùng chung. Lưu tóm tắt và chọn ngày hẹn để thử nhắc việc.
+5. Khách đến hẹn được ưu tiên theo ngày hẹn cũ nhất, sau đó tới lịch đến hạn và các việc duyệt bài, xử lý lịch. Mở **Khách quan tâm** để chọn hồ sơ khác. Ứng dụng chỉ ghép hồ sơ còn chăm sóc, có mã hoặc cặp mã và tên trùng sản phẩm. Đây là danh sách quan tâm theo kho, chưa xác định khách đến từ bài hay kênh nào.
+
+Ứng dụng xử lý cục bộ, không tự liên hệ khách hoặc đăng bài. Bản sao lưu phiên bản 1 tiếp tục dùng được. Chạy `python tests/team_work.py` với Playwright, Chromium và ứng dụng tại cổng 4173 để kiểm tra luồng trên màn hình 360 px.
 
 ## Tư vấn và hẹn chăm sóc trên điện thoại
 

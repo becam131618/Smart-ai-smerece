@@ -24,13 +24,11 @@ export function DraftActions({
   go,
 }: Props & { draft: Draft; go: Visit }) {
   const [open, toggle] = useState(false);
-  const [error, tell] = useState("");
   const posts = relatedPosts(data, draft);
   const canPlan = available(data, draft);
   const canChat = !!consultation(data, draft.id);
   if (!canPlan && !canChat && !posts.length) return null;
   const now = Date.now();
-  const suggested = slot(draft);
   return (
     <div className="draft-actions">
       {canPlan && (
@@ -39,64 +37,13 @@ export function DraftActions({
           aria-expanded={open}
           onClick={() => {
             toggle(!open);
-            tell("");
           }}
         >
           <CalendarDays /> {open ? "Đóng đặt lịch" : "Đặt lịch mô phỏng"}
         </button>
       )}
       {open && canPlan && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            try {
-              const planned = scheduleDraft(
-                data,
-                draft,
-                f.get("channel") as Post["channel"],
-                new Date(String(f.get("at"))).getTime(),
-              );
-              save({ posts: planned });
-              go(6, planned[0].id, undefined, draft.id);
-            } catch (e) {
-              tell((e as Error).message);
-            }
-          }}
-        >
-          <b>
-            {draft.code} · {draft.format}
-          </b>
-          <label>
-            Kênh mô phỏng
-            <select
-              name="channel"
-              defaultValue={suggested?.channel ?? channelFor(draft)}
-            >
-              {channels.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Ngày và giờ trên thiết bị
-            <input
-              type="datetime-local"
-              name="at"
-              required
-              max="9999-12-31T23:59"
-              defaultValue={localTime(
-                suggested && suggested.at > now ? suggested.at : now + 3600000,
-              )}
-            />
-          </label>
-          <small>
-            Cần duyệt lịch riêng. Giờ đã qua sẽ đến hạn ngay sau khi duyệt.
-            Không đăng thật.
-          </small>
-          {error && <p role="alert">{error}</p>}
-          <button className="primary w-full">Tạo lịch chờ duyệt</button>
-        </form>
+        <ScheduleForm data={data} draft={draft} save={save} go={go} />
       )}
       {posts.map((p) => (
         <button
@@ -122,5 +69,69 @@ export function DraftActions({
         </button>
       )}
     </div>
+  );
+}
+
+export function ScheduleForm({
+  data,
+  draft,
+  save,
+  go,
+}: Props & { draft: Draft; go: Visit }) {
+  const [error, tell] = useState("");
+  const now = Date.now();
+  const suggested = slot(draft);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        try {
+          const planned = scheduleDraft(
+            data,
+            draft,
+            f.get("channel") as Post["channel"],
+            new Date(String(f.get("at"))).getTime(),
+          );
+          save({ posts: planned });
+          go(6, planned[0].id, undefined, draft.id);
+        } catch (e) {
+          tell((e as Error).message);
+        }
+      }}
+    >
+      <b>
+        {draft.code} · {draft.format}
+      </b>
+      <label>
+        Kênh mô phỏng
+        <select
+          name="channel"
+          defaultValue={suggested?.channel ?? channelFor(draft)}
+        >
+          {channels.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Ngày và giờ trên thiết bị
+        <input
+          type="datetime-local"
+          name="at"
+          required
+          max="9999-12-31T23:59"
+          defaultValue={localTime(
+            suggested && suggested.at > now ? suggested.at : now + 3600000,
+          )}
+        />
+      </label>
+      <small>
+        Cần duyệt lịch riêng. Giờ đã qua sẽ đến hạn ngay sau khi duyệt. Không
+        đăng thật.
+      </small>
+      {error && <p role="alert">{error}</p>}
+      <button className="primary w-full">Tạo lịch chờ duyệt</button>
+    </form>
   );
 }

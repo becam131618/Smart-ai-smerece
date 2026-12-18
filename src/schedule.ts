@@ -38,9 +38,13 @@ export function simulate(
   data: Data,
   now: number,
   mode: NonNullable<Post["mode"]>,
+  onlyId?: string,
 ) {
   return data.posts.map((p) =>
-    state(data, p, now) === "Đến hạn" ? { ...p, completed: now, mode } : p,
+    (onlyId === undefined || p.id === onlyId) &&
+    state(data, p, now) === "Đến hạn"
+      ? { ...p, completed: now, mode }
+      : p,
   );
 }
 export { localTime } from "./time";

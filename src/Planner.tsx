@@ -255,6 +255,18 @@ export function Planner({ data, save, now, go, target }: Options) {
                     Mở bài gốc
                   </button>
                 )}
+                {status === "Đến hạn" && (
+                  <button
+                    className="primary"
+                    onClick={() =>
+                      save({
+                        posts: simulate(data, Date.now(), "Thủ công", p.id),
+                      })
+                    }
+                  >
+                    <Play /> Chạy thử riêng bài này
+                  </button>
+                )}
                 {p.approved && currentPost(data, p) && (
                   <button
                     className="accent"

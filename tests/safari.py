@@ -84,5 +84,10 @@ with sync_playwright() as pw:
     page.get_by_text("Sản phẩm đã có trong kho", exact=True).wait_for()
     page.reload()
     page.locator(".dock button").nth(2).tap()
-    assert page.locator(".item .product-image img").first.get_attribute("src") == photo
+    saved = page.locator(".item .product-image img").first
+    saved.scroll_into_view_if_needed()
+    saved.evaluate("e=>e.decode()")
+    assert saved.get_attribute("src") == photo
+    page.unroute_all(behavior="wait")
+    browser.close()
     print("SAFARI IMPORT PASS")

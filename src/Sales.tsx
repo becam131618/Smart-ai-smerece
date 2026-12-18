@@ -1,3 +1,4 @@
+import { salesBrief } from "./teamWork";
 import { useRef, useState } from "react";
 import { Send, UserRoundPlus } from "lucide-react";
 import { consultation } from "./distribution";
@@ -18,6 +19,7 @@ export function Sales({
 }: Props & { customerId?: string; openProfile: (id: string) => void }) {
   const composer = useRef<HTMLFormElement>(null);
   const context = target ? consultation(data, target) : undefined;
+  const brief = context && salesBrief(data, context.draft.id);
   const [id, bind] = useState(customerId);
   const profile = data.customers.find((c) => c.id === id);
   const [session, remember] = useState(() =>
@@ -81,12 +83,21 @@ export function Sales({
           </details>
           {!queries.length && (
             <div className="mt-3">
-              <b>Gợi ý mở đầu</b>
-              <p>
-                Bạn đang xem {context.product.name} với giá tham khảo{" "}
-                {money(context.product)}. Bạn định dùng sản phẩm trong trường
-                hợp nào?
-              </p>
+              {brief ? (
+                <>
+                  <b>{brief.name} · Lời tư vấn đã duyệt</b>
+                  <p className="whitespace-pre-wrap">{brief.text}</p>
+                </>
+              ) : (
+                <>
+                  <b>Gợi ý mở đầu</b>
+                  <p>
+                    Bạn đang xem {context.product.name} với giá tham khảo{" "}
+                    {money(context.product)}. Bạn định dùng sản phẩm trong
+                    trường hợp nào?
+                  </p>
+                </>
+              )}
               {context.product.affiliate && (
                 <small>
                   Mình có thể nhận hoa hồng nếu bạn mua qua liên kết này.
@@ -171,7 +182,9 @@ export function Sales({
                 <div className="with-photo">
                   <Photo p={p} />
                   <div>
-                    <b>{p.name} · {p.code}</b>
+                    <b>
+                      {p.name} · {p.code}
+                    </b>
                     <p>
                       {money(p)}
                       {p.origin === "Mẫu" || p.research?.sample ? " · Mẫu" : ""}

@@ -24,6 +24,6 @@ Tìm ngoài kho → đối chiếu nguồn, ảnh và giá → duyệt vào kho 
 | 3.3 thử nghiệm | Đã bàn giao tuần tự qua 7 vai trò, yêu cầu sửa và duyệt trên điện thoại. Đã mở bản nháp theo mã sản phẩm. Kết quả theo quy tắc cục bộ. |
 | 3.4 thử nghiệm | Đặt lịch và mở phòng tư vấn từ bài đã duyệt, giữ đúng mã khi chuyển màn hình và chặn sử dụng lịch cũ cho tư vấn. Các kênh vẫn mô phỏng. |
 | 3.5 thử nghiệm | Ghi nhớ sản phẩm, nhu cầu và ngân sách. Lưu tóm tắt có xác nhận vào hồ sơ, hẹn chăm sóc và tiếp tục tư vấn từ Việc hôm nay. Hội thoại mô phỏng cục bộ. |
-| 3.6 | Nâng cấp bản nháp, lịch phân phối và tư vấn. Thử đầy đủ luồng duyệt, từ chối, chỉnh sửa và dừng trước khi bật kênh thật. |
+| 3.6 thử nghiệm | Theo dõi bài, lịch và khách đến hẹn trên từng quy trình. Dùng lời tư vấn đã duyệt, tạo lại nháp bị thiếu và mô phỏng riêng một lịch. Cần xác minh quyền và cách dừng trước khi bật kênh thật. |
 | 3.7–3.8 | Đối soát đơn và hoa hồng theo nguồn. Đồng bộ điện thoại với laptop có kiểm soát xung đột, sao lưu và khôi phục. |
 | 4.0 | Nghiên cứu theo lịch trên máy chủ hoặc laptop. Nhật ký, giới hạn chi phí, phân quyền và cơ chế dừng. Giữ phê duyệt của chủ ứng dụng. |

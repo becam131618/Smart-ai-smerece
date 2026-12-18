@@ -1,3 +1,5 @@
+import { teamWork } from "./teamWork";
+import { TeamActivity } from "./TeamActivity";
 import { DraftActions } from "./DraftActions";
 import { useState, useEffect } from "react";
 import { ArrowRight, Check, UsersRound } from "lucide-react";
@@ -10,7 +12,11 @@ import { Photo } from "./Photo";
 import { Portrait } from "./Overview";
 
 type Navigate = (page: number, id?: string, code?: string) => void;
-export function TeamList({ data, go }: Pick<Props, "data"> & { go: Navigate }) {
+export function TeamList({
+  data,
+  go,
+  now,
+}: Pick<Props, "data"> & { go: Navigate; now: number }) {
   const [code, pick] = useState("");
   return (
     <section className="mb-4">
@@ -47,6 +53,7 @@ export function TeamList({ data, go }: Pick<Props, "data"> & { go: Navigate }) {
       )}
       {data.teams.map((team) => {
         const { latest, approved, label } = teamState(data, team);
+        const work = teamWork(data, team, now);
         return (
           <button
             className="item"
@@ -65,6 +72,11 @@ export function TeamList({ data, go }: Pick<Props, "data"> & { go: Navigate }) {
                 {data.agents[latest.agent].name}
               </small>
               <span className="accent">{label}</span>
+              {work?.next && (
+                <small>
+                  {work.next.label} · {work.next.detail}
+                </small>
+              )}
             </div>
             <ArrowRight />
           </button>
@@ -78,8 +90,9 @@ export function TeamBoard({
   data,
   save,
   code,
+  now,
   go,
-}: Props & { code: string; go: Navigate }) {
+}: Props & { code: string; now: number; go: Navigate }) {
   const product = data.products.find((p) => p.code === code);
   const team = data.teams.find((t) => t.product.code === code);
   const state = team && teamState(data, team);
@@ -101,6 +114,7 @@ export function TeamBoard({
       mounted = false;
     };
   }, [product]);
+  const work = team && teamWork(data, team, now);
   const task = state?.latest;
   const rejected = task?.review === "Từ chối";
   const currentStep = task?.agent ?? 0;
@@ -293,8 +307,13 @@ export function TeamBoard({
       ) : (
         <section>
           <h2>Đã duyệt 7 kết quả</h2>
-          <p>Kiểm tra từng bản nháp trong Xưởng nội dung trước khi lên lịch.</p>
+          <p>
+            Đã hoàn tất bàn giao. Bài viết và lịch đăng cần được duyệt riêng.
+          </p>
         </section>
+      )}
+      {team && work && (!!work.slots.length || !!work.clients.length) && (
+        <TeamActivity team={team} work={work} data={data} save={save} go={go} />
       )}
       {error && <section role="alert">{error}</section>}
       {team && !state?.stale && !!team.drafts.length && (

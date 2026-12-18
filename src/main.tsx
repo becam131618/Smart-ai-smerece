@@ -245,7 +245,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.5.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.6.0</span>
         </footer>
       </aside>
       <header>
@@ -337,9 +337,17 @@ function App({ initial }: { initial: Data }) {
             ← {from.page === 0 ? "Việc hôm nay" : pages[from.page]}
           </button>
         )}
-        {page === 1 && !productCode && <TeamList data={data} go={go} />}
+        {page === 1 && !productCode && (
+          <TeamList now={now} data={data} go={go} />
+        )}
         {page === 1 && productCode ? (
-          <TeamBoard {...props} key={productCode} code={productCode} go={go} />
+          <TeamBoard
+            now={now}
+            {...props}
+            key={productCode}
+            code={productCode}
+            go={go}
+          />
         ) : page < 2 ? (
           <Office {...props} home={!page} go={go} />
         ) : page === 2 ? (

@@ -16,7 +16,7 @@ export function Director({
   analyzeRef: React.RefObject<HTMLButtonElement | null>;
   query: string;
   type: (s: string) => void;
-  go: (page: number) => void;
+  go: (page: number, id?: string, code?: string) => void;
 } & Props) {
   const [preview, set] = useState<Plan>();
   const [notice, tell] = useState("");
@@ -82,6 +82,24 @@ export function Director({
             {money(preview.product)} ·{" "}
             {preview.product.origin ?? "Chưa rõ nguồn"}
           </b>
+          {preview.steps.length === 7 && (
+            <div className="team-next">
+              <b>Duyệt lần lượt theo sản phẩm</b>
+              <small>
+                Xem quy trình Facebook và TikTok của cả đội. Bạn duyệt từng bước
+                trước khi chuyển việc.
+              </small>
+              <button
+                className="primary w-full mt-2"
+                onClick={() => go(1, undefined, preview.product.code)}
+              >
+                {data.teams.some((t) => t.product.code === preview.product.code)
+                  ? "Tiếp tục quy trình"
+                  : "Xem quy trình 7 nhân viên"}
+              </button>
+            </div>
+          )}
+          <h3>Giao việc đồng thời</h3>
           {preview.steps.map((s) => (
             <div className="rounded-xl bg-teal-500/10 p-3" key={s.agent}>
               <b>

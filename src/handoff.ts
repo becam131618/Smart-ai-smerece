@@ -1,3 +1,4 @@
+import { matches, teamWork, teamSummary } from "./teamWork";
 import { localDirector, type Plan } from "./director";
 import {
   teamProduct,
@@ -16,11 +17,6 @@ export function planTeam(p: Product) {
 }
 export function teamForTask(data: Data, id: string) {
   return data.teams.find((team) => team.tasks.includes(id))?.product.code;
-}
-export function matches(team: Team, p?: Product) {
-  return (
-    !!p && JSON.stringify(teamProduct.parse(p)) === JSON.stringify(team.product)
-  );
 }
 export function teamState(data: Data, team: Team) {
   const latest = data.tasks.find((t) => t.id === team.tasks.at(-1))!;
@@ -121,8 +117,13 @@ export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
         agents[index].name +
           " đang tạm dừng. Bật lại trong Văn phòng AI để tiếp tục.",
       );
+    const work =
+      (index === 4 || index === 6) && teamWork(data, team, Date.now());
     const task: Task = {
       ...step,
+      result: work
+        ? step.result + "\nKhi nhận việc · " + teamSummary(work)
+        : step.result,
       time,
       id: crypto.getRandomValues(new Uint32Array(4)).join("-"),
       stage: "Đang làm",
