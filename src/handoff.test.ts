@@ -1,3 +1,4 @@
+import { teamPrompt, validTeamText } from "./teamPrompt";
 import { expect, test } from "vitest";
 import { handoff, planTeam, stopTeam, teamForTask, teamState } from "./handoff";
 import { schema, type Data } from "./model";
@@ -80,4 +81,50 @@ test("Dừng khi nhân viên nghỉ hoặc sản phẩm đổi, không làm hỏ
   ).toBe(false);
   expect(patch(data, stopTeam(data, data.teams[0])).teams).toEqual([]);
   expect(schema.parse({ ...seed(), teams: undefined }).teams).toEqual([]);
+});
+test("Trợ lý bảy vai trò chỉ nhận bàn giao đã duyệt và giữ quyền duyệt cho người dùng", async () => {
+  const initial = await start();
+  let data = initial.data;
+  const plan = initial.plan;
+  for (let i = 0; i < 7; i++) {
+    const team = data.teams[0];
+    const { latest } = teamState(data, team);
+    const prompt = teamPrompt(team, latest, data.tasks, "Tập trung sinh viên");
+    expect(prompt).toContain("Tập trung sinh viên");
+    expect(validTeamText(prompt)).toBe(true);
+    if (i > 0) expect(prompt).toContain("Phân tích bước " + (i - 1));
+    expect(() =>
+      handoff(data, plan, {
+        type: "suggest",
+        id: latest.id,
+        text: "https://example.org",
+      }),
+    ).toThrow();
+    const next = patch(
+      data,
+      handoff(data, plan, {
+        type: "suggest",
+        id: latest.id,
+        text: "Phân tích bước " + i,
+      }),
+    );
+    expect(teamState(next, next.teams[0]).latest.review).toBe("Chờ duyệt");
+    expect(next.drafts).toEqual(data.drafts);
+    expect(next.teams[0].tasks).toEqual(team.tasks);
+    data = patch(next, handoff(next, plan, { type: "approve", id: latest.id }));
+  }
+});
+test("Trợ lý không đưa liên kết, ảnh hoặc tài khoản vào yêu cầu", async () => {
+  const { data } = await start();
+  const team = data.teams[0];
+  const task = teamState(data, team).latest;
+  const secret = "https://example.org/private";
+  const prompt = teamPrompt(
+    { ...team, product: { ...team.product, url: secret } },
+    { ...task, result: "Xem " + secret },
+    data.tasks,
+    "",
+  );
+  expect(prompt).not.toContain(secret);
+  expect(validTeamText(prompt)).toBe(true);
 });

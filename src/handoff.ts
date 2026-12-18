@@ -1,3 +1,4 @@
+import { validTeamText } from "./teamPrompt";
 import { matches, teamWork, teamSummary } from "./teamWork";
 import { localDirector, type Plan } from "./director";
 import {
@@ -37,7 +38,7 @@ export function teamState(data: Data, team: Team) {
 type Action =
   | { type: "start" }
   | { type: "approve"; id: string }
-  | { type: "reject" | "revise"; id: string; text: string };
+  | { type: "reject" | "revise" | "suggest"; id: string; text: string };
 
 export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
   const code = plan.product.code;
@@ -92,7 +93,13 @@ export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
     } else {
       const text = action.text.trim();
       if (!text) throw Error("Vui lòng điền nội dung.");
-      if (action.type === "reject") {
+      if (action.type === "suggest") {
+        if (text === task.result.trim()) throw Error("Kết quả chưa thay đổi.");
+        if (!validTeamText(text)) throw Error("Kết quả không hợp lệ.");
+        task.result = text;
+        task.review = "Chờ duyệt";
+        log(task.agent, "Đề xuất qua trợ lý · " + text);
+      } else if (action.type === "reject") {
         if (rejected) throw Error("Đã yêu cầu sửa.");
         next.feedback = text;
         task.review = "Từ chối";

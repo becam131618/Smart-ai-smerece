@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 4.3.0 — Trợ lý theo vai trò
+
+- Tạo yêu cầu theo vai trò, thông tin sản phẩm và bàn giao đã duyệt. Chuyển thủ công trên web hoặc gọi Ollama trên máy chủ riêng.
+- Lưu đề xuất dưới dạng kết quả chờ duyệt và ghi lịch sử. Giữ nguyên định dạng sao lưu, bản nháp và lịch đăng.
+- Bổ sung kiểm thử mã ghép nối, bảy lượt bàn giao và giao diện 360 px với Ollama mô phỏng.
+
 ## 4.2.0 — Danh mục theo sàn
 
 - Lưu một tệp hoặc URL cho từng sàn Shopee, Lazada, TikTok Shop và Droppii. Kiểm tra tên miền, liên kết trùng và URL ảnh trước khi thay nguồn.

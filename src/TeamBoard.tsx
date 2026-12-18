@@ -1,3 +1,4 @@
+import { TeamAssistant } from "./TeamAssistant";
 import { shopeeBrief } from "./shopeeAnalysis";
 import { teamWork } from "./teamWork";
 import { TeamActivity } from "./TeamActivity";
@@ -257,6 +258,15 @@ export function TeamBoard({
           <div className="team-result my-3">{task.result}</div>
           {team.feedback && (
             <p className="mb-3">Yêu cầu sửa · {team.feedback}</p>
+          )}
+          {plan && worker.active && !editing && (
+            <TeamAssistant
+              key={task.id + task.review}
+              team={team}
+              task={task}
+              tasks={data.tasks}
+              apply={(text) => apply({ type: "suggest", id: task.id, text })}
+            />
           )}
           {rejected || editing ? (
             <div className="space-y-2">

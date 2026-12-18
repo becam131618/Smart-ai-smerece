@@ -8,11 +8,12 @@ async function request(
   generate = async (text) => text + " mới",
   phone,
   authorization,
+  path = "/api/rewrite",
 ) {
   const req = Readable.from([Buffer.from(JSON.stringify(data))]);
   Object.assign(req, {
     method: "POST",
-    url: "/api/rewrite",
+    url: path,
     headers: {
       origin,
       authorization,
@@ -178,4 +179,25 @@ test("Điểm đọc Shopee kiểm tra nguồn, mã và giới hạn đầu vào
     { productName: "Quạt" },
   ]);
   assert.equal(calls, 2);
+});
+test("Trợ lý nhóm kiểm tra mã trước khi chuyển tới mô hình", async () => {
+  const phone = { host: "pc.test.ts.net", token: "mock" };
+  let count = 0;
+  const run = (code) =>
+    request(
+      { body: "Đánh giá" },
+      "https://pc.test.ts.net",
+      async (text, team) => {
+        count++;
+        assert.equal(team, true);
+        return text + " xong";
+      },
+      phone,
+      code,
+      "/api/team",
+    );
+  assert.equal((await run("Bearer wrong")).statusCode, 403);
+  assert.equal(count, 0);
+  assert.equal((await run("Bearer mock")).data.body, "Đánh giá xong");
+  assert.equal(count, 1);
 });

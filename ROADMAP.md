@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V4.3.0 — Trợ lý theo vai trò
+
+Đã có luồng hỗ trợ bảy bước qua Ollama trên máy riêng và chuyển thủ công trên web. Cần đánh giá chất lượng với mô hình thật trên laptop và kiểm tra ghép nối điện thoại thực tế. Điều phối động và vận hành tự chủ chưa triển khai.
+
 ## V4.2.0 — Đã triển khai kết nối danh mục
 
 Bốn sàn dùng tệp hoặc URL do người dùng có quyền truy cập. Còn cần quyền đối tác, tài liệu chính thức và kiểm thử tài khoản trước khi kết nối API thực cho từng sàn. Shopee đã có bộ kết nối máy chủ riêng để thử khi đủ quyền.

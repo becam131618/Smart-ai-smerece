@@ -1,4 +1,14 @@
-# Smart AI Commerce 4.2.0
+# Smart AI Commerce 4.3.0
+
+## Trợ lý cho bảy vai trò
+
+Mở [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong) → **Công việc theo sản phẩm** → chọn mã → **Xem phân công** → **Bắt đầu giao việc**. Trong từng bước chọn **Giao việc cho trợ lý AI**. Nhập mục tiêu, xem yêu cầu và kiểm tra nội dung trước khi gửi.
+
+- Trên GitHub Pages, chọn **Sao chép yêu cầu**, chuyển sang ứng dụng AI bạn tin dùng và dán kết quả trở lại. Loại thông tin riêng tư trước khi gửi đi. Không tự gọi dịch vụ AI.
+- Trên máy riêng, thiết lập Ollama theo mục bên dưới, dùng mô hình cục bộ đã tải. Chạy `npm run ai` trên laptop hoặc `npm run ai:phone` với Tailscale cho điện thoại. Mở địa chỉ riêng do chương trình in ra và nhập mã ghép nối trong phiên. Chọn **Chạy với Ollama**. Bản riêng và GitHub Pages lưu dữ liệu riêng theo địa chỉ, cần sao lưu và nhập lại khi chuyển.
+- Kiểm tra đề xuất và chọn **Lưu kết quả chờ duyệt**. Việc này thay kết quả hiện tại, không ghi đè bản nháp, không đăng bài. Chỉ khi duyệt, bước sau mới nhận bàn giao. Quy trình bảy bước vẫn theo thứ tự cố định, mỗi bước chạy khi người dùng yêu cầu.
+
+Máy chủ nhận yêu cầu POST tại `/api/team` với cùng điều kiện ghép nối như trình biên tập. Dữ liệu gửi gồm yêu cầu, một số trường sản phẩm, tối đa 450 ký tự mỗi kết quả trước đã duyệt và bước hiện tại, cùng phản hồi sửa. Bỏ trường ảnh, liên kết mua hàng và dữ liệu hồ sơ khách hàng. Văn bản do người dùng nhập vẫn có thể chứa thông tin riêng. Yêu cầu và phản hồi giới hạn 6.000 ký tự.
 
 ## Danh mục theo sàn trên điện thoại
 
