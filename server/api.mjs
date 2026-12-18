@@ -1,3 +1,4 @@
+import { shopeeOffers, searchRequest } from "./shopee.mjs";
 import { z } from "zod";
 const body = z
   .string()
@@ -25,9 +26,10 @@ export async function rewrite(text) {
   if (!result.ok) throw Error("Không kết nối được Ollama");
   return (await result.json()).response;
 }
-export function api(generate = rewrite, phone) {
+export function api(generate = rewrite, phone, offers = shopeeOffers) {
   return async (req, res, next) => {
-    if (req.url !== "/api/rewrite") return next();
+    const shopee = req.url === "/api/shopee/offers";
+    if (!shopee && req.url !== "/api/rewrite") return next();
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Cache-Control", "no-store");
     function send(status, payload = {}) {
@@ -62,7 +64,13 @@ export function api(generate = rewrite, phone) {
         if (size > 32000) return send(413);
         chunks.push(chunk);
       }
-      const data = schema.parse(JSON.parse(Buffer.concat(chunks).toString()));
+      const input = JSON.parse(Buffer.concat(chunks).toString());
+      if (shopee) {
+        const { keyword } = searchRequest.parse(input);
+        const result = await offers(keyword);
+        return send(result.error ? 502 : 200, result);
+      }
+      const data = schema.parse(input);
       try {
         return send(200, { body: body.parse(await generate(data.body)) });
       } catch {

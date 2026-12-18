@@ -1,3 +1,4 @@
+import { ShopeeReview } from "./ShopeeReview";
 import { useState } from "react";
 import { ArrowUpRight, GitCompareArrows } from "lucide-react";
 import { Photo } from "./Photo";
@@ -8,6 +9,15 @@ import { salesText } from "./marketEvidence";
 import type { Candidate } from "./discovery";
 import type { Product } from "./model";
 
+function priceLabel(row: Candidate) {
+  const { p, shopee } = row;
+  return shopee && shopee.max > p.price
+    ? p.price.toLocaleString("vi-VN") +
+        " – " +
+        shopee.max.toLocaleString("vi-VN") +
+        " ₫"
+    : money(p);
+}
 function seller(p: Product) {
   return p.seller || p.research?.supplier || "Chưa rõ nhà bán";
 }
@@ -15,7 +25,10 @@ function commission(p: Product) {
   const rate = rateOf(p);
   return rate == null
     ? "Chưa rõ"
-    : rate + "% · khoảng " + payout(p).toLocaleString("vi-VN") + " ₫";
+    : rate.toLocaleString("vi-VN", { maximumFractionDigits: 6 }) +
+        "% · khoảng " +
+        payout(p).toLocaleString("vi-VN") +
+        " ₫";
 }
 
 function Pair({
@@ -44,7 +57,7 @@ function Pair({
         tính cho một sản phẩm.
       </small>
       <div className="grid grid-cols-2 gap-3 mt-3">
-        {pair.map(({ p, sales, source }) => (
+        {pair.map(({ p, sales, source, shopee }, index) => (
           <div key={p.url} className="min-w-0">
             <Photo p={p} />
             <b className="block">{p.name}</b>
@@ -53,9 +66,9 @@ function Pair({
             </small>
             <small>{source}</small>
             <div className="mt-2">
-              <b>{money(p)}</b>
+              <b>{priceLabel(pair[index])}</b>
             </div>
-            <small>Hoa hồng</small>
+            <small>Hoa hồng{shopee ? " tối đa" : ""}</small>
             {commission(p)}
             <small>Lượt bán theo tuần</small>
             {salesText(sales)}
@@ -74,6 +87,7 @@ function Pair({
         ))}
       </div>
       <p className="mt-3">
+        {a.shopee || b.shopee ? "So sánh theo giá thấp nhất. " : ""}
         {gap
           ? "Chênh " + gap.toLocaleString("vi-VN") + " ₫ trước phí."
           : "Giá niêm yết bằng nhau."}{" "}
@@ -86,17 +100,29 @@ function Pair({
 }
 export function MarketResults({
   rows,
+  stock,
   approve,
 }: {
   rows: Candidate[];
+  stock: Product[];
   approve: (p: Product) => void;
 }) {
+  const [pending, setPending] = useState<Candidate>();
   const [limit, more] = useState(4);
   const [picked, select] = useState<string[]>([]);
   const [risingOnly, filter] = useState(false);
   const growing = rows.filter((r) => r.sales?.qualified);
   const list = risingOnly ? growing : rows;
   function choose(p: Product) {
+    const item = rows.find((row) => row.p === p);
+    if (item?.shopee) {
+      setPending(item);
+      return;
+    }
+    save(p);
+  }
+  function save(p: Product) {
+    setPending(undefined);
     select([]);
     approve(p);
     window.requestAnimationFrame(() =>
@@ -121,6 +147,14 @@ export function MarketResults({
   const pair = rows.filter((row) => picked.includes(row.p.url));
   return (
     <>
+      {pending && (
+        <ShopeeReview
+          item={pending}
+          stock={stock}
+          close={() => setPending(undefined)}
+          approve={save}
+        />
+      )}
       <div className="markets-filter">
         <button
           aria-pressed={!risingOnly}
@@ -161,18 +195,22 @@ export function MarketResults({
       {list
         .slice(0, limit)
         .map(
-          ({
-            p,
-            sold,
-            rating,
-            reviews,
-            score,
-            rising,
-            source,
-            sales,
-            originalCode,
-            change,
-          }) => (
+          (
+            {
+              p,
+              sold,
+              rating,
+              reviews,
+              score,
+              rising,
+              source,
+              sales,
+              originalCode,
+              change,
+              shopee,
+            },
+            index,
+          ) => (
             <div className="offer" key={p.url}>
               <div className="with-photo">
                 <Photo p={p} />
@@ -184,20 +222,24 @@ export function MarketResults({
                   {originalCode !== p.code && (
                     <small>Trùng mã · Mã kho {p.code}</small>
                   )}
-                  <b>{money(p)}</b>
+                  <b>{priceLabel(list[index])}</b>
                 </div>
               </div>
               {source && <small>Nguồn {source}</small>}
               <small>
-                {seller(p)} · Hoa hồng {commission(p)}
+                {seller(p)} · Hoa hồng {shopee ? "tối đa " : ""}
+                {commission(p)}
               </small>
               {change && <p className="sales-evidence">{change}</p>}
               {sold != null && (
-                <small>Đã bán {sold.toLocaleString("vi-VN")} theo Tiki</small>
-              )}
-              {rating != null && !!reviews && (
                 <small>
-                  {rating}/5 · {reviews} đánh giá
+                  Đã bán {sold.toLocaleString("vi-VN")} theo{" "}
+                  {shopee ? "nguồn Shopee" : "Tiki"}
+                </small>
+              )}
+              {rating != null && (!!reviews || shopee) && (
+                <small>
+                  {rating}/5 {reviews ? " · " + reviews + " đánh giá" : ""}
                 </small>
               )}
               {sales ? (

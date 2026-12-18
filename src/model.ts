@@ -13,12 +13,13 @@ export const roles = [
 ];
 export const services = ["Mô hình AI", "Sàn thương mại", "Mạng xã hội"];
 const required = z.string().trim().min(1);
-const url = z.union([
-  z.literal(""),
-  z
-    .url({ protocol: /^https$/ })
-    .refine((s) => !new URL(s).username && !new URL(s).password),
-]);
+export const publicHttps = z.url({ protocol: /^https$/ }).pipe(
+  z.string().refine((value) => {
+    const url = new URL(value);
+    return !url.username && !url.password;
+  }),
+);
+const url = z.union([z.literal(""), publicHttps]);
 export const affiliate = z.object({
   url: url.refine(Boolean),
   rate: z.number().min(0).max(100),

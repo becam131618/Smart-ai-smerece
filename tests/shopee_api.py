@@ -1,0 +1,109 @@
+"""Kiểm tra bản tĩnh và bản riêng với API Shopee mô phỏng, không gọi ra ngoài."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+
+offer = {
+    "productName": "Tai nghe thử", "itemId": 34, "shopId": 12, "shopName": "Shop thử",
+    "productLink": "https://shopee.vn/product/12/34", "offerLink": "https://s.shopee.vn/test",
+    "imageUrl": "https://down-vn.img.susercontent.com/file/test", "sales": 247,
+    "priceMin": "120000", "priceMax": "180000", "ratingStar": "4.8", "commissionRate": "0.125"
+}
+result = {"data": {"productOfferV2": {"nodes": [offer, dict(offer, itemId=35)]}}}
+
+with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
+    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+    options = dict(viewport={"width": 360, "height": 795}, is_mobile=True, has_touch=True, service_workers="block")
+    def setup():
+        page=browser.new_page(**options)
+        page.set_default_timeout(6000)
+        page.route("https://*/**",lambda r:r.abort())
+        page.route(offer["imageUrl"],lambda r:r.fulfill(path="public/icon-192.png"))
+        return page
+    page=setup()
+    page.goto("http://localhost:4173/#shopee-affiliate")
+    panel=page.locator(".shopee-panel")
+    panel.get_by_text("Chọn tệp sản phẩm",exact=True).wait_for()
+    assert not page.locator("input[type=password]").count()
+    assert not page.get_by_text("Bật tìm qua Shopee",exact=True).count()
+    panel.screenshot(path="/tmp/shopee-portal.png")
+    panel.get_by_text("Chọn tệp sản phẩm",exact=True).tap()
+    page.locator("#supplier-files input").set_input_files({
+        "name":"offer.json", "mimeType":"application/json", "buffer":json.dumps(result).encode()})
+    page.get_by_text("1 sản phẩm mới phù hợp").wait_for()
+    card=page.locator(".offer")
+    assert "12,5%" in card.inner_text() and "247" in card.inner_text()
+    assert "Tiki" not in card.inner_text()
+    card.get_by_text("Duyệt vào kho").tap()
+    review=page.locator(".offer-review")
+    assert not review.locator("input[type=checkbox]").is_checked()
+    review.locator("input[name=price]").fill("200000")
+    review.get_by_text("Xác nhận lưu kho").tap()
+    assert review.is_visible()
+    review.locator("input[name=price]").fill("150000")
+    review.screenshot(path="/tmp/shopee-offer.png")
+    review.get_by_text("Xác nhận lưu kho").tap()
+    page.locator(".dock button").nth(2).tap()
+    first=page.locator(".item").first
+    assert first.locator("a").get_attribute("href")==offer["productLink"]
+    assert "150.000" in first.inner_text()
+    page.close()
+
+    # Isolated transport for Node. Only a mock response can reach the test browser.
+    cli=Path(folder)/"tailscale"
+    cli.write_text('#!/bin/sh\necho \'{"BackendState":"Running","Self":{"DNSName":"pc.test.ts.net."}}\'\n')
+    cli.chmod(0o700)
+    hook=Path(folder)/"fetch.mjs"
+    hook.write_text("""
+globalThis.fetch=async(url,opts)=>{
+  if(url!=="https://open-api.affiliate.shopee.vn/graphql"||!opts.headers.authorization.includes("SHA256 Credential=123")||!opts.body.includes("tai nghe"))throw Error("request mismatch");
+  return Response.json("""+json.dumps(result)+""");
+};
+""")
+    proc=subprocess.Popen(["node","--import",hook.as_uri(),"server/local.mjs","--phone"],stdout=subprocess.PIPE,text=True,
+        env=dict(os.environ,PATH=folder+os.pathsep+os.environ["PATH"],SHOPEE_APP_ID="123",SHOPEE_APP_SECRET="only-for-test"))
+    try:
+        token=next(line for line in proc.stdout if "Mã ghép" in line).split()[-1]
+        page=setup()
+        calls=[]
+        def proxy(route):
+            path=urlsplit(route.request.url).path
+            if path=="/api/shopee/offers":
+                calls.append(route.request.post_data_json)
+            response=route.fetch(url="http://127.0.0.1:4317"+path,headers=route.request.headers)
+            route.fulfill(response=response)
+        page.route("https://pc.test.ts.net/**",proxy)
+        page.goto("https://pc.test.ts.net/#shopee-affiliate")
+        def tap(label):
+            page.get_by_text(label,exact=True).first.tap()
+        page.get_by_title("Đổi giao diện").tap()
+        page.get_by_label("Yêu cầu tìm hàng").fill("tai nghe Shopee hoa hồng từ 10%")
+        page.get_by_label("Mã ghép nối từ laptop").fill(token)
+        tap("Bật tìm qua Shopee")
+        assert not calls
+        tap("Tìm hàng")
+        page.get_by_text("1 sản phẩm mới phù hợp").wait_for()
+        assert calls==[{"keyword":"tai nghe"}]
+        assert "only-for-test" not in page.content()
+        assert page.evaluate("document.documentElement.scrollWidth")<=360
+        tap("Duyệt vào kho")
+        page.locator(".offer-review [name=price]").fill("150000")
+        page.locator(".offer-review [name=attach]").check()
+        tap("Xác nhận lưu kho")
+        tap("Đã duyệt SH-12-34 · Mở chiến dịch →")
+        assert page.get_by_label("Sản phẩm chiến dịch").input_value()=="SH-12-34"
+        assert page.locator("input[name=url]").first.input_value()==offer["offerLink"]
+        assert token not in page.evaluate("JSON.stringify(localStorage)+JSON.stringify(sessionStorage)")
+        page.reload()
+        page.locator(".dock button").nth(1).tap()
+        tap("Shopee Affiliate")
+        assert page.get_by_label("Mã ghép nối từ laptop").input_value()==""
+        print("SHOPEE API MOCK PASS")
+    finally:
+        proc.terminate()
+        proc.wait()

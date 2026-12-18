@@ -1,6 +1,10 @@
-# Smart AI Commerce 3.1.0
+# Smart AI Commerce 3.2.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+
+## Shopee Affiliate trên iPhone
+
+Mở [Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) để đăng ký trên sàn, dán chia sẻ hoặc phân tích tệp sản phẩm. Kiểm tra biến thể và liên kết tiếp thị trước khi lưu vào kho. [Hướng dẫn sử dụng, định dạng tệp và thiết lập Windows](SHOPEE.md). Truy vấn trực tiếp là tính năng thử nghiệm trên máy chủ riêng khi có quyền Open API, đã kiểm tra với dữ liệu mô phỏng.
 
 ## Tìm hàng ngoài kho trên điện thoại
 
@@ -133,7 +137,7 @@ Trong Săn sản phẩm, mở Quét tệp CSV hoặc JSON từ điện thoại. 
 
 CSV dùng UTF-8, dấu phẩy, chấm phẩy hoặc tab. Mỗi dòng cần mã duy nhất (SKU, Mã sản phẩm hoặc Product ID), tên (Tên sản phẩm hoặc Product Name) và giá nguyên bằng đồng (Giá bán hoặc Price). Tùy chọn Ngành hàng, Hoa hồng (8 hoặc 8% đều là tám phần trăm), Link sản phẩm HTTPS. Xem public/mau.csv. Tệp tối đa 5 MB, danh mục tối đa 1.000 dòng. Ước tính hoa hồng bằng giá nhân tỷ lệ, chưa tính điều kiện của sàn. Không có doanh thu hoặc đơn hàng được ghi nhận.
 
-Lần quét hợp lệ đầu tiên tạo mốc. Các lần sau so mã, giá và tỷ lệ hoa hồng, kể cả sản phẩm trong kho. Không kết luận hết hàng khi mã biến mất. Tệp có dòng lỗi hoặc mã lặp không thay mốc. Mốc được lưu trong IndexedDB riêng cho 10 nguồn gần nhất, nằm ngoài bản sao lưu. Xóa tại Theo dõi biến động. Kho và bản sao lưu cũ vẫn dùng được vì trường feedCommission là tùy chọn. Chưa có kết nối API riêng với sàn.
+Lần quét hợp lệ đầu tiên tạo mốc. Các lần sau so mã, giá và tỷ lệ hoa hồng, kể cả sản phẩm trong kho. Không kết luận hết hàng khi mã biến mất. Tệp có dòng lỗi hoặc mã lặp không thay mốc. Mốc được lưu trong IndexedDB riêng cho 10 nguồn gần nhất, nằm ngoài bản sao lưu. Xóa tại Theo dõi biến động. Kho và bản sao lưu cũ vẫn dùng được vì trường feedCommission là tùy chọn. Quét danh mục công khai hoạt động độc lập với API Shopee.
 
 ## Tiếp thị liên kết 0.5
 
@@ -141,7 +145,7 @@ Trong Marketing, chọn mã trong kho, nhập tên chương trình, tỷ lệ ph
 
 Để ghép nhiều mã, tải mẫu theo kho trong Ghép hàng loạt bằng CSV. Giữ mã khớp với kho, điền ba cột cuối và xóa dòng không dùng. Tệp CSV UTF-8 tối đa 5 MB, 1.000 dòng. Tỷ lệ 8,5 hoặc 8,5% tương ứng 8,5 phần trăm. Dùng dấu chấm phẩy làm dấu phân cách hoặc đặt số thập phân có dấu phẩy trong dấu ngoặc kép nếu dùng CSV phân cách bằng dấu phẩy.
 
-Liên kết đã duyệt được ưu tiên trong kho và phòng tư vấn. Chọn Gỡ trong Marketing để trở lại liên kết gốc. Sửa tên, mã hoặc liên kết gốc yêu cầu xác nhận gỡ. Trường affiliate là tùy chọn trong bản sao lưu cũ. Bản sao lưu mới chứa URL tiếp thị, cần giữ riêng tư. Danh mục quét không thể tự đặt trường affiliate. Tỷ lệ tự nhập tách khỏi số liệu nghiên cứu. Số tiền dự kiến chưa tính điều kiện của từng chương trình. Chưa có API, theo dõi lượt nhấp hoặc đối soát đơn.
+Liên kết đã duyệt được ưu tiên trong kho và phòng tư vấn. Chọn Gỡ trong Marketing để trở lại liên kết gốc. Sửa tên, mã hoặc liên kết gốc yêu cầu xác nhận gỡ. Trường affiliate là tùy chọn trong bản sao lưu cũ. Bản sao lưu mới chứa URL tiếp thị, cần giữ riêng tư. Danh mục quét không thể tự đặt trường affiliate. Tỷ lệ tự nhập tách khỏi số liệu nghiên cứu. Số tiền dự kiến chưa tính điều kiện của từng chương trình. Chưa có theo dõi lượt nhấp hoặc đối soát đơn.
 
 ## Xưởng nội dung 0.6
 

@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 3.2.0 — Duyệt sản phẩm Shopee từ điện thoại
+
+- Mở hồ sơ Shopee từ Săn hàng, dùng chung tiến độ với Marketing. Đọc tệp ưu đãi CSV hoặc JSON tại chỗ, kiểm tra mã shop, mã hàng, URL, ảnh nguồn và thời hạn.
+- Yêu cầu xác nhận giá biến thể và duyệt riêng liên kết tiếp thị trước khi chuyển sang chiến dịch. Giữ tương thích bản sao lưu cũ.
+- Thêm truy vấn productOfferV2 tùy chọn trên máy chủ cá nhân. Kiểm thử phản hồi mô phỏng, chưa xác minh với tài khoản thật. Không lưu khóa trong ứng dụng điện thoại.
+
 ## 3.1.0 — Đối chiếu nhà bán và lượt bán theo tuần
 
 - Tìm hàng quét một nguồn chính và tối đa bốn danh mục bổ sung hoặc phân tích riêng tối đa năm tệp trên điện thoại.

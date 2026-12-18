@@ -1144,3 +1144,50 @@ button.product-image,
 .finder .source-list small {
   overflow-wrap: anywhere;
 }
+
+.shopee-panel {
+  margin: 12px 0 0;
+  background: var(--bg);
+  padding: 0 12px;
+  border-radius: 12px;
+}
+.shopee-panel[open] {
+  padding-bottom: 14px;
+}
+.shopee-panel summary svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline: 3px;
+  color: #ee6035;
+}
+.shopee-panel details {
+  padding: 0;
+}
+.shopee-panel + .source-list {
+  margin-top: 2px;
+}
+.offer-review {
+  margin: auto;
+  padding: 18px;
+  width: min(94vw, 440px);
+  max-height: 90dvh;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+}
+.offer-review::backdrop {
+  background: #07152e99;
+}
+.offer-review form {
+  background: none;
+  margin: 0;
+  border: none;
+  padding: 0;
+  gap: 7px;
+}
+.offer-review form label {
+  margin: 4px 0;
+}
+.offer-review form input[type="number"] {
+  margin-top: 6px;
+}

@@ -81,7 +81,7 @@ export function Affiliate({
         </div>
         <p className="my-3">
           Dùng liên kết từ tài khoản Affiliate của bạn. Chỉ lưu trên thiết bị.
-          Chưa kết nối API hoặc xác minh hoa hồng với sàn.
+          Hoa hồng thực nhận cần đối soát với sàn.
         </p>
         {!products.length ? (
           <p>Thêm sản phẩm vào kho trước.</p>

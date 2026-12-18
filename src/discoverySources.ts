@@ -1,3 +1,4 @@
+import { loadShopee, readShopeeFile, type ShopeeAccess } from "./shopee";
 import { record } from "./observations";
 import { parseCatalog } from "./catalog";
 import { z } from "zod";
@@ -143,6 +144,7 @@ export async function discover(
   catalogs: (string | File)[],
   signal: AbortSignal,
   localOnly = false,
+  access?: ShopeeAccess,
 ) {
   const issues: string[] = [];
   const sources: string[] = [];
@@ -151,15 +153,69 @@ export async function discover(
   let signals: Signal[] = [];
   const useTiki =
     (!q.market || q.market === "tiki") && q.minimum == null && !q.salesOnly;
+  let shopeeStatus = "";
+  const shopee: Offer[] = [];
+  async function fromShopee() {
+    if (!access || localOnly || (q.market && q.market !== "shopee")) return;
+    if (q.salesOnly) {
+      issues.push(
+        "Shopee chỉ trả số đã bán, cần danh mục có hai tuần để lọc tăng trưởng.",
+      );
+      return;
+    }
+    try {
+      const { rows, invalid } = await loadShopee(q.term, access, signal);
+      loadedProducts = true;
+      shopeeStatus = "Đã đọc API Shopee · " + rows.length + " mục hợp lệ";
+      sources.push(shopeeStatus);
+      shopee.push(
+        ...rows.map((row) => ({
+          ...row,
+          source: "Shopee Affiliate · API",
+          sourceId: "Shopee Affiliate",
+        })),
+      );
+      if (invalid)
+        issues.push(
+          "Shopee · Bỏ " +
+            invalid +
+            " mục trùng, ngoài kỳ hoặc thiếu dữ liệu hợp lệ.",
+        );
+    } catch (error) {
+      shopeeStatus =
+        error instanceof Error ? error.message : "Chưa đọc được Shopee.";
+      issues.push(shopeeStatus);
+    }
+  }
   async function fromCatalog(catalog: string | File, i: number) {
     const label =
       typeof catalog === "string" ? new URL(catalog).hostname : catalog.name;
     const source = i + 1 + ". " + label;
     try {
+      const text = typeof catalog === "string" ? null : await catalog.text();
+      if (text !== null) {
+        const shopeeFile = readShopeeFile(text);
+        if (shopeeFile) {
+          return {
+            source,
+            items: shopeeFile.rows.map((row) => ({
+              ...row,
+              source: "Tệp Shopee · " + source,
+            })),
+            warnings: shopeeFile.invalid
+              ? [
+                  "Bỏ " +
+                    shopeeFile.invalid +
+                    " dòng trùng, ngoài kỳ hoặc thiếu dữ liệu hợp lệ.",
+                ]
+              : [],
+          };
+        }
+      }
       const { items, invalid } =
         typeof catalog === "string"
           ? await fetchCatalog(catalog, signal)
-          : parseCatalog(await catalog.text());
+          : parseCatalog(text!);
       const usable = items.filter(
         (p) => p.origin !== "Mẫu" && !p.research?.sample && p.url,
       );
@@ -215,6 +271,7 @@ export async function discover(
   const [feeds] = await Promise.all([
     Promise.all(catalogs.map(fromCatalog)),
     localOnly ? null : publicSources(),
+    fromShopee(),
   ]);
   const supplied: Offer[] = [];
   for (const feed of feeds) {
@@ -227,7 +284,7 @@ export async function discover(
       issues.push(feed.source + " · " + warning);
   }
   if (signal.aborted) issues.push("Đã hết thời gian chờ. Bạn có thể tìm lại.");
-  const results = [...supplied, ...offers];
+  const results = [...shopee, ...supplied, ...offers];
   const at = Date.now();
   if (!localOnly && results.length && !signal.aborted) {
     try {
@@ -241,6 +298,7 @@ export async function discover(
     q,
     offers: results,
     signals,
+    shopeeStatus,
     localOnly,
     sources,
     issues,

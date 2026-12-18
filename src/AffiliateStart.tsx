@@ -14,7 +14,12 @@ function read(name: string) {
   }
   return steps[0];
 }
-function Platform({ name, url, guide, action }: (typeof platforms)[number]) {
+export function Platform({
+  name,
+  url,
+  guide,
+  action,
+}: (typeof platforms)[number]) {
   const [stage, setStage] = useState(() => read(name));
   const [error, setError] = useState(false);
   return (
@@ -60,7 +65,7 @@ function Platform({ name, url, guide, action }: (typeof platforms)[number]) {
           : stage === steps[1]
             ? "Theo dõi thông báo xét duyệt trên sàn."
             : stage === steps[2]
-              ? "Tạo liên kết tiếp thị trong tài khoản của bạn trên sàn. Chọn đúng sản phẩm trong kho và nhập liên kết cùng tỷ lệ hoa hồng ở biểu mẫu bên dưới."
+              ? "Tạo liên kết tiếp thị trong tài khoản của bạn trên sàn. Trong Marketing, chọn đúng sản phẩm trong kho rồi nhập liên kết và tỷ lệ hoa hồng."
               : "Xem yêu cầu bổ sung trong tài khoản chính thức và cập nhật hồ sơ tại đó."}
       </p>
     </details>

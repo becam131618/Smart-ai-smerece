@@ -1,3 +1,5 @@
+import { ShopeePanel } from "./ShopeePanel";
+import type { ShopeeAccess } from "./shopee";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Radar, Store, TrendingUp } from "lucide-react";
 import { normalize, type Product } from "./model";
@@ -72,8 +74,7 @@ function Sources({ primary, partners, setPartners }: SourcesProps) {
         </div>
       ))}
       <p className="mt-3">
-        Mở trang chính thức để đăng nhập hoặc xem hướng dẫn. Ứng dụng chưa kết
-        nối tài khoản sàn.
+        Đăng nhập trên trang chính thức. Quyền đọc dữ liệu được cấp riêng.
       </p>
       {shopping.map((p) => (
         <a key={p.name} href={p.url} rel="noreferrer" target="_blank">
@@ -108,6 +109,7 @@ export function Finder({
   approve: (p: Product) => void;
   campaign: (code: string) => void;
 }) {
+  const [access, connect] = useState<ShopeeAccess>();
   const [text, setText] = useState("");
   const [report, show] = useState<Report>();
   const [message, notice] = useState("");
@@ -145,8 +147,17 @@ export function Finder({
         files ?? urls,
         controller.signal,
         !!files,
+        access,
       );
-      if (current.current === controller) show(result);
+      if (current.current === controller) {
+        show(result);
+        if (files || access)
+          window.requestAnimationFrame(() =>
+            document
+              .getElementById("offer-status")
+              ?.scrollIntoView({ block: "start" }),
+          );
+      }
     } catch (err) {
       if (current.current === controller)
         notice(err instanceof Error ? err.message : "Không thể tìm hàng.");
@@ -198,15 +209,34 @@ export function Finder({
         </button>
         <small>
           Từ khóa có thể gửi tới Wikipedia tiếng Việt và Tiki. Ứng dụng cũng
-          quét danh mục đã nối và lưu mốc so sánh trên thiết bị.
+          quét danh mục đã nối và lưu mốc so sánh trên thiết bị.{" "}
+          {access && "Đã bật tìm qua Shopee Affiliate."}
         </small>
       </form>
+      <ShopeePanel
+        access={access}
+        connect={(next) => {
+          connect(next);
+          show(undefined);
+          notice("");
+          if (next) document.getElementById("finder")?.scrollIntoView();
+        }}
+        busy={busy}
+        status={report?.shopeeStatus}
+        files={() => {
+          jump("supplier-files");
+          document
+            .querySelector<HTMLInputElement>("#supplier-files input")
+            ?.click();
+        }}
+        share={() => jump("share-source")}
+      />
       <Sources
         primary={primary}
         partners={partners}
         setPartners={setPartners}
       />
-      <details className="finder-help">
+      <details className="finder-help" id="supplier-files">
         <summary>Phân tích tệp nhà cung cấp</summary>
         <p>
           Dùng tiêu chí ở trên cho tối đa 5 tệp CSV hoặc JSON. Tệp được đọc trên
@@ -276,7 +306,7 @@ export function Finder({
       )}
       {report && (
         <div className="space-y-3" key={report.at}>
-          <div role="status">
+          <div role="status" id="offer-status" className="scroll-mt-20">
             <h2>
               {report.loadedProducts
                 ? rows.length + " sản phẩm mới phù hợp"
@@ -307,15 +337,18 @@ export function Finder({
             {report.issues.map((m) => (
               <small key={m}>{m}</small>
             ))}
-            {!report.catalog && (!rows.length || report.q.minimum != null) && (
-              <small>
-                Chưa nối danh mục. Cần nguồn đối tác để lọc số bán theo tuần,
-                hoa hồng hoặc lấy sản phẩm Shopee, Lazada, TikTok Shop hay
-                Droppii.
-              </small>
-            )}
+            {!report.catalog &&
+              !report.shopeeStatus &&
+              (!rows.length || report.q.minimum != null) && (
+                <small>
+                  Chưa nối danh mục. Cần nguồn đối tác để lọc số bán theo tuần,
+                  hoa hồng hoặc lấy sản phẩm Shopee, Lazada, TikTok Shop hay
+                  Droppii.
+                </small>
+              )}
           </div>
           <MarketResults
+            stock={products}
             rows={rows}
             approve={(p) => {
               approve(p);

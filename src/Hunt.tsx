@@ -94,12 +94,15 @@ export function Hunt({
     )
     .sort((a, b) => score(b) - score(a));
   const compared = products.filter((p) => chosen.includes(p.code));
-  function insert(batch: Product[]) {
+  function insert(batch: Product[], approvedLink = false) {
     if (batch.some((p, i) => duplicate(p, [...products, ...batch.slice(0, i)])))
       return alert("Mã hoặc liên kết sản phẩm đã tồn tại.");
     save({
       products: [
-        ...batch.map((p) => ({ ...p, affiliate: undefined })),
+        ...batch.map((p) => ({
+          ...p,
+          affiliate: approvedLink ? p.affiliate : undefined,
+        })),
         ...products,
       ],
     });
@@ -279,7 +282,7 @@ export function Hunt({
         {...sources}
         products={products}
         campaign={campaign}
-        approve={(p) => insert([p])}
+        approve={(p) => insert([p], true)}
       />
       <Brief
         campaign={campaign}
