@@ -83,6 +83,7 @@ const shortcutsByHash = new Map([
   ["#dieu-hanh", 0],
   ["#van-phong", 1],
   ["#tim-hang", 2],
+  ["#nguon-san", 2],
   ["#shopee-affiliate", 2],
   ["#noi-dung", 4],
   ["#tu-van", 7],
@@ -249,7 +250,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v4.1.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v4.2.0</span>
         </footer>
       </aside>
       <header>

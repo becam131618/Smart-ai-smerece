@@ -1411,3 +1411,20 @@ button.product-image,
 .desk-pick small.accent {
   font-weight: 700;
 }
+
+#nguon-san summary svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+#nguon-san fieldset {
+  grid-template-columns: minmax(0, 1fr);
+}
+#nguon-san button {
+  min-height: 44px;
+  padding-inline: 6px;
+}
+#nguon-san input, #nguon-san select {
+  max-width: 100%;
+  min-width: 0;
+}

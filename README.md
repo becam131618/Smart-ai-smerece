@@ -1,4 +1,15 @@
-# Smart AI Commerce 4.1.0
+# Smart AI Commerce 4.2.0
+
+## Danh mục theo sàn trên điện thoại
+
+1. Mở [Danh mục theo sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san) và chọn Shopee, Lazada, TikTok Shop hoặc Droppii. Nút mở trang sàn để bạn đăng nhập riêng. Dấu ✓ chỉ báo danh mục đã lưu trên thiết bị.
+2. Nếu được cấp danh mục, chọn CSV hoặc JSON trên điện thoại, hoặc nhập URL công khai cho phép đọc qua CORS. Google Sheets công khai cũng được hỗ trợ. Không nhập khóa, URL có mã truy cập hoặc dữ liệu khách hàng. Mỗi sàn lưu một nguồn, tối đa 5 MB và 1.000 sản phẩm.
+3. Dùng mẫu cột CSV tải trong ứng dụng hoặc JSON mảng sản phẩm theo định dạng dự án. Cần mã, tên, giá đồng, liên kết gốc đầy đủ của sàn và URL ảnh HTTPS. JSON cần thêm ngành hàng. Có thể bổ sung nhà bán, tỷ lệ hoa hồng theo phần trăm và số bán hai tuần. Shopee còn hỗ trợ tệp Affiliate theo hướng dẫn riêng. Tệp xuất của từng sàn có thể cần đổi tên cột hoặc chuyển định dạng. Không tự tạo link tiếp thị.
+4. Chọn **Tìm trong nguồn đã lưu** để chỉ dùng các danh mục này, theo yêu cầu tìm hàng ở đầu trang. **Tìm hàng** thông thường cũng dùng các nguồn khác đã bật. Quét lại URL mỗi lần tìm. Dữ liệu tệp giữ nguyên tới khi thay tệp. Ảnh tải từ máy chủ nguồn khi xem. Hãy đối chiếu trang gốc trước khi duyệt, đặc biệt với Droppii vì chỉ kiểm tra tên miền và đường dẫn khác trang chủ.
+5. Để tự quét URL khi mở Tổng quan mỗi ngày, chọn [Săn hàng mỗi ngày](https://becam131618.github.io/Smart-ai-smerece/#san-moi) → **Thiết lập** hoặc **Chỉnh** → **Các URL đã lưu theo sàn**. Nếu một nguồn lỗi, danh sách hằng ngày giữ mốc cũ. Tìm thủ công vẫn hiển thị các nguồn đọc được. Đổi nhóm URL bắt đầu mốc so sánh mới.
+6. **Gỡ nguồn** dừng sử dụng nguồn cho các lần tìm tiếp theo. Kho và kết quả theo dõi cũ vẫn còn. Dùng **Dừng theo dõi** để xóa danh sách theo dõi. URL và dữ liệu tệp ở IndexedDB của trình duyệt, độc lập với bản sao lưu kinh doanh.
+
+Kết nối danh mục không cấp quyền truy cập tài khoản. Shopee có tùy chọn API qua máy chủ riêng khi được phê duyệt. Chưa có API tài khoản Lazada, TikTok Shop hay Droppii trong bản này.
 
 ## Xu hướng hôm nay
 

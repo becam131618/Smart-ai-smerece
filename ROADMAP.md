@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V4.2.0 — Đã triển khai kết nối danh mục
+
+Bốn sàn dùng tệp hoặc URL do người dùng có quyền truy cập. Còn cần quyền đối tác, tài liệu chính thức và kiểm thử tài khoản trước khi kết nối API thực cho từng sàn. Shopee đã có bộ kết nối máy chủ riêng để thử khi đủ quyền.
+
 ## V4.1.0 đã triển khai
 
 Phát hiện tín hiệu sớm theo ba ngày, xếp hạng cùng dữ liệu tuần và chỉ rõ giới hạn của nguồn. V4.2 ưu tiên khả năng kết nối nguồn Affiliate chính thức tùy quyền tài khoản từng sàn.

@@ -1,3 +1,4 @@
+import { scanFeeds, type Feed } from "./marketFeeds";
 import { weeklyOffers, type History } from "./shopeeHistory";
 import { loadShopee, readShopeeFile, type ShopeeAccess } from "./shopee";
 import { record } from "./observations";
@@ -147,6 +148,7 @@ export async function discover(
   localOnly = false,
   access?: ShopeeAccess,
   history?: History,
+  connected: Feed[] = [],
 ) {
   const issues: string[] = [];
   const sources: string[] = [];
@@ -300,13 +302,14 @@ export async function discover(
     if (results.some((r) => r.status === "rejected"))
       issues.push("Tiki chưa trả đủ kết quả. Trình duyệt có thể bị chặn.");
   }
-  const [feeds] = await Promise.all([
+  const [feeds, marketFeeds] = await Promise.all([
+    scanFeeds(connected, q.market, signal),
     Promise.all(catalogs.map(fromCatalog)),
     localOnly ? null : publicSources(),
     fromShopee(),
   ]);
   const supplied: Offer[] = [];
-  for (const feed of feeds) {
+  for (const feed of [...marketFeeds, ...feeds]) {
     if (feed.items) {
       loadedProducts = true;
       supplied.push(...feed.items);
@@ -371,7 +374,7 @@ export async function discover(
     sources,
     issues,
     at,
-    catalog: catalogs.length > 0 || !!useHistory,
+    catalog: marketFeeds.length > 0 || catalogs.length > 0 || !!useHistory,
     loadedProducts,
   };
 }

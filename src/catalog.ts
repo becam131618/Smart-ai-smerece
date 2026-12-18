@@ -19,7 +19,7 @@ export function readCSV(text: string) {
     throw Error("CSV lỗi cột hoặc dấu phân cách.");
   return parsed.data;
 }
-function csvRows(text: string) {
+function csvRows(text: string, requireOriginal: boolean) {
   return readCSV(text).map((row) => {
     const read = (...keys: string[]) =>
       keys.map((k) => row[k]).find(Boolean) ?? "";
@@ -29,6 +29,8 @@ function csvRows(text: string) {
       "gia ban",
       "gia san pham",
       "product price",
+      "sale price",
+      "selling price",
     ).replace(/\s|₫|đ|vnd/gi, "");
     const rate = read(
       "commission",
@@ -57,6 +59,8 @@ function csvRows(text: string) {
         "ma san pham",
         "product id",
         "item id",
+        "shop sku",
+        "seller sku",
       ).toUpperCase(),
       name: read("name", "ten", "ten san pham", "product name", "item name"),
       category:
@@ -67,7 +71,10 @@ function csvRows(text: string) {
         "lien ket",
         "link san pham",
         "product link",
-        "affiliate link",
+        "product url",
+        "item url",
+        "product detail url",
+        ...(requireOriginal ? [] : ["affiliate link"]),
       ),
       photo:
         read(
@@ -83,6 +90,8 @@ function csvRows(text: string) {
           "imageurl",
           "product image",
           "product image url",
+          "main image",
+          "main image url",
           "item image",
           "image link",
           "link hinh anh",
@@ -127,11 +136,11 @@ export function catalogPhoto(row: unknown) {
   return { ...data, photo };
 }
 
-export function parseCatalog(text: string) {
+export function parseCatalog(text: string, requireOriginal = false) {
   const input = text.trim();
   const raw: unknown = input.startsWith("[")
     ? JSON.parse(input)
-    : csvRows(text.replace(/^[\r\n]+|[\r\n]+$/g, ""));
+    : csvRows(text.replace(/^[\r\n]+|[\r\n]+$/g, ""), requireOriginal);
   if (!Array.isArray(raw) || !raw.length || raw.length > 1000)
     throw Error("Danh mục cần từ 1 đến 1.000 dòng.");
   const items: Product[] = [];

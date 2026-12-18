@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 4.2.0 — Danh mục theo sàn
+
+- Lưu một tệp hoặc URL cho từng sàn Shopee, Lazada, TikTok Shop và Droppii. Kiểm tra tên miền, liên kết trùng và URL ảnh trước khi thay nguồn.
+- Tìm chung hoặc lọc theo sàn. Giữ kết quả nguồn khác khi một URL lỗi trong lần tìm thủ công.
+- Thêm chế độ quét hằng ngày từ các URL đã lưu. Dùng khóa IndexedDB riêng và trường mốc tùy chọn, giữ tương thích danh sách cũ và sao lưu kinh doanh.
+
 ## 4.1.0 — Xu hướng hôm nay
 
 - Theo dõi tốc độ tăng bộ đếm bán qua ba ngày cùng nguồn. Tách tín hiệu sớm khỏi tăng trưởng tuần.

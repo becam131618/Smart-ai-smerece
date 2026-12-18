@@ -1,3 +1,4 @@
+import { loadFeeds, type Feed } from "./marketFeeds";
 import { recordSales, trendRadar, type Track } from "./trendRadar";
 import { catalogURL } from "./sheets";
 import { get, set, del } from "idb-keyval";
@@ -9,7 +10,7 @@ import { publicHttps, type Product } from "./model";
 import { identify } from "./scout";
 
 export type WatchConfig = {
-  mode: "url" | "file" | "tiki";
+  mode: "url" | "file" | "tiki" | "feeds";
   query: string;
   url: string;
 };
@@ -22,6 +23,7 @@ export type Watch = {
   changed: string[];
   previous?: number;
   tracks?: Map<string, Track>;
+  feedKey?: string;
 };
 const key = "smart-watch-v1";
 export const loadWatch = () => get<Watch>(key);
@@ -129,9 +131,23 @@ export async function scanWatch(
 ) {
   const q = parseRequest(config.query);
   let files: File[] = [];
+  let feeds: Feed[] = [];
+  let feedKey: string | undefined;
   if (config.mode === "tiki") {
     if ((q.market && q.market !== "tiki") || q.minimum != null || q.salesOnly)
       throw Error("Nguồn Tiki chỉ hỗ trợ tên hàng và mức giá.");
+  } else if (config.mode === "feeds") {
+    feeds = (await loadFeeds()).filter(
+      (f) => "url" in f && (!q.market || f.market.toLowerCase() === q.market),
+    );
+    if (!feeds.length)
+      throw Error(
+        "Chưa có URL phù hợp. Thêm URL trong Săn hàng → Danh mục theo sàn.",
+      );
+    feedKey = JSON.stringify(
+      feeds.map((f) => [f.market, "url" in f ? f.url : ""]).sort(),
+    );
+    if (old?.feedKey !== feedKey) old = undefined;
   } else {
     if (config.mode === "url") {
       if (!publicHttps.safeParse(config.url).success)
@@ -154,11 +170,22 @@ export async function scanWatch(
       throw Error("Chọn một tệp CSV hoặc JSON tối đa 5 MB.");
     files = [file];
   }
-  const report = await discover(q, files, signal, config.mode !== "tiki");
+  const report = await discover(
+    q,
+    files,
+    signal,
+    config.mode !== "tiki",
+    undefined,
+    undefined,
+    feeds,
+  );
   if (signal.aborted) throw Error("Quá thời gian chờ.");
   if (report.issues.length && config.mode !== "tiki")
     throw Error(report.issues.join(" "));
   if (config.mode === "tiki" && report.issues.some((m) => m.startsWith("Tiki")))
     throw Error("Tiki chưa trả đủ kết quả. Thử lại sau.");
-  return snapshotWatch(config, report.offers, report.issues, report.at, old);
+  return {
+    ...snapshotWatch(config, report.offers, report.issues, report.at, old),
+    feedKey,
+  };
 }

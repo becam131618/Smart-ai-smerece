@@ -165,10 +165,18 @@ export function DailyWatch({
                 onChange={(e) => setMode(e.target.value as WatchConfig["mode"])}
               >
                 <option value="tiki">Tiki công khai · thử nghiệm</option>
+                <option value="feeds">Các URL đã lưu theo sàn</option>
                 <option value="url">URL danh mục CSV hoặc JSON</option>
                 <option value="file">Tệp Shopee hoặc nhà cung cấp</option>
               </select>
             </label>
+            {mode === "feeds" && (
+              <small>
+                Quét các URL phù hợp trong{" "}
+                <a href="#nguon-san">Danh mục theo sàn</a>. Tệp nhập tay không
+                tự làm mới. Nếu một nguồn lỗi, giữ mốc cũ của cả nhóm.
+              </small>
+            )}
             {mode === "url" && (
               <label>
                 URL công khai
@@ -237,7 +245,9 @@ export function DailyWatch({
                 ? "Tệp trên thiết bị"
                 : watch.config.mode === "tiki"
                   ? "Tiki"
-                  : new URL(watch.config.url).hostname}{" "}
+                  : watch.config.mode === "feeds"
+                    ? "URL theo sàn"
+                    : new URL(watch.config.url).hostname}{" "}
               · {watch.config.query || "Mọi mặt hàng"} ·{" "}
               {new Date(watch.at).toLocaleString("vi-VN")}
             </small>

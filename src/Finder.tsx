@@ -1,3 +1,5 @@
+import { MarketHub } from "./MarketHub";
+import { loadFeeds, type Feed } from "./marketFeeds";
 import type { Prepare } from "./offerDraft";
 import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
@@ -115,6 +117,14 @@ export function Finder({
   team: (code: string) => void;
   campaign: (code: string) => void;
 }) {
+  const [feeds, updateFeeds] = useState<Feed[]>();
+  useEffect(() => {
+    loadFeeds()
+      .then(updateFeeds)
+      .catch(() => notice("Không đọc được nguồn đã lưu."));
+    if (location.hash === "#nguon-san")
+      requestAnimationFrame(() => jump("nguon-san"));
+  }, []);
   const [access, connect] = useState<ShopeeAccess>();
   const [history, setHistory] = useState<History>();
   const [topicsOnly, setTopicsOnly] = useState(false);
@@ -137,7 +147,7 @@ export function Finder({
     },
     [],
   );
-  async function search(files?: File[], mode?: "topics" | "saved") {
+  async function search(files?: File[], mode?: "topics" | "saved" | "feeds") {
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
@@ -173,9 +183,10 @@ export function Finder({
         q,
         mode ? [] : (files ?? urls),
         controller.signal,
-        !!files || mode === "saved",
+        !!files || mode === "saved" || mode === "feeds",
         mode ? undefined : access,
-        files || onlyTopics ? undefined : history,
+        files || onlyTopics || mode === "feeds" ? undefined : history,
+        !files && (!mode || mode === "feeds") ? feeds : [],
       );
       if (current.current === controller) {
         show(result);
@@ -282,6 +293,16 @@ export function Finder({
           {history && "Có mốc Shopee đã lưu đến " + history.latest + "."}
         </small>
       </form>
+      <MarketHub
+        feeds={feeds ?? []}
+        disabled={busy || !feeds}
+        change={(next) => {
+          updateFeeds(next);
+          show(undefined);
+          notice("");
+        }}
+        search={() => void search(undefined, "feeds")}
+      />
       <ShopeePanel
         query={text}
         access={access}
