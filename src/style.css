@@ -1428,3 +1428,22 @@ button.product-image,
   max-width: 100%;
   min-width: 0;
 }
+
+.pack-review {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--hero);
+}
+.pack-review button {
+  min-height: 44px;
+  padding: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.pack-review button.accent {
+  background: var(--panel);
+  border-radius: 10px;
+}
+.pack-review .product-image, .pack-review .photo-empty {
+  width: 58px;
+}

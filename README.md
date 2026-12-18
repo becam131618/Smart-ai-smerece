@@ -1,4 +1,12 @@
-# Smart AI Commerce 4.3.0
+# Smart AI Commerce 4.4.0
+
+## Bộ nội dung trên điện thoại
+
+Mở [Xưởng nội dung](https://becam131618.github.io/Smart-ai-smerece/#noi-dung), chọn **Trọn bộ 7 mục**, chọn sản phẩm rồi điền nhóm khách và đặc điểm đã kiểm chứng. Chọn **Tạo bộ 7 bản nháp**. Ứng dụng soạn theo mẫu trên thiết bị, mỗi lần tạo là một bộ riêng.
+
+Chạm từng mục để kiểm tra bài Facebook, kịch bản TikTok, quảng cáo, YouTube Shorts, tư vấn, câu lệnh tạo ảnh và câu lệnh tạo video. Có thể biên tập từng mục bằng trợ lý có sẵn. Lưu thay đổi và duyệt từng mục. Khi đủ bảy mục khớp với kho, chọn **Tải bộ nội dung (.txt)**. Tệp chứa văn bản và liên kết mua hàng ở các mục bán hàng. Hai câu lệnh sản xuất không kèm liên kết. Không xuất ảnh hoặc video, không tự đăng bài.
+
+Nếu giá hoặc liên kết thay đổi, hãy tạo bộ mới. Dữ liệu cũ vẫn đọc được. Bản nháp trước 4.4 không có trường tùy chọn packId sẽ tiếp tục hoạt động độc lập.
 
 ## Trợ lý cho bảy vai trò
 

@@ -1,3 +1,5 @@
+import { contentPack } from "./contentPack";
+import { PackReview } from "./PackReview";
 import { DraftActions, type Visit } from "./DraftActions";
 import { Photo } from "./Photo";
 import { Assist } from "./Assist";
@@ -28,6 +30,7 @@ export function Studio({
       products[0]?.code ??
       "",
   );
+  const [pack, group] = useState(false);
   const [format, choose] = useState<Draft["format"]>(formats[0]);
   const [id, open] = useState(initial?.id);
   useEffect(() => {
@@ -42,6 +45,7 @@ export function Studio({
     tell("");
   }
   function show(d: Draft) {
+    if (products.some((x) => x.code === d.code)) pick(d.code);
     open(d.id);
     tell("");
     requestAnimationFrame(() =>
@@ -67,6 +71,20 @@ export function Studio({
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
+              if (pack) {
+                try {
+                  const batch = contentPack(
+                    p,
+                    String(f.get("feature")),
+                    String(f.get("audience")),
+                  );
+                  save({ drafts: [...batch, ...drafts] });
+                  show(batch[0]);
+                } catch (e) {
+                  alert((e as Error).message);
+                }
+                return;
+              }
               const d = compose(
                 p,
                 format,
@@ -81,6 +99,24 @@ export function Studio({
               show(d);
             }}
           >
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className={pack ? "accent" : "primary"}
+                aria-pressed={!pack}
+                onClick={() => group(false)}
+              >
+                Từng mục
+              </button>
+              <button
+                type="button"
+                className={pack ? "primary" : "accent"}
+                aria-pressed={pack}
+                onClick={() => group(true)}
+              >
+                Trọn bộ 7 mục
+              </button>
+            </div>
             <Photo p={p} />
             <div className="grid gap-x-4 sm:grid-cols-2">
               <label>
@@ -101,17 +137,24 @@ export function Studio({
                       : "Chưa có liên kết"}
                 </small>
               </label>
-              <label>
-                Định dạng
-                <select
-                  value={format}
-                  onChange={(e) => choose(e.target.value as Draft["format"])}
-                >
-                  {formats.map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </label>
+              {pack ? (
+                <small>
+                  Gồm bài Facebook, kịch bản TikTok và YouTube Shorts, quảng
+                  cáo, tư vấn, câu lệnh tạo ảnh và video.
+                </small>
+              ) : (
+                <label>
+                  Định dạng
+                  <select
+                    value={format}
+                    onChange={(e) => choose(e.target.value as Draft["format"])}
+                  >
+                    {formats.map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </div>
             <div key={code}>
               <label>
@@ -133,7 +176,7 @@ export function Studio({
               </label>
             </div>
             <button className="primary">
-              <PenLine /> Tạo bản nháp
+              <PenLine /> {pack ? "Tạo bộ 7 bản nháp" : "Tạo bản nháp"}
             </button>
           </form>
         ) : (
@@ -143,6 +186,19 @@ export function Studio({
       {draft && (
         <Editor
           key={draft.id + draft.updated + String(draft.approved)}
+          packReview={
+            draft.packId
+              ? (dirty) => (
+                  <PackReview
+                    draft={draft}
+                    drafts={drafts}
+                    show={show}
+                    dirty={dirty}
+                    product={products.find((x) => x.code === draft.code)}
+                  />
+                )
+              : undefined
+          }
           actions={
             <DraftActions data={data} draft={draft} save={save} go={go} />
           }
@@ -178,6 +234,7 @@ export function Studio({
                 {d.format} · {d.name}
               </b>
               <small>
+                {d.packId && "Theo bộ · "}
                 {d.code} · {new Date(d.updated).toLocaleString("vi-VN")}
               </small>
             </div>
@@ -199,6 +256,7 @@ export function Studio({
 }
 function Editor({
   actions,
+  packReview,
   d,
   valid,
   write,
@@ -207,6 +265,7 @@ function Editor({
   message,
 }: {
   actions: React.ReactNode;
+  packReview?: (dirty: boolean) => React.ReactNode;
   d: Draft;
   valid: boolean;
   write: (d: Draft) => void;
@@ -230,6 +289,7 @@ function Editor({
   }
   return (
     <section id="preview">
+      {packReview?.(dirty)}
       <div className="row">
         <h2>
           {d.format} · {d.code}

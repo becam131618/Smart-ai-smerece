@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V4.4.0 — Xưởng nội dung
+
+Đã có bộ bảy định dạng văn bản theo sản phẩm và xuất tệp sau duyệt. Tạo tệp ảnh và video thực tế vẫn cần công cụ sản xuất và quyền sử dụng tư liệu phù hợp.
+
 ## V4.3.0 — Trợ lý theo vai trò
 
 Đã có luồng hỗ trợ bảy bước qua Ollama trên máy riêng và chuyển thủ công trên web. Cần đánh giá chất lượng với mô hình thật trên laptop và kiểm tra ghép nối điện thoại thực tế. Điều phối động và vận hành tự chủ chưa triển khai.

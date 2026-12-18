@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 4.4.0 — Bộ nội dung theo sản phẩm
+
+- Tạo bảy bản nháp theo mẫu trong một lần, chuyển giữa các mục và theo dõi tiến độ duyệt.
+- Tải văn bản khi đủ bảy mục còn khớp kho và đã duyệt. Chặn xuất khi còn chỉnh sửa tạm trong thẻ.
+- Thêm trường packId tùy chọn, kiểm thử nhập dữ liệu cũ và mới cùng nhau.
+
 ## 4.3.0 — Trợ lý theo vai trò
 
 - Tạo yêu cầu theo vai trò, thông tin sản phẩm và bàn giao đã duyệt. Chuyển thủ công trên web hoặc gọi Ollama trên máy chủ riêng.

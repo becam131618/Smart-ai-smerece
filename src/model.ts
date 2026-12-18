@@ -89,6 +89,7 @@ export const formats = [
   "Câu lệnh tạo video",
 ] as const;
 const draft = z.object({
+  packId: required.optional(),
   campaign: z
     .object({
       id: required,
