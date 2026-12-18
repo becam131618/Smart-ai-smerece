@@ -1,6 +1,18 @@
-# Smart AI Commerce 3.4.0
+# Smart AI Commerce 3.5.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+
+## Tư vấn và hẹn chăm sóc trên điện thoại
+
+1. Mở [Bán hàng AI](https://becam131618.github.io/Smart-ai-smerece/#tu-van). Nếu còn kho mẫu, thử “Tôi cần tai nghe dưới 500k để học online”. Kiểm tra mục **Đang ghi nhớ**. Khi có nhiều lựa chọn, chọn mã khách quan tâm.
+2. Thử hỏi “Gửi link”, rồi đổi thành “Tối đa 300k” và hỏi “Mẫu này giá bao nhiêu?”. Ứng dụng lọc các gợi ý mới theo ngân sách. **Dưới** loại giá bằng hạn mức, **Tối đa** cho phép bằng hạn mức. Chọn **Bỏ ngân sách** nếu khách đổi ý. Liên kết chỉ có khi mặt hàng đã được gắn URL.
+3. Chọn **Lưu tóm tắt & hẹn chăm sóc**. Dùng biệt danh thử nghiệm hoặc chọn hồ sơ có sẵn. Kiểm tra nhu cầu, giá, mã hàng, sửa nếu cần rồi chọn ngày hẹn và lưu. Tóm tắt được thêm vào lịch sử. Muốn bỏ hẹn, xóa ngày hẹn và lưu lại.
+4. Mở [Khách hàng](https://becam131618.github.io/Smart-ai-smerece/#khach-hang) → **Tiếp tục tư vấn** hoặc mở khách đến hạn từ **Việc hôm nay** → **Lưu và tiếp tục tư vấn**. Nếu tên hoặc mã đã đổi, hãy kiểm tra lại sản phẩm trong kho. Hồ sơ **Ngừng chăm sóc** không được nhắc hoặc chọn để tiếp tục.
+5. Chọn **Cuộc trò chuyện mới** trước khi đổi khách. Trong phòng mở từ bài đã duyệt, bài gốc vẫn là điểm tham chiếu. Thoát phòng để đổi bài.
+
+Tư vấn dùng quy tắc cục bộ, có thể hiểu thiếu ý khách. Ứng dụng không gửi tin hay tạo đơn. Hội thoại tạm thời mất khi rời phòng hoặc tải lại. Chỉ lưu tóm tắt đã kiểm tra với sự đồng ý của khách. Hồ sơ và tệp sao lưu không mã hóa, chưa đồng bộ thiết bị. Đóng tab cũ trước khi dùng bản mới. Bản sao lưu phiên bản 1 vẫn đọc được, trường `customers[].budget` là tùy chọn, gồm `limit` theo đồng và `strict` cho mức “Dưới”.
+
+Kiểm tra trên màn hình 360 px bằng `python tests/consulting.py` với bản dựng chạy ở cổng 4173, Python Playwright và Chromium.
 
 ## Từ bản nháp đến lịch đăng và tư vấn trên iPhone
 

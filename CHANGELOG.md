@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 3.5.0 — Tư vấn và hẹn chăm sóc
+
+- Nhận diện nhu cầu, ghi nhớ sản phẩm và giới hạn giá trong phòng thử. Có thể chọn mã hàng, thay đổi hoặc bỏ ngân sách.
+- Lưu tóm tắt sau khi kiểm tra vào hồ sơ mới hoặc hồ sơ hiện có. Xem lịch sử và hẹn ngày chăm sóc. Mở lại từ Khách hàng hoặc Việc hôm nay. Không tự lưu toàn bộ hội thoại hay gửi tin.
+- Thêm đường dẫn `#tu-van`, `#khach-hang` và ngân sách tùy chọn trong bản sao lưu phiên bản 1. Kiểm thử hồ sơ cũ, giới hạn giá, trạng thái ngừng chăm sóc và thao tác cảm ứng 360 px.
+
 ## 3.4.0 — Lịch đăng và tư vấn theo bài
 
 - Đặt lịch mô phỏng ngay từ bản đã duyệt trong Xưởng nội dung hoặc Văn phòng AI. Hiển thị giờ, kênh và trạng thái từng lịch. Mở đúng bài và lịch khi quay lại.

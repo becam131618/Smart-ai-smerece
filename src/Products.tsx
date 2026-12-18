@@ -1,10 +1,9 @@
 import { Photo, ProductSource, photoReady } from "./Photo";
 
 import { useState } from "react";
-import { Plus, Trash2, Pencil, ExternalLink, Send } from "lucide-react";
+import { Plus, Trash2, Pencil, ExternalLink } from "lucide-react";
 import { product, normalize, type Props, type Product } from "./model";
-import { consultation } from "./distribution";
-import { money, advise, adviseFromArticle } from "./services";
+import { money } from "./services";
 export function Link({ p }: { p: Product }) {
   const href = p.affiliate?.url || p.url;
   return href ? (
@@ -199,142 +198,6 @@ export function Products({
           </button>
         </div>
       ))}
-    </section>
-  );
-}
-export function Sales({ data, target }: Props) {
-  const context = target ? consultation(data, target) : undefined;
-  const [queries, add] = useState<
-    (ReturnType<typeof advise> & { q: string })[]
-  >([]);
-  if (target && !context)
-    return (
-      <section role="alert">
-        Bài đã thay đổi hoặc chưa duyệt. Kiểm tra lại bài gốc và thông tin trong
-        kho trước khi tư vấn.
-      </section>
-    );
-  function ask(q: string) {
-    const previous = [...queries]
-      .reverse()
-      .find((x) => x.matches.length)?.matches;
-    const answer = context
-      ? adviseFromArticle(q, data.products, context.product, previous)
-      : advise(q, data.products, previous);
-    add([...queries, { q, ...answer }]);
-    requestAnimationFrame(() =>
-      document
-        .getElementById("last-reply")
-        ?.scrollIntoView({ block: "center" }),
-    );
-  }
-  return (
-    <section>
-      <h2>Phòng kiểm thử tư vấn</h2>
-      <p>
-        Mô phỏng cục bộ · Không gửi tin nhắn ra ngoài. Giá mẫu chỉ để thử
-        nghiệm.
-      </p>
-      {context && (
-        <div className="article-context">
-          <small>
-            {context.draft.format} ·{" "}
-            {context.draft.sample ? "Mẫu thử nghiệm" : "Bài đã duyệt"}
-          </small>
-          <div className="with-photo my-2">
-            <Photo p={context.product} compact />
-            <div>
-              <b>{context.product.name}</b>
-              <small>
-                {context.product.code} · {money(context.product)}
-              </small>
-            </div>
-          </div>
-          <details>
-            <summary>Xem nội dung bài</summary>
-            <p className="whitespace-pre-wrap my-2">{context.draft.body}</p>
-          </details>
-          {!queries.length && (
-            <div className="mt-3">
-              <b>Gợi ý mở đầu</b>
-              <p>
-                Bạn đang xem {context.product.name} với giá tham khảo{" "}
-                {money(context.product)}. Bạn định dùng sản phẩm trong trường
-                hợp nào?
-              </p>
-              {context.product.affiliate && (
-                <small>
-                  Mình có thể nhận hoa hồng nếu bạn mua qua liên kết này.
-                </small>
-              )}
-              <Link p={context.product} />
-            </div>
-          )}
-        </div>
-      )}
-      {queries.length > 0 && (
-        <button onClick={() => add([])}>Cuộc trò chuyện mới</button>
-      )}
-      {queries.map(({ q, matches, reply }, i) => {
-        return (
-          <div
-            className="my-5"
-            key={i}
-            id={i === queries.length - 1 ? "last-reply" : undefined}
-          >
-            <b>Khách · {q}</b>
-            <p>{reply}</p>
-            {matches.map((p) => (
-              <div key={p.code} className="my-3">
-                <Photo p={p} />
-                <b>
-                  {p.name} · {p.code} · {money(p)}
-                </b>
-                <br />
-                {p.affiliate && (
-                  <small>
-                    Mình có thể nhận hoa hồng nếu bạn mua qua liên kết này.
-                  </small>
-                )}
-                <Link p={p} />
-                {!p.url && !p.affiliate && (
-                  <details>
-                    <summary>Xem sản phẩm (mô phỏng)</summary>
-                    {p.category} · {p.name} · {money(p)}
-                  </details>
-                )}
-              </div>
-            ))}
-          </div>
-        );
-      })}
-      {context && (
-        <div className="flex gap-2 flex-wrap my-3 quick-questions">
-          {[
-            "Mẫu trong bài giá bao nhiêu?",
-            "Có mẫu nào rẻ hơn?",
-            "So sánh với mẫu trong bài",
-          ].map((q) => (
-            <button className="accent" key={q} onClick={() => ask(q)}>
-              {q}
-            </button>
-          ))}
-        </div>
-      )}
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const q = String(new FormData(e.currentTarget).get("q")).trim();
-          if (q) ask(q);
-          e.currentTarget.reset();
-        }}
-      >
-        <input name="q" placeholder="Ví dụ: Tôi cần tai nghe" required />
-        <button title="Gửi thử" className="primary">
-          <Send />
-        </button>
-      </form>
     </section>
   );
 }

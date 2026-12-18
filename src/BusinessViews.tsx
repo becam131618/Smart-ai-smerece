@@ -1,9 +1,13 @@
+import { BudgetInputs } from "./ConsultationForm";
+import { resolveInterest } from "./consulting";
 import { Photo } from "./Photo";
 import { useState } from "react";
 import { Plus, Trash2, Pencil, Users, ChartColumn } from "lucide-react";
 import { normalize, type Props } from "./model";
 import {
   customer,
+  budgetLabel,
+  formBudget,
   due,
   phases,
   removeCustomer,
@@ -26,7 +30,13 @@ function Products({ data }: Pick<Props, "data">) {
     </datalist>
   );
 }
-export function Customers({ data, save, now, target }: View) {
+export function Customers({
+  data,
+  save,
+  now,
+  target,
+  consult,
+}: View & { consult: (id: string) => void }) {
   const [edit, select] = useState<Customer | null | undefined>(() =>
       target === "new" ? null : data.customers.find((c) => c.id === target),
     ),
@@ -84,11 +94,8 @@ export function Customers({ data, save, now, target }: View) {
             </div>
             <p>{c.contact}</p>
             <p>{c.need}</p>
-            <Photo
-              p={data.products.find(
-                (p) => p.code + " · " + p.name === c.interest,
-              )}
-            />
+            {c.budget && <b>{budgetLabel(c.budget)}</b>}
+            <Photo p={resolveInterest(data.products, c.interest)} />
             <small>{c.interest && "Quan tâm · " + c.interest}</small>
             {c.follow && c.phase !== "Ngừng chăm sóc" && (
               <b
@@ -113,6 +120,14 @@ export function Customers({ data, save, now, target }: View) {
                 </div>
               ))}
             </details>
+            {c.phase !== "Ngừng chăm sóc" && (
+              <button
+                className="primary w-full mt-2"
+                onClick={() => consult(c.id)}
+              >
+                Tiếp tục tư vấn
+              </button>
+            )}
             <div className="row mt-2">
               <button className="accent" onClick={() => select(c)}>
                 <Pencil /> Cập nhật & ghi chú
@@ -137,10 +152,12 @@ export function Customers({ data, save, now, target }: View) {
             className="modal"
             onSubmit={(e) => {
               e.preventDefault();
-              const f = Object.fromEntries(new FormData(e.currentTarget));
+              const form = new FormData(e.currentTarget);
+              const f = Object.fromEntries(form);
               const note = String(f.note).trim();
               const parsed = customer.safeParse({
                 ...f,
+                budget: formBudget(form),
                 id:
                   edit?.id ??
                   crypto.getRandomValues(new Uint32Array(4)).join("-"),
@@ -158,6 +175,13 @@ export function Customers({ data, save, now, target }: View) {
                   ...data.customers.filter((c) => c.id !== edit?.id),
                 ],
               });
+              if (
+                (e.nativeEvent as SubmitEvent).submitter?.getAttribute(
+                  "value",
+                ) === "consult" &&
+                parsed.data.phase !== "Ngừng chăm sóc"
+              )
+                consult(parsed.data.id);
               select(undefined);
               search("");
               filter(false);
@@ -176,6 +200,7 @@ export function Customers({ data, save, now, target }: View) {
               Nhu cầu
               <input name="need" defaultValue={edit?.need} />
             </label>
+            <BudgetInputs budget={edit?.budget} />
             <label>
               Sản phẩm quan tâm
               <input
@@ -206,6 +231,11 @@ export function Customers({ data, save, now, target }: View) {
               </button>
               <button className="primary">Lưu hồ sơ</button>
             </div>
+            {edit && edit.phase !== "Ngừng chăm sóc" && (
+              <button className="accent w-full" value="consult">
+                Lưu và tiếp tục tư vấn
+              </button>
+            )}
           </form>
         </div>
       )}

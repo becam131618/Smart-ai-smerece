@@ -9,7 +9,26 @@ export const phases = [
   "Đã mua",
   "Ngừng chăm sóc",
 ] as const;
+const budget = z.object({
+  limit: z.number().int().positive(),
+  strict: z.boolean(),
+});
+export type Budget = z.infer<typeof budget>;
+export function budgetLabel(value: Budget) {
+  return (
+    (value.strict ? "Dưới " : "Tối đa ") +
+    value.limit.toLocaleString("vi-VN") +
+    " ₫"
+  );
+}
+export function formBudget(form: FormData) {
+  const raw = form.get("budget");
+  return raw
+    ? { limit: Number(raw), strict: form.get("constraint") === "under" }
+    : undefined;
+}
 export const customer = z.object({
+  budget: budget.optional(),
   id: required,
   name: required,
   contact: z.string(),

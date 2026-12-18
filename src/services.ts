@@ -43,12 +43,7 @@ export const simulation: SalesAdapter = {
   },
 };
 
-export function advise(
-  query: string,
-  products: Product[],
-  previous: Product[] = [],
-) {
-  const q = normalize(query);
+export function readBudget(query: string) {
   const pricedQuery = normalize(
     query
       .replace(/(\d)[.,](?=\d{3}\b)/g, "$1")
@@ -67,15 +62,35 @@ export function advise(
         : ["nghin", "ngan", "k"].includes(budget[3])
           ? 1000
           : 1);
+    if (Number.isSafeInteger(ceiling) && ceiling > 0)
+      return {
+        value: { limit: ceiling, strict: budget[1] === "duoi" },
+        subject: pricedQuery.replace(budget[0], " ").trim(),
+      };
+  }
+}
+
+export function advise(
+  query: string,
+  products: Product[],
+  previous: Product[] = [],
+) {
+  const q = normalize(query);
+  const budget = readBudget(query);
+  if (budget) {
+    const {
+      value: { limit: ceiling, strict },
+      subject,
+    } = budget;
     const affordable = products.filter((p) =>
-      budget[1] === "duoi" ? p.price < ceiling : p.price <= ceiling,
+      strict ? p.price < ceiling : p.price <= ceiling,
     );
     const explicit = products.filter((p) =>
       q.split(" ").includes(normalize(p.code)),
     );
     if (/\bsp\d+\b/.test(q) && !explicit.length)
       return { matches: [], reply: "Bạn kiểm tra lại mã sản phẩm nhé." };
-    const subject = pricedQuery.replace(budget[0], " ").trim();
+
     const direct = simulation.recommend(subject, products);
     const focus = direct[0] ?? previous[0];
     const sameType = focus

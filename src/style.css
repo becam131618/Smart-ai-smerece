@@ -1280,3 +1280,29 @@ button.product-image,
 .article-context summary {
   padding: 12px 0;
 }
+
+.budget-inputs {
+  display: grid;
+  grid-template-columns: minmax(100px, 2fr) minmax(0, 3fr);
+  gap: 10px;
+}
+.session-summary {
+  padding: 14px;
+  background: var(--hero);
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.session-summary .with-photo {
+  margin-top: 10px;
+}
+.session-summary > b:first-child {
+  color: var(--accent);
+}
+.care-tools {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.care-tools button, .session-summary button {
+  min-height: 44px;
+}

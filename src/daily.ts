@@ -1,6 +1,6 @@
 import { launch } from "./launch";
 import type { Data } from "./model";
-import { due, today } from "./business";
+import { due, today, budgetLabel } from "./business";
 import { state } from "./schedule";
 import { current } from "./content";
 
@@ -17,7 +17,8 @@ export function daily(data: Data, now: number) {
         (c.follow < day ? "Quá hẹn" : "Hôm nay") +
         " · " +
         c.follow.split("-").reverse().join("/") +
-        (c.interest ? " · " + c.interest : ""),
+        (c.interest ? " · " + c.interest : "") +
+        (c.budget ? " · " + budgetLabel(c.budget) : ""),
     }));
   const schedules = data.posts
     .filter((p) => p.completed === undefined)

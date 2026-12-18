@@ -38,7 +38,8 @@ import {
   X,
 } from "lucide-react";
 import { Office } from "./Office";
-import { Products, Sales } from "./Products";
+import { Products } from "./Products";
+import { Sales } from "./Sales";
 import { Settings } from "./Settings";
 import { storage } from "./services";
 import type { Data, Props } from "./model";
@@ -76,17 +77,19 @@ const icons = [
   Settings2,
 ];
 type Place = { page: number; id?: string; code?: string };
+const shortcutsByHash = new Map([
+  ["#van-phong", 1],
+  ["#tim-hang", 2],
+  ["#shopee-affiliate", 2],
+  ["#noi-dung", 4],
+  ["#tu-van", 7],
+  ["#khach-hang", 8],
+]);
 function App({ initial }: { initial: Data }) {
   const [shared, setShared] = useState(() => shopeePrefill(location.hash));
   const [data, update] = useState(initial),
     [page, route] = useState(
-      shared || ["#tim-hang", "#shopee-affiliate"].includes(location.hash)
-        ? 2
-        : location.hash === "#noi-dung"
-          ? 4
-          : location.hash === "#van-phong"
-            ? 1
-            : 0,
+      shared ? 2 : (shortcutsByHash.get(location.hash) ?? 0),
     ),
     [open, toggle] = useState(false),
     [notice, show] = useState(false),
@@ -113,19 +116,9 @@ function App({ initial }: { initial: Data }) {
     function receive() {
       const url = shopeePrefill(location.hash);
       setShared(url);
-      if (
-        url ||
-        ["#tim-hang", "#shopee-affiliate", "#van-phong", "#noi-dung"].includes(
-          location.hash,
-        )
-      ) {
-        route(
-          location.hash === "#noi-dung"
-            ? 4
-            : location.hash === "#van-phong"
-              ? 1
-              : 2,
-        );
+      const destination = url ? 2 : shortcutsByHash.get(location.hash);
+      if (destination !== undefined) {
+        route(destination);
         setTrail([]);
         selectProduct(undefined);
         focus(undefined);
@@ -146,9 +139,8 @@ function App({ initial }: { initial: Data }) {
   ) {
     if (shared) closeShare();
     if (
-      (i !== 2 && ["#tim-hang", "#shopee-affiliate"].includes(location.hash)) ||
-      (i !== 1 && location.hash === "#van-phong") ||
-      (i !== 4 && location.hash === "#noi-dung")
+      shortcutsByHash.has(location.hash) &&
+      shortcutsByHash.get(location.hash) !== i
     )
       history.replaceState(
         history.state,
@@ -253,7 +245,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.4.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.5.0</span>
         </footer>
       </aside>
       <header>
@@ -379,9 +371,18 @@ function App({ initial }: { initial: Data }) {
         ) : page === 9 ? (
           <Automation {...scheduling} />
         ) : page === 7 ? (
-          <Sales key={target} {...props} />
+          <Sales
+            key={target ?? productCode ?? "session"}
+            {...props}
+            customerId={productCode}
+            openProfile={(id) => go(8, id)}
+          />
         ) : page === 8 ? (
-          <Customers {...props} now={now} />
+          <Customers
+            {...props}
+            now={now}
+            consult={(id) => go(7, undefined, id)}
+          />
         ) : page === 10 ? (
           <Reports {...props} now={now} />
         ) : (
