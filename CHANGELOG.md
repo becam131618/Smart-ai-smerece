@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 3.9.0 — Điều hành hôm nay
+
+- Hiển thị ba ưu tiên đầu tiên trên Tổng quan, mở rộng danh sách và đi thẳng đến hồ sơ, lịch hoặc việc cần duyệt.
+- Gợi ý một sản phẩm từ kết quả theo dõi trong ngày, nêu lý do và mở đúng mục để kiểm tra trước khi lưu kho.
+- Giữ nguyên định dạng sao lưu. Bổ sung kiểm thử thứ tự ưu tiên và thao tác trên điện thoại.
+
 ## 3.8.0 — Săn hàng mỗi ngày
 
 - Lưu một nguồn và điều kiện lọc ở Tổng quan. Tự quét Tiki hoặc danh mục URL khi mở Tổng quan sang ngày mới theo giờ Việt Nam. Hỗ trợ cập nhật tệp thủ công.

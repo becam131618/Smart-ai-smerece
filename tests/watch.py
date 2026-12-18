@@ -38,6 +38,13 @@ with sync_playwright() as pw:
     p.clock.fast_forward(86400000)
     box.get_by_text("Mới · 1").wait_for()
     assert len(calls)==2
+    pick=p.locator(".control-desk .desk-pick")
+    assert "Tai nghe 2" in pick.inner_text()
+    pick.tap()
+    assert box.locator(".offer").count()==1
+    assert "SH-12-2" in box.locator(".offer").inner_text()
+    tap("← Trở về danh sách phù hợp")
+    assert box.locator(".offer").count()==2
     tap("Biến động · 1")
     text=box.locator(".offer").inner_text()
     assert "180.000 → 150.000" in text and "10% → 12%" in text and "100 → 120" in text

@@ -1382,3 +1382,32 @@ button.product-image,
 .daily-watch form {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.control-desk {
+  background: linear-gradient(145deg, var(--hero), var(--panel) 46%);
+}
+.control-desk h2 svg, .desk-task svg, .desk-pick svg {
+  color: var(--accent);
+}
+.desk-task, .desk-pick {
+  text-align: left;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 3px;
+}
+.desk-task {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.desk-pick {
+  background: var(--hero);
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+}
+.desk-pick .product-image, .desk-pick .photo-empty {
+  width: 68px;
+}
+.desk-pick small.accent {
+  font-weight: 700;
+}

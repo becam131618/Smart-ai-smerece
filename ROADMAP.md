@@ -27,5 +27,6 @@ Tìm ngoài kho → đối chiếu nguồn, ảnh và giá → duyệt vào kho 
 | 3.6 thử nghiệm | Theo dõi bài, lịch và khách đến hẹn trên từng quy trình. Dùng lời tư vấn đã duyệt, tạo lại nháp bị thiếu và mô phỏng riêng một lịch. Cần xác minh quyền và cách dừng trước khi bật kênh thật. |
 | 3.7 thử nghiệm | Phân tích danh sách Shopee trên iPhone từ trang lưu hoặc tệp, chọn đúng giá, bàn giao cho 7 vai trò. Cần đối chiếu với bản lưu thực và tài khoản được cấp quyền. |
 | 3.8 thử nghiệm | Săn hàng hằng ngày khi mở Tổng quan, lưu một nguồn, phát hiện sản phẩm mới và biến động. Cần kiểm tra nguồn công khai thực tế trên điện thoại. |
+| 3.9 thử nghiệm | Điều hành hôm nay tập hợp việc cần xử lý và một sản phẩm đáng xem theo dữ liệu trong ngày. |
 | Tiếp theo | Đối soát đơn và hoa hồng theo nguồn. Đồng bộ điện thoại với laptop có kiểm soát xung đột, sao lưu và khôi phục. |
 | 4.0 | Nghiên cứu theo lịch trên máy chủ hoặc laptop. Nhật ký, giới hạn chi phí, phân quyền và cơ chế dừng. Giữ phê duyệt của chủ ứng dụng. |

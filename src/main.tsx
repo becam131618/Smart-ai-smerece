@@ -80,6 +80,7 @@ const icons = [
 type Place = { page: number; id?: string; code?: string };
 const shortcutsByHash = new Map([
   ["#san-moi", 0],
+  ["#dieu-hanh", 0],
   ["#van-phong", 1],
   ["#tim-hang", 2],
   ["#shopee-affiliate", 2],
@@ -222,6 +223,7 @@ function App({ initial }: { initial: Data }) {
         .getElementById(page === 4 ? "preview" : "focus-post")
         ?.scrollIntoView({ block: "start" });
   }, [target, page]);
+  const groups = page === 0 ? daily(data, now) : [];
   const props = { data, save, target };
   const scheduling = { ...props, go, now, auto, toggleAuto };
   return (
@@ -247,7 +249,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.8.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.9.0</span>
         </footer>
       </aside>
       <header>
@@ -308,11 +310,13 @@ function App({ initial }: { initial: Data }) {
         )}
       </header>
       <main key={page}>
-        {page === 0 && <DailyWatch {...props} go={go} now={now} />}
+        {page === 0 && (
+          <DailyWatch groups={groups} {...props} go={go} now={now} />
+        )}
         {page === 0 && <PhoneStart data={data} go={go} />}
         {page === 0 && (
           <DailyView
-            groups={daily(data, now)}
+            groups={groups}
             now={now}
             visit={go}
             selected={selected}

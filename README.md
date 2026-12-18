@@ -1,6 +1,14 @@
-# Smart AI Commerce 3.8.0
+# Smart AI Commerce 3.9.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+
+## Điều hành hôm nay
+
+Mở [Tổng quan trên điện thoại](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh). Thẻ đầu tiên hiện tối đa ba ưu tiên. Chọn **Xem thêm** để mở rộng. Chạm một dòng để xem đúng hồ sơ, lịch, kết quả hoặc bản nháp. Khi quay lại, danh sách được tính lại. Tên khách và ngày hẹn hiển thị trên Tổng quan, nên tránh chia sẻ màn hình khi có dữ liệu riêng.
+
+Ứng dụng xếp khách quá hẹn trước, tiếp theo là lịch mô phỏng đến giờ và hẹn hôm nay, rồi kế hoạch đến hạn, việc cần sửa, lịch cần kiểm tra, kết quả và bản nháp. Các nhiệm vụ chưa có kết quả vẫn nằm trong **Việc hôm nay**. Không tự phê duyệt, đăng bài hoặc gửi tin.
+
+**Sản phẩm đáng xem** lấy từ lần quét trong ngày của Săn hàng mỗi ngày. Ưu tiên sản phẩm Shopee đủ tín hiệu, sau đó là hàng tăng theo tuần, hàng mới, hàng có biến động và mục phù hợp khác. Loại sản phẩm Shopee có điểm dưới 4,5, ưu đãi đã hết hạn và hàng đã có trong kho. Chạm thẻ để kiểm tra đúng mặt hàng trước khi duyệt. Nếu chưa có gợi ý, chạm **Tìm sản phẩm ngoài kho** hoặc thiết lập nguồn bên dưới. Việc xếp thứ tự dùng quy tắc cục bộ, không đưa dữ liệu khách vào truy vấn tìm hàng.
 
 ## Săn hàng mỗi ngày trên điện thoại
 

@@ -23,6 +23,11 @@ with sync_playwright() as pw:
     save.tap()
     dock = p.locator(".dock button")
     dock.first.tap()
+    desk=p.locator(".control-desk")
+    desk.get_by_text("Khách quá hẹn",exact=True).tap()
+    assert name.input_value()=="Khách thử"
+    p.get_by_text("Hủy", exact=True).first.tap()
+    dock.first.tap()
     tiles.first.tap()
     item = p.locator(".today-list .item").first
     item.tap()
@@ -31,6 +36,7 @@ with sync_playwright() as pw:
     save.tap()
     p.get_by_text("← Việc hôm nay", exact=True).tap()
     assert "0" in tiles.first.inner_text()
+    assert "Khách quá hẹn" not in desk.inner_text()
     tiles.nth(3).tap()
     item.tap()
     p.locator(".modal").wait_for()
