@@ -1,3 +1,4 @@
+import { parseRequest } from "./discovery";
 import { ShopeeWeeks, type WeeksProps } from "./ShopeeWeeks";
 import { useState, useEffect } from "react";
 import { ShoppingBag } from "lucide-react";
@@ -5,22 +6,49 @@ import { Platform } from "./AffiliateStart";
 import { platforms } from "./platforms";
 import { privateHost, type ShopeeAccess } from "./shopee";
 
+function ShopeeSearch({ query }: { query: string }) {
+  try {
+    const { term, market } = parseRequest(query);
+    if (market && market !== "shopee") return null;
+    return (
+      <a
+        href={
+          term
+            ? platforms[0].search + encodeURIComponent(term)
+            : platforms[0].home
+        }
+        target="_blank"
+        rel="noreferrer"
+      >
+        {term
+          ? "Tìm “" + term + "” trên Shopee ↗"
+          : "Mở trang mua sắm Shopee ↗"}
+      </a>
+    );
+  } catch {
+    return null;
+  }
+}
 export function ShopeePanel({
+  query,
   access,
   connect,
   busy,
   status,
   weeks,
   trends,
+  scanPage,
   files,
   share,
 }: {
+  query: string;
   access?: ShopeeAccess;
   connect: (value?: ShopeeAccess) => void;
   busy: boolean;
   status?: string;
   weeks: WeeksProps;
   trends: () => void;
+  scanPage: () => void;
   files: () => void;
   share: () => void;
 }) {
@@ -67,6 +95,33 @@ export function ShopeePanel({
         <button className="primary" disabled={busy} onClick={trends}>
           Dò chủ đề cho Shopee
         </button>
+        <ShopeeSearch query={query} />
+        <button className="primary" disabled={busy} onClick={scanPage}>
+          Quét trang Shopee đã lưu
+        </button>
+        <details>
+          <summary>Cách quét nhiều sản phẩm trên iPhone</summary>
+          <ol className="list-decimal ml-5 space-y-2">
+            <li>
+              Mở trang tìm kiếm hoặc cửa hàng công khai trên shopee.vn bằng
+              Safari. Chờ ảnh và giá hiện ra.
+            </li>
+            <li>
+              Chọn Chia sẻ → Tùy chọn → Kho lưu trữ web (nếu có) → Lưu vào Tệp.
+            </li>
+            <li>
+              Chọn Quét trang Shopee đã lưu. Ứng dụng thử đọc tối đa 1.000 mục
+              trong bản lưu .webarchive hoặc .html trên thiết bị. Chỉ tải ảnh từ
+              nguồn.
+            </li>
+          </ol>
+          <small>
+            Thử nghiệm. Bỏ mục thiếu mã, tên, ảnh hoặc giá rõ ràng. Trang động
+            có thể không lưu đủ dữ liệu. Bản lưu không cung cấp hoa hồng hay
+            bằng chứng tăng trưởng. Không chọn trang cá nhân hoặc trang đăng
+            nhập.
+          </small>
+        </details>
         <a
           href="https://affiliate.shopee.vn/offer/product_offer"
           target="_blank"
@@ -87,15 +142,16 @@ export function ShopeePanel({
         <small>
           CSV UTF-8 dùng Shop ID, Item ID, Product Name, Product Link, Image
           URL, Price. Có thể bổ sung Shop Name, Commission Rate (ví dụ 10%),
-          Offer Link, Sales. JSON nhận kết quả productOfferV2. Không dùng tệp
-          thông tin tài khoản.
+          Offer Link, Sales, Rating Star. Có số bán theo hai tuần thì thêm Đã
+          bán 7 ngày trước, Đã bán 7 ngày và Đến ngày (YYYY-MM-DD). JSON nhận
+          kết quả productOfferV2. Không dùng tệp thông tin tài khoản.
         </small>
         <a
           download="shopee.csv"
           href={
             "data:text/csv;charset=utf-8," +
             encodeURIComponent(
-              "\uFEFFShop ID,Item ID,Shop Name,Product Name,Product Link,Image URL,Price,Commission Rate,Offer Link,Sales\r\n",
+              "\uFEFFShop ID,Item ID,Shop Name,Product Name,Product Link,Image URL,Price,Commission Rate,Offer Link,Sales,Rating Star,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày\r\n",
             )
           }
         >

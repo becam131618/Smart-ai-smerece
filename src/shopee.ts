@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { salesPeriod } from "./marketEvidence";
 import { category, identify } from "./scout";
 import { product, publicHttps } from "./model";
 import type { Offer } from "./discovery";
@@ -28,12 +29,13 @@ const node = z.object({
   ),
   priceMin: amount,
   priceMax: amount.nullish(),
+  weeklySales: salesPeriod.optional(),
   sales: decimal.pipe(z.number().int()).nullish(),
   ratingStar: decimal.pipe(z.number().max(5)).nullish(),
   commissionRate: decimal.pipe(z.number().max(1)).nullish(),
   offerLink: z.string().nullish(),
   periodStartTime: decimal.pipe(z.number().int()).nullish(),
-  periodEndTime: decimal.pipe(z.number().int()).nullish(),
+  periodEndTime: decimal.pipe(z.number().int().max(253402300799)).nullish(),
   origin: z.string().optional(),
   sample: z.boolean().optional(),
 });
@@ -89,6 +91,7 @@ export function parseShopee(input: unknown, at = Date.now()) {
       category: category(n.productName) ?? "Chưa phân nhóm",
       price: n.priceMin,
       origin: "Danh mục",
+      weeklySales: n.weeklySales,
       seller: n.shopName || undefined,
       feedCommission:
         n.commissionRate == null
@@ -139,7 +142,15 @@ export function readShopeeFile(text: string, at = Date.now()) {
         ",",
         ".",
       );
+      const previous = r["sold previous 7d"] || r["da ban 7 ngay truoc"];
+      const current = r["sold 7d"] || r["da ban 7 ngay"];
+      const end = r["period end"] || r["den ngay"];
+      const count = (n: string) => (/^\d+$/.test(n) ? Number(n) : NaN);
       return {
+        weeklySales:
+          previous || current || end
+            ? { previous: count(previous), current: count(current), end }
+            : undefined,
         itemId: r["item id"],
         shopId: r["shop id"],
         shopName: r["shop name"],

@@ -1,6 +1,15 @@
-# Smart AI Commerce 3.6.0
+# Smart AI Commerce 3.7.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+
+## Săn sản phẩm Shopee trên điện thoại
+
+1. Mở [Săn hàng → Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate). Nếu chưa có tài khoản, chọn **Dò chủ đề cho Shopee** hoặc nhập từ khóa rồi mở tìm kiếm trên Shopee.
+2. Trong Safari, mở trang danh sách công khai, chờ giá và ảnh tải xong. Chọn **Chia sẻ → Tùy chọn → Kho lưu trữ web** nếu có, rồi **Lưu vào Tệp**. Quay lại ứng dụng và chọn **Quét trang Shopee đã lưu**. Tính năng thử nghiệm chỉ lấy các mục nhận diện được từ bản lưu. Nếu trang động thiếu thông tin, dùng **Dán chia sẻ từ Shopee** cho từng sản phẩm hoặc **Chọn tệp sản phẩm** với tệp ưu đãi.
+3. Xem lý do xếp hạng dưới ảnh. Thử nhập “tai nghe dưới 200k” và chọn **Lọc lại trên danh sách Shopee vừa đọc**. Bản lưu trang không xác nhận hoa hồng hoặc lượt bán tăng theo tuần. Tham khảo [hướng dẫn dữ liệu Shopee](SHOPEE.md) khi có tệp số bán.
+4. Chọn **Duyệt vào kho**, đối chiếu trang gốc, điền phân loại và giá nếu cần. Xác nhận riêng liên kết tiếp thị sau khi kiểm tra. Chọn **Lưu kho và mở phân công 7 nhân viên** để xem trước công việc. Bạn quyết định khi nào bắt đầu.
+
+Bản GitHub Pages chưa tự đọc tài khoản hoặc quét toàn sàn Shopee. Đã thử với tệp và phản hồi mô phỏng trên Chromium 360 px bằng `python tests/shopee_phone.py`, `python tests/shopee_weeks.py` và `python tests/shopee_api.py`. Cần đối chiếu thêm với trang Shopee thực tế trên iPhone.
 
 ## Việc tiếp theo của cả đội trên điện thoại
 

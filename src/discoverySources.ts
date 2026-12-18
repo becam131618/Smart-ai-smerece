@@ -194,6 +194,23 @@ export async function discover(
       typeof catalog === "string" ? new URL(catalog).hostname : catalog.name;
     const source = i + 1 + ". " + label;
     try {
+      if (
+        typeof catalog !== "string" &&
+        /\.(?:webarchive|html?)$/i.test(catalog.name)
+      ) {
+        const { scanShopeePage } = await import("./shopeePage");
+        const page = await scanShopeePage(catalog);
+        return {
+          source: "Trang Shopee · " + source,
+          items: page.rows.map((row) => ({
+            ...row,
+            source: "Trang Shopee · " + source,
+          })),
+          warnings: page.invalid
+            ? ["Bỏ " + page.invalid + " mục trùng hoặc chưa rõ thông tin."]
+            : [],
+        };
+      }
       const text = typeof catalog === "string" ? null : await catalog.text();
       if (text !== null) {
         const shopeeFile = readShopeeFile(text);
@@ -234,7 +251,20 @@ export async function discover(
         })),
         warnings,
       };
-    } catch {
+    } catch (err) {
+      if (
+        typeof catalog !== "string" &&
+        /\.(?:webarchive|html?)$/i.test(catalog.name)
+      )
+        return {
+          source,
+          items: null,
+          warnings: [
+            err instanceof Error && err.constructor === Error
+              ? err.message
+              : "Không đọc được trang Shopee.",
+          ],
+        };
       return {
         source,
         items: null,

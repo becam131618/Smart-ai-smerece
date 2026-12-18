@@ -4,6 +4,22 @@
 
 Mở [Shopee Affiliate trên iPhone](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) rồi chạm **Dò chủ đề cho Shopee**. Ứng dụng hỏi Wikipedia tiếng Việt về lượt đọc của 40 chủ đề trong hai tuần. Tối đa năm chủ đề tăng đủ mạnh sẽ hiện kèm liên kết tìm trên Shopee và Google Trends. Khi nguồn bị chặn hoặc chưa có tín hiệu, có thể tự xem năm nhóm hàng. Lượt đọc không cho biết số bán hay hoa hồng. Thao tác này không gửi yêu cầu đến API Shopee.
 
+## Quét nhiều mặt hàng từ một trang đã lưu
+
+Trong Safari, mở trang tìm kiếm hoặc gian hàng công khai của Shopee Việt Nam. Chờ tải ảnh và giá rồi chọn **Chia sẻ → Tùy chọn → Kho lưu trữ web → Lưu vào Tệp** nếu trình duyệt hỗ trợ. Quay lại mục Shopee Affiliate và chọn **Quét trang Shopee đã lưu**. Chỉ chọn trang công khai được phép sử dụng, tránh trang tài khoản, thanh toán hoặc dữ liệu cá nhân.
+
+- Đọc tài liệu chính trong một tệp Safari `.webarchive` dạng nhị phân tối đa 30 MB, phần HTML tối đa 6 MB. Tệp `.html` riêng tối đa 5 MB cần địa chỉ trang gốc qua canonical hoặc og:url. Ứng dụng xử lý trên thiết bị, không chạy mã trang. Trình duyệt tải ảnh từ URL nguồn khi hiển thị.
+- Thử đọc tối đa 1.000 mục từ dữ liệu Product trong JSON-LD và các liên kết chứa thẻ sản phẩm. Cần đúng mã shop, mã hàng, tên, ảnh nguồn và giá đơn nhất. Loại bản trùng và hàng đã có trong kho. Với thẻ HTML, tên lấy từ mô tả ảnh, giá cần có ký hiệu đồng. Một số trang chỉ có ảnh sau khi cuộn, giá dạng khoảng hoặc cấu trúc khác nên có thể thiếu kết quả. Soát lại giá, ảnh và nơi bán trước khi dùng.
+- Nếu dòng cuối thẻ có tổng đã bán rõ ràng, ứng dụng có thể hiển thị số này. Không suy diễn mức tăng tuần hay hoa hồng từ bản lưu. Ảnh, giá, liên kết và quyền truy cập có thể thay đổi sau khi lưu.
+
+## Sắp xếp và chuyển giao
+
+Danh sách thuần Shopee được tự xếp hạng. Nếu có nhiều nguồn, chọn **Xếp hạng riêng Shopee** để xem các mục đã đọc theo định dạng Shopee. Nhóm ưu tiên cần lượt bán tăng đủ ngưỡng trong hai tuần mới nhất có dữ liệu, điểm sản phẩm từ 4,5/5 và tỷ lệ hoa hồng dương. Tiếp theo là nhóm tăng nhưng thiếu điểm hoặc tỷ lệ, nhóm cần xác minh sức mua và cuối cùng là nhóm có điểm dưới 4,5. Từng nhóm xét mức tăng tuyệt đối đủ ngưỡng, điểm sản phẩm, tỷ lệ và số đã bán. Đây là quy tắc sàng lọc thử nghiệm. Số bán của các nguồn có thể khác kỳ. Điểm sản phẩm chưa phản ánh uy tín của cả cửa hàng.
+
+Nếu nhà cung cấp có sẵn hai tuần liên tiếp, có thể thêm ba cột CSV **Đã bán 7 ngày trước**, **Đã bán 7 ngày** và **Đến ngày** (YYYY-MM-DD), hoặc trường JSON `weeklySales` gồm `previous`, `current`, `end`. Đây là định dạng bổ sung của ứng dụng. Dùng số nguyên theo từng tuần, không điền tổng tích lũy. Khi thiếu số liệu, bỏ trống cả ba cột. Mốc cuối phải thuộc 7 ngày đã kết thúc gần đây theo giờ Việt Nam. Tuần trước cần ít nhất 10 lượt, tuần sau tăng ít nhất 5 lượt và 10%.
+
+Trong phiếu duyệt, giá biến thể phải trong khoảng nguồn và đúng giới hạn tìm kiếm. Tên phân loại tự nhập được nối vào tên kho, liên kết gốc có thể vẫn mở trang chung. Ước tính bằng giá đã chọn nhân tỷ lệ tối đa, chưa tính trần hay điều kiện của sàn. **Lưu kho và mở phân công 7 nhân viên** chuyển thông tin sang Văn phòng AI. Ứng dụng lưu loại nguồn, thời điểm lưu, số đã bán, điểm và hạn ưu đãi nếu có trong trường tùy chọn `shopeeInfo` của sản phẩm. Sao lưu phiên bản 1 cũ vẫn đọc được. Khi đổi định danh trong Kho, ứng dụng gỡ thông tin nguồn cũ sau xác nhận. Ưu đãi hết hạn được cảnh báo trong quy trình, kiểm tra lại liên kết trước khi sử dụng.
+
 ## Bắt đầu trên iPhone
 
 1. Trong Safari, mở [Săn hàng → Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate). Chạm **Đăng ký hoặc đăng nhập Shopee**. Nếu chưa có tài khoản, làm theo hướng dẫn trên trang chính thức của Shopee. Chỉ cung cấp thông tin đăng ký cho sàn.
@@ -16,7 +32,7 @@ Bản GitHub Pages không đọc tài khoản Shopee đang đăng nhập. Ứng 
 
 ## Dữ liệu chấp nhận
 
-Chọn tối đa 5 tệp CSV hoặc JSON, mỗi tệp tối đa 5 MB và 1.000 sản phẩm. Trình duyệt đọc tệp tại chỗ và tải ảnh theo URL nguồn. Chỉ dùng tệp sản phẩm từ nguồn tin cậy. Khi đổi bộ lọc, chọn lại tệp.
+Chọn tối đa 5 tệp CSV hoặc JSON, mỗi tệp tối đa 5 MB và 1.000 sản phẩm. Trình duyệt đọc tệp tại chỗ và tải ảnh theo URL nguồn. Chỉ dùng tệp sản phẩm từ nguồn tin cậy. Với kết quả chỉ gồm dữ liệu Shopee từ tệp hoặc bản lưu, dùng **Lọc lại trên danh sách Shopee vừa đọc** để đổi điều kiện trong phiên. **Tìm hàng** bắt đầu lượt tìm mới qua các nguồn đã bật.
 
 - CSV UTF-8 có các cột bắt buộc `Shop ID,Item ID,Product Name,Product Link,Image URL,Price`. Bấm **Các cột trong tệp Shopee → Tải mẫu cột Shopee**. Giá theo đồng, không phân cách hàng nghìn. Có thể thay Price bằng Price Min và Price Max. Các cột tùy chọn gồm Shop Name, Commission Rate (10 hoặc 10% đều là 10%), Offer Link, Sales, Rating Star, Period Start Time và Period End Time (giây Unix).
 - JSON hỗ trợ mảng tại `data.productOfferV2.nodes`, `productOfferV2.nodes` hoặc `nodes`. Trường `commissionRate` dùng tỷ lệ thập phân, ví dụ 0.1 tương ứng 10%.

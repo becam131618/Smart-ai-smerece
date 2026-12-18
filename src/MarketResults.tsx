@@ -1,3 +1,4 @@
+import { analyzeShopee, prioritizeShopee } from "./shopeeAnalysis";
 import { ShopeeReview } from "./ShopeeReview";
 import { useState } from "react";
 import { ArrowUpRight, GitCompareArrows } from "lucide-react";
@@ -101,18 +102,26 @@ function Pair({
 export function MarketResults({
   rows,
   stock,
+  team,
+  maxPrice,
   approve,
 }: {
   rows: Candidate[];
   stock: Product[];
+  team: (code: string) => void;
+  maxPrice?: number;
   approve: (p: Product) => void;
 }) {
   const [pending, setPending] = useState<Candidate>();
   const [limit, more] = useState(4);
   const [picked, select] = useState<string[]>([]);
   const [risingOnly, filter] = useState(false);
-  const growing = rows.filter((r) => r.sales?.qualified);
-  const list = risingOnly ? growing : rows;
+  const [onlyShopee, focus] = useState(false);
+  const shopeeRows = prioritizeShopee(rows);
+  const ranked = onlyShopee || shopeeRows.length === rows.length;
+  const base = ranked ? shopeeRows : rows;
+  const growing = base.filter((r) => r.sales?.qualified);
+  const list = risingOnly ? growing : base;
   function choose(p: Product) {
     const item = rows.find((row) => row.p === p);
     if (item?.shopee) {
@@ -121,10 +130,11 @@ export function MarketResults({
     }
     save(p);
   }
-  function save(p: Product) {
+  function save(p: Product, openTeam = false) {
     setPending(undefined);
     select([]);
     approve(p);
+    if (openTeam) return team(p.code);
     window.requestAnimationFrame(() =>
       document
         .getElementById("approved-offer")
@@ -151,9 +161,42 @@ export function MarketResults({
         <ShopeeReview
           item={pending}
           stock={stock}
+          maxPrice={maxPrice}
           close={() => setPending(undefined)}
           approve={save}
         />
+      )}
+      {(!!shopeeRows.length || onlyShopee) && (
+        <div className="shopee-analysis">
+          <b>Phân tích Shopee · {shopeeRows.length} sản phẩm</b>
+          <p>
+            {shopeeRows.filter((r) => analyzeShopee(r)?.priority === 3).length}{" "}
+            ưu tiên đối chiếu ·{" "}
+            {shopeeRows.filter((r) => r.sales?.qualified).length} tăng theo tuần
+          </p>
+          {shopeeRows.length !== rows.length && (
+            <button
+              className="accent w-full"
+              onClick={() => {
+                focus(!onlyShopee);
+                select([]);
+                filter(false);
+                more(4);
+              }}
+            >
+              {onlyShopee ? "Xem mọi nguồn" : "Xếp hạng riêng Shopee"}
+            </button>
+          )}
+          <details>
+            <summary>Cách chọn sản phẩm ưu tiên</summary>
+            <small>
+              Ưu tiên khi số bán hai tuần gần đây tăng đủ ngưỡng, điểm sản phẩm
+              từ 4,5/5 và hoa hồng lớn hơn 0%. Trong mỗi nhóm, xét lần lượt số
+              bán tăng thêm, điểm, tỷ lệ hoa hồng và số đã bán. Điểm dưới 4,5
+              được xếp sau để kiểm tra. Các ngưỡng này chỉ giúp sàng lọc.
+            </small>
+          </details>
+        </div>
       )}
       <div className="markets-filter">
         <button
@@ -163,7 +206,7 @@ export function MarketResults({
             select([]);
           }}
         >
-          Tất cả · {rows.length}
+          Tất cả · {base.length}
         </button>
         <button
           aria-pressed={risingOnly}
@@ -176,7 +219,9 @@ export function MarketResults({
         </button>
       </div>
       <small>
-        Ưu tiên lượt bán tăng theo tuần, sau đó xét lượt tìm và điểm nghiên cứu.
+        {ranked
+          ? "Đã xếp theo tiêu chí Shopee."
+          : "Ưu tiên lượt bán tăng theo tuần, sau đó xét lượt tìm và điểm nghiên cứu."}{" "}
         Số liệu do nguồn cung cấp, chưa đối soát.
       </small>
       {!list.length && (
@@ -226,6 +271,7 @@ export function MarketResults({
                 </div>
               </div>
               {source && <small>Nguồn {source}</small>}
+              {shopee && <Assessment item={list[index]} />}
               <small>
                 {seller(p)} · Hoa hồng {shopee ? "tối đa " : ""}
                 {commission(p)}
@@ -235,9 +281,11 @@ export function MarketResults({
                 <small>
                   Đã bán {sold.toLocaleString("vi-VN")} theo{" "}
                   {shopee
-                    ? source?.startsWith("Tệp")
-                      ? "tệp Shopee"
-                      : "API Shopee"
+                    ? source?.startsWith("Trang Shopee")
+                      ? "trang Shopee đã lưu"
+                      : source?.includes("API")
+                        ? "API Shopee"
+                        : "tệp Shopee"
                     : "Tiki"}
                 </small>
               )}
@@ -304,5 +352,18 @@ export function MarketResults({
         </button>
       )}
     </>
+  );
+}
+
+function Assessment({ item }: { item: Candidate }) {
+  const assessment = analyzeShopee(item);
+  if (!assessment) return null;
+  return (
+    <details className="offer-analysis">
+      <summary>{assessment.label}</summary>
+      {assessment.reasons.map((reason) => (
+        <small key={reason}>{reason}</small>
+      ))}
+    </details>
   );
 }

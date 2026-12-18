@@ -44,6 +44,20 @@ export const product = z.object({
   supplierCode: required.regex(/^[A-Z0-9_-]+$/).optional(),
   seller: required.max(200).optional(),
   weeklySales: salesPeriod.optional(),
+  shopeeInfo: z
+    .object({
+      source: z.enum([
+        "Trang đã lưu",
+        "Tệp Shopee",
+        "API Shopee",
+        "Mốc đã lưu",
+      ]),
+      checked: z.number().int().nonnegative().max(253402300799999),
+      ends: z.number().int().positive().max(253402300799999).optional(),
+      rating: z.number().positive().max(5).optional(),
+      sold: z.number().int().nonnegative().optional(),
+    })
+    .optional(),
   feedCommission: z.number().min(0).max(100).optional(),
   origin: z.enum(["Mẫu", "Tự nhập", "Danh mục"]).optional(),
 });

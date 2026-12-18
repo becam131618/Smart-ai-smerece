@@ -75,7 +75,7 @@ export function mainResource(buffer: ArrayBuffer) {
   return { url, html: utf8.decode(bytes.subarray(pos, end)) };
 }
 
-async function readArchive(file: File) {
+export async function readArchive(file: File) {
   if (!file.size || file.size > 30000000)
     throw Error("Chọn tệp lưu trang tối đa 30 MB.");
   if (/\.webarchive$/i.test(file.name))

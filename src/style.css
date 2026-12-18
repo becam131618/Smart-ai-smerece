@@ -1344,3 +1344,24 @@ button.product-image,
   border-top: 1px solid var(--line);
   padding-top: 10px;
 }
+
+.shopee-analysis {
+  background: var(--hero);
+  border-radius: 14px;
+  padding: 14px;
+}
+.shopee-analysis > b, .offer-analysis summary {
+  color: var(--accent);
+}
+.finder .shopee-analysis details, .finder .offer-analysis {
+  padding: 0;
+  margin: 4px 0;
+}
+.offer-analysis small {
+  border-left: 2px solid var(--line);
+  padding-left: 8px;
+  margin-bottom: 8px;
+}
+.offer-review button {
+  min-height: 44px;
+}

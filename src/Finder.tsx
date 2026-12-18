@@ -149,8 +149,18 @@ export function Finder({
       const q = parseRequest(
         onlyTopics ? "Shopee" : mode === "saved" ? "" : text,
       );
-      if (files && (files.length > 5 || files.some((f) => f.size > 5000000)))
-        throw Error("Chọn tối đa 5 tệp, mỗi tệp tối đa 5 MB.");
+      if (
+        files &&
+        (files.length > 5 ||
+          files.some(
+            (f) =>
+              f.size > (/\.webarchive$/i.test(f.name) ? 30000000 : 5000000),
+          ) ||
+          files.reduce((size, f) => size + f.size, 0) > 30000000)
+      )
+        throw Error(
+          "Chọn tối đa 5 tệp, mỗi tệp CSV, JSON hoặc HTML tối đa 5 MB. Tổng tối đa 30 MB.",
+        );
       const urls = [
         ...new Set(
           [primary, ...partners].filter((u) => u.startsWith("https://")),
@@ -184,6 +194,35 @@ export function Finder({
   const rows = report
     ? shortlist(report.offers, products, report.q, report.at)
     : [];
+  const localBatch =
+    report?.localOnly &&
+    report.catalog &&
+    report.offers.length > 0 &&
+    report.offers.every((o) => o.shopee);
+  function refilter() {
+    if (!report) return;
+    try {
+      const q = parseRequest(text);
+      const at = Date.now();
+      const offers = report.offers.filter(
+        (o) => !o.shopee?.ends || o.shopee.ends > at,
+      );
+      show({
+        ...report,
+        offers,
+        q,
+        at,
+        issues:
+          offers.length === report.offers.length
+            ? report.issues
+            : [...report.issues, "Đã bỏ ưu đãi hết hạn."],
+      });
+      notice("");
+      requestAnimationFrame(() => jump("offer-status"));
+    } catch (e) {
+      notice((e as Error).message);
+    }
+  }
   const saved =
     selected &&
     products.find((p) => p.code === selected.code && p.url === selected.url);
@@ -192,7 +231,8 @@ export function Finder({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void search();
+          if (localBatch) refilter();
+          else void search();
         }}
       >
         <div className="flex items-center gap-3">
@@ -214,11 +254,21 @@ export function Finder({
           maxLength={140}
           onChange={(e) => {
             setText(e.target.value);
-            show(undefined);
+            if (!localBatch) show(undefined);
             notice("");
           }}
         />
-        <button className="primary w-full" disabled={busy}>
+        {localBatch && (
+          <button className="accent w-full" type="submit">
+            Lọc lại trên danh sách Shopee vừa đọc
+          </button>
+        )}
+        <button
+          className="primary w-full"
+          type={localBatch ? "button" : "submit"}
+          onClick={localBatch ? () => void search() : undefined}
+          disabled={busy}
+        >
           <Radar className={busy ? "animate-spin" : ""} />
           {busy ? "Đang tìm…" : "Tìm hàng"}
         </button>
@@ -230,6 +280,7 @@ export function Finder({
         </small>
       </form>
       <ShopeePanel
+        query={text}
         access={access}
         connect={(next) => {
           connect(next);
@@ -250,6 +301,9 @@ export function Finder({
           },
           view: () => void search(undefined, "saved"),
         }}
+        scanPage={() =>
+          document.querySelector<HTMLInputElement>("#shopee-page-file")?.click()
+        }
         files={() => {
           jump("supplier-files");
           document
@@ -257,6 +311,19 @@ export function Finder({
             ?.click();
         }}
         share={() => jump("share-source")}
+      />
+      <input
+        hidden
+        type="file"
+        id="shopee-page-file"
+        aria-label="Chọn trang Shopee đã lưu"
+        accept=".webarchive,.html,.htm,application/x-webarchive,text/html"
+        disabled={busy}
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = "";
+          if (file) void search([file]);
+        }}
       />
       <Sources
         primary={primary}
@@ -382,6 +449,8 @@ export function Finder({
               )}
           </div>
           <MarketResults
+            team={team}
+            maxPrice={report.q.max}
             stock={products}
             rows={rows}
             approve={(p) => {

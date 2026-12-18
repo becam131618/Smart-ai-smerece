@@ -1,3 +1,4 @@
+import { shopeeBrief } from "./shopeeAnalysis";
 import { teamWork } from "./teamWork";
 import { TeamActivity } from "./TeamActivity";
 import { DraftActions } from "./DraftActions";
@@ -174,6 +175,21 @@ export function TeamBoard({
           AI mô phỏng trên thiết bị. Bạn duyệt từng kết quả trước khi chuyển
           việc. Không tự đăng bài hay gửi tin.
         </small>
+        {display.shopeeInfo && !state?.stale && (
+          <div className="team-result mt-2">
+            <b>Dữ liệu Shopee khi lưu kho</b>
+            <p>{shopeeBrief(display, now)}</p>
+            <small>
+              {display.feedCommission == null
+                ? "Chưa rõ hoa hồng"
+                : "Hoa hồng nguồn tối đa " + display.feedCommission + "%"}{" "}
+              ·{" "}
+              {display.affiliate
+                ? "Đã gắn liên kết tiếp thị"
+                : "Chưa gắn liên kết tiếp thị"}
+            </small>
+          </div>
+        )}
         {display.url && !state?.stale && (
           <a href={display.url} target="_blank" rel="noreferrer">
             Đối chiếu sản phẩm gốc ↗

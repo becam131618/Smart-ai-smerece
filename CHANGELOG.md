@@ -1,5 +1,12 @@
 # Lịch sử cập nhật
 
+## 3.7.0 — Săn hàng Shopee trên điện thoại
+
+- Thử đọc nhiều sản phẩm từ một bản lưu Safari hoặc HTML. Lọc lại kết quả Shopee ngay trên thiết bị, hiển thị ảnh nguồn và lý do xếp hạng.
+- Nhận số bán từng tuần trong một tệp Shopee. Chỉ gợi ý ưu tiên khi có đủ bằng chứng tăng, điểm sản phẩm và tỷ lệ hoa hồng.
+- Kiểm tra giá biến thể theo ngân sách, tính ước lượng hoa hồng, mở phân công 7 nhân viên sau khi lưu kho. Giữ thông tin nguồn trong trường tùy chọn của sao lưu phiên bản 1.
+- Kiểm thử với dữ liệu mô phỏng, chưa xác minh quyền truy vấn hoặc cấu trúc trang thật của Shopee.
+
 ## 3.6.0 — Điều phối công việc theo sản phẩm
 
 - Từ Trợ lý điều hành, mở quy trình duyệt lần lượt của 7 nhân viên. Xem bài, lịch và khách đến hẹn tại Văn phòng AI. Ưu tiên hẹn cũ nhất và mở đúng hồ sơ.

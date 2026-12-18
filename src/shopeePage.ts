@@ -1,0 +1,164 @@
+import { readArchive } from "./webarchive";
+import { parseShopee } from "./shopee";
+import { structuredListing } from "./pageInfo";
+
+// Each card must supply its own identity, image and price. Do not borrow fields
+// from neighboring products, or inspect scripts other than JSON-LD.
+function linkOf(raw: unknown, base: string) {
+  if (typeof raw !== "string" || !raw.trim()) return;
+  try {
+    const url = new URL(raw, base);
+    if (
+      url.protocol !== "https:" ||
+      url.port ||
+      url.username ||
+      url.password ||
+      !["shopee.vn", "www.shopee.vn"].includes(url.hostname)
+    )
+      return;
+    const match =
+      /^\/(?:product\/(\d+)\/(\d+)|[^/]+-i\.(\d+)\.(\d+))\/?$/i.exec(
+        url.pathname,
+      );
+    if (!match) return;
+    return {
+      productLink: url.href,
+      shopId: match[1] ?? match[3],
+      itemId: match[2] ?? match[4],
+    };
+  } catch {
+    return;
+  }
+}
+
+export function cardPrice(text: string) {
+  const value = text.replace(/[\s\u200b]+/g, " ").trim();
+  const signs = Array.from(value.matchAll(/₫|(?<!\p{L})đ(?!\p{L})/gu));
+  if (signs.length !== 1) return;
+  const [before, after] = [
+    value.slice(0, signs[0].index).trim(),
+    value.slice(signs[0].index! + 1).trim(),
+  ];
+  const left = before.match(/[\d.,]+$/)?.[0],
+    right = after.match(/^[\d.,]+/)?.[0];
+  if (left && right) return;
+  const raw = left ?? right;
+  if (!raw) return;
+  const rest = left ? before.slice(0, -raw.length) : after.slice(raw.length);
+  if (
+    left
+      ? /\d\s*[-–~]\s*$/.test(rest)
+      : /^\s*(?:[-–~]\s*\d|[kK]|nghìn|triệu|\d)/.test(rest)
+  )
+    return;
+  if (left && /^[-–~]\s*\d/.test(after)) return;
+  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(raw)) return;
+  const amount = Number(raw.replaceAll(".", ""));
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : undefined;
+}
+
+type Entry = Record<string, unknown>;
+function objects(value: unknown): Entry[] {
+  return (Array.isArray(value) ? value : [value]).filter(
+    (v) => !!v && typeof v === "object" && !Array.isArray(v),
+  );
+}
+function listings(data: unknown) {
+  return objects(data)
+    .flatMap((v) => objects(v["@graph"] ?? v))
+    .flatMap((v) =>
+      v["@type"] === "ItemList"
+        ? objects(v.itemListElement).flatMap((item) =>
+            objects(item.item ?? item),
+          )
+        : [v],
+    )
+    .filter((v) => v["@type"] === "Product");
+}
+
+// A visible, exact count has no implicit time window.
+export function cardSales(text: string) {
+  const match = text
+    .trim()
+    .match(/đã bán\s+([0-9.]+)(?:\s*(?:sản phẩm|lượt))?$/iu);
+  if (!match || !/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(match[1])) return;
+  const sales = Number(match[1].replaceAll(".", ""));
+  return Number.isSafeInteger(sales) ? sales : undefined;
+}
+
+export async function scanShopeePage(file: File) {
+  const source = await readArchive(file);
+  const template = document.createElement("template");
+  template.innerHTML = source.html;
+  const doc = template.content;
+  const base =
+    source.url ??
+    doc.querySelector('link[rel="canonical"]')?.getAttribute("href") ??
+    doc.querySelector('meta[property="og:url"]')?.getAttribute("content");
+  if (!base || !/^https:\/\/(?:www\.)?shopee\.vn\//i.test(base))
+    throw Error("Bản lưu thiếu địa chỉ trang Shopee Việt Nam.");
+  const nodes: Entry[] = [];
+  for (const tag of doc.querySelectorAll(
+    'script[type="application/ld+json"]',
+  )) {
+    let data: unknown;
+    try {
+      data = JSON.parse(tag.textContent ?? "");
+    } catch {
+      continue;
+    }
+    for (const item of listings(data)) {
+      if (nodes.length >= 1000) break;
+      const offers = objects(item.offers);
+      const link = linkOf(item.url ?? offers[0]?.url, base);
+      if (!link) continue;
+      const target = linkOf(offers[0]?.url, base);
+      if (
+        offers[0]?.url &&
+        (!target ||
+          target.itemId !== link.itemId ||
+          target.shopId !== link.shopId)
+      )
+        continue;
+      const details = structuredListing(item, base);
+      nodes.push({
+        ...link,
+        productName: details?.name,
+        imageUrl: details?.photo,
+        priceMin: details?.price,
+      });
+    }
+  }
+  for (const a of doc.querySelectorAll("a[href]")) {
+    if (nodes.length >= 1000) break;
+    const link = linkOf(a.getAttribute("href"), base);
+    if (!link) continue;
+    const images = a.querySelectorAll("img[alt]");
+    const img = images.length === 1 ? images[0] : undefined;
+    const name = img?.getAttribute("alt")?.trim();
+    const raw = img?.getAttribute("data-src") || img?.getAttribute("src");
+    const imageUrl = raw?.startsWith("//") ? "https:" + raw : raw;
+    const card = a.cloneNode(true) as Element;
+    card
+      .querySelectorAll("script,style,del,s,[hidden],template")
+      .forEach((el) => el.remove());
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    const parts: string[] = [];
+    while (walker.nextNode()) parts.push(walker.currentNode.textContent ?? "");
+    const text = parts.join(" ");
+    nodes.push({
+      ...link,
+      productName:
+        name && name.length >= 4 && name.length <= 500 ? name : undefined,
+      imageUrl,
+      priceMin: cardPrice(text),
+      sales: cardSales(text),
+    });
+  }
+  const result = parseShopee(nodes);
+  if (!result.rows.length)
+    throw Error(
+      "Không tìm thấy mục có đủ mã, tên, ảnh và một giá rõ ràng. Hãy lưu lại khi các thẻ hàng đã tải xong hoặc chọn tệp ưu đãi.",
+    );
+  return result;
+}

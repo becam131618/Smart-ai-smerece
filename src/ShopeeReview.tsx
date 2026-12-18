@@ -1,3 +1,4 @@
+import { estimate, evidence } from "./shopeeAnalysis";
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "./model";
 import type { Candidate } from "./discovery";
@@ -9,11 +10,13 @@ export function ShopeeReview({
   stock,
   close,
   approve,
+  maxPrice,
 }: {
   item: Candidate;
   stock: Product[];
   close: () => void;
-  approve: (p: Product) => void;
+  maxPrice?: number;
+  approve: (p: Product, openTeam: boolean) => void;
 }) {
   const { p, shopee } = item;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -21,9 +24,12 @@ export function ShopeeReview({
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+
+  const range = shopee?.max !== p.price;
+  const [quoted, quote] = useState<number>(range ? 0 : p.price);
   if (!shopee) return null;
   const { max, offerLink, ends } = shopee;
-  const range = max !== p.price;
+  const amount = estimate(quoted, p.feedCommission);
   const proposal =
     offerLink && p.feedCommission != null
       ? review(
@@ -47,12 +53,26 @@ export function ShopeeReview({
             return fail("Ưu đãi đã hết hạn. Hãy tìm lại.");
           const data = new FormData(event.currentTarget);
           const price = Number(data.get("price"));
+          const variant = String(data.get("variant") ?? "").trim();
           if (!Number.isSafeInteger(price) || price < p.price || price > max)
             return fail("Kiểm tra giá của phiên bản đã chọn.");
           const linked = data.has("attach")
             ? proposal?.product?.affiliate
             : undefined;
-          approve({ ...p, price, affiliate: linked });
+          if (maxPrice != null && price > maxPrice)
+            return fail("Giá đã chọn vượt ngân sách tìm hàng.");
+          approve(
+            {
+              ...p,
+              name: variant ? p.name + " · " + variant : p.name,
+              price,
+              affiliate: linked,
+              shopeeInfo: evidence(item, Date.now()),
+            },
+            (event.nativeEvent as SubmitEvent).submitter?.getAttribute(
+              "value",
+            ) === "team",
+          );
         }}
       >
         <h2>Duyệt sản phẩm Shopee</h2>
@@ -69,6 +89,18 @@ export function ShopeeReview({
           Đối chiếu sản phẩm gốc ↗
         </a>
         <label>
+          Phân loại đã kiểm tra (tùy chọn)
+          <input
+            name="variant"
+            placeholder="Ví dụ: màu đen, bản 128 GB"
+            maxLength={90}
+          />
+          <small>
+            Nếu điền, phân loại được thêm vào tên trong kho. Link nguồn có thể
+            mở trang chung của sản phẩm.
+          </small>
+        </label>
+        <label>
           Giá phiên bản muốn bán (₫)
           <input
             required
@@ -76,7 +108,8 @@ export function ShopeeReview({
             name="price"
             inputMode="numeric"
             min={p.price}
-            max={max}
+            max={Math.min(maxPrice ?? max, max)}
+            onChange={(e) => quote(Number(e.target.value))}
             readOnly={!range}
             defaultValue={range ? "" : p.price}
           />
@@ -98,6 +131,21 @@ export function ShopeeReview({
               "%"}
           {ends ? " · Hết hạn " + new Date(ends).toLocaleString("vi-VN") : ""}
         </small>
+        {maxPrice != null && maxPrice < max && (
+          <small>Giá theo yêu cầu ≤ {maxPrice.toLocaleString("vi-VN")} ₫</small>
+        )}
+        {amount != null &&
+          quoted >= p.price &&
+          quoted <= Math.min(maxPrice ?? max, max) && (
+            <div className="team-result">
+              <b>
+                Ước tính theo giá đã chọn · {amount.toLocaleString("vi-VN")} ₫
+              </b>
+              <small>
+                Áp dụng tỷ lệ tối đa, chưa tính giới hạn và điều kiện của sàn.
+              </small>
+            </div>
+          )}
         {proposal?.product ? (
           <div>
             <a href={offerLink} target="_blank" rel="noreferrer">
@@ -123,6 +171,9 @@ export function ShopeeReview({
           </button>
           <button className="primary">Xác nhận lưu kho</button>
         </div>
+        <button className="accent w-full" value="team">
+          Lưu kho và mở phân công 7 nhân viên
+        </button>
       </form>
     </dialog>
   );

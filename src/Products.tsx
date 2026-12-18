@@ -61,6 +61,7 @@ export function Products({
               seller: edit.seller,
               supplierCode: edit.supplierCode,
               weeklySales: edit.weeklySales,
+              shopeeInfo: edit.shopeeInfo,
               origin: edit.origin ?? "Tự nhập",
               price: Number(raw.price),
               code: String(raw.code).trim().toUpperCase(),
@@ -79,6 +80,7 @@ export function Products({
               if (
                 (edit.affiliate ||
                   edit.weeklySales ||
+                  edit.shopeeInfo ||
                   edit.seller ||
                   edit.supplierCode ||
                   edit.research ||
@@ -92,6 +94,7 @@ export function Products({
               delete p.supplierCode;
               delete p.seller;
               delete p.weeklySales;
+              delete p.shopeeInfo;
               delete p.feedCommission;
               delete p.research;
             }

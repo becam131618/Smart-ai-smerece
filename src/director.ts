@@ -1,3 +1,4 @@
+import { shopeeBrief } from "./shopeeAnalysis";
 import { salesSignal, salesText } from "./marketEvidence";
 import {
   normalize,
@@ -78,21 +79,22 @@ export const localDirector: DirectorAdapter = {
       add(
         1,
         "Đánh giá cơ hội",
-        weekly
-          ? "Lượt bán hai tuần đến " +
+        shopeeBrief(p, Date.now()) ??
+          (weekly
+            ? "Lượt bán hai tuần đến " +
               weekly.end +
               " · " +
               salesText(weekly) +
               " · " +
               weekly.reason +
               ". Số liệu từ nguồn, chưa đối soát."
-          : r
-            ? (r.sample ? "Mô phỏng" : "Dữ liệu kho") +
-              " · " +
-              assess(r).total +
-              "/100 · Xu hướng " +
-              assess(r).trend
-            : "Chưa có dữ liệu nghiên cứu. Bổ sung số liệu trong Săn sản phẩm.",
+            : r
+              ? (r.sample ? "Mô phỏng" : "Dữ liệu kho") +
+                " · " +
+                assess(r).total +
+                "/100 · Xu hướng " +
+                assess(r).trend
+              : "Chưa có dữ liệu nghiên cứu. Bổ sung số liệu trong Săn sản phẩm."),
       );
     }
     if (all || /kiem tra|kiem ke|kho|lien ket/.test(q)) {
@@ -119,11 +121,13 @@ export const localDirector: DirectorAdapter = {
       add(
         4,
         "Kiểm tra tiếp thị",
-        p.affiliate
-          ? "Có liên kết tiếp thị từ " +
+        p.shopeeInfo?.ends && p.shopeeInfo.ends <= Date.now()
+          ? "Ưu đãi Shopee đã hết hạn. Kiểm tra và cập nhật liên kết trước khi quảng bá."
+          : p.affiliate
+            ? "Có liên kết tiếp thị từ " +
               p.affiliate.network +
               ". Kiểm tra điều kiện trước khi dùng."
-          : "Chưa gắn liên kết tiếp thị. Có thể bổ sung trong Marketing.",
+            : "Chưa gắn liên kết tiếp thị. Có thể bổ sung trong Marketing.",
       );
     if (all || /tu van|ban hang|khach hang/.test(q))
       add(
