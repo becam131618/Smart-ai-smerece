@@ -156,3 +156,82 @@ export function advise(
   }
   return { reply, matches };
 }
+
+// Keep the original article as a reference even after exploring alternatives.
+export function adviseFromArticle(
+  query: string,
+  products: Product[],
+  anchor: Product,
+  previous: Product[] = [],
+) {
+  const sample = (p: Product) => p.origin === "Mẫu" || !!p.research?.sample;
+  const pool = products.filter((p) => sample(p) === sample(anchor));
+  const q = normalize(query);
+  const explicit = pool.some((p) => q.split(" ").includes(normalize(p.code)));
+  if (!explicit && /\b(?:sp\d+|sh-\d+-\d+|tk-\d+|ma [a-z]+\d+)\b/.test(q))
+    return { matches: [], reply: "Bạn kiểm tra lại mã sản phẩm nhé." };
+  const article = /trong bai|tren bai|bai viet|bai dang/.test(q);
+  const focus = article ? anchor : (previous[0] ?? anchor);
+  const compare = q.includes("so sanh");
+  const cheaper = /re hon|dat qua|mac qua|gia cao|bot tien/.test(q);
+  const budget = /ngan sach|duoi|toi da|khong qua|tam \d/.test(q);
+  if (
+    !explicit &&
+    !budget &&
+    (compare || cheaper || /mau khac|loai khac|thay the/.test(q))
+  ) {
+    const kind = (p: Product) =>
+      normalize(p.name).split(" ").slice(0, 2).join(" ");
+    const candidates = pool
+      .filter(
+        (p) =>
+          p.category === focus.category &&
+          kind(p) === kind(focus) &&
+          p.code !== focus.code &&
+          (!cheaper || p.price < focus.price),
+      )
+      .sort((a, b) => a.price - b.price);
+    if (!candidates.length)
+      return {
+        matches: [],
+        reply:
+          "Chưa có mẫu cùng loại phù hợp để đối chiếu. Bạn cho mình biết thêm ngân sách nhé.",
+      };
+    if (compare) {
+      const other =
+        previous.find((p) => candidates.includes(p)) ?? candidates[0];
+      const diff = Math.abs(focus.price - other.price);
+      return {
+        matches: [focus, other],
+        reply: diff
+          ? (focus.price < other.price ? focus : other).name +
+            " rẻ hơn " +
+            diff.toLocaleString("vi-VN") +
+            " ₫."
+          : "Hai sản phẩm có cùng mức giá.",
+      };
+    }
+    return {
+      matches: candidates.slice(0, 2),
+      reply: cheaper
+        ? "Bạn có thể xem các mẫu cùng loại có giá thấp hơn."
+        : "Bạn có thể xem thêm các mẫu cùng loại.",
+    };
+  }
+  if (
+    !explicit &&
+    !budget &&
+    (article ||
+      /^(?:mau nay|san pham nay|gia bao nhieu|bao nhieu tien|gui link|toi muon mua|cho minh xin link|con hang)(?: |$)/.test(
+        q,
+      ))
+  ) {
+    return {
+      matches: [focus],
+      reply: /con hang/.test(q)
+        ? "Mình chưa xác minh tồn kho. Bạn có thể kiểm tra lại với nhà bán."
+        : "Đây là sản phẩm bạn đang xem. Bạn muốn mình tư vấn thêm điều gì?",
+    };
+  }
+  return advise(query, pool, article || !previous.length ? [anchor] : previous);
+}

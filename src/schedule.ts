@@ -12,19 +12,25 @@ export function available(data: Data, d: Draft) {
     )
   );
 }
+export function currentPost(data: Data, post: Post) {
+  const d = data.drafts.find((x) => x.id === post.source.id);
+  return (
+    !!d &&
+    available(data, d) &&
+    post.source.approved &&
+    d.updated === post.source.updated &&
+    d.code === post.source.code &&
+    d.format === post.source.format &&
+    current(
+      post.source,
+      data.products.find((p) => p.code === d.code),
+    ) &&
+    renderDraft(d) === renderDraft(post.source)
+  );
+}
 export function state(data: Data, post: Post, now: number) {
   if (post.completed !== undefined) return "Đã mô phỏng";
-  const d = data.drafts.find((x) => x.id === post.source.id);
-  if (
-    !d ||
-    !available(data, d) ||
-    !post.source.approved ||
-    d.updated !== post.source.updated ||
-    d.code !== post.source.code ||
-    d.format !== post.source.format ||
-    renderDraft(d) !== renderDraft(post.source)
-  )
-    return "Cần lập lại";
+  if (!currentPost(data, post)) return "Cần lập lại";
   if (!post.approved) return "Chờ duyệt";
   return post.at <= now ? "Đến hạn" : "Đã lên lịch";
 }

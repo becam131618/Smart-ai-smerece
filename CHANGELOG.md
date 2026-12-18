@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 3.4.0 — Lịch đăng và tư vấn theo bài
+
+- Đặt lịch mô phỏng ngay từ bản đã duyệt trong Xưởng nội dung hoặc Văn phòng AI. Hiển thị giờ, kênh và trạng thái từng lịch. Mở đúng bài và lịch khi quay lại.
+- Thử tư vấn với sản phẩm trong bài, ưu tiên liên kết tiếp thị đã gắn, tách hàng mẫu và xử lý yêu cầu so sánh.
+- Kiểm tra phiên bản nội dung và thông tin kho trước khi dùng lại lịch cho tư vấn, kể cả khi đã chạy mô phỏng. Giữ nguyên định dạng sao lưu.
+
 ## 3.3.0 — Bàn giao công việc theo sản phẩm
 
 - Mở quy trình 7 vai trò từ Săn hàng, Kho hoặc Văn phòng AI. Xem kết quả, yêu cầu sửa, trình lại và duyệt từng bước. Lưu lịch sử theo nhân viên và tiếp tục đúng nhiệm vụ khi mở lại.

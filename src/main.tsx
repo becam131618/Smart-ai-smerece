@@ -75,15 +75,18 @@ const icons = [
   ChartNoAxesCombined,
   Settings2,
 ];
+type Place = { page: number; id?: string; code?: string };
 function App({ initial }: { initial: Data }) {
   const [shared, setShared] = useState(() => shopeePrefill(location.hash));
   const [data, update] = useState(initial),
     [page, route] = useState(
       shared || ["#tim-hang", "#shopee-affiliate"].includes(location.hash)
         ? 2
-        : location.hash === "#van-phong"
-          ? 1
-          : 0,
+        : location.hash === "#noi-dung"
+          ? 4
+          : location.hash === "#van-phong"
+            ? 1
+            : 0,
     ),
     [open, toggle] = useState(false),
     [notice, show] = useState(false),
@@ -93,8 +96,8 @@ function App({ initial }: { initial: Data }) {
   const [dock, setDock] = useState(loadDock);
   const [selected, choose] = useState(-1);
   const [target, focus] = useState<string>();
-  const [from, back] = useState(0);
-  const [returnTeam, rememberTeam] = useState<string>();
+  const [trail, setTrail] = useState<Place[]>([]);
+  const from = trail.at(-1);
   const [productCode, selectProduct] = useState<string>();
   function closeShare() {
     setShared("");
@@ -112,9 +115,18 @@ function App({ initial }: { initial: Data }) {
       setShared(url);
       if (
         url ||
-        ["#tim-hang", "#shopee-affiliate", "#van-phong"].includes(location.hash)
+        ["#tim-hang", "#shopee-affiliate", "#van-phong", "#noi-dung"].includes(
+          location.hash,
+        )
       ) {
-        route(location.hash === "#van-phong" ? 1 : 2);
+        route(
+          location.hash === "#noi-dung"
+            ? 4
+            : location.hash === "#van-phong"
+              ? 1
+              : 2,
+        );
+        setTrail([]);
         selectProduct(undefined);
         focus(undefined);
         toggle(false);
@@ -125,16 +137,29 @@ function App({ initial }: { initial: Data }) {
     window.addEventListener("hashchange", receive);
     return () => window.removeEventListener("hashchange", receive);
   }, []);
-  function go(i: number, id?: string, code?: string) {
+  function go(
+    i: number,
+    id?: string,
+    code?: string,
+    originId?: string,
+    returning = false,
+  ) {
     if (shared) closeShare();
     if (
       (i !== 2 && ["#tim-hang", "#shopee-affiliate"].includes(location.hash)) ||
-      (i !== 1 && location.hash === "#van-phong")
+      (i !== 1 && location.hash === "#van-phong") ||
+      (i !== 4 && location.hash === "#noi-dung")
     )
       history.replaceState(
         history.state,
         "",
         location.pathname + location.search,
+      );
+    if (i === 4 && id)
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search + "#noi-dung",
       );
     if (i === 1 && id) {
       const team = teamForTask(data, id);
@@ -143,8 +168,14 @@ function App({ initial }: { initial: Data }) {
         id = undefined;
       }
     }
-    rememberTeam(page === 1 && i === 4 ? productCode : undefined);
-    back(returnTeam && i === 1 && code === returnTeam ? 1 : page);
+    const previous = {
+      page,
+      id: page === 4 || page === 6 ? (originId ?? target) : target,
+      code: page === 4 && originId ? undefined : productCode,
+    };
+    if (returning) setTrail(trail.slice(0, -1));
+    else if (id || code) setTrail([...trail, previous].slice(-12));
+    else setTrail([]);
     selectProduct(code);
     focus(id);
     setNow(Date.now());
@@ -222,7 +253,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.3.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v3.4.0</span>
         </footer>
       </aside>
       <header>
@@ -306,20 +337,12 @@ function App({ initial }: { initial: Data }) {
         {page === 0 && (
           <Inbox data={data} save={save} now={now} hunt={() => go(2)} />
         )}
-        {(target || productCode) && (
+        {from && (
           <button
             className="accent"
-            onClick={() => go(from, undefined, returnTeam)}
+            onClick={() => go(from.page, from.id, from.code, undefined, true)}
           >
-            {from === 1
-              ? "← Văn phòng AI"
-              : from === 5
-                ? "← Marketing"
-                : from === 3
-                  ? "← Kho sản phẩm"
-                  : from === 2
-                    ? "← Săn sản phẩm"
-                    : "← Việc hôm nay"}
+            ← {from.page === 0 ? "Việc hôm nay" : pages[from.page]}
           </button>
         )}
         {page === 1 && !productCode && <TeamList data={data} go={go} />}
@@ -344,7 +367,7 @@ function App({ initial }: { initial: Data }) {
             composeFor={(code) => go(4, undefined, code)}
           />
         ) : page === 4 ? (
-          <Studio {...props} productCode={productCode} />
+          <Studio {...props} go={go} productCode={productCode} />
         ) : page === 5 ? (
           <Affiliate
             {...props}
@@ -356,7 +379,7 @@ function App({ initial }: { initial: Data }) {
         ) : page === 9 ? (
           <Automation {...scheduling} />
         ) : page === 7 ? (
-          <Sales {...props} />
+          <Sales key={target} {...props} />
         ) : page === 8 ? (
           <Customers {...props} now={now} />
         ) : page === 10 ? (

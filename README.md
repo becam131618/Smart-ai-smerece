@@ -1,6 +1,14 @@
-# Smart AI Commerce 3.3.0
+# Smart AI Commerce 3.4.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
+
+## Từ bản nháp đến lịch đăng và tư vấn trên iPhone
+
+1. Mở [Xưởng nội dung](https://becam131618.github.io/Smart-ai-smerece/#noi-dung), chọn mặt hàng và định dạng, bấm **Tạo bản nháp**. Nếu có quy trình 7 nhân viên, mở bài từ **Văn phòng AI → Bản nháp của quy trình**. Kiểm tra giá, nội dung và liên kết rồi bấm **Duyệt nội dung**. Lưu các chỉnh sửa và duyệt lại để dùng phiên bản mới.
+2. Ngay dưới bài đã duyệt trong Xưởng hoặc Văn phòng AI, chọn **Đặt lịch mô phỏng**. Kiểm tra kênh và giờ theo thiết bị. Nếu chiến dịch có lịch dự kiến còn ở tương lai, ứng dụng dùng giờ đó. Nếu không, ứng dụng gợi ý sau một giờ. Chọn **Tạo lịch chờ duyệt** để mở đúng mục trong Lịch đăng bài. Muốn thử nhiều kênh, đặt từng kênh hoặc dùng biểu mẫu đầy đủ ở Lịch đăng bài.
+3. Chọn **Duyệt lịch** riêng cho từng kênh. Đặt nhanh sẽ chặn lịch chưa chạy của cùng bài trên cùng kênh. Chạm lịch hiện có để sửa hoặc xóa. Khi đổi bài, giá, liên kết hoặc hủy duyệt nội dung, lịch chưa chạy sẽ hiện **Cần lập lại**. Nhật ký đã chạy vẫn được giữ. Ưu tiên dùng **Mở bài gốc** để đối chiếu.
+4. Chọn **Thử tư vấn từ bài này** ở bài đã duyệt hoặc mục lịch đã duyệt còn khớp bản gốc. Phòng thử hiện đúng mã, giá, lời mở đầu và liên kết mua nếu có. Khi có liên kết tiếp thị, ứng dụng ưu tiên liên kết này và hiển thị thông báo hoa hồng. Hỏi “Mẫu trong bài giá bao nhiêu?” để quay về mặt hàng gốc sau khi xem lựa chọn khác. Gợi ý mẫu thay thế theo nhóm và hai từ đầu của tên sản phẩm có thể bỏ sót tên gọi khác. Mặt hàng mẫu được tách khỏi hàng thật trong chế độ tư vấn theo bài.
+5. Dùng nút quay lại phía trên để trở về lịch, bài hoặc quy trình vừa xem. Lịch lưu trên trình duyệt. Hội thoại thử và đường đi qua các màn hình không nằm trong bản sao lưu. Không gửi tin, đặt hàng hoặc đăng bài lên mạng xã hội. Chạy `python tests/distribution.py` và `python tests/shopee_api.py` với bản xem trước cổng 4173 để kiểm tra bằng dữ liệu thử.
 
 ## Bàn giao theo mã sản phẩm trên iPhone
 

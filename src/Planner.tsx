@@ -1,3 +1,5 @@
+import { currentPost } from "./schedule";
+import type { Visit } from "./DraftActions";
 import { Photo } from "./Photo";
 import { useState } from "react";
 import {
@@ -12,7 +14,7 @@ import { available, localTime, plan, simulate, state } from "./schedule";
 import { renderDraft } from "./content";
 type Options = Props & {
   now: number;
-  go: (page: number) => void;
+  go: Visit;
   auto: boolean;
   toggleAuto: (value: boolean) => void;
 };
@@ -234,7 +236,7 @@ export function Planner({ data, save, now, go, target }: Options) {
                 )}
               />
               <p>
-                {p.source.name} · {p.source.format}
+                {p.source.name} · {p.source.code} · {p.source.format}
               </p>
               <details className="my-3">
                 <summary>Xem nội dung đã chọn</summary>
@@ -242,6 +244,26 @@ export function Planner({ data, save, now, go, target }: Options) {
                   {renderDraft(p.source)}
                 </div>
               </details>
+              <div className="flex flex-wrap gap-2 mb-2">
+                {data.drafts.some(
+                  (d) => d.id === p.source.id && d.code === p.source.code,
+                ) && (
+                  <button
+                    className="accent"
+                    onClick={() => go(4, p.source.id, undefined, p.id)}
+                  >
+                    Mở bài gốc
+                  </button>
+                )}
+                {p.approved && currentPost(data, p) && (
+                  <button
+                    className="accent"
+                    onClick={() => go(7, p.source.id, undefined, p.id)}
+                  >
+                    Thử tư vấn từ bài này
+                  </button>
+                )}
+              </div>
               {status === "Cần lập lại" && (
                 <p>
                   Bản gốc hoặc thông tin kho đã đổi. Chọn Sửa để gắn lại bản đã

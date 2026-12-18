@@ -99,6 +99,18 @@ globalThis.fetch=async(url,opts)=>{
         assert page.get_by_label("Sản phẩm chiến dịch").input_value()=="SH-12-34"
         assert page.locator("input[name=url]").first.input_value()==offer["offerLink"]
         assert token not in page.evaluate("JSON.stringify(localStorage)+JSON.stringify(sessionStorage)")
+        # Follow the approved offer through a draft and its simulated sales conversation.
+        page.locator(".dock button").nth(3).tap()
+        page.locator("select").first.select_option("SH-12-34")
+        tap("Tạo bản nháp")
+        tap("Duyệt nội dung")
+        tap("Thử tư vấn từ bài này")
+        context=page.locator(".article-context")
+        assert context.locator("a").get_attribute("href")==offer["offerLink"]
+        assert "có thể nhận hoa hồng" in context.inner_text()
+        tap("Mẫu trong bài giá bao nhiêu?")
+        assert "150.000" in page.locator("#last-reply").inner_text()
+        assert page.locator("#last-reply a").get_attribute("href")==offer["offerLink"]
         page.reload()
         page.locator(".dock button").nth(1).tap()
         tap("Shopee Affiliate")

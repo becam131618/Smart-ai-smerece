@@ -1,3 +1,4 @@
+import { DraftActions, type Visit } from "./DraftActions";
 import { Photo } from "./Photo";
 import { Assist } from "./Assist";
 import { editPrompt } from "./assist";
@@ -9,11 +10,13 @@ import { type Props, type Draft, formats } from "./model";
 import { compose, current, renderDraft, isPrompt } from "./content";
 import { money } from "./services";
 export function Studio({
-  data: { products, drafts },
+  data,
+  go,
   save,
   target,
   productCode,
-}: Props & { productCode?: string }) {
+}: Props & { productCode?: string; go: Visit }) {
+  const { products, drafts } = data;
   const initial = productCode
     ? undefined
     : target
@@ -140,6 +143,9 @@ export function Studio({
       {draft && (
         <Editor
           key={draft.id + draft.updated + String(draft.approved)}
+          actions={
+            <DraftActions data={data} draft={draft} save={save} go={go} />
+          }
           d={draft}
           valid={current(
             draft,
@@ -192,6 +198,7 @@ export function Studio({
   );
 }
 function Editor({
+  actions,
   d,
   valid,
   write,
@@ -199,6 +206,7 @@ function Editor({
   tell,
   message,
 }: {
+  actions: React.ReactNode;
   d: Draft;
   valid: boolean;
   write: (d: Draft) => void;
@@ -315,6 +323,7 @@ function Editor({
         )}
       </div>
       <p role="status">{message}</p>
+      {!dirty && actions}
     </section>
   );
 }

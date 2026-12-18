@@ -1,3 +1,4 @@
+import { DraftActions } from "./DraftActions";
 import { useState, useEffect } from "react";
 import { ArrowRight, Check, UsersRound } from "lucide-react";
 import type { Plan } from "./director";
@@ -308,19 +309,22 @@ export function TeamBoard({
               (d) => d.id === id && d.code === code,
             );
             return draft ? (
-              <button key={id} className="item" onClick={() => go(4, id)}>
-                <div className="grow">
-                  <b>{draft.format}</b>
-                  <small>
-                    {!current(draft, product)
-                      ? "Cần tạo lại"
-                      : draft.approved
-                        ? "Đã duyệt"
-                        : "Chờ duyệt nội dung"}
-                  </small>
-                </div>
-                <ArrowRight />
-              </button>
+              <div key={id}>
+                <button className="item" onClick={() => go(4, id)}>
+                  <div className="grow">
+                    <b>{draft.format}</b>
+                    <small>
+                      {!current(draft, product)
+                        ? "Cần tạo lại"
+                        : draft.approved
+                          ? "Đã duyệt"
+                          : "Chờ duyệt nội dung"}
+                    </small>
+                  </div>
+                  <ArrowRight />
+                </button>
+                <DraftActions data={data} save={save} draft={draft} go={go} />
+              </div>
             ) : (
               <small key={id}>Bản nháp không còn trong thư viện.</small>
             );

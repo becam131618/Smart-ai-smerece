@@ -1247,3 +1247,36 @@ button.product-image,
 .team-board summary, .team-board button {
   min-height: 44px;
 }
+
+.draft-actions {
+  margin-top: 8px;
+  display: grid;
+  gap: 5px;
+}
+.draft-actions button, .quick-questions button, .article-context a, .article-context summary {
+  min-height: 44px;
+}
+.draft-actions > .accent, .quick-questions button {
+  background: var(--hero);
+  border-radius: 12px;
+  padding-inline: 12px;
+}
+.draft-actions form, .article-context {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  margin-block: 10px;
+}
+.draft-actions form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.draft-actions input, .draft-actions select {
+  background: var(--panel);
+  margin-top: 4px;
+}
+.article-context summary {
+  padding: 12px 0;
+}
