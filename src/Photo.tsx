@@ -1,7 +1,14 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useEffectEvent } from "react";
 import { ImageOff, Camera, X, ImageDown } from "lucide-react";
 import { photoSource, type Product } from "./model";
-import { illustration, readPagePhoto } from "./photos";
+import { illustration, readListing } from "./photos";
+import { ImportPage } from "./ImportPage";
+import type { Listing } from "./pageInfo";
+type Suggestions = {
+  suggest?: (data: Listing) => void;
+  fromFile?: (item: Product) => void;
+};
+
 import sheet from "./sample-products.png";
 
 function Picture({
@@ -154,7 +161,9 @@ function PhotoInput({
   url,
   auto,
   upload = false,
-}: {
+  suggest,
+  fromFile,
+}: Suggestions & {
   initial?: string;
   url: string;
   auto: boolean;
@@ -169,17 +178,20 @@ function PhotoInput({
   const shortShopee =
     /^https:\/\/(vn\.shp\.ee|s\.shopee\.vn)\/[\w-]+(?:[/?#].*)?$/i.test(url);
   const valid = photoSource.safeParse(src).success;
+  const report = useEffectEvent((data: Listing) => suggest?.(data));
   useEffect(() => {
     if (!scan) return;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
     let alive = true;
-    readPagePhoto(url, ctrl.signal)
+    readListing(url, ctrl.signal)
       .catch(() => undefined)
-      .then((photo) => {
+      .then((listing) => {
         if (!alive) return;
         clearTimeout(timer);
         start(0);
+        if (listing) report(listing);
+        const photo = listing?.photo;
         if (photo) {
           set(photo);
           fail("");
@@ -232,6 +244,7 @@ function PhotoInput({
           </small>
         </div>
       )}
+      {fromFile && notice && !scan && !src && <ImportPage preview={fromFile} />}
       {src && (
         <>
           {valid && failed !== src && (
@@ -313,7 +326,9 @@ function PhotoInput({
 export function ProductSource({
   item,
   warehouse = false,
-}: {
+  suggest,
+  fromFile,
+}: Suggestions & {
   item?: Product;
   warehouse?: boolean;
 }) {
@@ -329,7 +344,10 @@ export function ProductSource({
           type="url"
           value={url}
           onPaste={(e) => remember(e.clipboardData.getData("text").trim())}
-          onChange={(e) => change(e.target.value.trim())}
+          onChange={(e) => {
+            change(e.target.value.trim());
+            suggest?.({});
+          }}
         />
       </label>
       {warehouse && item?.photo && item.url !== url && (
@@ -343,6 +361,8 @@ export function ProductSource({
           (!warehouse && url === item?.url) || (!item?.code && url === pasted)
         }
         upload={warehouse}
+        suggest={suggest}
+        fromFile={fromFile}
       />
     </>
   );

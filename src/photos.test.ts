@@ -1,6 +1,7 @@
 import { test, expect } from "vitest";
 import { parseCatalog } from "./catalog";
-import { illustration, matchingPhotos, productImage } from "./photos";
+import { illustration, matchingPhotos } from "./photos";
+import { structuredListing } from "./pageInfo";
 import { parseShare } from "./scout";
 import { schema, photoSource, type Product } from "./model";
 import { seed } from "./seed";
@@ -53,7 +54,7 @@ test("Không nhận nhầm ảnh với link mua, không lưu URL nguy hiểm", (
 });
 test("JSON-LD lấy Product thay vì logo và xử lý URL tương đối", () => {
   expect(
-    productImage(
+    structuredListing(
       {
         "@graph": [
           { "@type": "Brand", image: photo },
@@ -61,10 +62,11 @@ test("JSON-LD lấy Product thay vì logo và xử lý URL tương đối", () =
         ],
       },
       url,
-    ),
+    )?.photo,
   ).toBe("https://shop.example.org/p/a.jpg");
   expect(
-    productImage({ "@type": "Product", image: "javascript:bad" }, url),
+    structuredListing({ "@type": "Product", image: "javascript:bad" }, url)
+      ?.photo,
   ).toBeUndefined();
 });
 test("Mẫu cũ có ảnh riêng, không thay thế ảnh nguồn bằng minh họa", () => {

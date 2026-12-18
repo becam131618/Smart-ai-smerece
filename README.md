@@ -1,4 +1,4 @@
-# Smart AI Commerce 2.4.3
+# Smart AI Commerce 2.5.0
 
 Văn phòng kinh doanh thử nghiệm bằng tiếng Việt. Ứng dụng mặc định chạy trong trình duyệt, không cần tài khoản, dịch vụ trả phí hay khóa API.
 
@@ -34,6 +34,14 @@ Với liên kết rút gọn dạng `https://vn.shp.ee/MÃ`, có thể mở ứn
 - GitHub Pages chỉ đọc được trang cho phép trình duyệt truy cập (CORS). Sàn có thể yêu cầu đăng nhập, chặn tải ảnh, chỉ hiển thị sau khi chạy JavaScript hoặc dùng ảnh đại diện chung. Lúc đó ưu tiên danh mục chính thức từ nhà cung cấp. Không cần tải ảnh từ điện thoại. Không lấy ảnh từ sản phẩm khác theo tên. Các mặt hàng mẫu tích hợp không có trang bán dùng ảnh có nhãn **Minh họa AI**.
 - Dùng nguồn đáng tin cậy và ảnh được phép sử dụng. Khi xem ảnh, trình duyệt liên hệ máy chủ ảnh. Ảnh trực tuyến cần mạng và có thể hết hạn. Chỉ URL ảnh được lưu trong kho và bản sao lưu. Trường `photo` tùy chọn vẫn đọc ảnh JPEG cũ, không cần đặt lại dữ liệu.
 - Chạy `python tests/photos.py` khi bản preview đang chạy ở cổng 4173 để thử bằng nguồn mô phỏng trên màn hình 360 px.
+
+### Khi liên kết bị chặn trên iPhone
+
+1. Mở trang chi tiết của một sản phẩm công khai trong Safari, đợi trang tải xong. Chọn **Chia sẻ → Tùy chọn → Kho lưu trữ web** (Web Archive) nếu trình duyệt có tùy chọn này, sau đó **Lưu vào Tệp**.
+2. Vào **Săn hàng → Nhập trang từ Safari → Chọn bản lưu trang**. Chọn tệp `.webarchive` vừa lưu. Không cần chọn ảnh từ thư viện. Ứng dụng cũng nhận tệp HTML có địa chỉ gốc trong `canonical` hoặc `og:url`.
+3. Soát lại thông tin trên phiếu, chọn đúng giá và nhóm nếu còn trống rồi bấm **Lưu**. Phiếu dùng URL trong bản lưu, bỏ phần truy vấn của URL sản phẩm Shopee. Hãy kiểm tra đúng mặt hàng, vì ứng dụng không thể đối chiếu liên kết rút gọn bị chặn với trang bạn chọn. Thao tác này không tạo liên kết Affiliate.
+
+Ứng dụng chỉ đọc tài liệu chính của bản lưu Safari dạng nhị phân, không tải tệp lên máy chủ, chạy mã trang hoặc đọc ảnh từ thư viện. Chỉ chọn trang công khai không có dữ liệu cá nhân. Bản lưu tối đa 30 MB, phần HTML UTF-8 tối đa 6 MB. Ảnh cần đường dẫn HTTPS còn hoạt động. Nếu có nhiều sản phẩm hoặc không tìm thấy URL ảnh, ứng dụng báo lỗi. Không hỗ trợ tệp PDF, trang đăng nhập hay nhận diện ảnh bằng cách đoán tên. Với liên kết cho phép đọc và bản lưu trang, ứng dụng ưu tiên dữ liệu Product, Open Graph, và chỉ gợi ý giá VND rõ ràng. Chạy `python tests/safari.py` để thử với tệp nhị phân được tạo bằng plistlib và nguồn mô phỏng.
 
 ## Dùng thử
 

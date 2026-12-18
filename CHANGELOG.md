@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 2.5.0
+
+- Nhập trang sản phẩm đã lưu từ Safari (.webarchive) hoặc HTML ngay trên thiết bị, có xem trước ảnh và xác nhận trước khi lưu.
+- Tự điền tên và giá VND từ dữ liệu công khai nếu trang cho phép đọc. Giữ thông tin người dùng đã nhập, bỏ trống giá khi nguồn có nhiều mức.
+
 ## 2.4.3
 
 - Mở riêng liên kết Shopee trên điện thoại, giữ liên kết khi tải lại và tách kết quả khỏi danh sách mẫu. Hiện đúng sản phẩm khi liên kết đã có trong kho.

@@ -1,4 +1,4 @@
-import { imageFrom } from "./photos";
+import { imageFrom } from "./pageInfo";
 import Papa from "papaparse";
 import { normalize, product, type Product } from "./model";
 import { get, set, del } from "idb-keyval";

@@ -1,3 +1,10 @@
+import {
+  imageFrom,
+  listingFromHtml,
+  structuredListing,
+  dong,
+  type Listing,
+} from "./pageInfo";
 import { sampleNames } from "./seed";
 import { photoSource, type Product } from "./model";
 
@@ -24,43 +31,11 @@ export function illustration(p: Product) {
   return samples[i] === p.name ? i : -1;
 }
 
-export function imageFrom(value: unknown, base?: string): string | undefined {
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const found = imageFrom(item, base);
-      if (found) return found;
-    }
-  } else if (value && typeof value === "object") {
-    const obj = value as Record<string, unknown>;
-    return imageFrom([obj.contentUrl, obj.url, obj.src], base);
-  } else if (typeof value === "string" && value.trim()) {
-    try {
-      const src = base ? new URL(value, base).href : value.trim();
-      const checked = photoSource.safeParse(src);
-      if (checked.success && (!base || src.startsWith("https://")))
-        return checked.data;
-    } catch {
-      /* Ignore invalid candidates. */
-    }
-  }
-}
-
-export function productImage(data: unknown, base: string) {
-  const nodes = Array.isArray(data) ? data : [data];
-  for (const entry of nodes) {
-    if (!entry || typeof entry !== "object") continue;
-    const graph = Array.isArray(entry["@graph"]) ? entry["@graph"] : [entry];
-    for (const node of graph) {
-      if ([node?.["@type"]].flat().includes("Product")) {
-        const photo = imageFrom(node.image, base);
-        if (photo) return photo;
-      }
-    }
-  }
-}
-
 // Parse inside an inert template. Never mount vendor markup or run its scripts.
-export async function readPagePhoto(url: string, signal: AbortSignal) {
+export async function readListing(
+  url: string,
+  signal: AbortSignal,
+): Promise<Listing | undefined> {
   if (!url.startsWith("https://") || !photoSource.safeParse(url).success)
     return;
   const response = await fetch(url, {
@@ -70,7 +45,8 @@ export async function readPagePhoto(url: string, signal: AbortSignal) {
   });
   if (!response.ok || !response.url.startsWith("https://")) return;
   const mime = response.headers.get("content-type") || "";
-  if (mime.startsWith("image/")) return imageFrom(response.url, response.url);
+  if (mime.startsWith("image/"))
+    return { photo: imageFrom(response.url, response.url) };
   if (!mime.includes("text/html") && !mime.includes("application/json")) return;
   const reader = response.body?.getReader();
   if (!reader) return;
@@ -85,39 +61,27 @@ export async function readPagePhoto(url: string, signal: AbortSignal) {
   html += decoder.decode();
   if (mime.includes("application/json")) {
     const data = JSON.parse(html);
-    return imageFrom(
-      [data.image, data.images, data.imageUrl, data.image_url, data.thumbnail],
-      response.url,
+    return (
+      structuredListing(data, response.url) ?? {
+        name:
+          typeof data.name === "string"
+            ? data.name.trim().slice(0, 500)
+            : undefined,
+        price: dong(data.price, data.priceCurrency ?? data.currency),
+        photo: imageFrom(
+          [
+            data.image,
+            data.images,
+            data.imageUrl,
+            data.image_url,
+            data.thumbnail,
+          ],
+          response.url,
+        ),
+      }
     );
   }
-  const tpl = document.createElement("template");
-  tpl.innerHTML = html;
-  for (const tag of tpl.content.querySelectorAll(
-    'script[type="application/ld+json"]',
-  )) {
-    try {
-      const image = productImage(
-        JSON.parse(tag.textContent || ""),
-        response.url,
-      );
-      if (image) return image;
-    } catch {
-      /* Continue with other metadata. */
-    }
-  }
-  for (const key of [
-    "og:image:secure_url",
-    "og:image",
-    "og:image:url",
-    "twitter:image",
-    "twitter:image:src",
-  ]) {
-    const src = tpl.content
-      .querySelector('meta[property="' + key + '"],meta[name="' + key + '"]')
-      ?.getAttribute("content");
-    const photo = imageFrom(src, response.url);
-    if (photo) return photo;
-  }
+  return listingFromHtml(html, response.url);
 }
 
 export function matchingPhotos(inventory: Product[], feed: Product[]) {

@@ -1,3 +1,4 @@
+import { ImportPage } from "./ImportPage";
 import { Photo, SourceDialog } from "./Photo";
 import { matchingPhotos } from "./photos";
 import { catalogURL } from "./sheets";
@@ -559,6 +560,7 @@ export function ShareEntry({
       >
         Nhận diện và điền thông tin
       </button>
+      <ImportPage preview={preview} />
     </>
   );
 }

@@ -2,7 +2,8 @@ import { Photo, SourceDialog, ProductSource, photoReady } from "./Photo";
 import { catalogPhoto } from "./catalog";
 import { Brief } from "./Brief";
 import { Scout, ShareEntry } from "./Scout";
-import { identify, duplicate } from "./scout";
+import type { Listing } from "./pageInfo";
+import { identify, duplicate, category } from "./scout";
 import { useState } from "react";
 import { z } from "zod";
 import { type Props, type Product, normalize, product } from "./model";
@@ -49,11 +50,13 @@ export function Hunt({
   editDraft: (id: string) => void;
 }) {
   const { products } = data;
+  const [revision, refresh] = useState(0);
   const [savedCode, markSaved] = useState("");
   const saved = products.find(
     (p) => p.code === savedCode || (p.url === shared && !!shared),
   );
   function reviewProduct(p: Product) {
+    refresh((n) => n + 1);
     preview(p);
     setEdit({ ...p, code: "" });
   }
@@ -185,26 +188,18 @@ export function Hunt({
                       " · Kiểm tra thông tin gợi ý và bổ sung ô trống trước khi lưu."
                     : "Dán URL và điền thông tin thủ công."}
                 </p>
-                <ProductSource item={draft} />
-                {Object.entries({
-                  code: "Mã sản phẩm",
-                  name: "Tên sản phẩm",
-                  category: "Nhóm",
-                  price: "Giá (đồng)",
-                }).map(([k, title]) => (
-                  <label key={k}>
-                    {title}
-                    <input
-                      required
-                      name={k}
-                      defaultValue={
-                        draft?.[k as "name" | "category" | "code" | "price"] ||
-                        ""
-                      }
-                      type={k === "price" ? "number" : "text"}
-                    />
-                  </label>
-                ))}
+                <NewProduct
+                  key={revision}
+                  draft={draft}
+                  fromFile={(p) => {
+                    if (
+                      confirm(
+                        "Thay phiếu đang nhập bằng thông tin từ trang đã chọn?",
+                      )
+                    )
+                      reviewProduct(p);
+                  }}
+                />
               </>
             )}
             <div className="row">
@@ -253,8 +248,8 @@ export function Hunt({
               </p>
               <ShareEntry initial={shared} preview={reviewProduct} />
               <small>
-                Nếu trang không cho phép đọc ảnh, ứng dụng sẽ báo ngay trong
-                biểu mẫu.
+                Nếu liên kết không trả về ảnh, chọn Nhập trang từ Safari để dùng
+                bản lưu của trang sản phẩm.
               </small>
             </>
           )}
@@ -458,5 +453,47 @@ export function Hunt({
         })}
       </section>
     </div>
+  );
+}
+
+function NewProduct({
+  draft,
+  fromFile,
+}: {
+  draft?: Product;
+  fromFile: (p: Product) => void;
+}) {
+  const [info, suggest] = useState<Listing>({});
+  const labels = {
+    code: "Mã sản phẩm",
+    name: "Tên sản phẩm",
+    category: "Nhóm",
+    price: "Giá (đồng)",
+  };
+  type Field = keyof typeof labels;
+  const [manual, setField] = useState<Partial<Record<Field, string>>>({});
+  const name = draft?.name || info.name || "";
+  const values = {
+    code: draft?.code || "",
+    name,
+    category: draft?.category || category(name) || "",
+    price: draft?.price || info.price || "",
+  };
+  return (
+    <>
+      <ProductSource item={draft} suggest={suggest} fromFile={fromFile} />
+      {(Object.keys(labels) as Field[]).map((k) => (
+        <label key={k}>
+          {labels[k]}
+          <input
+            required
+            name={k}
+            type={k === "price" ? "number" : "text"}
+            value={manual[k] ?? values[k]}
+            onChange={(e) => setField({ ...manual, [k]: e.target.value })}
+          />
+        </label>
+      ))}
+    </>
   );
 }

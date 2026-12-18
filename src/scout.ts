@@ -53,7 +53,7 @@ export function identify(link: string) {
     key: code || u.href,
   };
 }
-function category(name: string) {
+export function category(name: string) {
   const text = normalize(name);
   const rules: [string, RegExp][] = [
     ["Công nghệ", /tai nghe|dien thoai|laptop|loa |ban phim|chuot |sac /],

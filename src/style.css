@@ -984,3 +984,26 @@ button.product-image,
 .with-photo .tag {
   flex: none;
 }
+
+.safari-source {
+  margin: 14px 0 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.safari-source summary {
+  padding: 12px 0;
+}
+.safari-source summary svg {
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+.safari-source label {
+  display: flex;
+  margin: 10px 0;
+}
+.safari-source [role="alert"] {
+  padding-bottom: 12px;
+}
