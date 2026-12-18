@@ -36,7 +36,20 @@ export const customer = z.object({
   interest: z.string(),
   phase: z.enum(phases),
   follow: z.union([z.literal(""), z.iso.date()]),
-  notes: z.array(z.object({ time: required, body: required })),
+  notes: z.array(
+    z.object({
+      time: required,
+      body: required,
+      article: z
+        .object({
+          id: required,
+          code: required,
+          updated: z.number().int().nonnegative(),
+          format: required,
+        })
+        .optional(),
+    }),
+  ),
 });
 export type Customer = z.infer<typeof customer>;
 export const states = [

@@ -1,3 +1,4 @@
+import { linkedCustomers } from "./care";
 import { useState } from "react";
 import { CalendarDays, MessagesSquare, ChevronRight } from "lucide-react";
 import { type Draft, type Post, type Props, channels } from "./model";
@@ -29,6 +30,7 @@ export function DraftActions({
   const canChat = !!consultation(data, draft.id);
   if (!canPlan && !canChat && !posts.length) return null;
   const now = Date.now();
+  const clients = canChat ? linkedCustomers(data.customers, draft) : [];
   return (
     <div className="draft-actions">
       {canPlan && (
@@ -60,6 +62,35 @@ export function DraftActions({
           <ChevronRight />
         </button>
       ))}
+      {clients.length > 0 && (
+        <details className="my-3">
+          <summary>
+            Hồ sơ từ bài này ({clients.length}) ·{" "}
+            {clients.filter((row) => row.due).length} đến hẹn
+          </summary>
+          <small>
+            Hồ sơ tư vấn mô phỏng, sắp theo ngày hẹn. Mở để tiếp tục theo nhu
+            cầu hiện tại.
+          </small>
+          {clients.map(({ customer: c, due }) => (
+            <button
+              key={c.id}
+              className="item w-full"
+              onClick={() => go(7, undefined, c.id, draft.id)}
+            >
+              <span className="grow min-w-0 text-left">
+                <b>{c.name}</b>
+                <small>
+                  {c.phase} · {due ? "Đến hẹn · " : ""}
+                  {c.follow || "Chưa hẹn"}
+                </small>
+                <small>{c.interest}</small>
+              </span>
+              <ChevronRight />
+            </button>
+          ))}
+        </details>
+      )}
       {canChat && (
         <button
           className="accent"

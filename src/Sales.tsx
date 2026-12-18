@@ -1,3 +1,4 @@
+import { careSuggestion, resumeArticle } from "./care";
 import { salesBrief } from "./teamWork";
 import { useRef, useState } from "react";
 import { Send, UserRoundPlus } from "lucide-react";
@@ -18,10 +19,14 @@ export function Sales({
   openProfile,
 }: Props & { customerId?: string; openProfile: (id: string) => void }) {
   const composer = useRef<HTMLFormElement>(null);
-  const context = target ? consultation(data, target) : undefined;
-  const brief = context && salesBrief(data, context.draft.id);
+
   const [id, bind] = useState(customerId);
   const profile = data.customers.find((c) => c.id === id);
+  const context = target
+    ? consultation(data, target)
+    : resumeArticle(data, profile);
+  const brief = context && salesBrief(data, context.draft.id);
+  const suggestion = profile && careSuggestion(profile, data.products);
   const [session, remember] = useState(() =>
     resume(data.products, profile, context?.product),
   );
@@ -63,7 +68,7 @@ export function Sales({
         nghiệm.
       </p>
       {context && (
-        <div className="article-context">
+        <div className={target ? "article-context" : "team-result my-3"}>
           <small>
             {context.draft.format} ·{" "}
             {context.draft.sample ? "Mẫu thử nghiệm" : "Bài đã duyệt"}
@@ -81,7 +86,7 @@ export function Sales({
             <summary>Xem nội dung bài</summary>
             <p className="whitespace-pre-wrap my-2">{context.draft.body}</p>
           </details>
-          {!queries.length && (
+          {!profile && !queries.length && (
             <div className="mt-3">
               {brief ? (
                 <>
@@ -111,6 +116,18 @@ export function Sales({
       {profile && (
         <div className="article-context">
           <b>Đang tư vấn · {profile.name}</b>
+          {!queries.length && suggestion && (
+            <div className="team-result my-2">
+              <b>Gợi ý chăm sóc · Mô phỏng</b>
+              <p>{suggestion.text}</p>
+              {suggestion.product?.affiliate && (
+                <small>
+                  Mình có thể nhận hoa hồng nếu bạn mua qua liên kết này.
+                </small>
+              )}
+              {suggestion.product && <Link p={suggestion.product} />}
+            </div>
+          )}
           {profile.interest && !session.focus && (
             <small>
               Quan tâm trước đây · {profile.interest}. Kiểm tra lại mã trong
@@ -261,7 +278,13 @@ export function Sales({
               composer.current?.reset();
               add([]);
               bind(undefined);
-              remember(resume(data.products, undefined, context?.product));
+              remember(
+                resume(
+                  data.products,
+                  undefined,
+                  target ? context?.product : undefined,
+                ),
+              );
               window.scrollTo(0, 0);
             }}
           >
@@ -272,6 +295,7 @@ export function Sales({
       {editing && (
         <ConsultationForm
           data={data}
+          article={context?.draft}
           session={session}
           profile={profile}
           close={() => edit(false)}

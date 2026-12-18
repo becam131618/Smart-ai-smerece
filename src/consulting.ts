@@ -111,7 +111,7 @@ export function consult(
 type Summary = Pick<
   Customer,
   "name" | "need" | "interest" | "budget" | "follow"
-> & { note: string };
+> & { note: string; article?: Customer["notes"][number]["article"] };
 export function saveConsultation(
   customers: Customer[],
   id: string,
@@ -124,6 +124,8 @@ export function saveConsultation(
     throw Error("Khách đã ngừng chăm sóc.");
   const body = [
     "Tư vấn mô phỏng",
+    values.article &&
+      "Từ " + values.article.format + " · " + values.article.code,
     values.interest.trim(),
     values.need.trim(),
     values.budget && budgetLabel(values.budget),
@@ -142,7 +144,11 @@ export function saveConsultation(
     phase: prior?.phase === "Đã mua" ? prior.phase : "Đang tư vấn",
     follow: values.follow,
     notes: [
-      { time: new Date(at).toLocaleString("vi-VN"), body },
+      {
+        time: new Date(at).toLocaleString("vi-VN"),
+        body,
+        article: values.article,
+      },
       ...(prior?.notes ?? []),
     ],
   });

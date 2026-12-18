@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V4.5.0 — Chăm sóc khách theo bài viết
+
+Đã kết nối bài đã duyệt với hồ sơ, lịch hẹn và gợi ý tư vấn mô phỏng. Nhận tin, đăng bài và gửi phản hồi thật qua nền tảng vẫn cần tích hợp API được cấp quyền.
+
 ## V4.4.0 — Xưởng nội dung
 
 Đã có bộ bảy định dạng văn bản theo sản phẩm và xuất tệp sau duyệt. Tạo tệp ảnh và video thực tế vẫn cần công cụ sản xuất và quyền sử dụng tư liệu phù hợp.

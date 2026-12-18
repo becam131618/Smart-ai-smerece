@@ -1,3 +1,5 @@
+import { articleRef } from "./care";
+import type { Draft } from "./model";
 import { useState } from "react";
 import { formBudget, type Budget, type Customer } from "./business";
 import { interestOf, saveConsultation, type Session } from "./consulting";
@@ -35,12 +37,14 @@ export function BudgetInputs({ budget }: { budget?: Budget }) {
 export function ConsultationForm({
   data,
   profile,
+  article,
   session,
   close,
   apply,
 }: {
   data: Data;
   profile?: Customer;
+  article?: Draft;
   session: Session;
   close: () => void;
   apply: (customers: Customer[]) => void;
@@ -71,6 +75,7 @@ export function ConsultationForm({
               budget: formBudget(f),
               follow: value("follow"),
               note: value("note"),
+              article: article && articleRef(article),
             });
             apply(customers);
           } catch {
@@ -79,6 +84,11 @@ export function ConsultationForm({
         }}
       >
         <h2>Tóm tắt tư vấn</h2>
+        {article && (
+          <small>
+            Lưu nguồn bài · {article.format} · {article.code}
+          </small>
+        )}
         <small>
           Chỉ lưu khi khách đồng ý. Hồ sơ và bản sao lưu không được mã hóa. Lịch
           sử chỉ ghi tóm tắt, không lưu toàn bộ hội thoại.

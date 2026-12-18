@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 4.5.0 — Từ bài viết đến chăm sóc khách
+
+- Gắn phiên bản bài đã duyệt vào ghi chú tư vấn bằng trường article tùy chọn. Giữ tương thích với ghi chú cũ.
+- Xem hồ sơ theo bài, số khách đến hẹn và tiếp tục tư vấn theo nhu cầu hiện tại.
+- Gợi ý hỗ trợ sau mua hoặc tìm lựa chọn phù hợp ngân sách. Không gửi tin ra ngoài.
+
 ## 4.4.0 — Bộ nội dung theo sản phẩm
 
 - Tạo bảy bản nháp theo mẫu trong một lần, chuyển giữa các mục và theo dõi tiến độ duyệt.

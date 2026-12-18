@@ -1,4 +1,12 @@
-# Smart AI Commerce 4.4.0
+# Smart AI Commerce 4.5.0
+
+## Theo dõi tư vấn từ bài viết
+
+Mở [Xưởng nội dung](https://becam131618.github.io/Smart-ai-smerece/#noi-dung), chọn bài đã duyệt và **Thử tư vấn từ bài này**. Chọn **Lưu tóm tắt & hẹn chăm sóc** để ghi nhận hồ sơ cùng nguồn bài khi có sự đồng ý của khách. Dùng biệt danh khi thử nghiệm.
+
+Trở lại bài và mở **Hồ sơ từ bài này**. Danh sách sắp theo ngày hẹn, mỗi khách hiện một lần và loại khách đã ngừng chăm sóc. Chạm tên để tiếp tục. Ứng dụng chỉ mở lại ngữ cảnh bài gần nhất nếu phiên bản còn được duyệt, khớp kho và đúng sản phẩm đang quan tâm. Khi sửa bài hoặc duyệt lại, danh sách của phiên bản trước không chuyển sang phiên bản mới. Ghi chú lịch sử vẫn ở hồ sơ khách.
+
+Gợi ý chăm sóc dựa trên giá, ngân sách và giai đoạn. Chỉ dùng để mô phỏng, không tự gửi tin, không nhập khách từ mạng xã hội. Hồ sơ cũ không có thông tin bài vẫn dùng được. Bản sao lưu chứa dữ liệu cá nhân không mã hóa.
 
 ## Bộ nội dung trên điện thoại
 
