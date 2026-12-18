@@ -1,3 +1,4 @@
+import { TrendReport } from "./TrendReport";
 import { draftAction } from "./offerDraft";
 import { ControlDesk } from "./ControlDesk";
 import { spotlight, type Groups } from "./priorities";
@@ -88,7 +89,21 @@ export function DailyWatch({
   const picks = watch && dailyPicks(watch, data.products, now);
   const groups = picks ? [picks.rows, picks.newRows, picks.updates] : [];
   const pick = busy || editing || error ? undefined : spotlight(picks);
-  const rows = tab === 3 && pick ? [pick.item] : (groups[tab] ?? []);
+  const [selected, focusOffer] = useState("");
+  const rows =
+    tab === 3
+      ? (picks?.rows.filter((o) => o.p.url === selected) ?? [])
+      : (groups[tab] ?? []);
+  function view(url: string) {
+    focusOffer(url);
+    select(3);
+    expand(true);
+    requestAnimationFrame(() =>
+      document
+        .getElementById("desk-selection")
+        ?.scrollIntoView({ block: "start" }),
+    );
+  }
   function setup() {
     setMode(watch?.config.mode ?? (localStorage.getItem(key) ? "url" : "tiki"));
     edit(true);
@@ -102,15 +117,7 @@ export function DailyWatch({
         groups={dailyGroups}
         go={go}
         offer={pick}
-        view={() => {
-          select(3);
-          expand(true);
-          requestAnimationFrame(() =>
-            document
-              .getElementById("desk-selection")
-              ?.scrollIntoView({ block: "start" }),
-          );
-        }}
+        view={() => pick && view(pick.item.p.url)}
       />
       <section className="daily-watch mb-3">
         <div className="row">
@@ -282,6 +289,13 @@ export function DailyWatch({
             {!picks.today && (
               <p>Dữ liệu từ ngày trước. Cập nhật trước khi duyệt.</p>
             )}
+            {picks.today && !busy && !error && (
+              <TrendReport
+                file={watch.config.mode === "file"}
+                picks={picks}
+                view={view}
+              />
+            )}
             <div className="markets-filter">
               {["Phù hợp", "Mới", "Biến động"].map((label, i) => (
                 <button
@@ -327,7 +341,7 @@ export function DailyWatch({
                 {rows.length ? (
                   <MarketResults
                     prepare={draftAction({ data, save }, (id) => go(4, id))}
-                    key={watch.at + "-" + tab}
+                    key={watch.at + "-" + tab + (tab === 3 ? selected : "")}
                     stock={data.products}
                     rows={rows}
                     team={(code) => go(1, undefined, code)}

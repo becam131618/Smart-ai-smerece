@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 4.1.0 — Xu hướng hôm nay
+
+- Theo dõi tốc độ tăng bộ đếm bán qua ba ngày cùng nguồn. Tách tín hiệu sớm khỏi tăng trưởng tuần.
+- Hiển thị độ mới của dữ liệu, số mặt hàng bị loại và tối đa ba gợi ý dẫn tới đúng sản phẩm.
+- Bổ sung lịch sử tùy chọn trong IndexedDB cho danh sách theo dõi. Giữ nguyên sao lưu dữ liệu kinh doanh và hỗ trợ danh sách phiên bản cũ.
+
 ## 4.0.0 — Từ kết quả săn hàng đến bản nháp
 
 - Lưu sản phẩm và tạo bài Facebook hoặc kịch bản TikTok trong một lần từ Tìm hàng và Săn hàng mỗi ngày.

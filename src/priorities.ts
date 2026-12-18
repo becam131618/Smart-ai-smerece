@@ -1,6 +1,5 @@
+import { eligible } from "./trendRadar";
 import type { daily } from "./daily";
-import { analyzeShopee } from "./shopeeAnalysis";
-import { salesText } from "./marketEvidence";
 import type { dailyPicks } from "./watch";
 import type { Data } from "./model";
 import { today } from "./business";
@@ -71,29 +70,16 @@ export function priorities(data: Data, groups: Groups, now: number) {
 }
 export function spotlight(picks?: ReturnType<typeof dailyPicks>) {
   if (!picks?.today) return;
-  const eligible = (o: (typeof picks.rows)[number]) =>
-    analyzeShopee(o)?.priority !== 0;
-  const strong = picks.rows.find((o) => analyzeShopee(o)?.priority === 3);
-  const rising = picks.rows.find(
-    (o) => o.sales?.qualified && analyzeShopee(o)?.priority !== 0,
-  );
+  if (picks.radar.ranked.length) return picks.radar.ranked[0];
   const item =
-    strong ??
-    rising ??
     picks.newRows.find(eligible) ??
     picks.updates.find(eligible) ??
     picks.rows.find(eligible);
-  if (!item) return;
-  return {
-    item,
-    reason: strong
-      ? "Tăng theo tuần · " +
-        salesText(item.sales) +
-        " · " +
-        item.p.feedCommission +
-        "% hoa hồng tối đa"
-      : rising
-        ? "Lượt bán theo tuần · " + salesText(item.sales)
-        : item.change || "Phù hợp tiêu chí · Cần kiểm tra sức mua",
-  };
+  if (item)
+    return {
+      item,
+      reason:
+        (item.change ? item.change + " · " : "") +
+        "Chưa đủ bằng chứng tăng trưởng",
+    };
 }

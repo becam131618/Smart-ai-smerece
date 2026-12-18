@@ -1,4 +1,13 @@
-# Smart AI Commerce 4.0.0
+# Smart AI Commerce 4.1.0
+
+## Xu hướng hôm nay
+
+Mở [Săn hàng mỗi ngày](https://becam131618.github.io/Smart-ai-smerece/#san-moi), chọn **Thiết lập** và quét nguồn. Khi có kết quả ngoài kho, xem số sản phẩm có dữ liệu tuần còn mới và chạm một trong tối đa ba gợi ý để đối chiếu giá, nhà bán và liên kết trước khi duyệt.
+
+- **Tăng theo tuần** cần kỳ kết thúc cách đây 1–7 ngày, tuần trước có ít nhất 10 lượt bán, tuần sau tăng từ 5 lượt và 10%.
+- **Tín hiệu sớm** dùng bộ đếm lượt bán từ URL danh mục hoặc Tiki. Mở Tổng quan cùng giờ trong ba ngày liên tiếp theo giờ Việt Nam. Hai khoảng quét cần dài 20–28 giờ mỗi khoảng. Ứng dụng quy đổi mức tăng về 24 giờ, yêu cầu mức đầu từ 5 và mức sau tăng thêm ít nhất 5 lượt và 25%. Dữ liệu cập nhật trễ có thể gây sai lệch. Không suy ra đơn hàng hay doanh thu.
+- Chỉ giữ tối đa ba mốc gần nhất cho mỗi URL sản phẩm trên thiết bị. Quét cùng ngày thay mốc cuối. Đổi nguồn, mất ngày hoặc bộ đếm giảm sẽ bắt đầu lại. Danh sách cũ vẫn mở được và tích lũy mốc từ lần quét mới. Tệp nhập tay chỉ dùng số bán tuần có sẵn. Dừng theo dõi xóa các mốc này.
+- Mức độ đầy đủ và ngày kết thúc kỳ giúp đánh giá dữ liệu nguồn. Ứng dụng chưa xác minh độc lập số liệu hay uy tín nhà bán. Việc quét cần mở ứng dụng.
 
 ## Từ săn hàng đến bản nháp trên điện thoại
 
@@ -15,7 +24,7 @@ Mở [Tổng quan trên điện thoại](https://becam131618.github.io/Smart-ai-
 
 Ứng dụng xếp khách quá hẹn trước, tiếp theo là lịch mô phỏng đến giờ và hẹn hôm nay, rồi kế hoạch đến hạn, việc cần sửa, lịch cần kiểm tra, kết quả và bản nháp. Các nhiệm vụ chưa có kết quả vẫn nằm trong **Việc hôm nay**. Không tự phê duyệt, đăng bài hoặc gửi tin.
 
-**Sản phẩm đáng xem** lấy từ lần quét trong ngày của Săn hàng mỗi ngày. Ưu tiên sản phẩm Shopee đủ tín hiệu, sau đó là hàng tăng theo tuần, hàng mới, hàng có biến động và mục phù hợp khác. Loại sản phẩm Shopee có điểm dưới 4,5, ưu đãi đã hết hạn và hàng đã có trong kho. Chạm thẻ để kiểm tra đúng mặt hàng trước khi duyệt. Nếu chưa có gợi ý, chạm **Tìm sản phẩm ngoài kho** hoặc thiết lập nguồn bên dưới. Việc xếp thứ tự dùng quy tắc cục bộ, không đưa dữ liệu khách vào truy vấn tìm hàng.
+**Sản phẩm đáng xem** lấy từ lần quét trong ngày của Săn hàng mỗi ngày. Ưu tiên sản phẩm Shopee đủ tín hiệu, sau đó là hàng tăng theo tuần, tín hiệu sớm, hàng mới, hàng có biến động và mục phù hợp khác. Loại sản phẩm có điểm dưới 4,5 hoặc số bán tuần mới giảm, ưu đãi đã hết hạn và hàng đã có trong kho. Chạm thẻ để kiểm tra đúng mặt hàng trước khi duyệt. Nếu chưa có gợi ý, chạm **Tìm sản phẩm ngoài kho** hoặc thiết lập nguồn bên dưới. Việc xếp thứ tự dùng quy tắc cục bộ, không đưa dữ liệu khách vào truy vấn tìm hàng.
 
 ## Săn hàng mỗi ngày trên điện thoại
 

@@ -70,3 +70,71 @@ test("Không tải URL có mật khẩu và không gửi bộ lọc hoa hồng t
     scanWatch({ ...config, mode: "tiki", query: "hoa hồng từ 3%" }, signal),
   ).rejects.toThrow(/Tiki/);
 });
+const day = 86400000;
+const source: WatchConfig = {
+  ...config,
+  mode: "url",
+  url: "https://example.org/products.csv",
+};
+const point = (i: number, sold: number, prev?: typeof old, cfg = source) =>
+  snapshotWatch(cfg, [{ ...item(1), sold }], [], at + i * day, prev);
+test("Ba ngày tăng tốc, quét lại cùng ngày chỉ thay mốc gần nhất", () => {
+  const one = point(0, 100);
+  const two = point(1, 110, point(1, 108, one));
+  const three = point(2, 130, two);
+  expect(dailyPicks(two, [], two.at).radar.early).toBe(0);
+  const result = dailyPicks(three, [], three.at).radar;
+  expect(result.early).toBe(1);
+  expect(result.ranked[0].reason).toContain("10 → 20");
+  expect(result.weekly).toBe(0);
+  expect(dailyPicks(three, [item(1).p], three.at).radar.ranked).toEqual([]);
+});
+test("Không ghép mốc lệch giờ, đổi nguồn, mất ngày, tệp rời hoặc bộ đếm giảm", () => {
+  const two = point(1, 110, point(0, 100));
+  for (const w of [
+    point(2, 122, two),
+    point(3, 175, two),
+    point(2.3, 150, two),
+    point(2, 150, two, { ...source, url: "https://other.org" }),
+    point(2, 150, point(1, 3, two)),
+    point(
+      2,
+      150,
+      point(1, 110, point(0, 100, undefined, config), config),
+      config,
+    ),
+    point(2, 150, { ...two, tracks: undefined }),
+  ])
+    expect(dailyPicks(w, [], w.at).radar.ranked).toEqual([]);
+});
+test("Tách kỳ cũ, bỏ điểm thấp và tuần giảm, ưu tiên tăng tuần trước tín hiệu sớm", () => {
+  const prev = point(1, 110, point(0, 100));
+  const products = [
+    { ...item(1), sold: 160 },
+    ...[20, 50, 10, 50].map((current, i) => {
+      const o = item(i + 2);
+      return {
+        ...o,
+        rating: i === 1 ? 4 : 5,
+        p: {
+          ...o.p,
+          weeklySales: {
+            end: i === 3 ? "2026-07-01" : "2026-08-22",
+            previous: 15,
+            current,
+          },
+        },
+      };
+    }),
+  ];
+  const w = snapshotWatch(source, products, [], at + 2 * day, prev);
+  const r = dailyPicks(w, [], w.at).radar;
+  expect(r).toMatchObject({
+    fresh: 3,
+    stale: 1,
+    excluded: 2,
+    weekly: 1,
+    early: 1,
+  });
+  expect(r.ranked.map((x) => x.item.p.code)).toEqual(["ID2", "ID1"]);
+});

@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V4.1.0 đã triển khai
+
+Phát hiện tín hiệu sớm theo ba ngày, xếp hạng cùng dữ liệu tuần và chỉ rõ giới hạn của nguồn. V4.2 ưu tiên khả năng kết nối nguồn Affiliate chính thức tùy quyền tài khoản từng sàn.
+
 ## V4.0.0 đã triển khai
 
 Từ kết quả tìm mới hoặc theo dõi định kỳ, người dùng có thể duyệt sản phẩm vào kho và tạo ngay bản nháp tiếp thị trên điện thoại. Tiếp tục ưu tiên chất lượng tín hiệu xu hướng và độ mới của dữ liệu từng nguồn.

@@ -1,3 +1,4 @@
+import { recordSales, trendRadar, type Track } from "./trendRadar";
 import { catalogURL } from "./sheets";
 import { get, set, del } from "idb-keyval";
 import { rateOf } from "./catalog";
@@ -20,6 +21,7 @@ export type Watch = {
   added: string[];
   changed: string[];
   previous?: number;
+  tracks?: Map<string, Track>;
 };
 const key = "smart-watch-v1";
 export const loadWatch = () => get<Watch>(key);
@@ -85,7 +87,18 @@ export function snapshotWatch(
       row.change = notes.join(" · ");
     }
   }
+  const tracks = new Map<string, Track>();
+  if (config.mode !== "file")
+    for (const { p, sold } of unique.values()) {
+      const track = recordSales(
+        same ? old.tracks?.get(p.url) : undefined,
+        at,
+        sold,
+      );
+      if (track.length) tracks.set(p.url, track);
+    }
   return {
+    tracks,
     config,
     at,
     offers: [...unique.values()],
@@ -102,6 +115,7 @@ export function dailyPicks(w: Watch, stock: Product[], now: number) {
     changed = new Set(w.changed);
   return {
     today: vietnamDay(w.at) === vietnamDay(now),
+    radar: trendRadar(rows, w.tracks),
     rows,
     newRows: rows.filter((o) => added.has(watchId(o))),
     updates: rows.filter((o) => changed.has(watchId(o))),
