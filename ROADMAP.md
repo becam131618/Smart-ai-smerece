@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V6.0.0 — Trung tâm điều hành
+
+Đã kết nối kế hoạch ngày, nhân sự, phê duyệt nội bộ, xu hướng và cảnh báo trên Tổng quan. Giai đoạn V7.0 ưu tiên kiểm tra kết nối Shopee Affiliate bằng nguồn được cấp quyền. Cần phân biệt trạng thái đã đăng nhập trên sàn, đã cấu hình nguồn và đã lấy được dữ liệu mới.
+
 ## V5.8.0 — Chuẩn hóa sổ đơn
 
 Đã xử lý các lỗi đối soát và đề xuất dựa trên dữ liệu cũ. Tiếp theo ở V6.0, gom các việc cần duyệt, sản phẩm có tín hiệu mới và cảnh báo từ báo cáo lên trang điều hành. Vẫn cần xác nhận với báo cáo sàn đã ẩn thông tin cá nhân trước khi hỗ trợ đơn nhiều dòng.

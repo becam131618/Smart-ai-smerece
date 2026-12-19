@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 6.0.0 — Trung tâm điều hành trên điện thoại
+
+- Đề xuất việc tiếp theo, quản lý cả bảy nhân viên, xem và duyệt từng kết quả ngay từ Tổng quan.
+- Điều hướng cảnh báo đến đúng đơn hoặc nhóm sản phẩm trong Báo cáo. Giữ nguyên định dạng dữ liệu hiện có.
+
 ## 5.8.0 — Đối chiếu đơn hàng và dữ liệu gần đây
 
 - Khóa mã đơn Shopee CSV, ghi định danh sàn và phân loại nếu có. Tách đơn thiếu mã, giữ khả năng đọc bản sao lưu cũ.

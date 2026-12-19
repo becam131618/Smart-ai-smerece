@@ -1,4 +1,12 @@
-# Smart AI Commerce 5.8.0
+# Smart AI Commerce 6.0.0
+
+## Bắt đầu ngày làm việc
+
+1. Mở [Điều hành hôm nay](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh) trên điện thoại, chạm **Bắt đầu ngày làm việc**. Ứng dụng đề xuất việc tiếp theo theo thứ tự khách quá hẹn, lịch mô phỏng đến giờ, hẹn hôm nay, cảnh báo kinh doanh, việc còn lại rồi đến cơ hội sản phẩm. Nút chỉ mở kế hoạch, không chạy hàng loạt.
+2. Nếu có kết quả, chạm **Duyệt** để đọc kết quả đầu tiên hoặc chọn **Nhân viên → Xem và duyệt tại đây**. Kiểm tra nội dung và người nhận trước khi xác nhận. Nhiệm vụ độc lập sẽ hoàn thành. Với quy trình 7 bước, mỗi lần duyệt chuyển đúng một bước hoặc kết thúc quy trình. Việc này không duyệt bản nháp, đăng bài hay gửi tin. Dùng nút mở quy trình để yêu cầu sửa.
+3. Chạm chân dung bất kỳ trong **Nhân viên** để xem lịch sử, chỉnh tên, mô tả quyền mô phỏng và bật hoặc tắt nhận nhiệm vụ. Nếu nhân viên kế tiếp tạm nghỉ, cần bật lại trước khi bàn giao. Khi dữ liệu kho thay đổi, kiểm tra quy trình trước khi duyệt.
+4. Mở **Cảnh báo** để sửa từng đơn chưa phân loại, bổ sung chi phí hoặc xem báo cáo đã lọc theo gợi ý tạm dừng, kiểm tra liên kết hay đối chiếu kho. Gợi ý theo sản phẩm chỉ hiện khi nhân viên phân tích nhận việc. Dữ liệu đến từ sổ trên thiết bị.
+
 
 ## Cập nhật từ bản cũ trên điện thoại
 
@@ -46,7 +54,7 @@ Khi nhập lại, ứng dụng giữ chi phí và khách hàng đã gắn. Đơn
 
 ## Điều hành hôm nay trên điện thoại
 
-Mở [Tổng quan](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh). Ba số đầu màn hình lần lượt là số việc cần xử lý, số nhân viên có kết quả cần xem và số sản phẩm có tín hiệu tăng. Đây là ba cách xem dữ liệu, không cộng ba số thành tổng số việc.
+Mở [Tổng quan](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh). Bốn số đầu màn hình lần lượt cho biết số việc ưu tiên, số nhân viên đang nhận việc trên tổng số 7, số sản phẩm có tín hiệu tăng và số nhóm cảnh báo. Một đơn có thể nằm trong nhiều nhóm.
 
 - **Ưu tiên** hiện ba việc đầu. Khách quá hẹn đứng trước lịch mô phỏng đến giờ và hẹn khách hôm nay. Chạm một việc để mở đúng hồ sơ, bài viết, lịch hoặc nhiệm vụ. Bấm xem thêm để mở phần còn lại. Nút đối chiếu kho chỉ xuất hiện khi phát hiện thay đổi cần duyệt.
 - **Nhân viên** gom việc theo người phụ trách. Một nhân viên có thể có nhiều việc. Bảng phân biệt kết quả cần duyệt, việc trả lại để sửa, nhân viên tạm dừng và quy trình có sản phẩm đã thay đổi. Chạm từng dòng để tiếp tục. Sau khi bàn giao, mục này chuyển sang nhân viên đang nhận việc.

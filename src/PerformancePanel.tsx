@@ -8,25 +8,30 @@ import { performanceByProduct, vnd } from "./performance";
 export function PerformancePanel({
   data,
   orders,
+  initial,
   now,
   edit,
   team,
 }: {
   data: Data;
   orders: Order[];
+  initial?: string;
   now: number;
   edit: (order: Order) => void;
   team: (code: string) => void;
 }) {
   const analyst = data.agents[6];
   const groups = performanceByProduct(orders, data.products, now);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState(initial ?? "");
   const [limit, setLimit] = useState(3);
   const options = [...new Set(groups.map((r) => r.decision))];
   const current = analyst.active && options.includes(filter) ? filter : "";
   const visible = groups.filter((r) => !current || r.decision === current);
   return (
-    <div className="performance my-5 space-y-3 border-y border-slate-400/20 py-4">
+    <div
+      id="performance"
+      className="scroll-mt-20 performance my-5 space-y-3 border-y border-slate-400/20 py-4"
+    >
       <div className="flex items-center gap-3">
         <span className="size-10 shrink-0">
           <Portrait i={6} />

@@ -1,3 +1,4 @@
+import { AgentEditor } from "./AgentEditor";
 import { teamForTask } from "./handoff";
 import { Overview, Portrait } from "./Overview";
 import { Director } from "./Director";
@@ -111,7 +112,7 @@ export function Office({
     ["Nhiệm vụ đang làm", running, ListChecks, 1],
     ["Sản phẩm trong kho", data.products.length, Package, 3],
   ] as const;
-  const a = agents[person ?? 0];
+
   return (
     <>
       <section className="hero">
@@ -351,61 +352,7 @@ export function Office({
         </div>
       )}
       {person !== undefined && (
-        <div className="overlay">
-          <form
-            className="modal"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              const name = String(f.get("name")).trim(),
-                permission = String(f.get("permission")).trim();
-              if (!name || !permission)
-                return alert("Vui lòng nhập đủ thông tin");
-              save({
-                agents: agents.map((x, i) =>
-                  i === person
-                    ? { ...a, name, permission, active: f.has("active") }
-                    : x,
-                ),
-              });
-              pick(undefined);
-            }}
-          >
-            <h2>{roles[person]}</h2>
-            <label>
-              Tên
-              <input name="name" defaultValue={a.name} />
-            </label>
-            <label>
-              Quyền hạn mô phỏng
-              <input name="permission" defaultValue={a.permission} />
-            </label>
-            <label>
-              <input type="checkbox" name="active" defaultChecked={a.active} />{" "}
-              Nhận nhiệm vụ
-            </label>
-            <h3>Công việc và kết quả</h3>
-            {tasks
-              .filter((t) => t.agent === person)
-              .map((t) => (
-                <p key={t.id}>
-                  {t.title} · {t.stage} {t.result}
-                </p>
-              ))}
-            <details>
-              <summary>Lịch sử ({a.history.length})</summary>
-              {a.history.map((h, i) => (
-                <p key={i}>{h}</p>
-              ))}
-            </details>
-            <div className="row mt-4">
-              <button type="button" onClick={() => pick(undefined)}>
-                Đóng
-              </button>
-              <button className="primary">Lưu nhân viên</button>
-            </div>
-          </form>
-        </div>
+        <AgentEditor data={data} save={save} person={person} pick={pick} />
       )}
     </>
   );

@@ -225,6 +225,8 @@ function App({ initial }: { initial: Data }) {
     };
   }, []);
   useEffect(() => {
+    if (page === 10 && target?.startsWith("decision:"))
+      document.getElementById("performance")?.scrollIntoView();
     if (target && (page === 4 || page === 6))
       document
         .getElementById(page === 4 ? "preview" : "focus-post")
@@ -256,7 +258,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v5.8.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v6.0.0</span>
         </footer>
       </aside>
       <header>

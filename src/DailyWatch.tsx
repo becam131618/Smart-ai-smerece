@@ -113,6 +113,7 @@ export function DailyWatch({
   return (
     <>
       <ControlDesk
+        save={save}
         data={data}
         now={now}
         groups={dailyGroups}

@@ -1450,7 +1450,7 @@ button.product-image,
 
 .desk-tabs {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 6px;
   margin: 12px 0;
 }
@@ -1478,3 +1478,45 @@ button.product-image,
 .stock-review {
   scroll-margin-top: 84px;
 }
+
+.desk-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.desk-next {
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+.desk-next .desk-task { border: 0; }
+.desk-roster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.desk-roster button {
+  background: var(--panel);
+  flex-direction: column;
+  border: 1px solid var(--line);
+  gap: 3px;
+  padding: 9px 3px;
+  font-size: 13px;
+}
+.desk-roster .portrait { width: 36px; height: 36px; }
+.desk-roster small { margin: 0; font-size: 11px; }
+.control-desk { overflow-wrap: anywhere; }
+.control-desk button { min-height: 44px; }
+.desk-review .team-result { white-space: pre-wrap; }
+@media(max-width: 400px) {
+  .desk-tabs { gap: 4px; }
+  .desk-tabs button { font-size: 11px; }
+}
+
+@media(min-width: 900px) {
+  .desk-roster { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+.desk-roster b { max-width: 100%; }

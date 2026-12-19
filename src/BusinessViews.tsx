@@ -253,7 +253,11 @@ export function Reports({
   team,
 }: View & { team: (code: string) => void }) {
   const [edit, select] = useState<Order | null | undefined>(
-      target === "new" ? null : undefined,
+      target === "new"
+        ? null
+        : target?.startsWith("order:")
+          ? data.orders.find((o) => o.ref === target.slice(6))
+          : undefined,
     ),
     [month, filter] = useState("");
   const index = orderIndex(data.products);
@@ -312,6 +316,9 @@ export function Reports({
           </button>
         )}
         <PerformancePanel
+          initial={
+            target?.startsWith("decision:") ? target.slice(9) : undefined
+          }
           key={month}
           orders={stats.rows}
           data={data}

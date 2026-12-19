@@ -8,8 +8,12 @@ import type { agenda, Opportunity } from "./morning";
 
 export function StaffPanel({
   staff,
+  review,
+  ready,
   open,
 }: {
+  review: (id: string) => void;
+  ready: string[];
   staff: ReturnType<typeof agenda>["staff"];
   open: (id: string) => void;
 }) {
@@ -31,17 +35,23 @@ export function StaffPanel({
             </div>
           </div>
           {rows.map((row) => (
-            <button
-              key={row.id}
-              className="desk-task"
-              onClick={() => open(row.id)}
-            >
-              <span className="grow min-w-0 break-words">
-                <b>{row.label}</b>
-                <small>{row.detail}</small>
-              </span>
-              <ChevronRight />
-            </button>
+            <div key={row.id}>
+              <button className="desk-task" onClick={() => open(row.id)}>
+                <span className="grow min-w-0 break-words">
+                  <b>{row.label}</b>
+                  <small>{row.detail}</small>
+                </span>
+                <ChevronRight />
+              </button>
+              {ready.includes(row.id) && (
+                <button
+                  className="accent w-full"
+                  onClick={() => review(row.id)}
+                >
+                  Xem và duyệt tại đây
+                </button>
+              )}
+            </div>
           ))}
         </div>
       ))}
