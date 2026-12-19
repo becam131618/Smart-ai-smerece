@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.2.0 — Kiểm tra nguồn và bật theo dõi
+
+Đã nối Cài đặt, danh mục theo sàn và Săn hàng mỗi ngày. Bước tiếp theo là thử với tệp Shopee được cấp quyền trên iPhone và đối chiếu phân loại. Cần quyền riêng của đối tác để kiểm tra API tài khoản thật.
+
 ## V5.1.0 — Theo dõi sản phẩm đã duyệt
 
 Đã đối chiếu kho với nguồn săn hàng trong ngày và chuyển sang phân công theo mã. Bước tiếp theo là kiểm tra với danh mục thật được cấp quyền trên iPhone, sau đó hỗ trợ đối chiếu đến từng phân loại khi nguồn cung cấp mã biến thể. Chưa tự thay đổi giá hoặc liên kết khi chưa duyệt.

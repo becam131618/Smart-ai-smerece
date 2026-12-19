@@ -1,4 +1,14 @@
-# Smart AI Commerce 5.1.0
+# Smart AI Commerce 5.2.0
+
+## Kết nối nguồn hàng từ điện thoại
+
+1. Mở [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san) hoặc vào **Cài đặt và kết nối → Mở trung tâm nguồn hàng**. Chọn Shopee, Lazada, TikTok Shop hoặc Droppii. Nút mở sàn dẫn đến trang chính thức. Đăng nhập tại đó và giữ mật khẩu, khóa API trên hệ thống của sàn hoặc máy chủ riêng.
+2. Nếu mới bắt đầu với Shopee, chọn **Hồ sơ, quét trang Safari và API Shopee**. Có thể dò chủ đề hoặc đọc trang đã lưu theo hướng dẫn trong [Shopee Affiliate](SHOPEE.md). Việc mở trang và ghi tiến độ không cấp quyền đọc tài khoản. Chỉ dùng danh mục mà bạn được phép sử dụng.
+3. Nếu có danh mục, chọn tệp CSV hoặc JSON trong ứng dụng Tệp hoặc nhập URL HTTPS công khai cho phép trình duyệt đọc. Mỗi sàn giữ một nguồn trên trình duyệt. Mẫu CSV Shopee có các cột Shop ID, Item ID, Product Name, Price, Image URL và Product Link. Các cột tiếp theo là tùy chọn. Cần giá theo đồng, ảnh gốc HTTPS, liên kết sản phẩm đầy đủ. Tỷ lệ 10% nhập là 10%. Không dán link sản phẩm vào ô URL danh mục.
+4. Xem kết quả ngay khi lưu hoặc nhấn **Kiểm tra nguồn Shopee** để đọc lại. So sánh số sản phẩm hợp lệ, số ngoài kho, số có tỷ lệ hoa hồng và tối đa hai sản phẩm xem trước. Ưu tiên hiển thị hàng ngoài kho. Liên kết tiếp thị cần xác minh với tài khoản riêng trước khi gắn. Dấu ✓ chỉ cho biết đã lưu nguồn trên thiết bị.
+5. Với URL, chọn **Theo dõi URL mỗi ngày** để theo dõi riêng sàn này. Khi mở Tổng quan vào ngày mới, ứng dụng sẽ đọc lại URL. Với tệp, chọn **Dùng tệp để theo dõi hôm nay**. Tệp cần được cập nhật thủ công. Đọc lại tệp cũ không làm mới ngày nhập. Chỉ có một danh sách theo dõi, cần xác nhận trước khi thay. Xem **Kho cần xem lại** và **Săn hàng mỗi ngày** trong Tổng quan.
+
+Nếu URL gặp lỗi, hãy kiểm tra quyền công khai và CORS hoặc dùng tệp được cấp quyền. Nguồn đã lưu vẫn còn. Không có tiến trình nền khi đóng ứng dụng. Khi đổi trình duyệt, cần thiết lập lại các nguồn này.
 
 ## Cập nhật hàng đã có trong kho trên điện thoại
 

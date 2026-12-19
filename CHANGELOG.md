@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 5.2.0 — Trung tâm nguồn hàng trên điện thoại
+
+- Mở trung tâm trực tiếp từ Cài đặt. Liên kết quy trình đăng ký Shopee, mẫu CSV theo sàn, kiểm tra lại URL và tệp.
+- Hiển thị ảnh từ nguồn, số sản phẩm ngoài kho, tỷ lệ và số liên kết Shopee cần xác minh. Chọn theo dõi từ kết quả vừa kiểm tra.
+- Giữ ngày nhập của tệp cũ, loại ưu đãi hết hạn và tách mốc so sánh khi đổi nguồn. Không thay cấu trúc sao lưu.
+
 ## 5.1.0 — Cập nhật sản phẩm đang kinh doanh
 
 - Tách đề xuất cập nhật kho khỏi danh sách hàng mới. So sánh theo đường dẫn sản phẩm, kiểm tra khoảng giá và duyệt từng mã trên điện thoại.

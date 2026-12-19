@@ -122,8 +122,13 @@ export function Finder({
     loadFeeds()
       .then(updateFeeds)
       .catch(() => notice("Không đọc được nguồn đã lưu."));
-    if (location.hash === "#nguon-san")
-      requestAnimationFrame(() => jump("nguon-san"));
+    const openHub = () => {
+      if (location.hash === "#nguon-san")
+        requestAnimationFrame(() => jump("nguon-san"));
+    };
+    openHub();
+    window.addEventListener("hashchange", openHub);
+    return () => window.removeEventListener("hashchange", openHub);
   }, []);
   const [access, connect] = useState<ShopeeAccess>();
   const [history, setHistory] = useState<History>();
@@ -294,6 +299,7 @@ export function Finder({
         </small>
       </form>
       <MarketHub
+        stock={products}
         feeds={feeds ?? []}
         disabled={busy || !feeds}
         change={(next) => {

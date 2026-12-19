@@ -1,8 +1,12 @@
+import { FeedPreview } from "./FeedPreview";
+import { checkSaved, startTracking, type Check } from "./sourceCheck";
+import { loadWatch, saveWatch } from "./watch";
+import type { Product } from "./model";
 import { useState } from "react";
 import { Store, ExternalLink } from "lucide-react";
 import { shopping } from "./platforms";
 import {
-  connectFeed,
+  inspectFeed,
   feedMarkets,
   storeFeeds,
   type Market,
@@ -11,15 +15,41 @@ import {
 
 export function MarketHub({
   feeds,
+  stock,
   disabled,
   change,
   search,
 }: {
   feeds: Feed[];
+  stock: Product[];
   disabled: boolean;
   change: (next: Feed[]) => void;
   search: () => void;
 }) {
+  const [checked, preview] = useState<Check>();
+  async function track() {
+    if (!checked) return;
+    run(true);
+    tell("");
+    try {
+      const old = await loadWatch();
+      if (
+        old &&
+        !confirm(
+          "Thay danh sách theo dõi hiện tại bằng nguồn " +
+            market +
+            "? Sản phẩm trong kho vẫn được giữ.",
+        )
+      )
+        return;
+      await saveWatch(startTracking(checked, old, Date.now()));
+      location.hash = "#san-moi";
+    } catch (e) {
+      tell(e instanceof Error ? e.message : "Không lưu được theo dõi.");
+    } finally {
+      run(false);
+    }
+  }
   const [market, pick] = useState<Market>("Shopee");
   const [busy, run] = useState(false);
   const [message, tell] = useState("");
@@ -27,8 +57,9 @@ export function MarketHub({
   const [mode, choose] = useState("file");
   const current = feeds.find((f) => f.market === market);
   const platform = shopping.find((s) => s.name === market)!;
-  async function update(input?: File | string) {
+  async function update(input?: File | string, checkOnly = false) {
     if (
+      !checkOnly &&
       current &&
       !confirm(
         (input ? "Thay" : "Gỡ") +
@@ -39,23 +70,28 @@ export function MarketHub({
     )
       return;
     run(true);
+    preview(undefined);
     tell("");
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
     try {
+      if (checkOnly && current) {
+        preview(await checkSaved(current, ctrl.signal));
+        return;
+      }
       const rest = feeds.filter((f) => f.market !== market);
-      const feed = input
-        ? await connectFeed(market, input, ctrl.signal)
+      const result = input
+        ? await inspectFeed(market, input, ctrl.signal)
         : undefined;
+      const feed = result?.feed;
       const next = feed ? [...rest, feed] : rest;
       await storeFeeds(next);
       change(next);
+      preview(result);
       setLink("");
       tell(
         feed
-          ? "Đã lưu nguồn " +
-              market +
-              ". Chọn Tìm trong nguồn đã lưu để xem kết quả."
+          ? "Đã lưu nguồn " + market + ". Xem kết quả kiểm tra bên trên."
           : "Đã gỡ nguồn " + market + ".",
       );
     } catch (err) {
@@ -86,6 +122,7 @@ export function MarketHub({
         <Store /> Danh mục theo sàn · {feeds.length}/4
       </summary>
       <fieldset disabled={busy || disabled} className="min-w-0 grid gap-3 mt-3">
+        <b>1. Chọn sàn và mở trang chính thức</b>
         <div className="grid grid-cols-2 gap-2">
           {feedMarkets.map((name) => (
             <button
@@ -94,6 +131,8 @@ export function MarketHub({
               aria-pressed={name === market}
               onClick={() => {
                 pick(name);
+                preview(undefined);
+                choose("file");
                 setLink("");
                 tell("");
               }}
@@ -113,6 +152,21 @@ export function MarketHub({
           Đăng nhập trên trang của sàn. Chỉ dùng danh mục bạn có quyền đọc. Ảnh
           tải từ nguồn.
         </small>
+        {market === "Shopee" && (
+          <div className="grid gap-2">
+            <a href="#shopee-affiliate">
+              Hồ sơ, quét trang Safari và API Shopee →
+            </a>
+            <small>
+              Chưa có danh mục? Mở hướng dẫn trên để tìm chủ đề hoặc đọc trang
+              Shopee đã lưu. Đăng nhập chưa cấp quyền đọc dữ liệu cho ứng dụng.
+            </small>
+          </div>
+        )}
+        <b>
+          2.{" "}
+          {current ? "Kiểm tra hoặc thay danh mục" : "Thêm danh mục sản phẩm"}
+        </b>
         {current && (
           <div className="team-result break-words">
             <b>
@@ -124,10 +178,23 @@ export function MarketHub({
               {current.count} mục lúc lưu ·{" "}
               {new Date(current.at).toLocaleString("vi-VN")}
             </small>
+            <button
+              className="primary w-full"
+              onClick={() => void update(undefined, true)}
+            >
+              Kiểm tra nguồn {market}
+            </button>
             <button className="accent" onClick={() => void update()}>
               Gỡ nguồn {market}
             </button>
           </div>
+        )}
+        {checked && (
+          <FeedPreview
+            check={checked}
+            stock={stock}
+            track={() => void track()}
+          />
         )}
         <label>
           Cách nhập danh mục
@@ -151,12 +218,21 @@ export function MarketHub({
           href={
             "data:text/csv;charset=utf-8," +
             encodeURIComponent(
-              "\uFEFFMã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày\r\n",
+              market === "Shopee"
+                ? "\uFEFFShop ID,Item ID,Product Name,Price,Image URL,Product Link,Commission Rate,Affiliate Link,Sales,Rating Star,Period End Time\r\n"
+                : "\uFEFFMã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày\r\n",
             )
           }
         >
           Tải mẫu CSV cho {market}
         </a>
+        {market === "Shopee" && (
+          <small>
+            Mẫu Shopee dùng mã shop, mã hàng, tên, giá, ảnh và đường dẫn đầy đủ.
+            Các cột sau Product Link là tùy chọn. Nhập hoa hồng dạng 10%, hạn
+            dạng giây Unix.
+          </small>
+        )}
         {mode === "file" ? (
           <label>
             Chọn tệp {market}

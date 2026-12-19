@@ -73,20 +73,28 @@ async function download(url: string, signal: AbortSignal) {
   if (file.size > 5000000) throw Error("Tệp vượt 5 MB.");
   return file;
 }
-export async function connectFeed(
+export async function inspectFeed(
   market: Market,
   input: File | string,
   signal: AbortSignal,
-): Promise<Feed> {
+) {
   const file =
     typeof input === "string" ? await download(input, signal) : input;
   if (file.size > 5000000) throw Error("Tệp vượt 5 MB.");
   const at = Date.now();
   const items = parseFeed(market, await file.text(), at);
   const meta = { market, at, count: items.length };
-  return typeof input === "string"
-    ? { ...meta, url: input }
-    : { ...meta, items };
+  const feed: Feed =
+    typeof input === "string" ? { ...meta, url: input } : { ...meta, items };
+  return { feed, items, at };
+}
+
+export async function connectFeed(
+  market: Market,
+  input: File | string,
+  signal: AbortSignal,
+) {
+  return (await inspectFeed(market, input, signal)).feed;
 }
 
 export async function scanFeeds(

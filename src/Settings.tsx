@@ -8,6 +8,16 @@ export function Settings({
 }: Props & { blocked: boolean }) {
   return (
     <>
+      <section className="mb-4">
+        <h2>Kết nối nguồn hàng</h2>
+        <p>
+          Chọn Shopee, Lazada, TikTok Shop hoặc Droppii. Kiểm tra danh mục và
+          ảnh trước khi theo dõi.
+        </p>
+        <a className="min-h-11 items-center" href="#nguon-san">
+          Mở trung tâm nguồn hàng →
+        </a>
+      </section>
       <DeviceSync blocked={blocked} data={data} save={save} />
       <section className="mb-4">
         <h2>Cài trên điện thoại</h2>
