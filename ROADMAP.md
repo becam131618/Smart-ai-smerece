@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.5.0 — Đối soát hoa hồng
+
+Đã có đối chiếu tiền thực nhận theo mã đơn và số đồng khớp toàn phần. Tiếp theo cần kiểm chứng mẫu chứng từ đã ẩn thông tin riêng, bổ sung ngày thanh toán, tiền về từng phần, phí và thu hồi.
+
 ## V7.4.0 — Đối chiếu liên kết theo sản phẩm
 
 Đã kiểm tra cục bộ mã hàng, một số mã phân loại và hạn ưu đãi có sẵn. Tiếp theo cần đối soát giao dịch với báo cáo được cấp quyền từ đối tác và phân biệt hoa hồng chờ duyệt, đã duyệt, thực nhận.

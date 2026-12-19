@@ -1,4 +1,12 @@
-# Smart AI Commerce 7.4.0
+# Smart AI Commerce 7.5.0
+
+## Đối soát hoa hồng trên điện thoại
+
+Vào [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao) → **Đối soát hoa hồng Affiliate**. Chạm từng nhóm để xem đơn và mở chi tiết. Bộ lọc tháng dựa trên ngày đặt hàng. Báo cáo riêng từng sản phẩm chỉ gồm đơn khớp mã. Tiền dự kiến, đơn hủy và hoàn trả bị loại khỏi thu nhập. Đánh dấu nhận đủ không làm tăng hoa hồng ghi nhận lần nữa.
+
+Để cập nhật nhiều đơn, mở báo cáo toàn sổ và để trống tháng. Mở **Đối chiếu tiền đã nhận bằng CSV**. Chuẩn bị CSV UTF-8 từ chứng từ đã nhận tiền, đúng hai cột `Mã đơn hàng,Hoa hồng thực nhận`, một dòng mỗi mã, số đồng nguyên dương không dấu phân cách. Tối đa 5 MB và 1.000 dòng. Không nhập thông tin khách hàng hoặc ngân hàng.
+
+Xem lại các dòng khớp và bị bỏ qua, chọn đơn rồi xác nhận khi đã kiểm tra tiền về. Ứng dụng chỉ đánh dấu nhận đủ với đơn Affiliate hoàn tất, chưa nhận và số tiền khớp tuyệt đối. Tệp không tạo đơn, không đổi số hoa hồng. Mã lặp, khoản trả một phần, chênh lệch phí và thu hồi cần đối chiếu riêng. Ứng dụng lưu trạng thái nhận đủ, chưa lưu ngày chuyển khoản hoặc chứng từ.
 
 ## Kiểm tra liên kết tiếp thị
 

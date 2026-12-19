@@ -39,7 +39,11 @@ export function OrderFields({ order }: { order?: Order | null }) {
       {kind !== "Bán trực tiếp" ? (
         <>
           <label>
-            Hoa hồng đã xác nhận (đồng)
+            {status === "Chờ xác nhận"
+              ? "Hoa hồng dự kiến (đồng)"
+              : status === "Hoàn tất"
+                ? "Hoa hồng đã xác nhận (đồng)"
+                : "Hoa hồng bị loại (đồng)"}
             <input
               required
               type="number"

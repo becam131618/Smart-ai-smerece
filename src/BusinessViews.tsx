@@ -1,3 +1,4 @@
+import { SettlementPanel } from "./SettlementPanel";
 import { scopedOrders } from "./productFlow";
 import { itemKey } from "./orderIdentity";
 import { orderIndex, productId } from "./orderIdentity";
@@ -354,6 +355,14 @@ export function Reports({
             {unknown.length} đơn chưa phân loại · Chọn loại để đối soát hoa hồng
           </button>
         )}
+        <SettlementPanel
+          key={"settlement-" + month}
+          rows={stats.rows}
+          data={data}
+          save={save}
+          edit={select}
+          scoped={!!product || !!month}
+        />
         <PerformancePanel
           initial={
             target?.startsWith("decision:") ? target.slice(9) : undefined

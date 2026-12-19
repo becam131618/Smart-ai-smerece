@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 7.5.0 — Đối soát hoa hồng Affiliate
+
+- Tách hoa hồng chờ duyệt, chờ thanh toán, đã nhận đủ, hủy hoặc hoàn và đơn hoàn tất không có hoa hồng. Mở chi tiết theo tháng đặt hàng và sản phẩm.
+- Nhập bảng thực nhận CSV riêng, kiểm tra mã và số tiền trước khi xác nhận. Giữ định dạng sao lưu và trạng thái nhận đủ hiện có.
+
 ## 7.4.0 — Đối chiếu liên kết tiếp thị
 
 - Phân loại liên kết trong Marketing, so mã và phân loại khi có dữ liệu, kiểm tra hạn Shopee. Áp dụng khi nhập và khi chọn liên kết cho nội dung, tư vấn.
