@@ -1,3 +1,5 @@
+import { scopedOrders } from "./productFlow";
+import { itemKey } from "./orderIdentity";
 import { orderIndex, productId } from "./orderIdentity";
 import { PerformancePanel } from "./PerformancePanel";
 import { OrderImport } from "./OrderImport";
@@ -246,12 +248,18 @@ export function Customers({
   );
 }
 export function Reports({
+  productCode,
+  all,
   data,
   save,
   now,
   target,
   team,
-}: View & { team: (code: string) => void }) {
+}: View & {
+  productCode?: string;
+  all: () => void;
+  team: (code: string) => void;
+}) {
   const [edit, select] = useState<Order | null | undefined>(
       target === "new"
         ? null
@@ -261,7 +269,21 @@ export function Reports({
     ),
     [month, filter] = useState("");
   const index = orderIndex(data.products);
-  const stats = report(data.orders, month, index.label);
+  const product = data.products.find((p) => p.code === productCode);
+  if (productCode && !product)
+    return (
+      <section>
+        Sản phẩm không còn trong kho.{" "}
+        <button className="accent" onClick={all}>
+          Xem toàn bộ báo cáo
+        </button>
+      </section>
+    );
+  const stats = report(
+    product ? scopedOrders(data, product.code) : data.orders,
+    month,
+    index.label,
+  );
   const photos = new Map(
     stats.rows.map((o) => [index.label(o), index.find(o)]),
   );
@@ -269,7 +291,24 @@ export function Reports({
   return (
     <div className="space-y-4">
       <Products data={data} />
-      <OrderImport data={data} save={save} reset={() => filter("")} />
+      {product ? (
+        <section>
+          <h2>Báo cáo sản phẩm</h2>
+          <div className="with-photo my-2">
+            <Photo p={product} compact />
+            <b>{itemKey(product)}</b>
+          </div>
+          <small>
+            Chỉ tính đơn đã ghi khớp sản phẩm. Lịch và tư vấn mô phỏng không tạo
+            đơn.
+          </small>
+          <button className="accent min-h-11" onClick={all}>
+            Xem toàn bộ báo cáo và nhập CSV
+          </button>
+        </section>
+      ) : (
+        <OrderImport data={data} save={save} reset={() => filter("")} />
+      )}
       <section>
         <div className="row">
           <h2 className="flex gap-2 items-center">
@@ -326,7 +365,9 @@ export function Reports({
           edit={select}
           team={team}
         />
-        <FinanceView data={data} save={save} month={month} now={now} />
+        {!product && (
+          <FinanceView data={data} save={save} month={month} now={now} />
+        )}
         {stats.items.length > 0 && (
           <h3 className="mt-4">Giá trị theo sản phẩm</h3>
         )}
@@ -394,36 +435,38 @@ export function Reports({
           </article>
         ))}
       </section>
-      <section>
-        <h2>Hoạt động trên thiết bị · Toàn thời gian</h2>
-        <p className="my-2">
-          Bao gồm dữ liệu mẫu và mô phỏng. Không tính vào giá trị đơn hàng.
-        </p>
-        <p>
-          {data.products.length} sản phẩm ·{" "}
-          {data.products.filter((p) => p.affiliate).length} liên kết tiếp thị
-        </p>
-        <p>
-          {data.customers.length} khách ·{" "}
-          {data.drafts.filter((d) => d.approved).length}/{data.drafts.length}{" "}
-          bản đã duyệt ·{" "}
-          {data.posts.filter((p) => p.completed !== undefined).length} lượt đăng
-          mô phỏng
-        </p>
-        <h3 className="mt-4">Nhiệm vụ hoàn thành theo nhân viên</h3>
-        {data.agents.map((a, i) => {
-          const tasks = data.tasks.filter((t) => t.agent === i);
-          return (
-            <div className="row py-2" key={i}>
-              <span>{a.name}</span>
-              <b>
-                {tasks.filter((t) => t.stage === "Hoàn thành").length}/
-                {tasks.length}
-              </b>
-            </div>
-          );
-        })}
-      </section>
+      {!product && (
+        <section>
+          <h2>Hoạt động trên thiết bị · Toàn thời gian</h2>
+          <p className="my-2">
+            Bao gồm dữ liệu mẫu và mô phỏng. Không tính vào giá trị đơn hàng.
+          </p>
+          <p>
+            {data.products.length} sản phẩm ·{" "}
+            {data.products.filter((p) => p.affiliate).length} liên kết tiếp thị
+          </p>
+          <p>
+            {data.customers.length} khách ·{" "}
+            {data.drafts.filter((d) => d.approved).length}/{data.drafts.length}{" "}
+            bản đã duyệt ·{" "}
+            {data.posts.filter((p) => p.completed !== undefined).length} lượt
+            đăng mô phỏng
+          </p>
+          <h3 className="mt-4">Nhiệm vụ hoàn thành theo nhân viên</h3>
+          {data.agents.map((a, i) => {
+            const tasks = data.tasks.filter((t) => t.agent === i);
+            return (
+              <div className="row py-2" key={i}>
+                <span>{a.name}</span>
+                <b>
+                  {tasks.filter((t) => t.stage === "Hoàn thành").length}/
+                  {tasks.length}
+                </b>
+              </div>
+            );
+          })}
+        </section>
+      )}
       {edit !== undefined && (
         <div className="overlay">
           <form
@@ -520,7 +563,7 @@ export function Reports({
                 list="catalog"
                 readOnly={!!edit?.source && !!edit.productId}
                 name="item"
-                defaultValue={edit?.item}
+                defaultValue={edit?.item ?? (product ? itemKey(product) : "")}
               />
               {edit?.productId && (
                 <small>

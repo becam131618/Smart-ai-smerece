@@ -1,3 +1,5 @@
+import { rememberTeam } from "./workspace";
+import { ProductLinks } from "./ResumeTeam";
 import { DeskLinks, StartTeam, TeamDesk, InlineReview } from "./TeamDesk";
 import { TeamAssistant } from "./TeamAssistant";
 import { shopeeBrief } from "./shopeeAnalysis";
@@ -98,6 +100,9 @@ export function TeamBoard({
 }: Props & { code: string; now: number; go: Navigate }) {
   const product = data.products.find((p) => p.code === code);
   const team = data.teams.find((t) => t.product.code === code);
+  useEffect(() => {
+    if (team) rememberTeam(team.tasks[0]);
+  }, [team]);
   const state = team && teamState(data, team);
   const [plan, prepare] = useState<Plan>();
   const [editing, setEditing] = useState(false);
@@ -198,7 +203,10 @@ export function TeamBoard({
           </a>
         )}
         {team && !state?.stale && (
-          <DeskLinks hasDrafts={!!team.drafts.length} />
+          <>
+            <DeskLinks hasDrafts={!!team.drafts.length} />
+            <ProductLinks team={team} now={now} data={data} go={go} />
+          </>
         )}
       </section>
       {state?.stale ? (

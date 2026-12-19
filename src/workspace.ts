@@ -38,9 +38,25 @@ export function buffer(d: Draft, text: string) {
 export function clearWorkspace() {
   try {
     for (const k of Object.keys(sessionStorage))
-      if (k === last || k.startsWith("commerce-edit:"))
+      if (k === lastTeam || k === last || k.startsWith("commerce-edit:"))
         sessionStorage.removeItem(k);
   } catch {
     /* Không có quyền lưu phiên. */
+  }
+}
+
+const lastTeam = "commerce-last-team";
+export function rememberTeam(id: string) {
+  try {
+    sessionStorage.setItem(lastTeam, id);
+  } catch {
+    /* Không có quyền lưu phiên. */
+  }
+}
+export function recentTeam() {
+  try {
+    return sessionStorage.getItem(lastTeam);
+  } catch {
+    return null;
   }
 }

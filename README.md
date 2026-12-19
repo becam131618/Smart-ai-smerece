@@ -1,4 +1,10 @@
-# Smart AI Commerce 7.2.0
+# Smart AI Commerce 7.3.0
+
+## Làm tiếp công việc theo sản phẩm
+
+Trong [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong), chọn sản phẩm trong kho, mở phân công và bắt đầu giao việc. Về **Tổng quan → Tiếp tục công việc**. Nếu có nhiều đội, chọn mã hàng cần làm. Thẻ nhớ đội vừa chọn trong phiên của tab này. Dữ liệu công việc vẫn lưu trên thiết bị.
+
+Duyệt các vai trò rồi mở việc tiếp theo. **Marketing** mở trang chiến dịch đúng mã hàng. **Tư vấn thử** dùng bài đầu tiên đã duyệt còn khớp sản phẩm, ẩn khi ưu đãi hết hạn. **Báo cáo** lọc sổ đơn và chỉ số theo sản phẩm, gồm các phân loại khớp mã. Chọn xem toàn bộ báo cáo để nhập CSV và xem chi phí chung. Các thao tác mô phỏng không tạo đơn hoặc hoa hồng.
 
 ## Săn sản phẩm từ nhiều sàn trên điện thoại
 

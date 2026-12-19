@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 7.3.0 — Tiếp tục công việc theo sản phẩm
+
+- Chọn đội từ Tổng quan và mở đúng bước duyệt nội dung, lịch hoặc chăm sóc. Xem lại khi thông tin kho đã thay đổi.
+- Mở chiến dịch, tư vấn mô phỏng từ bài đã duyệt và báo cáo riêng theo sản phẩm. Gợi ý sẵn mã hàng khi ghi đơn. Giữ định dạng sao lưu hiện có.
+
 ## 7.2.0 — Săn hàng hằng ngày theo từng sàn
 
 - Cập nhật riêng các sàn đọc được, giữ mốc và lịch sử lượt bán của sàn lỗi để so sánh khi kết nối lại. Tự đọc mốc V7.1 theo URL. Không đổi tệp sao lưu.

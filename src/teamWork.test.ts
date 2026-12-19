@@ -1,3 +1,4 @@
+import { productFlow } from "./productFlow";
 import { expect, test } from "vitest";
 import { handoff, planTeam, stopTeam } from "./handoff";
 import { seed } from "./seed";
@@ -163,4 +164,24 @@ test("Tạo lại đúng định dạng bị xóa, giữ nguyên bản còn lạ
     id: restored.drafts[0].id,
   });
   expect(restored.posts).toEqual([]);
+});
+
+test("Nối đúng bài, lịch và khách đến hẹn sau khi duyệt đủ vai trò", async () => {
+  const { data, approve } = await prepare(6);
+  const flow = () => productFlow(data, data.teams[0], now);
+  expect(flow().destination).toMatchObject({ page: 1, code: "SP001" });
+  approve();
+  const [fb, tiktok] = work(data).slots;
+  expect(flow().destination).toEqual({ page: 4, id: fb.id });
+  fb.draft!.approved = true;
+  expect(flow().destination.id).toBe(tiktok.id);
+  tiktok.draft!.approved = true;
+  expect(flow().destination.page).toBe(1);
+  data.posts = plan(data, fb.draft!, ["Facebook"], now + 60000);
+  expect(flow().destination).toMatchObject({ page: 6, id: data.posts[0].id });
+  data.customers = [customer];
+  expect(flow().destination).toMatchObject({ page: 7, code: customer.id });
+  data.products[0].price++;
+  expect(flow().destination.page).toBe(1);
+  expect(flow().work).toBeUndefined();
 });

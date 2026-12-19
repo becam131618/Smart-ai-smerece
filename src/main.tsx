@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { ResumeTeam } from "./ResumeTeam";
 import { DailyWatch } from "./DailyWatch";
 import { TeamBoard, TeamList } from "./TeamBoard";
 import { teamForTask } from "./handoff";
@@ -258,7 +259,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v7.2.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v7.3.0</span>
         </footer>
       </aside>
       <header>
@@ -319,6 +320,7 @@ function App({ initial }: { initial: Data }) {
         )}
       </header>
       <main key={page}>
+        {page === 0 && <ResumeTeam data={data} now={now} go={go} />}
         {page === 0 && (
           <DailyWatch groups={groups} {...props} go={go} now={now} />
         )}
@@ -409,6 +411,9 @@ function App({ initial }: { initial: Data }) {
           />
         ) : page === 10 ? (
           <Reports
+            key={productCode}
+            productCode={productCode}
+            all={() => go(10)}
             {...props}
             now={now}
             team={(code) => go(1, undefined, code)}

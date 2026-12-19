@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.3.0 — Tiếp tục công việc theo sản phẩm
+
+Đã kết nối Tổng quan, đội phụ trách, nội dung, lịch, tiếp thị, tư vấn thử và sổ đơn theo mã hàng. Bước tiếp theo là kiểm chứng dữ liệu nguồn được cấp quyền, đối soát liên kết và đơn Affiliate trên cùng sản phẩm.
+
 ## V7.2.0 — Theo dõi độc lập từng nguồn
 
 Đã tách mốc so sánh theo URL của từng sàn. Tiếp theo cần kiểm chứng nguồn được đối tác cấp quyền và độ mới của dữ liệu trên điện thoại thật.

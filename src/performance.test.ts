@@ -1,3 +1,4 @@
+import { scopedOrders } from "./productFlow";
 import { today } from "./business";
 import { expect, test } from "vitest";
 import type { Order } from "./business";
@@ -136,4 +137,20 @@ test("Tách mốc 7 và 30 ngày, chặn dữ liệu cũ và tuần gần nhất
   expect(result.decision).toBe("Theo dõi");
   expect(result.trend).toContain("tăng 12.000 ₫");
   expect(performanceNote(loss, p, at)).toContain("Theo dõi");
+});
+
+test("Báo cáo riêng không nhận đơn mất mã sàn hay đơn trùng tên khác mã", () => {
+  const data = seed();
+  data.products = [
+    p,
+    { ...p, code: "KHAC", url: "https://shopee.vn/product/11/22" },
+  ];
+  data.orders = [
+    sale("A"),
+    sale("B", { item: itemKey(data.products[1]) }),
+    sale("C", { source: "Shopee CSV" }),
+  ];
+  expect(scopedOrders(data, p.code).map((o) => o.ref)).toEqual(["A"]);
+  expect(scopedOrders(data, "KHAC").map((o) => o.ref)).toEqual(["B"]);
+  expect(scopedOrders(data, "MISSING")).toHaveLength(0);
 });
