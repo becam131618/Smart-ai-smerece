@@ -261,3 +261,20 @@ test("Chặn ghi đè bản mới, phục hồi phiên bản trước trên ổ 
   );
   assert.throws(() => call({ revision: 2, snapshot: { products: [] } }));
 });
+test("Kiểm tra quyền chỉ đọc tối đa một mục, không chuyển từ khóa", async () => {
+  const env = { SHOPEE_APP_ID: "123", SHOPEE_APP_SECRET: "only-for-test" };
+  const run = (nodes) =>
+    shopeeOffers(
+      "private",
+      env,
+      async (_, opts) => {
+        const { query } = JSON.parse(opts.body);
+        assert.match(query, /limit: 1,/);
+        assert.doesNotMatch(query, /keyword|private/);
+        return Response.json({ data: { productOfferV2: { nodes } } });
+      },
+      true,
+    );
+  assert.deepEqual(await run([]), { nodes: [] });
+  assert.deepEqual(await run([{}, {}]), { error: "unavailable" });
+});

@@ -61,6 +61,25 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     assert "150.000" in first.inner_text()
     page.close()
 
+    page=setup()
+    page.goto("http://localhost:4173/#shopee-affiliate")
+    page.get_by_text("Thêm danh mục Shopee từ tệp hoặc URL →",exact=True).tap()
+    hub=page.locator("#nguon-san")
+    hub.locator("input[type=file]").set_input_files({
+        "name":"catalog.json","mimeType":"application/json",
+        "buffer":json.dumps({"nodes":[offer]}).encode()})
+    hub.get_by_text("Đã lưu nguồn Shopee",exact=False).wait_for()
+    page.reload()
+    page.goto("http://localhost:4173/#shopee-affiliate")
+    panel=page.locator(".shopee-panel")
+    panel.get_by_text("Kiểm tra danh mục Shopee",exact=True).tap()
+    panel.get_by_text("1 có hoa hồng dương",exact=False).wait_for()
+    assert not panel.get_by_text("Kiểm tra quyền đọc Shopee",exact=True).count()
+    assert page.evaluate("document.documentElement.scrollWidth")<=360
+    panel.get_by_text("Săn riêng Shopee ngay →",exact=True).tap()
+    page.get_by_text("1 sản phẩm mới phù hợp").first.wait_for()
+    page.close()
+
     # Isolated transport for Node. Only a mock response can reach the test browser.
     cli=Path(folder)/"tailscale"
     cli.write_text('#!/bin/sh\necho \'{"BackendState":"Running","Self":{"DNSName":"pc.test.ts.net."}}\'\n')
@@ -68,6 +87,8 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     hook=Path(folder)/"fetch.mjs"
     hook.write_text("""
 globalThis.fetch=async(url,opts)=>{
+  if(opts.body.includes("limit: 1,")&&!opts.body.includes("keyword"))
+    return Response.json({data:{productOfferV2:{nodes:["""+json.dumps(offer)+"""]}}});
   if(url!=="https://open-api.affiliate.shopee.vn/graphql"||!opts.headers.authorization.includes("SHA256 Credential=123")||!opts.body.includes("tai nghe"))throw Error("request mismatch");
   return Response.json("""+json.dumps(result)+""");
 };
@@ -90,9 +111,21 @@ globalThis.fetch=async(url,opts)=>{
             page.get_by_text(label,exact=True).first.tap()
         page.get_by_title("Đổi giao diện").tap()
         page.get_by_label("Yêu cầu tìm hàng").fill("tai nghe Shopee hoa hồng từ 10%")
+        page.get_by_label("Mã ghép nối từ laptop").fill("wrong")
+        tap("Bật tìm qua Shopee")
+        tap("Kiểm tra quyền đọc Shopee")
+        page.locator(".shopee-panel section").get_by_text("Kiểm tra lại mã ghép nối",exact=False).wait_for()
+        assert calls==[{"check":True}]
+        calls.clear()
+        tap("Tắt tìm qua Shopee")
         page.get_by_label("Mã ghép nối từ laptop").fill(token)
         tap("Bật tìm qua Shopee")
         assert not calls
+        tap("Kiểm tra quyền đọc Shopee")
+        page.locator(".shopee-panel section").get_by_text("Đã đọc API Shopee",exact=False).wait_for()
+        assert calls==[{"check":True}]
+        assert not page.locator(".offer").count()
+        calls.clear()
         tap("Tìm hàng")
         page.get_by_text("1 sản phẩm mới phù hợp").wait_for()
         assert calls==[{"keyword":"tai nghe"}]

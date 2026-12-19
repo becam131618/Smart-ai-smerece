@@ -12,10 +12,10 @@ export const searchRequest = z
   })
   .strict();
 
-export function signedRequest(keyword, appId, secret, now) {
+export function signedRequest(keyword, appId, secret, now, check = false) {
   const timestamp = Math.floor(now / 1000);
   const search = keyword ? ", keyword: " + JSON.stringify(keyword) : "";
-  const query = `query { productOfferV2(page: 1, limit: 50, sortType: 2${search}) {
+  const query = `query { productOfferV2(page: 1, limit: ${check ? 1 : 50}, sortType: 2${search}) {
     nodes { shopId itemId shopName productName priceMin priceMax sales ratingStar commissionRate productLink offerLink imageUrl periodStartTime periodEndTime }
   } }`;
   const body = JSON.stringify({ query });
@@ -51,13 +51,18 @@ const fields = z.object({
   periodStartTime: scalar,
   periodEndTime: scalar,
 });
-export async function shopeeOffers(keyword, env = process.env, send = fetch) {
+export async function shopeeOffers(
+  keyword,
+  env = process.env,
+  send = fetch,
+  check = false,
+) {
   const id = env.SHOPEE_APP_ID?.trim();
   const secret = env.SHOPEE_APP_SECRET?.trim();
   if (!id || !secret || !/^\d+$/.test(id)) return { error: "not_configured" };
   try {
     const response = await send(endpoint, {
-      ...signedRequest(keyword, id, secret, Date.now()),
+      ...signedRequest(check ? "" : keyword, id, secret, Date.now(), check),
       signal: AbortSignal.timeout(9000),
     });
     if (response.status === 429) return { error: "limited" };
@@ -75,7 +80,10 @@ export async function shopeeOffers(keyword, env = process.env, send = fetch) {
           code === 10035 ? "denied" : code === 10020 ? "signature" : "rejected",
       };
     }
-    const nodes = z.array(fields).max(50).parse(json.data.productOfferV2.nodes);
+    const nodes = z
+      .array(fields)
+      .max(check ? 1 : 50)
+      .parse(json.data.productOfferV2.nodes);
     return { nodes };
   } catch {
     return { error: "unavailable" };

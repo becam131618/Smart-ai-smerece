@@ -1,5 +1,12 @@
 # Săn hàng với Shopee Affiliate Việt Nam
 
+## Kiểm tra trước khi săn
+
+- Trên điện thoại, **Kiểm tra danh mục Shopee** đọc lại URL hoặc kiểm tra bản tệp đã lưu trên trình duyệt. Kết quả không chứng minh quyền API.
+- Trên bản riêng, bật tìm qua Shopee rồi chọn **Kiểm tra quyền đọc Shopee**. Máy chủ gửi một truy vấn productOfferV2 với giới hạn một sản phẩm và không kèm từ khóa. Thao tác có thể tính vào hạn mức API. Không lưu sản phẩm hoặc ghi mốc bán trong lần kiểm tra.
+- Nếu sai mã ghép nối, tắt tìm rồi nhập lại mã hiện tại. Nếu bị từ chối, kiểm tra quyền trong cổng đối tác. Nếu danh sách trống hoặc sản phẩm không hợp lệ, thử tìm bằng từ khóa. Đọc được sản phẩm chưa xác nhận quyền hưởng hoa hồng.
+- **Săn riêng Shopee ngay** bắt đầu lượt tìm mới, dùng các nguồn Shopee đang bật và yêu cầu tìm hàng hiện tại.
+
 ## Săn riêng Shopee
 
 Trong [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), **Săn riêng Shopee** dùng cùng ô yêu cầu với **Tìm hàng**, nhưng chỉ đọc danh mục Shopee đã nối trong **Danh mục theo sàn**, mốc Shopee lưu trên thiết bị và API nếu đã bật. Chế độ này không truy vấn Tiki, Wikipedia hoặc URL của sàn khác. Ảnh vẫn tải từ nguồn sản phẩm.
@@ -77,6 +84,6 @@ SHOPEE_APP_SECRET=
 ```
 
 3. Nếu chỉ dùng laptop, chạy `npm.cmd run ai` rồi mở http://127.0.0.1:4317/#shopee-affiliate. Để dùng từ iPhone, cài Tailscale trên hai máy, bật cùng mạng riêng tin cậy. Chạy `npm.cmd run ai:phone`. Trong cửa sổ thứ hai chạy `tailscale serve status` để kiểm tra dịch vụ cũ. Nếu địa chỉ còn trống, chạy `tailscale serve http://127.0.0.1:4317`. Chỉ dùng Serve trong mạng riêng. Xem [lưu ý về HTTPS, chuyển dữ liệu và dừng dịch vụ](PHONE.md). GitHub Pages và địa chỉ riêng lưu hai kho độc lập.
-4. Trên iPhone, mở đúng địa chỉ HTTPS đuôi .ts.net mà laptop hiển thị, vào **Săn hàng → Shopee Affiliate** và nhập mã ghép nối từ cửa sổ đầu. Chọn **Bật tìm qua Shopee** rồi bấm **Tìm hàng**. Để trống hoặc nhập yêu cầu như “tai nghe Shopee dưới 500k hoa hồng từ 10%”. Chỉ khi có thông báo **Đã đọc API Shopee** thì ứng dụng mới nhận được danh sách từ API. Nhấn **Tắt tìm qua Shopee** để ngừng truy vấn. Dừng Serve và ứng dụng bằng Ctrl+C. Khởi động lại sẽ đổi mã ghép nối.
+4. Trên iPhone, mở đúng địa chỉ HTTPS đuôi .ts.net mà laptop hiển thị, vào **Săn hàng → Shopee Affiliate** và nhập mã ghép nối từ cửa sổ đầu. Chọn **Bật tìm qua Shopee** rồi bấm **Kiểm tra quyền đọc Shopee**. Khi tìm hàng, để trống hoặc nhập yêu cầu như “tai nghe Shopee dưới 500k hoa hồng từ 10%”. Chỉ khi có thông báo **Đã đọc API Shopee** thì ứng dụng mới nhận được danh sách từ API. Nhấn **Tắt tìm qua Shopee** để ngừng truy vấn. Dừng Serve và ứng dụng bằng Ctrl+C. Khởi động lại sẽ đổi mã ghép nối.
 
 Mỗi lần tìm phù hợp sẽ gửi từ khóa công khai qua máy chủ riêng đến Shopee, truy vấn tối đa 50 ưu đãi đầu tiên theo lượt bán. Các nguồn khác của Tìm hàng vẫn có thể hoạt động. Lọc theo giá thấp nhất và hoa hồng tối đa. Số bán tích lũy không đủ để xác định xu hướng tăng tuần này. Khi chọn **Lượt bán tăng**, chọn sàn khác hoặc phân tích tệp, ứng dụng bỏ qua API Shopee. Nếu truy vấn thất bại, kiểm tra quyền, đồng hồ laptop, hạn mức và tài liệu API. Đừng gửi khóa hay mã ghép nối cho người hỗ trợ.

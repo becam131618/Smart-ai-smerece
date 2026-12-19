@@ -1,3 +1,5 @@
+import { ShopeeCheck } from "./ShopeeCheck";
+import type { Feed } from "./marketFeeds";
 import { parseRequest } from "./discovery";
 import { ShopeeWeeks, type WeeksProps } from "./ShopeeWeeks";
 import { useState, useEffect } from "react";
@@ -31,6 +33,10 @@ function ShopeeSearch({ query }: { query: string }) {
   }
 }
 export function ShopeePanel({
+  feed,
+  hunt,
+  setup,
+  reportCheck,
   beginner,
   query,
   access,
@@ -43,6 +49,10 @@ export function ShopeePanel({
   files,
   share,
 }: {
+  feed?: Feed;
+  reportCheck: (s: string) => void;
+  hunt: () => void;
+  setup: () => void;
   beginner: import("./ShopeeFirst").Beginner &
     import("./ShopeeFirst").Selection;
   query: string;
@@ -82,6 +92,15 @@ export function ShopeePanel({
       <summary>
         <ShoppingBag /> Shopee Affiliate
       </summary>
+      <ShopeeCheck
+        key={JSON.stringify([feed?.at, !!access, busy])}
+        feed={feed}
+        access={access}
+        hunt={hunt}
+        setup={setup}
+        reportCheck={reportCheck}
+        busy={busy}
+      />
       <p>
         <b>1. Hồ sơ Shopee</b>
       </p>
@@ -168,7 +187,7 @@ export function ShopeePanel({
           href={
             "data:text/csv;charset=utf-8," +
             encodeURIComponent(
-              "\uFEFFShop ID,Item ID,Shop Name,Product Name,Product Link,Image URL,Price,Commission Rate,Offer Link,Sales,Rating Star,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày\r\n",
+              "\uFEFFShop ID,Item ID,Shop Name,Product Name,Product Link,Image URL,Price,Commission Rate,Offer Link,Sales,Rating Star,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày,Nguồn cập nhật lúc\r\n",
             )
           }
         >
@@ -230,7 +249,7 @@ export function ShopeePanel({
           <small role="status">
             {access
               ? status ||
-                "Đã bật cho phiên này. Bấm Tìm hàng để kiểm tra quyền đọc sản phẩm."
+                "Đã bật cho phiên này. Chọn Kiểm tra quyền đọc Shopee ở đầu mục này."
               : "Chưa bật truy vấn Shopee."}
           </small>
           <small>

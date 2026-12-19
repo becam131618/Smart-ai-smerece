@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.9.0 — Kiểm tra quyền đọc Shopee
+
+Đã kiểm thử quy trình bằng phản hồi mô phỏng. Cần thử trên tài khoản có quyền Open API và đối chiếu điều kiện hoa hồng với cổng đối tác trước khi xác nhận kết nối thực tế.
+
 ## V7.8.0 — Đối chiếu thông tin từng mặt hàng
 
 Đã tách giờ cập nhật của nguồn khỏi giờ tải danh mục. Tiếp theo cần đối chiếu kết quả với danh mục có quyền truy cập thực tế và kiểm tra điều kiện nhận hoa hồng theo tài khoản đối tác.

@@ -203,6 +203,7 @@ export async function loadShopee(
   keyword: string,
   access: ShopeeAccess,
   signal: AbortSignal,
+  check = false,
 ) {
   const host = privateHost(location.origin);
   if (!host || (host === "phone" && !access.token))
@@ -218,7 +219,7 @@ export async function loadShopee(
       "content-type": "application/json",
       ...(host === "phone" ? { authorization: "Bearer " + access.token } : {}),
     },
-    body: JSON.stringify({ keyword }),
+    body: JSON.stringify(check ? { check: true } : { keyword }),
   }).catch(() => undefined);
   if (!res) throw Error(errors.unavailable);
   if (res.status === 403)

@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 7.9.0 — Kiểm tra nguồn Shopee trên điện thoại
+
+- Kiểm tra riêng danh mục đã lưu và quyền đọc API trước khi săn. Hiển thị số mục hợp lệ và thông tin hoa hồng.
+- Bản riêng hỗ trợ truy vấn kiểm tra tối đa một sản phẩm. Giữ khóa trên máy chủ và dùng mã ghép nối cho phiên điện thoại.
+
 ## 7.8.0 — Mốc cập nhật giá và hoa hồng
 
 - Nhận giờ cập nhật theo từng mặt hàng từ danh mục CSV, JSON và tệp Shopee. Trường tùy chọn `sourceUpdatedAt` giữ nguyên khi sao lưu. Dữ liệu cũ thiếu trường này được đọc trực tiếp.

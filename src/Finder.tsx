@@ -435,6 +435,9 @@ export function Finder({
         search={(market) => void search(undefined, "feeds", market)}
       />
       <ShopeePanel
+        feed={shopeeFeed}
+        setup={() => setupMarket("Shopee")}
+        hunt={() => void search(undefined, "shopee")}
         beginner={{ ...beginner, code: firstCode, pick: pickFirst }}
         query={text}
         access={access}
@@ -443,10 +446,14 @@ export function Finder({
           setApiState("");
           show(undefined);
           notice("");
-          if (next) document.getElementById("finder")?.scrollIntoView();
+          if (next)
+            requestAnimationFrame(() =>
+              document.getElementById("shopee-affiliate")?.scrollIntoView(),
+            );
         }}
         busy={busy}
         status={apiState}
+        reportCheck={setApiState}
         trends={() => void search(undefined, "topics")}
         weeks={{
           history,

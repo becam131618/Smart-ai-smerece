@@ -1,4 +1,10 @@
-# Smart AI Commerce 7.8.0
+# Smart AI Commerce 7.9.0
+
+## Kiểm tra nguồn Shopee trên điện thoại
+
+Mở [Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate). Chọn **Thêm danh mục Shopee từ tệp hoặc URL** nếu chưa có nguồn. Sau khi lưu, quay lại và bấm **Kiểm tra danh mục Shopee**. Xem số mặt hàng hợp lệ, tỷ lệ hoa hồng dương và cảnh báo về thời điểm cập nhật. Chọn **Săn riêng Shopee ngay** để tìm theo yêu cầu hiện tại.
+
+Bản GitHub Pages kiểm tra dữ liệu đã cung cấp. Muốn thử quyền đọc trực tiếp, dùng [bản máy chủ riêng](SHOPEE.md) với tài khoản đã được Shopee cấp Open API. Không gửi khóa trong trò chuyện hoặc nhập khóa trên trang công khai.
 
 ## Đối chiếu giá và hoa hồng trên điện thoại
 

@@ -31,7 +31,7 @@ export async function rewrite(text, team = false) {
 export function api(
   generate = rewrite,
   phone,
-  offers = shopeeOffers,
+  offers = (keyword, check) => shopeeOffers(keyword, process.env, fetch, check),
   sync = vault(),
 ) {
   return async (req, res, next) => {
@@ -78,8 +78,12 @@ export function api(
       const input = JSON.parse(Buffer.concat(chunks).toString());
       if (syncing) return sync(input, send);
       if (shopee) {
-        const { keyword } = searchRequest.parse(input);
-        const result = await offers(keyword);
+        const check = z
+          .object({ check: z.literal(true) })
+          .strict()
+          .safeParse(input).success;
+        const keyword = check ? "" : searchRequest.parse(input).keyword;
+        const result = await offers(keyword, check);
         return send(result.error ? 502 : 200, result);
       }
       const data = schema.parse(input);
