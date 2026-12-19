@@ -138,6 +138,9 @@ export async function scanFeeds(
               "Tệp đã lưu từ 7 ngày trở lên. Kiểm tra lại giá và hoa hồng.",
             );
           return {
+            market,
+            live,
+            savedAt: feed.at,
             source,
             items: active.map((o) => ({
               ...o,
@@ -148,6 +151,9 @@ export async function scanFeeds(
           };
         } catch {
           return {
+            market,
+            live: "url" in feed,
+            savedAt: feed.at,
             source: market,
             items: null,
             warnings: [

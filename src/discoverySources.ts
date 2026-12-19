@@ -427,6 +427,7 @@ export async function discover(
   return {
     q,
     shopeeOnly,
+    scans: localOnly && connected.length ? feeds : undefined,
     tracking,
     offers: shopeeOnly ? uniqueShopee(results) : results,
     signals,

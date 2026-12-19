@@ -1537,3 +1537,23 @@ button.product-image,
   background: var(--hero);
   border-radius: 12px;
 }
+
+.registration, .feed-report {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0 12px;
+  overflow-wrap: anywhere;
+}
+.registration[open] { padding-bottom: 12px; }
+.feed-report { padding: 14px; display: grid; gap: 9px; }
+.feed-line > button, .feed-line > div {
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.feed-line > button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--hero);
+}
+.feed-report button { min-height: 44px; }

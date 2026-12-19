@@ -3,7 +3,7 @@ import { ShopeeWeeks, type WeeksProps } from "./ShopeeWeeks";
 import { useState, useEffect } from "react";
 import { ShoppingBag } from "lucide-react";
 import { ShopeeFirst } from "./ShopeeFirst";
-import { Platform, readStage } from "./AffiliateStart";
+import { Platform, useStage } from "./AffiliateStart";
 import { platforms } from "./platforms";
 import { privateHost, type ShopeeAccess } from "./shopee";
 
@@ -56,7 +56,7 @@ export function ShopeePanel({
   files: () => void;
   share: () => void;
 }) {
-  const [stage, setStage] = useState(() => readStage("Shopee"));
+  const stage = useStage("Shopee");
   const [code, enter] = useState("");
   const host = privateHost(location.origin);
   const [open, toggle] = useState(location.hash === "#shopee-affiliate");
@@ -95,7 +95,7 @@ export function ShopeePanel({
       <small>
         Hồ sơ tự ghi nhận · {stage}. Đăng nhập trên sàn không tự kết nối API.
       </small>
-      <Platform {...platforms[0]} onStage={setStage} />
+      <Platform {...platforms[0]} />
       <p>
         <b>2. Tìm sản phẩm trên điện thoại</b>
       </p>

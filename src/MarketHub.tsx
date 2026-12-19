@@ -1,3 +1,4 @@
+import { Registration } from "./AffiliateStart";
 import { FeedPreview } from "./FeedPreview";
 import { checkSaved, startTracking, type Check } from "./sourceCheck";
 import { loadWatch, saveWatch } from "./watch";
@@ -14,17 +15,19 @@ import {
 } from "./marketFeeds";
 
 export function MarketHub({
+  initial,
   feeds,
   stock,
   disabled,
   change,
   search,
 }: {
+  initial: Market;
   feeds: Feed[];
   stock: Product[];
   disabled: boolean;
   change: (next: Feed[]) => void;
-  search: () => void;
+  search: (market?: Market) => void;
 }) {
   const [checked, preview] = useState<Check>();
   async function track() {
@@ -50,7 +53,7 @@ export function MarketHub({
       run(false);
     }
   }
-  const [market, pick] = useState<Market>("Shopee");
+  const [market, pick] = useState<Market>(initial);
   const [busy, run] = useState(false);
   const [message, tell] = useState("");
   const [link, setLink] = useState("");
@@ -123,6 +126,9 @@ export function MarketHub({
       </summary>
       <fieldset disabled={busy || disabled} className="min-w-0 grid gap-3 mt-3">
         <b>1. Chọn sàn và mở trang chính thức</b>
+        <small>
+          Dấu ✓ cho biết đã lưu danh mục. Quét để kiểm tra dữ liệu hiện có.
+        </small>
         <div className="grid grid-cols-2 gap-2">
           {feedMarkets.map((name) => (
             <button
@@ -142,6 +148,7 @@ export function MarketHub({
             </button>
           ))}
         </div>
+        <Registration name={market} key={market} />
         <a href={platform.url} target="_blank" rel="noreferrer">
           Mở {market} <ExternalLink />
         </a>
@@ -183,6 +190,9 @@ export function MarketHub({
               onClick={() => void update(undefined, true)}
             >
               Kiểm tra nguồn {market}
+            </button>
+            <button className="accent w-full" onClick={() => search(market)}>
+              Chỉ săn trong danh mục {market}
             </button>
             <button className="accent" onClick={() => void update()}>
               Gỡ nguồn {market}
@@ -278,7 +288,7 @@ export function MarketHub({
           </small>
         )}
         {feeds.length > 0 && (
-          <button className="primary" onClick={search}>
+          <button className="primary" onClick={() => search()}>
             Tìm trong nguồn đã lưu
           </button>
         )}

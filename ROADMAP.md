@@ -1,5 +1,17 @@
 # Định hướng Smart AI Commerce
 
+## V7.1.0 — Hồ sơ đối tác và danh mục nhiều sàn
+
+Đã có luồng kiểm tra các danh mục được cấp quyền, lọc theo sàn, tín hiệu bán và tỷ lệ hoa hồng. Cần kiểm chứng trên tài khoản đối tác và dữ liệu thật đã loại thông tin cá nhân trước khi xác nhận quyền kết nối trực tiếp từng sàn.
+
+## Mục tiêu nghiệm thu trên Windows 11
+
+- Chuẩn bị gói cài đặt ứng dụng Windows, mã nguồn ZIP theo phiên bản và hướng dẫn tiếng Việt. Người dùng có thể mở ứng dụng không cần Codex.
+- Kiểm thử trên Windows 11 với cài mới, khởi động lại, nâng cấp giữ dữ liệu, sao lưu, khôi phục và gỡ cài đặt.
+- Kiểm tra máy chủ cá nhân, kết nối iPhone, xử lý xung đột dữ liệu và thông báo khi laptop ngủ hoặc ngoại tuyến. Giữ thông tin đăng nhập ngoài mã nguồn và gói phân phối.
+
+Đây là tiêu chí nghiệm thu dự kiến. V7.1 vẫn là ứng dụng web, chưa có bộ cài Windows.
+
 ## V7.0.0 — Săn riêng Shopee
 
 Đã tách nguồn Shopee và bổ sung theo dõi bộ đếm khi người dùng quét. Còn cần xác nhận với tài khoản đã được cấp quyền, kiểm tra độ tin cậy của bộ đếm và mở rộng kết nối từng sàn. Bản công khai tiếp tục dùng danh mục đã cấp quyền. Chưa có đồng bộ tài khoản hay quét nền.

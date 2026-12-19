@@ -25,6 +25,15 @@ export const platforms = [
     guide:
       "Tìm chương trình Tiếp thị liên kết trên trang Lazada Việt Nam. Kiểm tra điều kiện dành cho đối tác và đăng ký theo hướng dẫn của sàn.",
   },
+  {
+    name: "Droppii",
+    home: "https://www.droppii.com/",
+    url: "https://www.droppii.com/",
+    search: "",
+    action: "Mở Droppii",
+    guide:
+      "Tìm mục dành cho đối tác kinh doanh trên trang chính thức. Kiểm tra điều kiện hợp tác, chính sách hoa hồng và cách nhận danh mục với Droppii trước khi đăng ký.",
+  },
 ];
 
 export const shopping = [
@@ -34,11 +43,5 @@ export const shopping = [
     home: "https://tiki.vn/",
     url: "https://tiki.vn/",
     search: "https://tiki.vn/search?q=",
-  },
-  {
-    name: "Droppii",
-    home: "https://www.droppii.com/",
-    url: "https://www.droppii.com/",
-    search: "",
   },
 ];

@@ -258,7 +258,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v7.0.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v7.1.0</span>
         </footer>
       </aside>
       <header>

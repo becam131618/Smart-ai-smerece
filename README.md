@@ -1,4 +1,12 @@
-# Smart AI Commerce 7.0.0
+# Smart AI Commerce 7.1.0
+
+## Săn sản phẩm từ nhiều sàn trên điện thoại
+
+1. Mở [Danh mục theo sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san). Chọn Shopee, Lazada, TikTok Shop hoặc Droppii. Mở **Hồ sơ đối tác** để xem hướng dẫn, vào trang chính thức và ghi tiến độ trên thiết bị. Thao tác này không đăng ký thay bạn. Sàn tự quyết định điều kiện và quyền truy cập. Không nhập mật khẩu hoặc OTP vào Smart AI Commerce.
+2. Thêm danh mục được phép dùng cho từng sàn bằng tệp hoặc URL. Dấu ✓ nghĩa là đã lưu nguồn trên trình duyệt. Mở ứng dụng từ cùng địa chỉ và trình duyệt để thấy dữ liệu cũ.
+3. Tại [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), để trống yêu cầu hoặc ghi tiêu chí rồi chọn **Quét danh mục đã lưu**. Ví dụ “đèn dưới 300k hoa hồng từ 5%”. Nếu ghi tên sàn, chỉ sàn đó được quét. Nút **Chỉ săn trong danh mục** ở mỗi sàn cũng giới hạn phạm vi. Muốn dùng thêm API Shopee trên máy chủ riêng, chọn **Săn riêng Shopee**.
+4. Trong **Đối chiếu nguồn hàng**, chạm một sàn để thu hẹp kết quả. Chọn **Bán tăng + hoa hồng** để xem sản phẩm có hoa hồng dương và đạt ngưỡng tăng trưởng hai tuần. Bỏ lọc để xem lại danh sách ban đầu mà không tải lại nguồn. “Mới” nghĩa là chưa có trong kho và khớp yêu cầu, không nhất thiết mới ra mắt.
+5. Khi một URL gặp lỗi, các nguồn còn lại vẫn dùng được. Chọn **Kiểm tra lại nguồn** để mở cấu hình của sàn đó. Tệp trên máy chỉ thay đổi khi bạn nhập lại. Không suy ra quyền nhận hoa hồng từ việc đọc được danh mục.
 
 ## Săn riêng Shopee trên điện thoại
 

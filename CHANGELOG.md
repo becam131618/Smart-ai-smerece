@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 7.1.0 — Đối chiếu nguồn hàng trên điện thoại
+
+- Hướng dẫn và ghi tiến độ hồ sơ đối tác cho Shopee, Lazada, TikTok Shop và Droppii trên cùng trình duyệt.
+- Quét một hoặc nhiều danh mục đã lưu, xem từng nguồn lỗi và lọc sản phẩm ngoài kho có lượt bán tăng và tỷ lệ hoa hồng dương.
+- Giữ nguyên định dạng sao lưu và dữ liệu cũ.
+
 ## 7.0.0 — Săn riêng Shopee
 
 - Thêm tìm kiếm giới hạn nguồn Shopee, hiển thị trạng thái API và phân biệt URL với tệp trong thông tin kho. Bản sao lưu cũ vẫn đọc được.

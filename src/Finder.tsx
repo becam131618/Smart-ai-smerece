@@ -1,7 +1,8 @@
+import { FeedReport } from "./FeedComparison";
 import { clearCounters } from "./shopeeTracking";
 import { eligibleShopee } from "./firstOffer";
 import { MarketHub } from "./MarketHub";
-import { loadFeeds, type Feed } from "./marketFeeds";
+import { loadFeeds, type Feed, type Market } from "./marketFeeds";
 import type { Prepare } from "./offerDraft";
 import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
@@ -137,7 +138,9 @@ export function Finder({
   const [hubKey, resetHub] = useState(0);
   const [apiState, setApiState] = useState("");
   const shopeeFeed = feeds?.find((f) => f.market === "Shopee");
-  function setupShopee() {
+  const [initial, init] = useState<Market>("Shopee");
+  function setupMarket(market: Market) {
+    init(market);
     resetHub((n) => n + 1);
     requestAnimationFrame(() => jump("nguon-san"));
   }
@@ -167,6 +170,7 @@ export function Finder({
   async function search(
     files?: File[],
     mode?: "topics" | "saved" | "feeds" | "shopee",
+    market?: Market,
   ) {
     current.current?.abort();
     const controller = new AbortController();
@@ -196,6 +200,16 @@ export function Finder({
         throw Error(
           "Chọn tối đa 5 tệp, mỗi tệp CSV, JSON hoặc HTML tối đa 5 MB. Tổng tối đa 30 MB.",
         );
+      if (market) {
+        if (q.market && q.market !== normalize(market)) {
+          throw Error(
+            "Yêu cầu đang ghi tên sàn khác. Hãy sửa ô tìm hàng trước khi quét " +
+              market +
+              ".",
+          );
+        }
+        q.market = normalize(market);
+      }
       const urls = [
         ...new Set(
           [primary, ...partners].filter((u) => u.startsWith("https://")),
@@ -227,8 +241,10 @@ export function Finder({
           );
       }
     } catch (err) {
-      if (current.current === controller)
+      if (current.current === controller) {
         notice(err instanceof Error ? err.message : "Không thể tìm hàng.");
+        requestAnimationFrame(() => jump("finder-message"));
+      }
     } finally {
       clearTimeout(timer);
       if (current.current === controller) run(false);
@@ -239,6 +255,7 @@ export function Finder({
     : [];
   const localBatch =
     report?.localOnly &&
+    !report.scans &&
     !report.shopeeOnly &&
     report.catalog &&
     report.offers.length > 0 &&
@@ -270,6 +287,17 @@ export function Finder({
   const saved =
     selected &&
     products.find((p) => p.code === selected.code && p.url === selected.url);
+  const resultProps = {
+    prepare,
+    team,
+    maxPrice: report?.q.max,
+    stock: products,
+    rows,
+    approve: (p: Product) => {
+      approve(p);
+      select(p);
+    },
+  };
   return (
     <section id="finder" className="finder scroll-mt-20">
       <form
@@ -302,6 +330,11 @@ export function Finder({
             notice("");
           }}
         />
+        {message && (
+          <p role="alert" id="finder-message">
+            {message}
+          </p>
+        )}
         {localBatch && (
           <button className="accent w-full" type="submit">
             Lọc lại trên danh sách Shopee vừa đọc
@@ -322,6 +355,21 @@ export function Finder({
           {access && "Đã bật tìm qua Shopee Affiliate. "}
           {history && "Có mốc Shopee đã lưu đến " + history.latest + "."}
         </small>
+        <button
+          type="button"
+          className="accent w-full min-h-11"
+          disabled={busy || !feeds}
+          onClick={() =>
+            feeds?.length
+              ? void search(undefined, "feeds")
+              : setupMarket("Shopee")
+          }
+        >
+          {feeds?.length
+            ? "Quét danh mục đã lưu (" + feeds.length + " sàn)"
+            : "Thiết lập nguồn hàng 4 sàn"}{" "}
+          →
+        </button>
         <div className="shopee-run">
           <div className="row">
             <b>Săn hàng Shopee</b>
@@ -367,7 +415,7 @@ export function Finder({
             type="button"
             className="accent w-full"
             disabled={busy || !feeds}
-            onClick={setupShopee}
+            onClick={() => setupMarket("Shopee")}
           >
             {shopeeFeed ? "Quản lý nguồn Shopee" : "Thêm tệp hoặc URL Shopee"}
           </button>
@@ -375,6 +423,7 @@ export function Finder({
       </form>
       <MarketHub
         key={hubKey}
+        initial={initial}
         stock={products}
         feeds={feeds ?? []}
         disabled={busy || !feeds}
@@ -383,7 +432,7 @@ export function Finder({
           show(undefined);
           notice("");
         }}
-        search={() => void search(undefined, "feeds")}
+        search={(market) => void search(undefined, "feeds", market)}
       />
       <ShopeePanel
         beginner={{ ...beginner, code: firstCode, pick: pickFirst }}
@@ -496,7 +545,7 @@ export function Finder({
           dụng. Chưa lấy hoa hồng từ Tiki.
         </p>
       </details>
-      {message && <p role="alert">{message}</p>}
+
       {saved && (
         <div id="approved-offer">
           {eligibleShopee(saved) && (
@@ -608,7 +657,10 @@ export function Finder({
                 )}
                 {!report.loadedProducts && (
                   <div>
-                    <button className="accent w-full" onClick={setupShopee}>
+                    <button
+                      className="accent w-full"
+                      onClick={() => setupMarket("Shopee")}
+                    >
                       Thiết lập danh mục Shopee →
                     </button>
                     <button
@@ -629,7 +681,8 @@ export function Finder({
                 )}
               </div>
             )}
-            {!report.shopeeOnly &&
+            {!report.scans &&
+              !report.shopeeOnly &&
               !topicsOnly &&
               !report.catalog &&
               !report.shopeeStatus &&
@@ -641,17 +694,15 @@ export function Finder({
                 </small>
               )}
           </div>
-          <MarketResults
-            prepare={prepare}
-            team={team}
-            maxPrice={report.q.max}
-            stock={products}
-            rows={rows}
-            approve={(p) => {
-              approve(p);
-              select(p);
-            }}
-          />
+          {report.scans ? (
+            <FeedReport
+              {...resultProps}
+              scans={report.scans}
+              setup={setupMarket}
+            />
+          ) : (
+            <MarketResults {...resultProps} />
+          )}
           {!report.localOnly && !report.shopeeOnly && (
             <div className="topic-list">
               <b className="flex items-center gap-2">
