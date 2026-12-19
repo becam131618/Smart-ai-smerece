@@ -96,6 +96,10 @@ globalThis.fetch=async(url,opts)=>{
         tap("Tìm hàng")
         page.get_by_text("1 sản phẩm mới phù hợp").wait_for()
         assert calls==[{"keyword":"tai nghe"}]
+        tap("Săn riêng Shopee")
+        page.locator("#offer-status").get_by_text("Đã ghi 1 mốc",exact=False).wait_for()
+        assert calls==[{"keyword":"tai nghe"}]*2
+        assert "Đã đọc API Shopee" in page.locator(".shopee-run").inner_text()
         assert "only-for-test" not in page.content()
         assert page.evaluate("document.documentElement.scrollWidth")<=360
         tap("Duyệt vào kho")

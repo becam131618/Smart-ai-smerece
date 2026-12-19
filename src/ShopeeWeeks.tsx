@@ -1,3 +1,4 @@
+import { clearCounters } from "./shopeeTracking";
 import { useRef, useState } from "react";
 import { CalendarDays } from "lucide-react";
 import { vietnamDay } from "./marketEvidence";
@@ -51,7 +52,7 @@ export function ShopeeWeeks({ history, refresh, view, busy }: WeeksProps) {
       return;
     run(true);
     try {
-      if (remove) await clearHistory();
+      if (remove) await Promise.all([clearHistory(), clearCounters()]);
       else if (file) await saveDay(file, day, replace);
       else return;
       const next = await getHistory();

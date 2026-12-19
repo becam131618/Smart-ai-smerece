@@ -1,3 +1,4 @@
+import { clearCounters } from "./shopeeTracking";
 import { del, update } from "idb-keyval";
 import type { Offer } from "./discovery";
 import { rateOf } from "./catalog";
@@ -69,5 +70,5 @@ export async function record(offers: Offer[], at: number) {
   return changes;
 }
 export function clearObservations() {
-  return del(storageKey);
+  return Promise.all([del(storageKey), clearCounters()]);
 }

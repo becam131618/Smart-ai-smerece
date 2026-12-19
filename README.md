@@ -1,4 +1,10 @@
-# Smart AI Commerce 6.0.0
+# Smart AI Commerce 7.0.0
+
+## Săn riêng Shopee trên điện thoại
+
+Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang). Chọn **Thêm tệp hoặc URL Shopee** để lưu danh mục được phép sử dụng. Điền yêu cầu như “tai nghe dưới 500k hoa hồng từ 10%” hoặc để trống, rồi chạm **Săn riêng Shopee**. Kiểm tra nguồn, ảnh, giá và phân loại trước khi duyệt vào kho và giao việc. Không cần đăng nhập vào ứng dụng để đọc tệp. Nếu chưa có danh mục, có thể chọn đọc trang sản phẩm công khai đã lưu từ Safari khi trình duyệt hỗ trợ.
+
+Bản GitHub Pages không truy vấn trực tiếp tài khoản Shopee. Xem [cách kiểm tra nguồn, API và số bán theo tuần](SHOPEE.md).
 
 ## Bắt đầu ngày làm việc
 

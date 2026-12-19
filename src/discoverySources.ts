@@ -1,3 +1,5 @@
+import { identify } from "./scout";
+import { trackLive } from "./shopeeTracking";
 import { scanFeeds, type Feed } from "./marketFeeds";
 import { weeklyOffers, type History } from "./shopeeHistory";
 import { loadShopee, readShopeeFile, type ShopeeAccess } from "./shopee";
@@ -141,6 +143,19 @@ async function tiki(term: string, signal: AbortSignal) {
   return parseTiki(await read(url, signal));
 }
 
+// Resolve conflicts before applying price or commission filters. A stale copy
+// must not reappear simply because the fresh price exceeds the user's budget.
+export function uniqueShopee(offers: Offer[]) {
+  const byListing = new Map<string, Offer>();
+  for (const row of offers) {
+    const id = identify(row.p.url);
+    if (id.market !== "Shopee" || !id.code) continue;
+    const before = byListing.get(id.code);
+    if (!before || row.sourceId === "Shopee Affiliate")
+      byListing.set(id.code, row);
+  }
+  return [...byListing.values()];
+}
 export async function discover(
   q: RequestFilters,
   catalogs: (string | File)[],
@@ -149,7 +164,14 @@ export async function discover(
   access?: ShopeeAccess,
   history?: History,
   connected: Feed[] = [],
+  shopeeOnly = false,
 ) {
+  if (shopeeOnly) {
+    if (q.market && q.market !== "shopee")
+      throw Error("Hãy bỏ tên sàn khác khi săn riêng Shopee.");
+    q = { ...q, market: "shopee" };
+    catalogs = [];
+  }
   const issues: string[] = [];
   const sources: string[] = [];
   const offers: Offer[] = [];
@@ -161,7 +183,7 @@ export async function discover(
   const shopee: Offer[] = [];
   async function fromShopee() {
     if (!access || localOnly || (q.market && q.market !== "shopee")) return;
-    if (q.salesOnly) {
+    if (q.salesOnly && !shopeeOnly) {
       issues.push(
         "Shopee chỉ trả số đã bán, cần danh mục có hai tuần để lọc tăng trưởng.",
       );
@@ -305,7 +327,7 @@ export async function discover(
   const [feeds, marketFeeds] = await Promise.all([
     scanFeeds(connected, q.market, signal),
     Promise.all(catalogs.map(fromCatalog)),
-    localOnly ? null : publicSources(),
+    localOnly || shopeeOnly ? null : publicSources(),
     fromShopee(),
   ]);
   const supplied: Offer[] = [];
@@ -329,6 +351,28 @@ export async function discover(
       issues.push("Không thể lưu mốc so sánh trên thiết bị này.");
     }
   }
+  let tracking;
+  if (
+    shopeeOnly &&
+    !signal.aborted &&
+    results.some(
+      (o) =>
+        o.shopee &&
+        o.sold != null &&
+        (o.sourceId === "Shopee Affiliate" ||
+          o.sourceId?.startsWith("https://")),
+    )
+  ) {
+    try {
+      tracking = await trackLive(
+        results,
+        at,
+        connected.find((f) => f.market === "Shopee" && "url" in f)?.at,
+      );
+    } catch {
+      issues.push("Không lưu được mốc bán hàng tự động trên thiết bị.");
+    }
+  }
   const useHistory = history && (!q.market || q.market === "shopee");
   if (useHistory) {
     const saved = weeklyOffers(history, at);
@@ -347,12 +391,18 @@ export async function discover(
             " hết hạn.",
         );
       // Live prices and links win. Attach only completed weeks from the same shop and item.
-      const live = new Map(shopee.map((offer) => [offer.p.code, offer]));
+      const live = new Map(
+        (shopeeOnly ? [...supplied, ...shopee] : shopee).map((offer) => [
+          identify(offer.p.url).key,
+          offer,
+        ]),
+      );
       const older = [];
       for (const item of saved.offers) {
-        const fresh = live.get(item.p.code);
+        const fresh = live.get(identify(item.p.url).key);
         if (!fresh) older.push(item);
         else if (
+          !fresh.p.weeklySales &&
           item.p.weeklySales &&
           (fresh.sold == null || fresh.sold >= item.sold!)
         ) {
@@ -362,12 +412,23 @@ export async function discover(
             .join(" · ");
         }
       }
-      results.splice(shopee.length, 0, ...older);
+      results.splice(shopeeOnly ? results.length : shopee.length, 0, ...older);
     }
   }
+  if (
+    shopeeOnly &&
+    !access &&
+    !connected.some((f) => f.market === "Shopee") &&
+    !history
+  )
+    issues.push(
+      "Chưa có nguồn Shopee. Chọn tệp hoặc URL danh mục được cấp quyền để bắt đầu.",
+    );
   return {
     q,
-    offers: results,
+    shopeeOnly,
+    tracking,
+    offers: shopeeOnly ? uniqueShopee(results) : results,
     signals,
     shopeeStatus,
     localOnly,

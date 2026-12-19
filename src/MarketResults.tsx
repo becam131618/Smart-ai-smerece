@@ -290,7 +290,9 @@ export function MarketResults({
                       ? "trang Shopee đã lưu"
                       : source?.includes("API")
                         ? "API Shopee"
-                        : "tệp Shopee"
+                        : source?.includes("URL vừa đọc")
+                          ? "danh mục URL Shopee"
+                          : "tệp Shopee"
                     : "Tiki"}
                 </small>
               )}

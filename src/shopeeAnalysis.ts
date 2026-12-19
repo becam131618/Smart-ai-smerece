@@ -64,7 +64,9 @@ export function evidence(item: Offer, checked: number): Product["shopeeInfo"] {
         ? "Mốc đã lưu"
         : item.sourceId === "Shopee Affiliate"
           ? "API Shopee"
-          : "Tệp Shopee",
+          : item.sourceId?.startsWith("https://")
+            ? "URL Shopee"
+            : "Tệp Shopee",
     rating: item.rating,
     sold: item.sold,
     checked,

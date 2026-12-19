@@ -1,10 +1,11 @@
+import { clearCounters } from "./shopeeTracking";
 import { eligibleShopee } from "./firstOffer";
 import { MarketHub } from "./MarketHub";
 import { loadFeeds, type Feed } from "./marketFeeds";
 import type { Prepare } from "./offerDraft";
 import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
-import type { ShopeeAccess } from "./shopee";
+import { privateHost, type ShopeeAccess } from "./shopee";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Radar, Store, TrendingUp } from "lucide-react";
 import { normalize, type Product } from "./model";
@@ -133,6 +134,13 @@ export function Finder({
     window.addEventListener("hashchange", openHub);
     return () => window.removeEventListener("hashchange", openHub);
   }, []);
+  const [hubKey, resetHub] = useState(0);
+  const [apiState, setApiState] = useState("");
+  const shopeeFeed = feeds?.find((f) => f.market === "Shopee");
+  function setupShopee() {
+    resetHub((n) => n + 1);
+    requestAnimationFrame(() => jump("nguon-san"));
+  }
   const [access, connect] = useState<ShopeeAccess>();
   const [history, setHistory] = useState<History>();
   const [topicsOnly, setTopicsOnly] = useState(false);
@@ -156,16 +164,21 @@ export function Finder({
     },
     [],
   );
-  async function search(files?: File[], mode?: "topics" | "saved" | "feeds") {
+  async function search(
+    files?: File[],
+    mode?: "topics" | "saved" | "feeds" | "shopee",
+  ) {
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
     const timer = setTimeout(() => controller.abort(), 12000);
     notice("");
     show(undefined);
+    select(undefined);
 
     run(true);
     try {
+      const onlyShopee = mode === "shopee";
       const onlyTopics = mode === "topics";
       setTopicsOnly(onlyTopics);
       const q = parseRequest(
@@ -193,12 +206,19 @@ export function Finder({
         mode ? [] : (files ?? urls),
         controller.signal,
         !!files || mode === "saved" || mode === "feeds",
-        mode ? undefined : access,
+        mode && !onlyShopee ? undefined : access,
         files || onlyTopics || mode === "feeds" ? undefined : history,
-        !files && (!mode || mode === "feeds") ? feeds : [],
+        !files && (!mode || mode === "feeds" || onlyShopee) ? feeds : [],
+        onlyShopee,
       );
       if (current.current === controller) {
         show(result);
+        if (result.shopeeStatus)
+          setApiState(
+            result.shopeeStatus +
+              " · " +
+              new Date(result.at).toLocaleTimeString("vi-VN"),
+          );
         if (files || access || mode || history)
           window.requestAnimationFrame(() =>
             document
@@ -219,6 +239,7 @@ export function Finder({
     : [];
   const localBatch =
     report?.localOnly &&
+    !report.shopeeOnly &&
     report.catalog &&
     report.offers.length > 0 &&
     report.offers.every((o) => o.shopee);
@@ -301,8 +322,59 @@ export function Finder({
           {access && "Đã bật tìm qua Shopee Affiliate. "}
           {history && "Có mốc Shopee đã lưu đến " + history.latest + "."}
         </small>
+        <div className="shopee-run">
+          <div className="row">
+            <b>Săn hàng Shopee</b>
+            <button
+              className="accent"
+              type="button"
+              disabled={busy}
+              onClick={() => jump("shopee-affiliate")}
+            >
+              Hồ sơ và API →
+            </button>
+          </div>
+          <small>
+            {shopeeFeed
+              ? "url" in shopeeFeed
+                ? "URL đã lưu · " + new URL(shopeeFeed.url).hostname
+                : "Tệp trên máy · " +
+                  shopeeFeed.count +
+                  " mục · " +
+                  new Date(shopeeFeed.at).toLocaleDateString("vi-VN")
+              : "Chưa lưu danh mục Shopee"}
+          </small>
+          <small>
+            {access
+              ? apiState || "Đã bật API · Chưa kiểm tra quyền đọc"
+              : privateHost(location.origin)
+                ? "API chưa bật"
+                : "API cần máy chủ riêng"}
+          </small>
+          <button
+            className="primary w-full"
+            type="button"
+            disabled={busy}
+            onClick={() => void search(undefined, "shopee")}
+          >
+            Săn riêng Shopee
+          </button>
+          <small>
+            Chỉ quét API đã bật, danh mục Shopee và mốc đã lưu. Không gửi từ
+            khóa đến Tiki hay Wikipedia.
+          </small>
+          <button
+            type="button"
+            className="accent w-full"
+            disabled={busy || !feeds}
+            onClick={setupShopee}
+          >
+            {shopeeFeed ? "Quản lý nguồn Shopee" : "Thêm tệp hoặc URL Shopee"}
+          </button>
+        </div>
       </form>
       <MarketHub
+        key={hubKey}
         stock={products}
         feeds={feeds ?? []}
         disabled={busy || !feeds}
@@ -319,12 +391,13 @@ export function Finder({
         access={access}
         connect={(next) => {
           connect(next);
+          setApiState("");
           show(undefined);
           notice("");
           if (next) document.getElementById("finder")?.scrollIntoView();
         }}
         busy={busy}
-        status={report?.shopeeStatus}
+        status={apiState}
         trends={() => void search(undefined, "topics")}
         weeks={{
           history,
@@ -488,7 +561,76 @@ export function Finder({
             {report.issues.map((m) => (
               <small key={m}>{m}</small>
             ))}
-            {!topicsOnly &&
+            {report.shopeeOnly && (
+              <div className="shopee-receipt">
+                {report.loadedProducts && (
+                  <p>
+                    {report.offers.length} mục từ nguồn · {rows.length} mục mới
+                    sau khi lọc và loại trùng kho.
+                  </p>
+                )}
+                {report.tracking && (
+                  <small>
+                    Đã ghi {report.tracking.count} mốc bộ đếm trực tuyến ·{" "}
+                    {report.tracking.matched} mục đủ hai tuần ·{" "}
+                    {report.tracking.resets} mục có bộ đếm giảm.
+                  </small>
+                )}
+                {report.tracking && (
+                  <small>
+                    Quét lại cùng giờ mỗi ngày. Chỉ ước tính tăng trưởng từ ba
+                    ngày đã kết thúc cách nhau 7 ngày. Tổng đã bán riêng lẻ
+                    không chứng minh xu hướng.
+                  </small>
+                )}
+                {report.tracking && (
+                  <button
+                    className="accent w-full"
+                    onClick={async () => {
+                      if (
+                        !confirm(
+                          "Xóa các mốc bộ đếm tự động trên thiết bị? Kho và mốc từ tệp vẫn được giữ.",
+                        )
+                      )
+                        return;
+                      try {
+                        await clearCounters();
+                        show(undefined);
+                        notice("Đã xóa mốc bộ đếm tự động.");
+                        jump("finder");
+                      } catch {
+                        notice("Không xóa được mốc bộ đếm.");
+                      }
+                    }}
+                  >
+                    Xóa mốc tự động
+                  </button>
+                )}
+                {!report.loadedProducts && (
+                  <div>
+                    <button className="accent w-full" onClick={setupShopee}>
+                      Thiết lập danh mục Shopee →
+                    </button>
+                    <button
+                      className="accent w-full"
+                      onClick={() =>
+                        document
+                          .querySelector<HTMLInputElement>("#shopee-page-file")
+                          ?.click()
+                      }
+                    >
+                      Đọc trang Shopee đã lưu từ Safari
+                    </button>
+                    <small>
+                      Chọn tệp WebArchive hoặc HTML công khai có thông tin sản
+                      phẩm. Ảnh tải từ nguồn.
+                    </small>
+                  </div>
+                )}
+              </div>
+            )}
+            {!report.shopeeOnly &&
+              !topicsOnly &&
               !report.catalog &&
               !report.shopeeStatus &&
               (!rows.length || report.q.minimum != null) && (
@@ -510,7 +652,7 @@ export function Finder({
               select(p);
             }}
           />
-          {!report.localOnly && (
+          {!report.localOnly && !report.shopeeOnly && (
             <div className="topic-list">
               <b className="flex items-center gap-2">
                 <TrendingUp /> Chủ đề được đọc nhiều hơn

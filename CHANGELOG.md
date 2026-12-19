@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 7.0.0 — Săn riêng Shopee
+
+- Thêm tìm kiếm giới hạn nguồn Shopee, hiển thị trạng thái API và phân biệt URL với tệp trong thông tin kho. Bản sao lưu cũ vẫn đọc được.
+- Ưu tiên giá API khi trùng mã, ghi nhận mốc bộ đếm cho nguồn trực tuyến và kiểm tra xu hướng theo tuần. Có thể xóa mốc tự động trên thiết bị.
+
 ## 6.0.0 — Trung tâm điều hành trên điện thoại
 
 - Đề xuất việc tiếp theo, quản lý cả bảy nhân viên, xem và duyệt từng kết quả ngay từ Tổng quan.

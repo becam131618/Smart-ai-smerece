@@ -92,6 +92,9 @@ export function ShopeePanel({
         Chuẩn bị đường dẫn kênh nội dung. Nộp hồ sơ trên Shopee rồi chạm dòng
         trạng thái bên dưới để tự ghi tiến độ. Không nhập mật khẩu tại đây.
       </small>
+      <small>
+        Hồ sơ tự ghi nhận · {stage}. Đăng nhập trên sàn không tự kết nối API.
+      </small>
       <Platform {...platforms[0]} onStage={setStage} />
       <p>
         <b>2. Tìm sản phẩm trên điện thoại</b>

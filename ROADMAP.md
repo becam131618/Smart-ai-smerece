@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.0.0 — Săn riêng Shopee
+
+Đã tách nguồn Shopee và bổ sung theo dõi bộ đếm khi người dùng quét. Còn cần xác nhận với tài khoản đã được cấp quyền, kiểm tra độ tin cậy của bộ đếm và mở rộng kết nối từng sàn. Bản công khai tiếp tục dùng danh mục đã cấp quyền. Chưa có đồng bộ tài khoản hay quét nền.
+
 ## V6.0.0 — Trung tâm điều hành
 
 Đã kết nối kế hoạch ngày, nhân sự, phê duyệt nội bộ, xu hướng và cảnh báo trên Tổng quan. Giai đoạn V7.0 ưu tiên kiểm tra kết nối Shopee Affiliate bằng nguồn được cấp quyền. Cần phân biệt trạng thái đã đăng nhập trên sàn, đã cấu hình nguồn và đã lấy được dữ liệu mới.

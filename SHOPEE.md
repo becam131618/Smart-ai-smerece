@@ -1,5 +1,15 @@
 # Săn hàng với Shopee Affiliate Việt Nam
 
+## Săn riêng Shopee
+
+Trong [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), **Săn riêng Shopee** dùng cùng ô yêu cầu với **Tìm hàng**, nhưng chỉ đọc danh mục Shopee đã nối trong **Danh mục theo sàn**, mốc Shopee lưu trên thiết bị và API nếu đã bật. Chế độ này không truy vấn Tiki, Wikipedia hoặc URL của sàn khác. Ảnh vẫn tải từ nguồn sản phẩm.
+
+- **Hồ sơ và API** mở trang hướng dẫn. Tiến độ hồ sơ do người dùng tự ghi. Bật API trên máy chủ riêng chỉ cho phép thử truy vấn. Kiểm tra dòng phản hồi sau khi tìm để biết đã đọc thành công hay gặp lỗi. Chỉ máy chủ riêng có thông tin được Shopee cấp mới truy vấn API.
+- **Thêm tệp hoặc URL Shopee** lưu một danh mục trên thiết bị. URL sẽ được đọc lại khi bấm săn. Tệp lưu trên máy chỉ được cập nhật khi thay tệp. Đọc trang Safari và chọn tệp phân tích một lần không tự thay danh mục đã lưu. Chỉ dùng URL được phép đọc công khai, không chứa mật khẩu hoặc khóa.
+- Mục API có cùng mã cửa hàng và mặt hàng được ưu tiên trước khi lọc giá và hoa hồng. Không lấy lại giá rẻ hơn từ tệp cho cùng mã khi giá API vượt ngân sách. Mục chỉ có trong tệp vẫn có thể hiện kèm nhãn nguồn, cần đối chiếu lại.
+- Khi bấm săn riêng, ứng dụng lưu mốc trong IndexedDB nếu API hoặc URL danh mục theo định dạng Shopee trả tổng đã bán. Mỗi ngày giữ lần đọc cuối của từng sản phẩm theo giờ Việt Nam. Nên quét cùng giờ hằng ngày. Ba ngày đã kết thúc cách nhau 7 ngày, chênh giờ mỗi khoảng tối đa 2 giờ, cho phép ước tính chênh lệch hai tuần. Ngày cuối phải trong 7 ngày vừa qua. Không cộng dồn giữa URL và API, giữa hai cấu hình URL hoặc khi mở lại tệp. Không suy ra tăng trưởng nếu phát hiện bộ đếm giảm. Dữ liệu tuần do nguồn cung cấp được giữ nguyên.
+- Bộ đếm có thể làm tròn hoặc thay đổi cách tính. Đây là tín hiệu tham khảo. Đối chiếu với số liệu chính thức trước khi quảng bá. Khi có mốc mới, ứng dụng giữ ngày hiện tại và tối đa 21 ngày trước. Chọn **Xóa mốc tự động** trong kết quả quét để dọn các mốc này. Chúng được lưu riêng trên trình duyệt, không nằm trong sao lưu kho. Không có quét nền khi đóng ứng dụng.
+
 ## Dò chủ đề khi chưa có tài khoản
 
 Mở [Shopee Affiliate trên iPhone](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) rồi chạm **Dò chủ đề cho Shopee**. Ứng dụng hỏi Wikipedia tiếng Việt về lượt đọc của 40 chủ đề trong hai tuần. Tối đa năm chủ đề tăng đủ mạnh sẽ hiện kèm liên kết tìm trên Shopee và Google Trends. Khi nguồn bị chặn hoặc chưa có tín hiệu, có thể tự xem năm nhóm hàng. Lượt đọc không cho biết số bán hay hoa hồng. Thao tác này không gửi yêu cầu đến API Shopee.
