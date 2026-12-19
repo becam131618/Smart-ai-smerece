@@ -1,3 +1,4 @@
+import { today } from "./business";
 import { expect, test } from "vitest";
 import type { Order } from "./business";
 import { seed } from "./seed";
@@ -15,7 +16,7 @@ function sale(ref: string, patch: Partial<Order> = {}): Order {
   return {
     ref,
     item: itemKey(p),
-    date: "2025-01-01",
+    date: today(),
     kind: "Affiliate",
     status: "Hoàn tất",
     amount: 100000,
@@ -27,7 +28,7 @@ function sale(ref: string, patch: Partial<Order> = {}): Order {
 }
 const rows = [sale("ORDER1", { paid: true }), sale("ORDER2"), sale("ORDER3")];
 function analyze(orders = rows, product = p) {
-  return performanceByProduct(orders, [product], 100)[0];
+  return performanceByProduct(orders, [product], Date.now())[0];
 }
 test("Chỉ xét đơn Affiliate, phân biệt hoa hồng đã nhận và ghi nhận", () => {
   expect(
@@ -90,9 +91,11 @@ test("Kiểm tra liên kết và khớp chính xác sản phẩm", () => {
     "Đối chiếu kho",
   );
   expect(
-    performanceByProduct([sale("N", { item: p.name }), ...rows], [p], 100).map(
-      (r) => r.decision,
-    ),
+    performanceByProduct(
+      [sale("N", { item: p.name }), ...rows],
+      [p],
+      Date.now(),
+    ).map((r) => r.decision),
   ).toEqual(["Tiếp tục", "Đối chiếu kho"]);
 });
 test("Ghi tóm tắt khi bàn giao cho nhân viên phân tích, không chép mã đơn", async () => {
@@ -112,4 +115,25 @@ test("Ghi tóm tắt khi bàn giao cho nhân viên phân tích, không chép mã
   expect(latest.result).toContain("sau chi phí đơn 30.000 ₫");
   expect(latest.result).not.toContain("ORDER1");
   expect(performanceNote([], p, 100)).toContain("Chưa có đơn");
+});
+test("Tách mốc 7 và 30 ngày, chặn dữ liệu cũ và tuần gần nhất bị lỗ", () => {
+  const at = new Date(2026, 3, 30, 12).getTime();
+  const dated = (day: string, ref: string, cost = 0) =>
+    sale(ref, { date: day, cost, paid: false });
+  const past = [
+    dated("2026-03-31", "OLD"),
+    dated("2026-04-01", "A"),
+    dated("2026-04-23", "B"),
+  ];
+  const fresh = [...past, dated("2026-04-24", "C")];
+  expect(performanceByProduct(fresh, [p], at)[0].decision).toBe("Tiếp tục");
+  expect(performanceNote(fresh, p, at)).toContain("3/3 đơn");
+  expect(performanceNote([past[0]], p, at)).toContain("dữ liệu cũ");
+  expect(performanceByProduct(past, [p], at)[0].decision).toBe("Theo dõi");
+  const loss = [...fresh, dated("2026-04-30", "D", 25000)];
+  const result = performanceByProduct(loss, [p], at)[0];
+  expect(result.profit).toBeGreaterThan(0);
+  expect(result.decision).toBe("Theo dõi");
+  expect(result.trend).toContain("tăng 12.000 ₫");
+  expect(performanceNote(loss, p, at)).toContain("Theo dõi");
 });

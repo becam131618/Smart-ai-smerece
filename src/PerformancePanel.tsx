@@ -72,7 +72,7 @@ export function PerformancePanel({
           {visible.slice(0, limit).map((r) => (
             <div
               className="rounded-xl p-3 bg-slate-400/10 space-y-2 [overflow-wrap:anywhere]"
-              key={r.item}
+              key={r.key}
             >
               <div className="flex items-center gap-2">
                 {r.product && <Photo compact p={r.product} />}
@@ -92,6 +92,7 @@ export function PerformancePanel({
                 {r.completed}/{r.rows.length} hoàn tất · {r.pending} chờ ·{" "}
                 {r.canceled} hủy · {r.returned} trả
               </p>
+              <small>Trong kỳ đã chọn · {r.trend}</small>
               {analyst.active && (
                 <div>
                   <strong

@@ -1,3 +1,4 @@
+import { orderIndex, productId } from "./orderIdentity";
 import { PerformancePanel } from "./PerformancePanel";
 import { OrderImport } from "./OrderImport";
 import { FinanceView, OrderFields } from "./FinanceView";
@@ -255,7 +256,12 @@ export function Reports({
       target === "new" ? null : undefined,
     ),
     [month, filter] = useState("");
-  const stats = report(data.orders, month);
+  const index = orderIndex(data.products);
+  const stats = report(data.orders, month, index.label);
+  const photos = new Map(
+    stats.rows.map((o) => [index.label(o), index.find(o)]),
+  );
+  const unknown = stats.rows.filter((o) => !o.kind);
   return (
     <div className="space-y-4">
       <Products data={data} />
@@ -300,6 +306,11 @@ export function Reports({
         <p>
           {stats.count}/{stats.rows.length} đơn hoàn tất
         </p>
+        {unknown.length > 0 && (
+          <button className="accent" onClick={() => select(unknown[0])}>
+            {unknown.length} đơn chưa phân loại · Chọn loại để đối soát hoa hồng
+          </button>
+        )}
         <PerformancePanel
           key={month}
           orders={stats.rows}
@@ -315,9 +326,7 @@ export function Reports({
         {stats.items.map(([item, amount]) => (
           <div className="my-3" key={item}>
             <div className="row">
-              <Photo
-                p={data.products.find((p) => p.code + " · " + p.name === item)}
-              />
+              <Photo p={photos.get(item)} />
               <b>{item}</b>
               <span>{money(amount)}</span>
             </div>
@@ -341,11 +350,9 @@ export function Reports({
               </b>
               <span className="tag s1">{o.status}</span>
             </div>
-            <Photo
-              p={data.products.find((p) => p.code + " · " + p.name === o.item)}
-            />
+            <Photo p={index.find(o)} />
             <p>
-              {o.item} · {money(o.amount)}
+              {index.label(o)} · {money(o.amount)}
             </p>
             <small>
               {o.source && o.source + " · "}
@@ -417,9 +424,31 @@ export function Reports({
             onSubmit={(e) => {
               e.preventDefault();
               const f = Object.fromEntries(new FormData(e.currentTarget));
+              const chosen = index.labels.get(String(f.item));
+              const imported = edit?.source === "Shopee CSV";
+              if (
+                imported &&
+                !edit.productId &&
+                f.linkStock === "on" &&
+                (!chosen || chosen.origin === "Mẫu" || chosen.research?.sample)
+              )
+                return alert("Chọn đúng mã và tên hàng thật trong kho.");
+              const linkStock = !imported || f.linkStock === "on";
               const result = order.safeParse({
                 ...f,
                 source: edit?.source,
+                sourceItem: edit?.sourceItem,
+                ref: imported ? edit.ref : f.ref,
+                variantId: edit?.variantId,
+                productId:
+                  (imported && edit.productId) ||
+                  (edit?.item === f.item && edit?.productId) ||
+                  (linkStock &&
+                  chosen &&
+                  chosen.origin !== "Mẫu" &&
+                  !chosen.research?.sample
+                    ? productId(chosen)
+                    : undefined),
                 amount: Number(f.amount),
                 kind: f.kind || undefined,
                 cost: f.cost ? Number(f.cost) : undefined,
@@ -446,7 +475,15 @@ export function Reports({
             <h2>{edit ? "Sửa đơn" : "Ghi đơn đã phát sinh"}</h2>
             <label>
               Mã đơn
-              <input required name="ref" defaultValue={edit?.ref} />
+              <input
+                required
+                name="ref"
+                readOnly={!!edit?.source}
+                defaultValue={edit?.ref}
+              />
+              {edit?.source && (
+                <small>Mã đơn Shopee được khóa để tránh nhập trùng.</small>
+              )}
             </label>
             <label>
               Ngày đặt
@@ -474,10 +511,23 @@ export function Reports({
               <input
                 required
                 list="catalog"
+                readOnly={!!edit?.source && !!edit.productId}
                 name="item"
                 defaultValue={edit?.item}
               />
+              {edit?.productId && (
+                <small>
+                  {edit.productId}{" "}
+                  {edit.variantId && " · Phân loại " + edit.variantId}
+                </small>
+              )}
             </label>
+            {edit?.source && !edit.productId && (
+              <label>
+                <input type="checkbox" name="linkStock" /> Xác nhận ghép đơn với
+                mã và tên đã chọn trong kho
+              </label>
+            )}
             <label>
               Giá trị đơn (đồng)
               <input

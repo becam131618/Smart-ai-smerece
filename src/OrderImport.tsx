@@ -244,6 +244,13 @@ export function OrderImport({
                       <>
                         <p>
                           {e.next.item} · {e.next.date}
+                          {e.next.productId && (
+                            <small>
+                              {e.next.productId}{" "}
+                              {e.next.variantId &&
+                                " · Phân loại " + e.next.variantId}
+                            </small>
+                          )}
                         </p>
                         {e.reported !== e.next.item && (
                           <small>Tên trong tệp · {e.reported}</small>

@@ -104,7 +104,8 @@ test("Không ghi đè đơn thủ công, đã nhận tiền hoặc xung đột",
     { source: undefined },
     { paid: true },
     { amount: 120000 },
-    { item: "Khác" },
+    { productId: "SH-12-35" },
+    { productId: undefined, item: "Khác" },
   ]) {
     expect(
       parse(done.replace("12500", "15500"), [{ ...old, ...patch }])[0].next,
@@ -125,4 +126,83 @@ test("Khớp cột thủ công khi có nhiều cột tiền, không cho dùng l�
   expect(() => previewOrders(file, stock, [], day)).toThrow();
   file.fields.commission = "net commission";
   expect(previewOrders(file, stock, [], day)[0].next?.commission).toBe(11250);
+});
+
+test("Cùng tên nhưng khác shop hoặc phân loại vẫn tách riêng cả khi chưa có kho", async () => {
+  const { performanceByProduct } = await import("./performance");
+  const { report } = await import("./business");
+  const csv =
+    orderTemplate +
+    ",Model ID\n" +
+    done +
+    ",1\n" +
+    done.replace("a01", "A02").replace("12,34", "13,34") +
+    ",1\n" +
+    done.replace("a01", "A03") +
+    ",2";
+  const orders = mergeOrders([], previewOrders(csv, [], [], day));
+  const restored = schema.parse(
+    JSON.parse(JSON.stringify({ ...seed(), orders })),
+  ).orders;
+  expect(restored.map((o) => o.productId)).toEqual([
+    "SH-12-34",
+    "SH-13-34",
+    "SH-12-34",
+  ]);
+  expect(performanceByProduct(restored, [], Date.now())).toHaveLength(3);
+  expect(report(restored, "").items).toHaveLength(3);
+  expect(
+    previewOrders(csv.replace(",1\n", ",3\n"), [], restored, day)[0].next,
+  ).toBeUndefined();
+});
+test("Đổi tên vẫn khớp, đổi shop không được dùng thành tích cũ", async () => {
+  const { performanceByProduct } = await import("./performance");
+  const old = parse(line)[0].next!;
+  const renamed = { ...stock[0], name: "Áo mới" };
+  const [entry] = previewOrders(
+    orderTemplate + "\n" + done,
+    [renamed],
+    [old],
+    day,
+  );
+  const orders = mergeOrders([old], [entry]);
+  expect(orders).toHaveLength(1);
+  expect(orders[0].item).toBe("SKU1 · Áo mới");
+  expect(performanceByProduct([old], [renamed], Date.now())[0].product).toBe(
+    renamed,
+  );
+  expect(
+    performanceByProduct(
+      orders,
+      [{ ...renamed, url: "https://shopee.vn/product/99/34" }],
+      Date.now(),
+    )[0].decision,
+  ).toBe("Đối chiếu kho");
+  expect(
+    previewOrders(
+      orderTemplate + "\n" + done.replace("12,34", "17,34"),
+      [],
+      [old],
+      day,
+    )[0].next,
+  ).toBeUndefined();
+});
+test("Sao lưu cũ vẫn đọc được, bổ sung định danh qua bước duyệt cập nhật", () => {
+  const original = parse(line)[0].next!;
+  const old = schema.parse({
+    ...seed(),
+    orders: [{ ...original, productId: undefined, sourceItem: undefined }],
+  }).orders;
+  expect(old[0].productId).toBeUndefined();
+  expect(mergeOrders(old, parse(line, old))[0].productId).toBe("SH-12-34");
+});
+test("Thiếu mã sàn, hai đơn trùng tên không gộp và không tự gắn kho", async () => {
+  const { performanceByProduct } = await import("./performance");
+  const { report } = await import("./business");
+  const row = done.replace("12,34", ",").replace("Áo", "SKU1 · Áo xanh");
+  const orders = mergeOrders([], parse(row + "\n" + row.replace("a01", "A02")));
+  const groups = performanceByProduct(orders, stock, Date.now());
+  expect(groups).toHaveLength(2);
+  expect(groups.every((r) => !r.product)).toBe(true);
+  expect(report(orders, "").items).toHaveLength(2);
 });

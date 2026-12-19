@@ -139,7 +139,7 @@ export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
       step.result +
       teamNote(index, team.product, team.brief, Date.now()) +
       (index === 6
-        ? performanceNote(data.orders, plan.product, Date.now())
+        ? performanceNote(data.orders, plan.product, Date.now(), data.products)
         : "");
     const task: Task = {
       ...step,

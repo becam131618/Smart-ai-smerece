@@ -35,7 +35,12 @@ test("Nhắc đúng ngày và dừng khi ngừng chăm sóc", () => {
   expect(due({ ...c, follow: "" }, "2026-01-15")).toBe(false);
 });
 test("Chỉ cộng đơn hoàn tất trong kỳ", () => {
-  const rows = states.map((status) => ({ ...o, ref: status, status }));
+  const rows = states.map((status) => ({
+    ...o,
+    kind: "Affiliate" as const,
+    ref: status,
+    status,
+  }));
   const stats = report([...rows, { ...o, date: "2026-02-01" }], "2026-01");
   expect(stats.rows).toHaveLength(4);
   expect(stats).toMatchObject({
@@ -63,4 +68,11 @@ test("Kiểm tra dữ liệu sao lưu mới và cũ", () => {
   ).toBe(false);
   expect(schema.safeParse({ ...data, customers: [] }).success).toBe(false);
   expect(order.safeParse({ ...o, commission: 300000 }).success).toBe(false);
+});
+test("Hoa hồng đơn cũ chưa phân loại không tính vào báo cáo và tài chính", async () => {
+  const { finances } = await import("./finance");
+  const old = schema.parse({ ...seed(), customers: [c], orders: [o] }).orders;
+  expect(report(old, "").commission).toBe(0);
+  expect(finances(old, [], "").affiliate).toBe(0);
+  expect(report([{ ...o, kind: "Affiliate" }], "").commission).toBe(10000);
 });

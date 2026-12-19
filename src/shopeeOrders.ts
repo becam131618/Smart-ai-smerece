@@ -88,7 +88,7 @@ export function previewOrders(
 ): Entry[] {
   const { fields, rows, keys } =
     typeof input === "string" ? readReport(input) : input;
-  const used = new Set(["shop id", "item id"]);
+  const used = new Set(["shop id", "item id", "model id", "variation id"]);
   for (const [i, key] of fieldKeys.entries()) {
     const header = fields[key];
     if (!header || !keys.includes(header) || used.has(header))
@@ -125,7 +125,18 @@ export function previewOrders(
         !/^[1-9]\d{0,18}$/.test(itemId ?? ""))
     )
       return skip("Cần đủ Shop ID và Item ID dạng số.");
-    const p = shop ? products.get("SH-" + shop + "-" + itemId) : undefined;
+    const productId = shop ? "SH-" + shop + "-" + itemId : undefined;
+    const variantId = r["model id"] || r["variation id"] || undefined;
+    if (
+      variantId &&
+      (!productId ||
+        !/^\d{1,19}$/.test(variantId) ||
+        (r["model id"] &&
+          r["variation id"] &&
+          r["model id"] !== r["variation id"]))
+    )
+      return skip("Kiểm tra mã phân loại và mã sản phẩm.");
+    const p = productId ? products.get(productId) : undefined;
     if (p === null) return skip("Có nhiều mã kho cho cùng sản phẩm.");
     const name = r[fields.item];
     if (!name || name.length > 300 || /^(?:[=+@-]|https?:)/i.test(name))
@@ -137,7 +148,14 @@ export function previewOrders(
     const result = order.safeParse({
       ref,
       date,
-      item: p ? p.code + " · " + p.name : name,
+      sourceItem: name,
+      productId: productId ?? old?.productId,
+      variantId,
+      item: p
+        ? p.code + " · " + p.name
+        : !productId && old?.sourceItem === name
+          ? old.item
+          : name,
       status,
       amount: dong(r[fields.amount]),
       commission: dong(r[fields.commission]),
@@ -160,10 +178,21 @@ export function previewOrders(
         old.kind !== "Affiliate" ||
         old.date !== date ||
         old.amount !== next.amount ||
-        old.item !== next.item
+        (old.productId &&
+          old.productId !== productId &&
+          (productId || old.sourceItem !== name)) ||
+        (old.variantId && old.variantId !== variantId) ||
+        (old.item !== next.item &&
+          !(old.productId && old.productId === productId))
       )
         return skip("Khác ngày, giá trị, loại hoặc sản phẩm. Kiểm tra sổ.");
-      if (old.status === status && old.commission === next.commission)
+      if (
+        old.status === status &&
+        old.commission === next.commission &&
+        old.productId === next.productId &&
+        old.variantId === variantId &&
+        old.item === next.item
+      )
         return skip("Đã có trong sổ, không đổi.");
       if (
         old.status === "Hoàn trả" ||

@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 5.8.0 — Đối chiếu đơn hàng và dữ liệu gần đây
+
+- Khóa mã đơn Shopee CSV, ghi định danh sàn và phân loại nếu có. Tách đơn thiếu mã, giữ khả năng đọc bản sao lưu cũ.
+- Thống nhất hoa hồng Affiliate giữa Báo cáo và Sổ tài chính. Thêm đường dẫn phân loại đơn cũ.
+- Kiểm tra hiệu quả 7 và 30 ngày trước khi đề xuất tiếp tục. Bổ sung kiểm thử và nâng ESLint lên 10.
+
 ## 5.7.0 — Hiệu quả Affiliate theo sản phẩm
 
 - Lọc đề xuất theo tháng, xem hoa hồng đã nhận và chưa nhận, đối chiếu từng đơn và mở quy trình đúng sản phẩm từ Báo cáo.

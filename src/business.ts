@@ -64,6 +64,15 @@ export const order = z
     source: z.literal("Shopee CSV").optional(),
     cost: z.number().int().nonnegative().optional(),
     paid: z.boolean().optional(),
+    sourceItem: z.string().trim().min(1).max(300).optional(),
+    productId: z
+      .string()
+      .regex(/^(?:(?:SH|LZ|TK|TT)-[0-9]+(?:-[0-9]+)?|LOCAL:[A-Z0-9_-]+)$/)
+      .optional(),
+    variantId: z
+      .string()
+      .regex(/^\d{1,19}$/)
+      .optional(),
     ref: required.toUpperCase(),
     date: z.iso.date(),
     customerId: z.string(),
@@ -93,19 +102,30 @@ export function removeCustomer(data: Data, id: string) {
     ),
   };
 }
-export function report(orders: Order[], month: string) {
+export function report(
+  orders: Order[],
+  month: string,
+  label: (o: Order) => string = (o) =>
+    [o.item, o.productId, o.variantId, o.source && !o.productId && o.ref]
+      .filter(Boolean)
+      .join(" · "),
+) {
   const rows = orders
     .filter((o) => o.date.startsWith(month))
     .sort((a, b) => b.date.localeCompare(a.date));
   const completed = rows.filter((o) => o.status === "Hoàn tất");
   const items = new Map<string, number>();
-  for (const o of completed)
-    items.set(o.item, (items.get(o.item) ?? 0) + o.amount);
+  for (const o of completed) {
+    const key = label(o);
+    items.set(key, (items.get(key) ?? 0) + o.amount);
+  }
   return {
     rows,
     count: completed.length,
     amount: completed.reduce((sum, o) => sum + o.amount, 0),
-    commission: completed.reduce((sum, o) => sum + o.commission, 0),
+    commission: completed
+      .filter((o) => o.kind === "Affiliate")
+      .reduce((sum, o) => sum + o.commission, 0),
     items: [...items].sort((a, b) => b[1] - a[1]),
   };
 }

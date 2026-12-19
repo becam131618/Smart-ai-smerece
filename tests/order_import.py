@@ -52,5 +52,17 @@ with sync_playwright() as pw:
     assert p.locator("article").count()==1
     assert "11.250 ₫ (chưa nhận)" in p.locator("article").inner_text()
     assert "11.250 ₫" in p.locator(".finance .row").filter(has_text="Chưa nhận").inner_text()
+    p.get_by_text("Sửa đơn",exact=True).tap()
+    ref=p.locator(".modal [name=ref]")
+    assert not ref.is_editable()
+    p.locator(".modal [name=cost]").fill("550")
+    p.get_by_text("Lưu đơn",exact=True).tap()
+    p.get_by_text("Đã lưu trên thiết bị").wait_for()
+    p.reload()
+    tap("Nhập báo cáo Shopee Affiliate")
+    upload(header+"\n"+row.replace("Chờ xác nhận","Hoàn tất").replace("12500","11250"))
+    box.get_by_text("Đã có trong sổ, không đổi.").wait_for()
+    assert p.locator("article").count()==1
+    assert "10.700 ₫" in p.locator(".performance").inner_text()
     assert not errors,errors
     print("ORDER IMPORT PASS")

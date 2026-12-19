@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.8.0 — Chuẩn hóa sổ đơn
+
+Đã xử lý các lỗi đối soát và đề xuất dựa trên dữ liệu cũ. Tiếp theo ở V6.0, gom các việc cần duyệt, sản phẩm có tín hiệu mới và cảnh báo từ báo cáo lên trang điều hành. Vẫn cần xác nhận với báo cáo sàn đã ẩn thông tin cá nhân trước khi hỗ trợ đơn nhiều dòng.
+
 ## V5.7.0 — Phân tích hiệu quả sản phẩm
 
 Đã nối sổ Affiliate với bước phân tích của Văn phòng AI. Tiếp theo cần kiểm chứng ngưỡng gợi ý trên báo cáo đã ẩn dữ liệu cá nhân, xử lý đơn nhiều mặt hàng và đối chiếu hiệu quả giữa các tháng.

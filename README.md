@@ -1,16 +1,24 @@
-# Smart AI Commerce 5.7.0
+# Smart AI Commerce 5.8.0
+
+## Cập nhật từ bản cũ trên điện thoại
+
+1. Xuất bản sao lưu trước khi đối chiếu lại. Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao). Nếu có đơn chưa phân loại, chạm dòng nhắc, chọn loại đơn đúng và lưu. Hoa hồng của đơn chưa phân loại được giữ trong sổ nhưng không cộng vào tổng Affiliate.
+2. Mã đơn Shopee CSV được khóa. Đơn cũ từng đổi mã và ghi trùng cần đối chiếu với bản gốc trên sàn. Không tự xóa hay hợp nhất đơn. Không nhập lại hàng loạt nếu đã đổi mã.
+3. Bản sao lưu cũ vẫn mở được. Các trường mới `productId`, `variantId` và `sourceItem` đều tùy chọn. CSV thiếu mã hoặc đơn nhập từ phiên bản cũ được giữ riêng theo mã đơn cho đến khi có định danh. Nếu dữ liệu khớp, có thể duyệt cập nhật từ CSV có mã sàn. Nếu cần ghép tay, mở **Sửa đơn**, chọn đúng sản phẩm và đánh dấu **Xác nhận ghép đơn** trước khi lưu. Kiểm tra kỹ vì liên kết đã xác nhận trên đơn Shopee sẽ được khóa. Đơn khác mã shop hoặc mặt hàng, dù trùng tên, sẽ không được gộp.
+4. Đơn nhập tay khi chọn đúng hàng trong kho sẽ lưu mã nhận diện theo liên kết sàn nếu đọc được, nếu không dùng mã kho. Không tái sử dụng mã kho của sản phẩm khác. Đơn nhập tay cũ thiếu định danh vẫn dựa vào mã và tên, cần xác minh trước khi lưu lại.
+
 
 ## Đánh giá từng sản phẩm trên điện thoại
 
-Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao), chọn tháng đặt hàng hoặc để trống để xem toàn bộ. Trong **Hiệu quả Affiliate theo sản phẩm**, lọc theo đề xuất, chọn **Đối soát** rồi mở từng đơn để sửa thông tin. Chỉ ghi chi phí bằng 0 nếu đã biết chắc không có chi phí. Đơn cần khớp đầy đủ `Mã · Tên` trong kho. Khi đổi tên sản phẩm, kiểm tra lại đơn cũ. Không gán tổng đơn nhiều mặt hàng cho một sản phẩm.
+Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao), chọn tháng đặt hàng hoặc để trống để xem toàn bộ. Trong **Hiệu quả Affiliate theo sản phẩm**, lọc theo đề xuất, chọn **Đối soát** rồi mở từng đơn để sửa thông tin. Chỉ ghi chi phí bằng 0 nếu đã biết chắc không có chi phí. Đơn đã có mã sàn tiếp tục khớp sau khi đổi tên nếu đường dẫn vẫn chỉ đến đúng sản phẩm. Không gán tổng đơn nhiều mặt hàng cho một sản phẩm.
 
 Hoa hồng chỉ tính trên đơn Affiliate hoàn tất, kể cả phần chưa nhận. Số sau chi phí đơn trừ chi phí của mọi trạng thái trong kỳ, chưa trừ chi phí chung. Dữ liệu lấy từ sổ trên thiết bị, chưa xác minh thanh toán qua sàn.
 
 - Sản phẩm mẫu và đơn chưa khớp kho không được đề xuất quảng bá. Ưu đãi đã hết hạn được khuyến nghị tạm dừng ngay.
 - Các trường hợp khác cần đủ chi phí, hết đơn chờ và ít nhất 3 đơn có kết quả. Tạm dừng nếu tỷ lệ hủy và trả từ 50% hoặc chi phí đơn vượt hoa hồng.
-- Chỉ gợi ý tiếp tục khi có liên kết Affiliate đã lưu, ít nhất 3 đơn hoàn tất, tỷ lệ hủy và trả dưới 50% và hoa hồng vượt chi phí đơn. Đây là ngưỡng tham khảo. Ứng dụng không tự thay đổi chiến dịch.
+- Chỉ gợi ý tiếp tục khi có liên kết Affiliate đã lưu, ít nhất 3 đơn hoàn tất trong 30 ngày và có đơn hoàn tất trong 7 ngày qua. Tỷ lệ hủy và trả phải dưới 50% và hoa hồng phải vượt chi phí đơn ở cả hai khoảng và toàn kỳ đã chọn. Các khoảng tính đến hôm nay theo ngày đặt hàng trên thiết bị, chỉ gồm đơn thuộc kỳ đang xem. Đây là ngưỡng tham khảo. Ứng dụng không tự thay đổi chiến dịch.
 
-Chọn **Mở trong Văn phòng AI** để xem quy trình của sản phẩm. Khi nhận việc ở bước 7, nhân viên phân tích ghi lại kết quả tất cả các tháng tại thời điểm đó. Báo cáo tính lại khi sổ thay đổi. Nếu nhân viên tạm nghỉ, báo cáo chỉ hiện số liệu.
+Chọn **Mở trong Văn phòng AI** để xem quy trình của sản phẩm. Khi nhận việc ở bước 7, nhân viên phân tích ghi lại kết quả 30 ngày gần nhất của sản phẩm trên toàn sổ, gộp các phân loại và so sánh hoa hồng 7 ngày gần nhất với 7 ngày liền trước. Báo cáo tính lại khi sổ thay đổi. Nếu nhân viên tạm nghỉ, báo cáo chỉ hiện số liệu.
 
 ## Nhập báo cáo Shopee Affiliate từ điện thoại
 
@@ -26,7 +34,8 @@ Chọn **Mở trong Văn phòng AI** để xem quy trình của sản phẩm. Kh
 | Giá trị đơn hàng | Số đồng nguyên dương, không dùng dấu phân cách hàng nghìn |
 | Hoa hồng | Số đồng nguyên từ 0 đến giá trị đơn. Không tự suy từ giá trong kho |
 | Trạng thái hoa hồng | Chờ xác nhận, Hoàn tất, Đã hủy hoặc Hoàn trả. Chỉ dùng Hoàn tất khi hoa hồng đã được duyệt. Trạng thái giao hàng không đủ để xác nhận hoa hồng |
-| Shop ID và Item ID | Tùy chọn. Điền cả hai khi đơn gắn với một sản phẩm. Tự đối chiếu đường dẫn Shopee trong kho. Nếu không khớp, giữ tên trong tệp |
+| Shop ID và Item ID | Tùy chọn. Điền cả hai khi đơn gắn với một sản phẩm. Tự đối chiếu đường dẫn Shopee trong kho. Nếu không khớp, giữ mã và tên trong tệp |
+| Model ID hoặc Variation ID | Mã phân loại dạng số tùy chọn, cần đủ Shop ID và Item ID |
 
 4. Kiểm tra số dòng mới, thay đổi và bỏ qua. Chọn từng dòng hoặc **Chọn tất cả đơn mới**. Các thay đổi của đơn cũ cần được chọn riêng. Xem chênh lệch hoa hồng ghi nhận rồi xác nhận ghi sổ. Chọn **Hủy nhập** để bỏ bản xem trước.
 5. Đối chiếu **Sổ đơn hàng** và lọc theo tháng đặt hàng. Đơn hoàn tất chỉ đóng góp hoa hồng vào thu nhập Affiliate. Khi thực nhận tiền, chọn **Sửa đơn** và đánh dấu đã nhận sau khi đối chiếu. Bổ sung chi phí theo chứng từ để tính lợi nhuận.
