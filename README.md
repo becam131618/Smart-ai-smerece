@@ -1,4 +1,27 @@
-# Smart AI Commerce 5.5.0
+# Smart AI Commerce 5.6.0
+
+## Nhập báo cáo Shopee Affiliate từ điện thoại
+
+1. Nếu tài khoản Shopee Affiliate cho phép xuất báo cáo, tải tệp về ứng dụng Tệp. Giữ bản gốc để đối chiếu. Chỉ dùng báo cáo của bạn, bỏ thông tin cá nhân khách hàng và lưu bản dùng để nhập dưới dạng CSV UTF-8. Bạn có thể sao lưu sổ trước khi nhập.
+2. Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao) → **Nhập báo cáo Shopee Affiliate**. Tải mẫu CSV trống nếu cần. Chọn tệp tối đa 5 MB, từ 1 đến 1.000 dòng dữ liệu. Chấp nhận dấu phẩy, dấu chấm phẩy hoặc tab. Mỗi mã đơn chỉ có một dòng tổng. Nếu báo cáo có nhiều dòng cùng mã, tất cả các dòng của mã đó đều bị bỏ qua. Cần đối chiếu số tổng trên sàn để tránh cộng lặp giá trị đơn.
+3. Chọn **Đối chiếu cột báo cáo** khi tên cột khác mẫu. Mỗi trường bắt buộc phải khớp một cột riêng. Nếu có nhiều cột hoa hồng, chọn đúng số tiền được sàn đối soát, không chọn phần trăm. Sau khi đổi cột, nhấn **Xem trước theo cột đã chọn** và chọn lại đơn cần nhập.
+
+| Trường | Cách chuẩn bị |
+|---|---|
+| Mã đơn hàng | Giữ nguyên mã dưới dạng văn bản. Ứng dụng chuẩn hóa chữ hoa |
+| Ngày đặt hàng | DD/MM/YYYY hoặc YYYY-MM-DD, có thể kèm giờ HH:mm:ss |
+| Tên sản phẩm | Tên trong báo cáo hoặc mô tả tổng hợp nếu đơn có nhiều mặt hàng |
+| Giá trị đơn hàng | Số đồng nguyên dương, không dùng dấu phân cách hàng nghìn |
+| Hoa hồng | Số đồng nguyên từ 0 đến giá trị đơn. Không tự suy từ giá trong kho |
+| Trạng thái hoa hồng | Chờ xác nhận, Hoàn tất, Đã hủy hoặc Hoàn trả. Chỉ dùng Hoàn tất khi hoa hồng đã được duyệt. Trạng thái giao hàng không đủ để xác nhận hoa hồng |
+| Shop ID và Item ID | Tùy chọn. Điền cả hai khi đơn gắn với một sản phẩm. Tự đối chiếu đường dẫn Shopee trong kho. Nếu không khớp, giữ tên trong tệp |
+
+4. Kiểm tra số dòng mới, thay đổi và bỏ qua. Chọn từng dòng hoặc **Chọn tất cả đơn mới**. Các thay đổi của đơn cũ cần được chọn riêng. Xem chênh lệch hoa hồng ghi nhận rồi xác nhận ghi sổ. Chọn **Hủy nhập** để bỏ bản xem trước.
+5. Đối chiếu **Sổ đơn hàng** và lọc theo tháng đặt hàng. Đơn hoàn tất chỉ đóng góp hoa hồng vào thu nhập Affiliate. Khi thực nhận tiền, chọn **Sửa đơn** và đánh dấu đã nhận sau khi đối chiếu. Bổ sung chi phí theo chứng từ để tính lợi nhuận.
+
+Tệp được đọc trên trình duyệt. Chỉ các đơn được xác nhận mới vào sổ. Cột riêng không được chọn không được lưu trong đơn. Không tự đăng nhập, xác minh hoặc cập nhật qua API. Tên cột và trạng thái của tệp xuất thực tế có thể khác. Chưa hỗ trợ XLSX, thanh toán một phần hoặc nhiều dòng hàng cho một đơn.
+
+Khi nhập lại, ứng dụng giữ chi phí và khách hàng đã gắn. Đơn nhập tay, đơn đã nhận tiền, đơn có dữ liệu mâu thuẫn hoặc đã hủy, hoàn trả không được ghi đè. Tệp sao lưu cũ vẫn đọc được vì trường `orders[].source` là tùy chọn. Đơn không có trường này được bảo vệ như đơn nhập tay.
 
 ## Điều hành hôm nay trên điện thoại
 

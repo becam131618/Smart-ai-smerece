@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 5.6.0 — Đối chiếu báo cáo Shopee Affiliate
+
+- Đọc CSV cục bộ, hỗ trợ khớp cột trên điện thoại, ghép sản phẩm bằng mã shop và mặt hàng, xem trước thay đổi hoa hồng và xác nhận từng đợt.
+- Chặn mã lặp trong tệp, bảo vệ đơn nhập tay và đơn đã nhận tiền. Giữ chi phí và liên kết khách khi đối soát lại. Không đánh dấu đã nhận tiền khi nhập.
+- Thêm nguồn Shopee CSV tùy chọn vào đơn, giữ tương thích bản sao lưu cũ.
+
 ## 5.5.0 — Điều hành hôm nay
 
 - Gom việc ưu tiên, nhân viên cần xử lý và sản phẩm có tín hiệu tăng vào ba mục trên Tổng quan. Mở đúng nhiệm vụ, phân công hoặc kết quả nguồn.

@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.6.0 — Đối chiếu hoa hồng bằng tệp
+
+Đã có luồng nhập và đối chiếu CSV trên điện thoại. Bước tiếp theo là kiểm tra với báo cáo thật đã loại thông tin cá nhân và xác định quy tắc tổng hợp đơn nhiều sản phẩm theo cấu trúc báo cáo thực tế. Chưa tự đồng bộ dữ liệu tài khoản.
+
 ## V5.5.0 — Điều hành hôm nay
 
 Đã gom việc theo nhân viên và hiển thị tín hiệu bán tăng cho cả hàng trong kho và hàng mới. Cần kiểm tra chất lượng gợi ý với số liệu nhiều kỳ từ nguồn được cấp quyền, sau đó đối chiếu bằng hoa hồng thực nhận đã xác minh.

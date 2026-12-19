@@ -147,6 +147,9 @@ export function ShopeePanel({
       </div>
       <a href="#nguon-san">Kiểm tra danh mục theo sàn →</a>
       <ShopeeFirst {...beginner} stage={stage} />
+      <a className="min-h-11 items-center" href="#bao-cao">
+        Đối chiếu đơn và hoa hồng từ báo cáo CSV →
+      </a>
       <ShopeeWeeks {...weeks} />
       <details>
         <summary>Các cột trong tệp Shopee</summary>

@@ -61,6 +61,7 @@ export const states = [
 export const order = z
   .object({
     kind: z.enum(["Affiliate", "Bán trực tiếp"]).optional(),
+    source: z.literal("Shopee CSV").optional(),
     cost: z.number().int().nonnegative().optional(),
     paid: z.boolean().optional(),
     ref: required.toUpperCase(),

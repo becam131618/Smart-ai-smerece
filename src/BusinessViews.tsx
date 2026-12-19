@@ -1,3 +1,4 @@
+import { OrderImport } from "./OrderImport";
 import { FinanceView, OrderFields } from "./FinanceView";
 import { BudgetInputs } from "./ConsultationForm";
 import { resolveInterest } from "./consulting";
@@ -251,6 +252,7 @@ export function Reports({ data, save, now, target }: View) {
   return (
     <div className="space-y-4">
       <Products data={data} />
+      <OrderImport data={data} save={save} reset={() => filter("")} />
       <section>
         <div className="row">
           <h2 className="flex gap-2 items-center">
@@ -261,8 +263,8 @@ export function Reports({ data, save, now, target }: View) {
           </button>
         </div>
         <p className="my-3">
-          Dữ liệu nhập thủ công. Chỉ ghi thu nhập của đơn hoàn tất. Giá trị đơn
-          hàng có thể khác thu nhập của bạn.
+          Dữ liệu nhập tay hoặc từ tệp CSV. Chỉ ghi thu nhập của đơn hoàn tất.
+          Giá trị đơn hàng có thể khác thu nhập của bạn.
         </p>
         <label>
           Tháng đặt hàng · để trống xem tất cả
@@ -331,6 +333,7 @@ export function Reports({ data, save, now, target }: View) {
               {o.item} · {money(o.amount)}
             </p>
             <small>
+              {o.source && o.source + " · "}
               {o.kind ?? "Chưa phân loại"} · Chi phí{" "}
               {o.cost == null ? "chưa nhập" : money(o.cost)} ·{" "}
               {o.kind !== "Bán trực tiếp" &&
@@ -401,6 +404,7 @@ export function Reports({ data, save, now, target }: View) {
               const f = Object.fromEntries(new FormData(e.currentTarget));
               const result = order.safeParse({
                 ...f,
+                source: edit?.source,
                 amount: Number(f.amount),
                 kind: f.kind || undefined,
                 cost: f.cost ? Number(f.cost) : undefined,
