@@ -122,12 +122,18 @@ export function stockReviews(
     return [{ old, row, next, min, max, changes, detach }];
   });
 }
-export function proposedLink(row: Offer, stock: Product[], code: string) {
+export function proposedLink(
+  row: Offer,
+  stock: Product[],
+  code: string,
+  now = Date.now(),
+) {
   const url = row.shopee?.offerLink;
   if (!url || row.p.feedCommission == null) return;
   return review(
     [{ code, network: "Shopee", url, rate: String(row.p.feedCommission) }],
     stock,
+    now,
   )[0].product?.affiliate;
 }
 export function applyReview(
@@ -151,7 +157,12 @@ export function applyReview(
   const { next, row, old } = match;
   next.price = price;
   if (attach) {
-    const link = proposedLink(row, data.products, code);
+    const link = proposedLink(
+      row,
+      data.products.map((p) => (p === old ? next : p)),
+      code,
+      now,
+    );
     if (!link || purchase(next, now).expired)
       throw Error("Không thể xác nhận liên kết tiếp thị.");
     next.affiliate = link;

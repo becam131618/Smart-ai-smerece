@@ -1,3 +1,4 @@
+import { auditLink } from "./linkAudit";
 import { purchase } from "./model";
 import { Photo, ProductSource, photoReady } from "./Photo";
 
@@ -10,6 +11,9 @@ export function Link({ p }: { p: Product }) {
   return (
     <>
       {" "}
+      {p.affiliate && !affiliate && !expired && (
+        <small>Đã ngưng dùng link tiếp thị. {auditLink(p).message}</small>
+      )}
       {expired && <small>Ưu đãi Shopee đã hết hạn. </small>}{" "}
       {href ? (
         <a href={href} target="_blank" rel="noreferrer">

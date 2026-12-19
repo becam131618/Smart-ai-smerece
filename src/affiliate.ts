@@ -1,6 +1,6 @@
 import { affiliate, type Product } from "./model";
 import { readCSV } from "./catalog";
-import { identify } from "./scout";
+import { auditLink } from "./linkAudit";
 
 export function affiliateRows(text: string) {
   const rows = readCSV(text);
@@ -17,7 +17,7 @@ export function affiliateRows(text: string) {
   }));
 }
 type Input = ReturnType<typeof affiliateRows>[number];
-export function review(rows: Input[], products: Product[]) {
+export function review(rows: Input[], products: Product[], now = Date.now()) {
   const codes = rows.map((r) => r.code.trim().toUpperCase());
   const urls = rows.map((r) => r.url.trim());
   return rows.map((r, index) => {
@@ -44,12 +44,9 @@ export function review(rows: Input[], products: Product[]) {
       )
     )
       return invalid("Liên kết đã gắn với mã khác");
-    const target = identify(a.url).code;
-    const expected =
-      (p.url && identify(p.url).code) ||
-      (/^(SH|LZ|TT)-\d/.test(code) ? code : "");
-    if (target && expected && target !== expected)
-      return invalid("Mã trên liên kết khác sản phẩm trong kho");
-    return { code, error: "", product: { ...p, affiliate: a } };
+    const product = { ...p, affiliate: a };
+    const check = auditLink(product, now);
+    if (check.status === "blocked") return invalid(check.message);
+    return { code, error: "", product };
   });
 }

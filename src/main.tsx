@@ -87,6 +87,7 @@ const shortcutsByHash = new Map([
   ["#nguon-san", 2],
   ["#shopee-affiliate", 2],
   ["#noi-dung", 4],
+  ["#marketing", 5],
   ["#tu-van", 7],
   ["#khach-hang", 8],
   ["#bao-cao", 10],
@@ -259,7 +260,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v7.3.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v7.4.0</span>
         </footer>
       </aside>
       <header>
@@ -388,6 +389,7 @@ function App({ initial }: { initial: Data }) {
           <Studio {...props} go={go} productCode={productCode} />
         ) : page === 5 ? (
           <Affiliate
+            report={(code) => go(10, undefined, code)}
             {...props}
             productCode={productCode}
             editDraft={(id) => go(4, id)}

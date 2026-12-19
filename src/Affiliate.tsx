@@ -1,3 +1,5 @@
+import { LinkCheck, LinkEvidence } from "./LinkCheck";
+import { auditLink } from "./linkAudit";
 import { Photo } from "./Photo";
 import { Campaign } from "./Campaign";
 import { Brand } from "./Brand";
@@ -12,8 +14,13 @@ export function Affiliate({
   data,
   save,
   editDraft,
+  report,
   productCode,
-}: Props & { productCode?: string; editDraft: (id: string) => void }) {
+}: Props & {
+  report: (code: string) => void;
+  productCode?: string;
+  editDraft: (id: string) => void;
+}) {
   const { products } = data;
   const [rows, load] = useState<ReturnType<typeof affiliateRows>>([]);
   const [selected, select] = useState<string[]>([]);
@@ -26,12 +33,29 @@ export function Affiliate({
     select([]);
   }
   function apply() {
-    const updates = checks.flatMap((c) =>
+    const updates = review(rows, products).flatMap((c) =>
       c.product && selected.includes(c.code) ? [c.product] : [],
     );
+    if (updates.length !== selected.length) {
+      select([]);
+      alert("Có liên kết không còn hợp lệ. Vui lòng kiểm tra lại.");
+      return;
+    }
+    const manual = updates.filter(
+      (p) => auditLink(p).status === "manual",
+    ).length;
     if (
       !updates.length ||
-      !confirm("Áp dụng " + updates.length + " liên kết tiếp thị đã chọn?")
+      !confirm(
+        (manual
+          ? "Xác nhận bạn đã mở và kiểm tra đúng sản phẩm cho " +
+            manual +
+            " liên kết chưa đủ mã. "
+          : "") +
+          "Áp dụng " +
+          updates.length +
+          " liên kết tiếp thị đã chọn?",
+      )
     )
       return;
     save({
@@ -62,6 +86,18 @@ export function Affiliate({
   }
   return (
     <div className="space-y-4">
+      <LinkCheck
+        data={data}
+        editDraft={editDraft}
+        report={report}
+        choose={(p) => {
+          pick(p.code);
+          reset();
+          requestAnimationFrame(() =>
+            document.getElementById("affiliate-form")?.scrollIntoView(),
+          );
+        }}
+      />
       <Campaign
         productCode={productCode}
         data={data}
@@ -88,6 +124,8 @@ export function Affiliate({
         ) : (
           <>
             <form
+              id="affiliate-form"
+              className="scroll-mt-20"
               onInput={reset}
               key={JSON.stringify([code, active?.affiliate])}
               onSubmit={(e) => {
@@ -214,7 +252,13 @@ export function Affiliate({
                   {products.find((x) => x.code === code)?.affiliate && (
                     <p>Sẽ thay liên kết tiếp thị hiện tại.</p>
                   )}
-                  <p>{p.affiliate.url}</p>
+                  <p className="[overflow-wrap:anywhere]">{p.affiliate.url}</p>
+                  <LinkEvidence p={p} />
+                  {auditLink(p).status === "manual" && (
+                    <small>
+                      Chỉ chọn sau khi bạn đã kiểm tra đúng đích đến.
+                    </small>
+                  )}
                   <label>
                     <input
                       type="checkbox"

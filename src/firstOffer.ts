@@ -32,6 +32,7 @@ export function verifyOffer(
   const result = review(
     [{ code: p.code, network: "Shopee", url: link, rate }],
     stock,
+    now,
   )[0];
   if (!result.product) throw Error(result.error);
   return result.product;

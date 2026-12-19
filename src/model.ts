@@ -1,3 +1,4 @@
+import { auditLink } from "./linkAudit";
 import { expense } from "./finance";
 import { salesPeriod } from "./marketEvidence";
 import { customer, order } from "./business";
@@ -255,9 +256,15 @@ export function assign(s: string) {
 }
 
 export function purchase(p: Product, at = Date.now()) {
-  const expired = !!p.shopeeInfo?.ends && p.shopeeInfo.ends <= at;
-  const affiliate = expired ? undefined : p.affiliate;
+  const { expired, status } = auditLink(p, at);
+  const affiliate = status === "blocked" ? undefined : p.affiliate;
   const link =
-    affiliate?.url || (expired && p.url === p.affiliate?.url ? "" : p.url);
+    affiliate?.url ||
+    (status === "blocked" &&
+    p.url &&
+    p.affiliate &&
+    new URL(p.url).href === new URL(p.affiliate.url).href
+      ? ""
+      : p.url);
   return { expired, affiliate, link };
 }

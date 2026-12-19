@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 7.4.0 — Đối chiếu liên kết tiếp thị
+
+- Phân loại liên kết trong Marketing, so mã và phân loại khi có dữ liệu, kiểm tra hạn Shopee. Áp dụng khi nhập và khi chọn liên kết cho nội dung, tư vấn.
+- Mở bài cần làm mới và báo cáo theo mã hàng. Không thay đổi cấu trúc bản sao lưu.
+
 ## 7.3.0 — Tiếp tục công việc theo sản phẩm
 
 - Chọn đội từ Tổng quan và mở đúng bước duyệt nội dung, lịch hoặc chăm sóc. Xem lại khi thông tin kho đã thay đổi.

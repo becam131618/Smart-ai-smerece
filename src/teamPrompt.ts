@@ -1,4 +1,4 @@
-import { roles, type Team, type Task } from "./model";
+import { purchase, roles, type Team, type Task } from "./model";
 import { hasLink } from "./assist";
 const duties = [
   "Xác định mục tiêu, khách hàng và tiêu chí duyệt chiến dịch. Giao đầu việc rõ ràng cho nhóm.",
@@ -16,6 +16,7 @@ export function teamPrompt(
   request: string,
 ) {
   const p = team.product;
+  const { affiliate } = purchase(p);
   const excerpt = (text: string) =>
     text
       .replace(/(?:https?:\/\/|www\.)\S+/gi, "[đã ẩn liên kết]")
@@ -34,9 +35,9 @@ export function teamPrompt(
     mẫu: p.origin === "Mẫu" || !!p.research?.sample,
     nhà_bán: p.seller,
     hoa_hồng_phần_trăm:
-      p.affiliate?.rate ?? p.feedCommission ?? p.research?.commission,
+      affiliate?.rate ?? p.feedCommission ?? p.research?.commission,
     số_bán_tuần: p.weeklySales,
-    đã_gắn_link: !!p.affiliate,
+    đã_gắn_link: !!affiliate,
     bàn_giao: prior,
     kết_quả_hiện_tại: excerpt(task.result),
     yêu_cầu_sửa: team.feedback,

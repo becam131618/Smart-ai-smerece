@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.4.0 — Đối chiếu liên kết theo sản phẩm
+
+Đã kiểm tra cục bộ mã hàng, một số mã phân loại và hạn ưu đãi có sẵn. Tiếp theo cần đối soát giao dịch với báo cáo được cấp quyền từ đối tác và phân biệt hoa hồng chờ duyệt, đã duyệt, thực nhận.
+
 ## V7.3.0 — Tiếp tục công việc theo sản phẩm
 
 Đã kết nối Tổng quan, đội phụ trách, nội dung, lịch, tiếp thị, tư vấn thử và sổ đơn theo mã hàng. Bước tiếp theo là kiểm chứng dữ liệu nguồn được cấp quyền, đối soát liên kết và đơn Affiliate trên cùng sản phẩm.

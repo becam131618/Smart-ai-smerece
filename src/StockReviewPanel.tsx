@@ -27,7 +27,14 @@ export function StockReview({
   );
   const match = rows.find((x) => x.old.code === selected) ?? rows[0];
   if (!rows.length && !ends.length && !signals.length && !last) return null;
-  const link = match && proposedLink(match.row, data.products, match.old.code);
+  const link =
+    match &&
+    proposedLink(
+      match.row,
+      data.products.map((p) => (p === match.old ? match.next : p)),
+      match.old.code,
+      now,
+    );
   return (
     <section className="mb-3 stock-review">
       <h2>Kho cần xem lại</h2>

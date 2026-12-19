@@ -1,4 +1,12 @@
-# Smart AI Commerce 7.3.0
+# Smart AI Commerce 7.4.0
+
+## Kiểm tra liên kết tiếp thị
+
+Mở [Marketing](https://becam131618.github.io/Smart-ai-smerece/#marketing). Nếu chưa có liên kết, tìm **Tiếp thị liên kết** rồi nhập thông tin từ tài khoản đối tác. Bảng **Kiểm tra liên kết đã lưu** xuất hiện sau khi lưu. Chọn nhóm, chạm tên sản phẩm để xem mã, đối chiếu nguồn, sửa liên kết hoặc mở bài và báo cáo.
+
+- **Tạm ngưng** khi có xung đột sàn, mã hàng, phân loại, link trùng đường dẫn nguồn hoặc ưu đãi Shopee đã quá hạn ghi nhận. Khi tạo nội dung hoặc tư vấn, ứng dụng dùng lại đường dẫn gốc riêng nếu còn.
+- **Cần đối chiếu** khi thiếu mã, gồm link rút gọn và các đường dẫn Droppii chưa có quy tắc nhận diện. Mở thủ công và kiểm tra đúng cửa hàng, hàng hóa, phân loại trước khi chọn.
+- **Khớp mã** chỉ so sánh thông tin trên URL. Ứng dụng không tự truy cập link để xác minh chuyển hướng, trạng thái hoạt động hoặc quyền nhận hoa hồng. Báo cáo đếm đơn khớp sản phẩm, chưa quy đơn về từng liên kết.
 
 ## Làm tiếp công việc theo sản phẩm
 
