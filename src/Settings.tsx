@@ -1,8 +1,10 @@
+import { DeviceSync } from "./DeviceSync";
 import { backupFile, summary } from "./backup";
 import { services, schema, type Props } from "./model";
 export function Settings({ data, save }: Props) {
   return (
     <>
+      <DeviceSync data={data} save={save} />
       <section className="mb-4">
         <h2>Cài trên điện thoại</h2>
         <p>

@@ -77,7 +77,7 @@ with sync_playwright() as pw:
  p.get_by_title('Xóa',exact=True).first.click()
  assert p.locator('.item').count()==20
  nav(11)
- p.locator('[type=file]').set_input_files(f.value.path())
+ p.get_by_label('Nhập sao lưu JSON').set_input_files(f.value.path())
  p.wait_for_timeout(400)
  p.reload()
  nav(3)

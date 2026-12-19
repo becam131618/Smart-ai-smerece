@@ -89,6 +89,7 @@ const shortcutsByHash = new Map([
   ["#tu-van", 7],
   ["#khach-hang", 8],
   ["#bao-cao", 10],
+  ["#dong-bo", 11],
 ]);
 function App({ initial }: { initial: Data }) {
   const [shared, setShared] = useState(() => shopeePrefill(location.hash));
@@ -251,7 +252,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v4.6.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v5.0.0</span>
         </footer>
       </aside>
       <header>

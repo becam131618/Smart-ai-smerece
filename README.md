@@ -1,4 +1,10 @@
-# Smart AI Commerce 4.6.0
+# Smart AI Commerce 5.0.0
+
+## Đồng bộ thủ công và sao lưu mã hóa
+
+Trên [Cài đặt](https://becam131618.github.io/Smart-ai-smerece/#dong-bo), chọn mật khẩu riêng từ 12 ký tự và tải tệp mã hóa. Đọc lại tệp để kiểm tra trước khi chuyển máy. Tệp mã hóa dùng Web Crypto, AES-GCM 256 bit và PBKDF2 SHA-256 với 600.000 vòng. Dữ liệu trình duyệt và tùy chọn xuất JSON thông thường vẫn ở dạng rõ.
+
+Để chia sẻ một bản chung giữa iPhone và laptop, làm theo [PHONE.md](PHONE.md). Chỉ máy chủ riêng chạy với Tailscale và mã ghép nối mới nhận đồng bộ. Không cần Ollama cho chức năng này. Mỗi lần gửi thay toàn bộ bản chung. Máy chủ từ chối ghi nếu phiên bản đã thay đổi kể từ khi kiểm tra. Cần chủ động nhận trên thiết bị kia. Giới hạn gần 12 MB và chưa hỗ trợ gộp.
 
 ## Sổ tài chính trên điện thoại
 
@@ -17,7 +23,7 @@ Mở [Xưởng nội dung](https://becam131618.github.io/Smart-ai-smerece/#noi-d
 
 Trở lại bài và mở **Hồ sơ từ bài này**. Danh sách sắp theo ngày hẹn, mỗi khách hiện một lần và loại khách đã ngừng chăm sóc. Chạm tên để tiếp tục. Ứng dụng chỉ mở lại ngữ cảnh bài gần nhất nếu phiên bản còn được duyệt, khớp kho và đúng sản phẩm đang quan tâm. Khi sửa bài hoặc duyệt lại, danh sách của phiên bản trước không chuyển sang phiên bản mới. Ghi chú lịch sử vẫn ở hồ sơ khách.
 
-Gợi ý chăm sóc dựa trên giá, ngân sách và giai đoạn. Chỉ dùng để mô phỏng, không tự gửi tin, không nhập khách từ mạng xã hội. Hồ sơ cũ không có thông tin bài vẫn dùng được. Bản sao lưu chứa dữ liệu cá nhân không mã hóa.
+Gợi ý chăm sóc dựa trên giá, ngân sách và giai đoạn. Chỉ dùng để mô phỏng, không tự gửi tin, không nhập khách từ mạng xã hội. Hồ sơ cũ không có thông tin bài vẫn dùng được. Bản xuất JSON thông thường chứa dữ liệu cá nhân không mã hóa.
 
 ## Bộ nội dung trên điện thoại
 
@@ -232,7 +238,7 @@ npm run build
 
 Kiểm thử trình duyệt tùy chọn dùng Python 3, chạy pip install playwright và python -m playwright install chromium. Giữ máy chủ preview ở cổng 4173 rồi chạy python tests/mobile.py trong terminal khác. Bài thử dùng hồ sơ trình duyệt tạm.
 
-Có thể phục vụ thư mục dist ở gốc máy chủ tĩnh HTTPS trên Docker, VPS hoặc Cloud. Máy chủ preview chỉ dành cho kiểm thử. Dữ liệu chưa đồng bộ giữa thiết bị.
+Có thể phục vụ thư mục dist ở gốc máy chủ tĩnh HTTPS trên Docker, VPS hoặc Cloud. Máy chủ preview chỉ dành cho kiểm thử. Bản tĩnh chuyển dữ liệu qua tệp.
 
 ## Cấu trúc
 
@@ -300,7 +306,7 @@ Trong Khách hàng, dùng biệt danh, thêm nhu cầu, sản phẩm quan tâm v
 
 Trong Báo cáo, chọn Ghi đơn để nhập một đơn đã phát sinh. Dùng mã đơn duy nhất và giá trị bằng đồng. Chọn một sản phẩm hoặc nhập tên nhóm cho cả đơn. Báo cáo gộp theo nhãn sản phẩm đã nhập. Tháng lọc theo ngày đặt. Chỉ đơn Hoàn tất được cộng vào giá trị đơn và hoa hồng. Sửa trạng thái sang Hoàn trả hoặc Đã hủy để loại đơn khỏi tổng. Chưa xử lý hoàn một phần hoặc đối soát với sàn. Số liệu hoạt động là tổng toàn thời gian trên thiết bị, bao gồm cả mẫu và mô phỏng.
 
-Dữ liệu nằm trong trình duyệt của bạn trên cùng nguồn web. Không có tài khoản riêng hay mã hóa trong ứng dụng. Chỉ dùng dữ liệu tối thiểu được phép lưu và tránh thông tin nhạy cảm. Tệp sao lưu chứa cả hồ sơ khách, ghi chú và đơn. Không tải tệp lên kho công khai. Xóa hồ sơ không xóa các bản sao lưu trước đó. Tệp cũ thiếu customers và orders được mở với hai danh sách trống.
+Dữ liệu nằm trong trình duyệt của bạn trên cùng nguồn web. Kho trong trình duyệt không được mã hóa bởi ứng dụng. Chỉ dùng dữ liệu tối thiểu được phép lưu và tránh thông tin nhạy cảm. Tệp sao lưu chứa cả hồ sơ khách, ghi chú và đơn. Không tải tệp lên kho công khai. Xóa hồ sơ không xóa các bản sao lưu trước đó. Tệp cũ thiếu customers và orders được mở với hai danh sách trống.
 
 ## Trợ lý điều hành 0.9
 

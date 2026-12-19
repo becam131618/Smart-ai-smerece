@@ -1,3 +1,4 @@
+import { vault } from "./vault.mjs";
 import { shopeeOffers, searchRequest } from "./shopee.mjs";
 import { z } from "zod";
 const body = z
@@ -27,11 +28,18 @@ export async function rewrite(text, team = false) {
   if (!result.ok) throw Error("Không kết nối được Ollama");
   return (await result.json()).response;
 }
-export function api(generate = rewrite, phone, offers = shopeeOffers) {
+export function api(
+  generate = rewrite,
+  phone,
+  offers = shopeeOffers,
+  sync = vault(),
+) {
   return async (req, res, next) => {
     const shopee = req.url === "/api/shopee/offers";
     const team = req.url === "/api/team";
-    if (!shopee && !team && req.url !== "/api/rewrite") return next();
+    const syncing = req.url === "/api/sync";
+    if (!syncing && !shopee && !team && req.url !== "/api/rewrite")
+      return next();
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Cache-Control", "no-store");
     function send(status, payload = {}) {
@@ -39,6 +47,7 @@ export function api(generate = rewrite, phone, offers = shopeeOffers) {
       res.end(JSON.stringify(payload));
     }
     const local = "127.0.0.1:4317";
+    if (syncing && !phone) return send(403);
     if (phone) {
       if (
         !phone.token ||
@@ -63,10 +72,11 @@ export function api(generate = rewrite, phone, offers = shopeeOffers) {
     try {
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 32000) return send(413);
+        if (size > (syncing ? 16100000 : 32000)) return send(413);
         chunks.push(chunk);
       }
       const input = JSON.parse(Buffer.concat(chunks).toString());
+      if (syncing) return sync(input, send);
       if (shopee) {
         const { keyword } = searchRequest.parse(input);
         const result = await offers(keyword);

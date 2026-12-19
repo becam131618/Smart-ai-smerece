@@ -201,3 +201,63 @@ test("Trợ lý nhóm kiểm tra mã trước khi chuyển tới mô hình", asy
   assert.equal((await run("Bearer mock")).data.body, "Đánh giá xong");
   assert.equal(count, 1);
 });
+
+import { vault } from "./vault.mjs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+test("Bản chung cần mã ghép nối và đúng nguồn", async () => {
+  const phone = { host: "pc.test.ts.net", token: "mock" };
+  for (const [origin, code] of [
+    ["https://pc.test.ts.net", "Bearer wrong"],
+    ["https://example.org", "Bearer mock"],
+  ])
+    assert.equal(
+      (
+        await request(
+          { read: true },
+          origin,
+          undefined,
+          phone,
+          code,
+          "/api/sync",
+        )
+      ).statusCode,
+      403,
+    );
+  assert.equal(
+    (
+      await request(
+        { read: true },
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        "/api/sync",
+      )
+    ).statusCode,
+    403,
+  );
+});
+test("Chặn ghi đè bản mới, phục hồi phiên bản trước trên ổ đĩa", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "smart-sync-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const call = (input) =>
+    vault(dir)(input, (status, result) => ({ status, result }));
+  const snapshot = {
+    version: 1,
+    iv: "A".repeat(16),
+    salt: "B".repeat(24),
+    box: "C".repeat(24),
+  };
+  assert.equal(call({ read: true }).result.revision, 0);
+  assert.equal(call({ revision: 0, snapshot }).status, 200);
+  assert.equal(call({ revision: 0, snapshot }).status, 409);
+  assert.equal(call({ revision: 1, snapshot }).status, 200);
+  assert.equal(call({ read: true }).result.revision, 2);
+  assert.equal(
+    JSON.parse(readFileSync(join(dir, "previous.json"), "utf8")).revision,
+    1,
+  );
+  assert.throws(() => call({ revision: 2, snapshot: { products: [] } }));
+});

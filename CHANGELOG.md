@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 5.0.0 — Đồng bộ thủ công
+
+- Thêm sao lưu mã hóa trên điện thoại và trao đổi bản chung qua máy chủ riêng. Giữ đường nhập và xuất JSON cũ.
+- Kiểm tra phiên bản trước khi ghi, giữ một phiên bản cũ trên laptop. Thử hai trình duyệt với chuyển tiếp Tailscale mô phỏng.
+
 ## 4.6.0 — Chi phí và lãi lỗ
 
 - Phân loại đơn Affiliate và bán trực tiếp. Theo dõi hoa hồng đã nhận đủ và chưa nhận đủ.

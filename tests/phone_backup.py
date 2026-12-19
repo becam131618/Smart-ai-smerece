@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         dialogs.append(dialog.message)
         dialog.dismiss()
     p.on("dialog",dismiss)
-    p.locator("input[type=file]").set_input_files({
+    p.get_by_label("Nhập sao lưu JSON").set_input_files({
         "name":"empty.json","mimeType":"application/json",
         "buffer":p.evaluate("JSON.stringify({...window.saved,products:[]})").encode()
     })

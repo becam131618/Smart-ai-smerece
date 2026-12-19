@@ -1,6 +1,6 @@
-# Biên tập từ iPhone bằng laptop Windows 11
+# Đồng bộ và biên tập từ iPhone bằng laptop Windows 11
 
-Chế độ thử nghiệm cá nhân. Laptop cần bật, không ngủ và có kết nối với iPhone qua mạng riêng. Chỉ văn bản bạn chủ động gửi từ Xưởng nội dung được chuyển đến Ollama. Mô hình có thể viết sai. Kiểm tra trước khi lưu.
+Chế độ thử nghiệm cá nhân. Laptop cần bật, không ngủ và có kết nối với iPhone qua mạng riêng. Đồng bộ không cần Ollama. Nếu chỉ đồng bộ, bỏ qua phần cài Ollama, bước 2 và các lệnh ollama hoặc biến OLLAMA_MODEL. Chạy npm.cmd ci, npm.cmd run build, npm.cmd run ai:phone và lệnh Tailscale Serve bên dưới. Khi đã có địa chỉ riêng, chuyển tới mục Đồng bộ dữ liệu. Mô hình có thể viết sai. Kiểm tra trước khi lưu.
 
 ## Chuẩn bị một lần
 
@@ -38,9 +38,16 @@ Nếu được yêu cầu, đọc hướng dẫn bật HTTPS và MagicDNS của 
 3. Chạm **Biên tập với Ollama**. Nếu hài lòng, chọn **Dùng đề xuất → Lưu chỉnh sửa**. Chưa có thao tác tự đăng. Nếu lỗi, kiểm tra laptop, tên mô hình và giới hạn 6.000 ký tự không chứa liên kết.
 4. Dừng bằng Ctrl+C ở cửa sổ Serve rồi ở cửa sổ ứng dụng. Khởi động lại tạo mã mới. Tải lại trang sẽ xóa mã khỏi bộ nhớ ứng dụng.
 
-## Chuyển dữ liệu
+## Đồng bộ dữ liệu
 
-GitHub Pages và địa chỉ riêng có hai kho độc lập. Thử với dữ liệu mẫu trước. Để chuyển, xuất bản sao lưu trong Cài đặt tại địa chỉ cũ rồi nhập trên địa chỉ mới. Sao lưu cả kho đích trước khi nhập vì nhập sẽ thay dữ liệu. Giữ tệp riêng tư. Không có đồng bộ hai chiều.
+1. Trên iPhone, mở [Cài đặt GitHub Pages](https://becam131618.github.io/Smart-ai-smerece/#dong-bo) bằng trình duyệt đang giữ dữ liệu. Đặt mật khẩu riêng dài ít nhất 12 ký tự. Lưu mật khẩu ở nơi an toàn. Chọn **Tải sao lưu mã hóa** và kiểm tra tệp trong Tệp → Tải về.
+2. Mở cùng địa chỉ HTTPS riêng do Tailscale Serve hiển thị trên cả hai thiết bị. Vào Cài đặt và kết nối. Sao lưu dữ liệu đích trước khi thay thế. Nếu hai kho đã có thay đổi riêng, giữ cả hai bản và đối chiếu trước. Không tự gộp.
+3. Lần đầu trên iPhone ở địa chỉ riêng, nhập mật khẩu vừa đặt, chọn **Đọc tệp mã hóa**, kiểm tra số liệu rồi chọn **Thay dữ liệu thiết bị này**. GitHub Pages vẫn giữ kho cũ.
+4. Tại thiết bị có dữ liệu cần gửi, nhập lại mật khẩu và mã ghép nối do laptop hiển thị. Chọn **Kiểm tra bản chung**, kiểm tra phiên bản và số lượng, rồi **Gửi bản này lên laptop**. Nếu hệ thống báo xung đột, kiểm tra lại và đối chiếu hai kho trước khi gửi tiếp.
+5. Trên thiết bị nhận, nhập cùng mật khẩu và mã ghép nối, chọn **Kiểm tra bản chung** rồi **Thay dữ liệu thiết bị này**. Chờ thông báo lưu thành công. Khi làm việc tiếp, dùng địa chỉ riêng và lặp lại bước 4–5 sau mỗi đợt chỉnh sửa. Không sửa đồng thời trong nhiều thẻ. Chỉ chạy một máy chủ.
+6. Để khôi phục, trên laptop dùng **Đọc tệp mã hóa** và chọn vault.json (bản mới nhất) hoặc previous.json (bản trước lần ghi gần nhất nếu có) trong thư mục %USERPROFILE%\.smart-ai-commerce. Tệp mã hóa vẫn cần mật khẩu gốc. Thay dữ liệu trên trình duyệt không tự tạo bản dự phòng cho trình duyệt đó.
+
+Máy chủ lưu bản mã hóa của dữ liệu kinh doanh, tối đa gần 12 MB trước mã hóa. Không đồng bộ mốc săn hàng, nguồn tự quét, mã ghép nối và tùy chọn riêng trình duyệt. Không chia sẻ mã ghép nối. Máy chủ và dữ liệu cục bộ cần được bảo vệ bằng tài khoản Windows và khóa màn hình. Mã ghép nối đổi khi khởi động lại máy chủ, mật khẩu giải mã giữ nguyên. Không có tính năng đặt lại mật khẩu.
 
 ## Kiểm thử dành cho lập trình viên
 

@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.0.0 — Đồng bộ theo yêu cầu
+
+Đã triển khai tệp mã hóa và bản chung có kiểm tra phiên bản qua máy chủ riêng. Cần kiểm tra trên iPhone và Windows thật. Chưa hỗ trợ gộp tự động, đồng bộ nền hoặc vận hành liên tục khi laptop ngủ.
+
 ## V4.6.0 — Sổ tài chính nhập tay
 
 Đã có báo cáo theo tháng, phân loại đơn, trạng thái hoa hồng và chi phí. Chưa đồng bộ giao dịch, đối soát thanh toán từng phần hoặc nhập tự động từ sàn.
