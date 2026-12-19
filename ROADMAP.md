@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.7.0 — Độ mới của nguồn hàng
+
+Đã kiểm tra kỳ bán và đối chiếu kho với lần quét trong ngày. Tiếp theo cần thử dữ liệu đối tác được cấp quyền, phân biệt thời điểm đối tác cập nhật với thời điểm tải danh mục và xác minh hoa hồng theo từng mặt hàng.
+
 ## V7.6.0 — Điều hành hôm nay
 
 Đã liên kết công việc hằng ngày với Marketing và Báo cáo. Bước tiếp theo là kiểm chứng nguồn hàng và hoa hồng bằng dữ liệu đối tác được cấp quyền, theo dõi thời điểm cập nhật và cảnh báo nguồn cũ trước khi đề xuất bán.

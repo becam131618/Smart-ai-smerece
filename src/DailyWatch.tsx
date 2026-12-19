@@ -1,3 +1,4 @@
+import { PeriodStatus } from "./PeriodStatus";
 import { StockReview } from "./StockReviewPanel";
 import { TrendReport } from "./TrendReport";
 import { draftAction } from "./offerDraft";
@@ -11,6 +12,8 @@ import { key } from "./preferences";
 import { MarketResults } from "./MarketResults";
 import type { Props } from "./model";
 import {
+  markFailed,
+  feedListChanged,
   loadWatch,
   saveWatch,
   clearWatch,
@@ -35,6 +38,7 @@ export function DailyWatch({
   now: number;
   go: (page: number, id?: string, code?: string) => void;
 }) {
+  const [loading, loaded] = useState(true);
   const [watch, setWatch] = useState<Watch>();
   const [editing, edit] = useState(false);
   const [mode, setMode] = useState<WatchConfig["mode"]>("tiki");
@@ -62,6 +66,23 @@ export function DailyWatch({
       select(0);
       mark("");
     } catch (e) {
+      if (
+        current.current === ctrl &&
+        old &&
+        old.config.mode === config.mode &&
+        old.config.query === config.query &&
+        old.config.url === config.url
+      ) {
+        const failedAt = Date.now();
+        setWatch({ ...old, failedAt });
+        try {
+          await markFailed(old, failedAt);
+        } catch {
+          if (current.current === ctrl)
+            tell("Không lưu được cảnh báo lỗi nguồn.");
+          return;
+        }
+      }
       if (current.current === ctrl)
         tell(
           ctrl.signal.aborted
@@ -78,22 +99,37 @@ export function DailyWatch({
   useEffect(() => {
     let alive = true;
     loadWatch()
-      .then((w) => {
+      .then(async (w) => {
+        const changed = w && (await feedListChanged(w));
         if (!alive) return;
         setWatch(w);
-        if (w && w.config.mode !== "file" && vietnamDay(w.at) < day)
+        if (
+          w &&
+          w.config.mode !== "file" &&
+          (changed || vietnamDay(w.at) < day)
+        )
           void scan(w.config, w);
       })
-      .catch(() => tell("Không đọc được danh sách trên thiết bị."));
+      .catch(() => {
+        if (alive) tell("Không đọc được danh sách trên thiết bị.");
+      })
+      .finally(() => {
+        if (alive) loaded(false);
+      });
     return () => {
       alive = false;
       current.current?.abort();
       current.current = null;
     };
   }, [day]);
+  const warning =
+    error ||
+    (watch?.failedAt && !editing && !busy
+      ? "Lần quét gần nhất thất bại. Hãy quét lại."
+      : "");
   const picks = watch && dailyPicks(watch, data.products, now);
   const groups = picks ? [picks.rows, picks.newRows, picks.updates] : [];
-  const pick = busy || editing || error ? undefined : spotlight(picks);
+  const pick = busy || editing || warning ? undefined : spotlight(picks);
   const [selected, focusOffer] = useState("");
   const rows =
     tab === 4
@@ -128,24 +164,26 @@ export function DailyWatch({
         go={go}
         offer={pick}
         view={view}
-        watch={busy || editing || error ? undefined : watch}
+        watch={busy || editing || warning ? undefined : watch}
         picks={picks}
         status={
-          busy
-            ? "Đang quét nguồn…"
-            : error
-              ? "Quét lỗi · Kiểm tra nguồn bên dưới"
-              : editing
-                ? "Đang chỉnh nguồn"
-                : !watch
-                  ? "Chưa thiết lập nguồn"
-                  : !picks?.today
-                    ? "Nguồn cần cập nhật"
-                    : "Đã quét lúc " +
-                      new Date(watch.at).toLocaleTimeString("vi-VN", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
+          loading
+            ? "Đang đọc nguồn đã lưu…"
+            : busy
+              ? "Đang quét nguồn…"
+              : warning
+                ? "Quét lỗi · Kiểm tra nguồn bên dưới"
+                : editing
+                  ? "Đang chỉnh nguồn"
+                  : !watch
+                    ? "Chưa thiết lập nguồn"
+                    : !picks?.today
+                      ? "Nguồn cần cập nhật"
+                      : "Đã quét lúc " +
+                        new Date(watch.at).toLocaleTimeString("vi-VN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
         }
       />
       {!editing && !busy && (
@@ -153,11 +191,11 @@ export function DailyWatch({
           data={data}
           save={save}
           now={now}
-          watch={error ? undefined : watch}
+          watch={warning ? undefined : watch}
           team={(code) => go(1, undefined, code)}
         />
       )}
-      <section className="daily-watch mb-3">
+      <section id="watch-sources" className="daily-watch mb-3 scroll-mt-20">
         <div className="row">
           <h2 className="flex gap-2 items-center">
             <Radar />
@@ -272,9 +310,9 @@ export function DailyWatch({
           </form>
         )}
         {busy && <p role="status">Đang kiểm tra nguồn…</p>}
-        {error && (
+        {warning && (
           <p role="alert">
-            {error}{" "}
+            {warning}{" "}
             {watch &&
               "Vẫn giữ lần quét trước. Hãy kiểm tra lại giá và hoa hồng trước khi duyệt."}
           </p>
@@ -292,44 +330,13 @@ export function DailyWatch({
               · {watch.config.query || "Mọi mặt hàng"} ·{" "}
               {new Date(watch.at).toLocaleString("vi-VN")}
             </small>
-            {watch.sources ? (
-              <div className="grid gap-2 my-3">
-                {Object.entries(watch.sources).map(
-                  ([name, { failed, snapshot }]) => {
-                    const date = failed ? snapshot?.at : snapshot?.previous;
-                    return (
-                      <div className="border-l-2 pl-3" key={name}>
-                        <b>
-                          {name} ·{" "}
-                          {failed
-                            ? "Chưa cập nhật"
-                            : snapshot?.offers.length + " sản phẩm"}
-                        </b>
-                        <small>
-                          {date
-                            ? (failed ? "Giữ mốc " : "So với ") +
-                              new Date(date).toLocaleString("vi-VN")
-                            : failed
-                              ? "Chưa có mốc"
-                              : "Lần đầu lập mốc"}
-                        </small>
-                      </div>
-                    );
-                  },
-                )}
-                <small>
-                  Chỉ đề xuất hàng ngoài kho từ các sàn đọc được trong lần quét
-                  này.
-                </small>
-              </div>
-            ) : (
-              <small>
-                {watch.previous
-                  ? "So với " + new Date(watch.previous).toLocaleString("vi-VN")
-                  : "Lần đầu dùng làm mốc so sánh."}{" "}
-                Chỉ tính hàng ngoài kho.
-              </small>
-            )}
+            {!busy && <PeriodStatus watch={watch} now={now} />}
+            <small>
+              {!watch.previous && !watch.sources
+                ? "Lần đầu dùng làm mốc so sánh. "
+                : ""}
+              Danh sách bên dưới chỉ tính hàng ngoài kho.
+            </small>
             {watch.warnings.map((m) => (
               <small key={m}>{m}</small>
             ))}
@@ -372,7 +379,7 @@ export function DailyWatch({
             {!picks.today && (
               <p>Dữ liệu từ ngày trước. Cập nhật trước khi duyệt.</p>
             )}
-            {picks.today && !busy && !error && (
+            {picks.today && !busy && !warning && (
               <TrendReport
                 file={watch.config.mode === "file"}
                 picks={picks}
@@ -393,7 +400,7 @@ export function DailyWatch({
                 </button>
               ))}
             </div>
-            {picks.today && !busy && !error && picks.rising.length > 0 && (
+            {picks.today && !busy && !warning && picks.rising.length > 0 && (
               <button
                 className="accent w-full min-h-11"
                 aria-pressed={tab === 4}

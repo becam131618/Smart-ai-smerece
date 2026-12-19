@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 7.7.0 — Kiểm tra nguồn trước khi ưu tiên bán
+
+- Phân biệt thời điểm quét và kỳ bán, báo riêng từng nguồn thiếu số liệu, quá cũ, chưa kết thúc kỳ hoặc hết hạn ưu đãi.
+- Đối chiếu sản phẩm trong kho với nguồn cập nhật trong ngày. Giữ mốc so sánh khi bắt đầu theo dõi từ một URL và bỏ mốc khi đổi URL.
+- Lưu thời điểm quét lỗi trong trường tùy chọn `failedAt` của bộ nhớ theo dõi riêng. Bản ghi cũ đọc được trực tiếp. Định dạng sao lưu không đổi.
+
 ## 7.6.0 — Kế hoạch điều hành hằng ngày
 
 - Tổng hợp hẹn khách, lịch, bản nháp, kết quả nhân viên, liên kết và các khoản cần đối soát. Mở trực tiếp bộ lọc liên quan và cập nhật khi quay lại Tổng quan.

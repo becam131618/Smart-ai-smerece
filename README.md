@@ -1,4 +1,10 @@
-# Smart AI Commerce 7.6.0
+# Smart AI Commerce 7.7.0
+
+## Kiểm tra nguồn trước khi bán trên điện thoại
+
+Trong **Điều hành hôm nay**, chạm **nguồn cần kiểm tra** khi có cảnh báo. Mục **Độ mới của số bán** cho biết lần cập nhật thành công và số mặt hàng có kỳ bán kết thúc từ 1 đến 7 ngày trước theo giờ Việt Nam. Nếu kỳ bán đã cũ, cần cập nhật số liệu ở nguồn hoặc nhập tệp mới. Quét lại cùng dữ liệu không thay đổi ngày kết thúc kỳ.
+
+Để được ưu tiên, sản phẩm trong kho phải khớp mã hàng, giá hoặc khoảng giá, hai tuần số bán và tỷ lệ hoa hồng nếu nguồn có cung cấp. Chỉ dùng nguồn đã quét thành công hoặc tệp đã nhập trong ngày. Khi một sàn lỗi, ứng dụng giữ mốc so sánh và tạm bỏ qua sàn đó. Kiểm tra này dựa trên dữ liệu được cung cấp, chưa xác thực trực tiếp với đối tác.
 
 ## Điều hành hôm nay trên điện thoại
 

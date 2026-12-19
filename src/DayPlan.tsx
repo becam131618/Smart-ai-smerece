@@ -1,3 +1,4 @@
+import type { Watch } from "./watch";
 import {
   CalendarClock,
   FileCheck2,
@@ -15,6 +16,7 @@ import { vnd } from "./performance";
 import { Photo } from "./Photo";
 
 export function DayPlan({
+  watch,
   data,
   groups,
   now,
@@ -23,6 +25,7 @@ export function DayPlan({
   review,
   showGrowth,
 }: {
+  watch?: Watch;
   data: Data;
   groups: Groups;
   now: number;
@@ -31,10 +34,11 @@ export function DayPlan({
   review?: { count: number; detail: string; open: () => void };
   showGrowth: () => void;
 }) {
-  const { schedule, blocked, manual, funds, candidate } = daySummary(
+  const { schedule, blocked, manual, funds, candidate, reason } = daySummary(
     data,
     ranked,
     now,
+    watch,
   );
   const [clients, , drafts] = groups;
   const first = schedule[0];
@@ -128,8 +132,8 @@ export function DayPlan({
         </button>
       ) : (
         <small className="my-2">
-          Chưa có hàng trong kho đủ điều kiện ưu tiên bán. Cần lượt bán tăng
-          theo tuần, liên kết khớp mã và hoa hồng dương.
+          {reason ||
+            "Chưa có hàng đủ điều kiện ưu tiên bán. Cần số bán tuần tăng, link khớp mã và hoa hồng dương."}
         </small>
       )}
       <button

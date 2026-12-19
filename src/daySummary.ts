@@ -1,3 +1,5 @@
+import type { Watch } from "./watch";
+import { checkStockEvidence } from "./sourceFreshness";
 import type { Data } from "./model";
 import type { Opportunity } from "./morning";
 import { auditLink } from "./linkAudit";
@@ -6,7 +8,12 @@ import { settlement } from "./settlement";
 import { today } from "./business";
 import { state } from "./schedule";
 
-export function daySummary(data: Data, ranked: Opportunity[], now: number) {
+export function daySummary(
+  data: Data,
+  ranked: Opportunity[],
+  now: number,
+  watch?: Watch,
+) {
   const day = today(now);
   const schedule = data.posts
     .filter(
@@ -33,7 +40,8 @@ export function daySummary(data: Data, ranked: Opportunity[], now: number) {
       .filter((g) => g.decision === "Tạm dừng")
       .map((g) => g.product?.code),
   );
-  const candidate = ranked.find(
+  const evidence = checkStockEvidence(watch, now);
+  const eligible = ranked.filter(
     (r) =>
       r.stock &&
       r.rank >= 2 &&
@@ -43,5 +51,7 @@ export function daySummary(data: Data, ranked: Opportunity[], now: number) {
       (r.p.affiliate?.rate ?? 0) > 0 &&
       auditLink(r.p, now).status === "matched",
   );
-  return { schedule, blocked, manual, funds, candidate };
+  const candidate = eligible.find((r) => !evidence(r.p));
+  const reason = !candidate && eligible.length ? evidence(eligible[0].p) : "";
+  return { schedule, blocked, manual, funds, candidate, reason };
 }

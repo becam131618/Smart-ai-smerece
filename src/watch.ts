@@ -1,7 +1,7 @@
 import { loadFeeds, scanFeeds, type Market } from "./marketFeeds";
 import { recordSales, trendRadar, type Track } from "./trendRadar";
 import { catalogURL } from "./sheets";
-import { get, set, del } from "idb-keyval";
+import { get, set, del, update } from "idb-keyval";
 import { rateOf } from "./catalog";
 import { shortlist, parseRequest, type Offer } from "./discovery";
 import { discover } from "./discoverySources";
@@ -24,6 +24,7 @@ export type Watch = {
   previous?: number;
   tracks?: Map<string, Track>;
   feedKey?: string;
+  failedAt?: number;
   sources?: Partial<
     Record<
       Market,
@@ -35,6 +36,29 @@ const key = "smart-watch-v1";
 export const loadWatch = () => get<Watch>(key);
 export const clearWatch = () => del(key);
 export const saveWatch = (watch: Watch) => set(key, watch);
+export async function markFailed(old: Watch, failedAt: number) {
+  await update<Watch | undefined>(key, (current) =>
+    current?.at === old.at ? { ...current, failedAt } : current,
+  );
+}
+export async function feedListChanged(w: Watch) {
+  if (w.config.mode !== "feeds") return false;
+  const market = parseRequest(w.config.query).market;
+  const feeds = (await loadFeeds()).filter(
+    (f) => "url" in f && (!market || market === f.market.toLowerCase()),
+  );
+  const current = JSON.stringify(
+    feeds.map((f) => [f.market, "url" in f ? f.url : ""]).sort(),
+  );
+  const prior = w.sources
+    ? JSON.stringify(
+        Object.entries(w.sources)
+          .map(([name, s]) => [name, s.url])
+          .sort(),
+      )
+    : w.feedKey;
+  return current !== prior;
+}
 export const watchId = (row: Offer) => identify(row.p.url).key;
 
 export function snapshotWatch(
@@ -160,8 +184,12 @@ export function combineMarkets(
     let prior = saved?.url === url ? saved.snapshot : undefined;
     // V7.1 stored one combined snapshot with sourceId on each offer.
     if (old?.config.mode === "feeds" && !old.sources) {
+      // Tracking from the URL inspector only recorded the single feed key.
+      const single = old.feedKey === JSON.stringify([[market, url]]);
       const offers = old.offers.filter(
-        (o) => o.sourceId === url && identify(o.p.url).market === market,
+        (o) =>
+          (o.sourceId === url || (!o.sourceId && single)) &&
+          identify(o.p.url).market === market,
       );
       if (offers.length)
         prior = {

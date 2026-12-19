@@ -1,3 +1,5 @@
+import { snapshotWatch } from "./watch";
+import { vietnamDay } from "./marketEvidence";
 import { expect, test } from "vitest";
 import { seed } from "./seed";
 import { daySummary } from "./daySummary";
@@ -11,6 +13,7 @@ const p: Product = {
   name: "Đèn",
   category: "Nhà",
   price: 120000,
+  weeklySales: { end: vietnamDay(now - 86400000), previous: 10, current: 20 },
   url: "https://shopee.vn/product/1/2",
   affiliate: {
     network: "Shopee",
@@ -18,6 +21,12 @@ const p: Product = {
     rate: 8,
   },
 };
+const watch = snapshotWatch(
+  { mode: "file", query: "", url: "" },
+  [{ p }],
+  [],
+  now,
+);
 const row = { p, stock: true, rank: 2, gain: 10, reason: "Tăng theo tuần" };
 const sale = order.parse({
   ref: "A",
@@ -52,6 +61,7 @@ test("Chỉ chọn hàng trong kho có xu hướng tuần, khớp mã, hoa hồn
       row,
     ],
     now,
+    watch,
   );
   expect(summary.manual).toBe(1);
   expect(summary.blocked).toBe(1);
@@ -65,7 +75,7 @@ test("Không ưu tiên hàng đang bị cảnh báo tạm dừng do hủy, hoàn
     { ...sale, ref: "B", status: "Đã hủy" },
     { ...sale, ref: "C", status: "Hoàn trả" },
   ];
-  expect(daySummary(d, [row], now).candidate).toBeUndefined();
+  expect(daySummary(d, [row], now, watch).candidate).toBeUndefined();
 });
 test("Chỉ nhắc khoản chưa nhận và chờ duyệt, loại đơn đã nhận, hủy, bán trực tiếp", () => {
   const d = seed();

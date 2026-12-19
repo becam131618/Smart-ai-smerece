@@ -1,3 +1,4 @@
+import { sourceHealth } from "./sourceFreshness";
 import { DayPlan } from "./DayPlan";
 import { Portrait } from "./Overview";
 import { DeskReview } from "./DeskReview";
@@ -63,6 +64,9 @@ export function ControlDesk({
   }
   const { list, staff } = agenda(data, groups, now);
   const { ranked, changes } = opportunities(data, watch, picks, now);
+  const attention = watch
+    ? sourceHealth(watch, now).filter((s) => s.attention).length
+    : 0;
   const best =
     ranked[0] ??
     (offer
@@ -102,6 +106,21 @@ export function ControlDesk({
         </b>
       </div>
       <small>{status} · Gợi ý theo quy tắc</small>
+      {(attention > 0 || started) && (
+        <button
+          className="accent w-full min-h-11"
+          onClick={() =>
+            document.getElementById("watch-sources")?.scrollIntoView()
+          }
+        >
+          {attention
+            ? attention + " nguồn cần kiểm tra"
+            : watch
+              ? "Xem độ mới của số bán"
+              : "Mở theo dõi nguồn hàng"}{" "}
+          <ChevronRight />
+        </button>
+      )}
       <div className="desk-start">
         <button
           className="primary grow"
@@ -230,6 +249,7 @@ export function ControlDesk({
         <GrowthPanel ranked={ranked} open={open} />
       ) : started ? (
         <DayPlan
+          watch={watch}
           data={data}
           groups={groups}
           now={now}
