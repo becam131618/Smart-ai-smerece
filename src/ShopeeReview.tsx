@@ -8,6 +8,7 @@ import { review } from "./affiliate";
 import { Photo } from "./Photo";
 
 export function ShopeeReview({
+  preview,
   prepare,
   item,
   stock,
@@ -15,6 +16,7 @@ export function ShopeeReview({
   approve,
   maxPrice,
 }: {
+  preview: (p: Product) => void;
   prepare: Prepare;
   item: Candidate;
   stock: Product[];
@@ -75,6 +77,7 @@ export function ShopeeReview({
           const action = (
             event.nativeEvent as SubmitEvent
           ).submitter?.getAttribute("value");
+          if (action === "preview") return preview(checked);
           const format = offerFormats.find((f) => f === action);
           if (format) return prepare(checked, format);
           approve(checked, action === "team");
@@ -176,6 +179,9 @@ export function ShopeeReview({
           </button>
           <button className="primary">Xác nhận lưu kho</button>
         </div>
+        <button className="accent w-full" value="preview">
+          Xem trước chiến dịch
+        </button>
         <OfferDraftActions />
         <button className="accent w-full" value="team">
           Lưu kho và mở phân công 7 nhân viên

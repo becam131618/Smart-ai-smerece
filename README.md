@@ -1,4 +1,13 @@
-# Smart AI Commerce 7.9.0
+# Smart AI Commerce 8.0.0
+
+## Từ săn hàng đến giao việc trên điện thoại
+
+1. Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang) hoặc danh sách theo dõi trong Tổng quan. Chọn **Xem trước chiến dịch** trên sản phẩm mới. Với ưu đãi Shopee, chọn **Duyệt vào kho**, kiểm tra giá và phân loại rồi chọn **Xem trước chiến dịch** trong hộp thoại. Chỉ đánh dấu gắn liên kết tiếp thị sau khi tự kiểm tra.
+2. Đối chiếu trang gốc, giá, số bán và hoa hồng. Mở **Phân công 7 nhân viên** để xem vai trò từng người. Trong **Yêu cầu chung cho cả đội**, nhập nhóm khách, đặc điểm đã kiểm chứng và chi phí dự kiến nếu có.
+3. Mở hai bản xem thử Facebook và TikTok. Chỉnh yêu cầu để xem nội dung thay đổi. **Quay lại** đóng bản xem thử, bỏ yêu cầu vừa nhập và giữ nguyên kết quả săn hàng.
+4. Chạm **Lưu kho và bắt đầu giao việc** để lưu sản phẩm cùng nhiệm vụ đầu tiên. Duyệt từng bước trong Văn phòng AI. Khi nhân viên nội dung nhận việc ở bước 4, ứng dụng lưu hai bản nháp chưa duyệt. Bạn có thể mở lại quy trình theo mã sản phẩm trong Văn phòng AI.
+
+Quy trình dùng mẫu cục bộ. Không tự đăng bài, gửi tin hoặc chi tiền. Mức hoa hồng chỉ để tham khảo.
 
 ## Kiểm tra nguồn Shopee trên điện thoại
 

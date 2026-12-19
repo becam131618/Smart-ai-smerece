@@ -19,11 +19,13 @@ import { money } from "./services";
 export function StartTeam({
   product,
   plan,
+  preview,
   start,
   now,
 }: {
   product: Product;
   plan?: Plan;
+  preview?: (brief: TeamBrief) => React.ReactNode;
   start: (brief?: TeamBrief) => void;
   now: number;
 }) {
@@ -78,6 +80,7 @@ export function StartTeam({
         </p>
       ) : (
         <>
+          {preview?.(b)}
           {note && <p className="team-result">{note}</p>}
           <button
             className="primary w-full"
@@ -86,7 +89,7 @@ export function StartTeam({
               start(b.audience || b.highlight || b.budget ? b : undefined)
             }
           >
-            Bắt đầu giao việc
+            {preview ? "Lưu kho và bắt đầu giao việc" : "Bắt đầu giao việc"}
           </button>
         </>
       )}

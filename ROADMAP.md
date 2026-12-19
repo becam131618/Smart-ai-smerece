@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.0.0 — Từ săn hàng đến chiến dịch
+
+Đã nối kết quả săn hàng với bản xem thử, phân công và tạo hai bản nháp ở bước 4. Tiếp theo cần hỗ trợ so sánh hiệu quả giữa các chiến dịch bằng số liệu đã đối soát. Kết nối Shopee thực tế vẫn cần tài khoản được cấp quyền.
+
 ## V7.9.0 — Kiểm tra quyền đọc Shopee
 
 Đã kiểm thử quy trình bằng phản hồi mô phỏng. Cần thử trên tài khoản có quyền Open API và đối chiếu điều kiện hoa hồng với cổng đối tác trước khi xác nhận kết nối thực tế.

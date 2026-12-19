@@ -288,6 +288,7 @@ export function Finder({
     selected &&
     products.find((p) => p.code === selected.code && p.url === selected.url);
   const resultProps = {
+    workspace: beginner,
     prepare,
     team,
     maxPrice: report?.q.max,

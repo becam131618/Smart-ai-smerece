@@ -444,6 +444,7 @@ export function DailyWatch({
                 )}
                 {rows.length ? (
                   <MarketResults
+                    workspace={{ data, save }}
                     prepare={draftAction({ data, save }, (id) => go(4, id))}
                     key={watch.at + "-" + tab + (tab === 3 ? selected : "")}
                     stock={data.products}

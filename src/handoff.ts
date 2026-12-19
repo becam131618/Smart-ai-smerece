@@ -20,6 +20,13 @@ export function planTeam(p: Product) {
     p.code,
   );
 }
+export function teamDrafts(plan: Plan, brief?: TeamBrief) {
+  return brief
+    ? plan.drafts.map((d) =>
+        compose(plan.product, d.format, brief.highlight, brief.audience),
+      )
+    : plan.drafts;
+}
 export function teamForTask(data: Data, id: string) {
   return data.teams.find((team) => team.tasks.includes(id))?.product.code;
 }
@@ -153,16 +160,7 @@ export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
     next = { ...next, tasks: [...team.tasks, task.id], feedback: undefined };
     log(index, "Nhận việc · " + step.title + " · " + task.result);
     if (index === 3) {
-      const batch = team.brief
-        ? plan.drafts.map((d) =>
-            compose(
-              team.product,
-              d.format,
-              team.brief!.highlight,
-              team.brief!.audience,
-            ),
-          )
-        : plan.drafts;
+      const batch = teamDrafts(plan, team.brief);
       drafts = [...batch, ...drafts];
       next.drafts = batch.map((d) => d.id);
     }

@@ -49,6 +49,13 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     review.locator("input[name=price]").fill("150000")
     review.screenshot(path="/tmp/shopee-offer.png")
     review.locator("[name=variant]").fill("Màu đen")
+    review.get_by_text("Xem trước chiến dịch",exact=True).tap()
+    campaign=page.locator(".campaign-preview")
+    campaign.get_by_text("Xem thử · Bài Facebook",exact=True).tap()
+    assert "Màu đen" in campaign.inner_text() and "150.000" in campaign.inner_text()
+    assert offer["offerLink"] not in campaign.inner_text()
+    campaign.get_by_text("Quay lại").tap()
+    assert review.locator("[name=variant]").input_value()=="Màu đen"
     review.get_by_text("Kịch bản TikTok",exact=True).tap()
     preview=page.locator("#preview")
     preview.get_by_text("Kịch bản TikTok · SH-12-34",exact=True).wait_for()

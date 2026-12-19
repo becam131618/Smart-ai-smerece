@@ -10,7 +10,8 @@ import { identify, payout } from "./scout";
 import { rateOf } from "./catalog";
 import { salesText } from "./marketEvidence";
 import type { Candidate } from "./discovery";
-import type { Product } from "./model";
+import { OfferCampaign } from "./OfferCampaign";
+import type { Product, Props } from "./model";
 
 function priceLabel(row: Candidate) {
   const { p, shopee } = row;
@@ -102,6 +103,7 @@ function Pair({
   );
 }
 export function MarketResults({
+  workspace,
   prepare,
   rows,
   stock,
@@ -109,6 +111,7 @@ export function MarketResults({
   maxPrice,
   approve,
 }: {
+  workspace: Props;
   prepare: Prepare;
   rows: Candidate[];
   stock: Product[];
@@ -116,6 +119,7 @@ export function MarketResults({
   maxPrice?: number;
   approve: (p: Product) => void;
 }) {
+  const [campaign, preview] = useState<Product>();
   const [pending, setPending] = useState<Candidate>();
   const [limit, more] = useState(4);
   const [picked, select] = useState<string[]>([]);
@@ -163,12 +167,21 @@ export function MarketResults({
     <>
       {pending && (
         <ShopeeReview
+          preview={preview}
           prepare={prepare}
           item={pending}
           stock={stock}
           maxPrice={maxPrice}
           close={() => setPending(undefined)}
           approve={save}
+        />
+      )}
+      {campaign && (
+        <OfferCampaign
+          {...workspace}
+          product={campaign}
+          close={() => preview(undefined)}
+          team={team}
         />
       )}
       {(!!shopeeRows.length || onlyShopee) && (
@@ -333,7 +346,15 @@ export function MarketResults({
                 </button>
               </div>
               {!shopee && (
-                <OfferDraftActions choose={(format) => prepare(p, format)} />
+                <>
+                  <button
+                    className="accent w-full min-h-11"
+                    onClick={() => preview(p)}
+                  >
+                    Xem trước chiến dịch
+                  </button>
+                  <OfferDraftActions choose={(format) => prepare(p, format)} />
+                </>
               )}
               {list.length > 1 && (
                 <button

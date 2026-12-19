@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.0.0 — Xem trước chiến dịch từ kết quả săn hàng
+
+- Xem thông tin nguồn, phân công, bài Facebook và kịch bản TikTok trước khi lưu. Hỗ trợ danh mục theo sàn, săn hàng và theo dõi hằng ngày.
+- Lưu sản phẩm và nhiệm vụ đầu tiên trong cùng lần cập nhật. Chặn mã hoặc liên kết trùng, ưu đãi hết hạn và nhân viên đầu tiên đang tạm dừng.
+- Giữ nguyên quy trình duyệt từng bước và định dạng sao lưu hiện có.
+
 ## 7.9.0 — Kiểm tra nguồn Shopee trên điện thoại
 
 - Kiểm tra riêng danh mục đã lưu và quyền đọc API trước khi săn. Hiển thị số mục hợp lệ và thông tin hoa hồng.
