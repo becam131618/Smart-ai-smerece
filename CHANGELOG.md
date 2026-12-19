@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 5.1.0 — Cập nhật sản phẩm đang kinh doanh
+
+- Tách đề xuất cập nhật kho khỏi danh sách hàng mới. So sánh theo đường dẫn sản phẩm, kiểm tra khoảng giá và duyệt từng mã trên điện thoại.
+- Báo hạn Shopee và tín hiệu lượt bán tăng nhanh. Kiểm tra lại liên kết tiếp thị khi điều kiện thay đổi và bỏ duyệt nội dung chịu ảnh hưởng.
+- Mở phân công đúng sản phẩm sau khi cập nhật. Giữ định dạng sao lưu hiện có.
+
 ## 5.0.1 — Bảo vệ dữ liệu và kiểm tra hạn Shopee
 
 - Chặn thẻ cũ ghi đè dữ liệu mới trong IndexedDB. Giữ khả năng xuất sao lưu khi gặp lỗi lưu.

@@ -1,4 +1,14 @@
-# Smart AI Commerce 5.0.1
+# Smart AI Commerce 5.1.0
+
+## Cập nhật hàng đã có trong kho trên điện thoại
+
+1. Mở [Tổng quan → Săn hàng mỗi ngày](https://becam131618.github.io/Smart-ai-smerece/#san-moi). Thiết lập nguồn, quét và duyệt sản phẩm vào kho. Với tệp, chọn **Cập nhật tệp** khi có danh mục mới. Với URL được phép đọc, chọn **Quét lại nguồn** hoặc mở Tổng quan vào ngày tiếp theo.
+2. Kéo lên **Kho cần xem lại** phía trên mục săn hàng. Khi có dữ liệu khác, chọn mã để so sánh giá, hoa hồng nguồn, đánh giá, lượt bán, kỳ bán hai tuần và hạn Shopee nếu nguồn cung cấp. Sản phẩm ngoài mức giá tìm kiếm vẫn được đối chiếu nếu xuất hiện trong dữ liệu trả về. Chỉ ghép theo định danh từ đường dẫn sản phẩm hoặc URL đầy đủ khi không tách được mã. Kho có nhiều mã dùng chung một định danh sẽ không được cập nhật qua thẻ này.
+3. Mở **Xem nguồn** và đối chiếu đúng phân loại. Nếu có khoảng giá, nhập giá chính xác của phiên bản đang bán. Hệ thống chỉ phát hiện thay đổi giá chắc chắn khi giá trong kho nằm ngoài khoảng mới. Khi giá còn trong khoảng, nguồn không đủ dữ liệu để kết luận biến thể đó đã đổi giá.
+4. Xác nhận rồi chọn **Duyệt cập nhật kho**. Mã, tên, ảnh và đánh giá thủ công được giữ nguyên. Khi hoa hồng nguồn hoặc hạn ưu đãi thay đổi, liên kết tiếp thị cũ được gỡ. Nếu nguồn Shopee có liên kết đủ điều kiện, chỉ tích gắn sau khi xác minh đúng tài khoản. Có thể bổ sung thủ công trong Marketing. Không tự tạo liên kết hoặc xác nhận hoa hồng thực nhận.
+5. Nhấn **Phân công sau cập nhật** để làm việc với đội AI theo đúng mã. Khi đổi giá, hạn hoặc liên kết, kiểm tra lại nội dung và lịch đăng. Tạo bản nháp mới nếu thông tin cũ không còn khớp.
+
+Mục này cũng báo ưu đãi Shopee đã hết hạn hoặc còn tối đa 72 giờ theo dữ liệu đã lưu. Với nguồn trực tuyến có bộ đếm, xem **Lượt bán tăng nhanh** khi đủ tín hiệu qua ba ngày. Dữ liệu trong tệp có thể cũ ngay cả khi vừa nhập. Không có cảnh báo đẩy khi đóng ứng dụng. Sản phẩm vắng mặt trong danh mục chưa được coi là hết hàng.
 
 [Xem tình trạng 12 phân hệ, nguồn săn hàng và hướng xử lý khi hai thẻ cùng sửa](AUDIT.md)
 

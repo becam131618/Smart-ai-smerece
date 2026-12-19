@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.1.0 — Theo dõi sản phẩm đã duyệt
+
+Đã đối chiếu kho với nguồn săn hàng trong ngày và chuyển sang phân công theo mã. Bước tiếp theo là kiểm tra với danh mục thật được cấp quyền trên iPhone, sau đó hỗ trợ đối chiếu đến từng phân loại khi nguồn cung cấp mã biến thể. Chưa tự thay đổi giá hoặc liên kết khi chưa duyệt.
+
 ## V5.0.0 — Đồng bộ theo yêu cầu
 
 Đã triển khai tệp mã hóa và bản chung có kiểm tra phiên bản qua máy chủ riêng. Cần kiểm tra trên iPhone và Windows thật. Chưa hỗ trợ gộp tự động, đồng bộ nền hoặc vận hành liên tục khi laptop ngủ.

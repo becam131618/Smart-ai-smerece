@@ -1,3 +1,4 @@
+import { StockReview } from "./StockReviewPanel";
 import { TrendReport } from "./TrendReport";
 import { draftAction } from "./offerDraft";
 import { ControlDesk } from "./ControlDesk";
@@ -119,6 +120,15 @@ export function DailyWatch({
         offer={pick}
         view={() => pick && view(pick.item.p.url)}
       />
+      {!editing && !busy && (
+        <StockReview
+          data={data}
+          save={save}
+          now={now}
+          watch={error ? undefined : watch}
+          team={(code) => go(1, undefined, code)}
+        />
+      )}
       <section className="daily-watch mb-3">
         <div className="row">
           <h2 className="flex gap-2 items-center">

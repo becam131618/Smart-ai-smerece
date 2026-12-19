@@ -1,4 +1,4 @@
-import type { Candidate } from "./discovery";
+import type { Candidate, Offer } from "./discovery";
 import type { Product } from "./model";
 import { salesSignal, salesText } from "./marketEvidence";
 
@@ -55,10 +55,7 @@ export function prioritizeShopee(items: Candidate[]) {
     .map(({ item }) => item);
 }
 
-export function evidence(
-  item: Candidate,
-  checked: number,
-): Product["shopeeInfo"] {
+export function evidence(item: Offer, checked: number): Product["shopeeInfo"] {
   if (!item.shopee) return;
   return {
     source: item.source?.startsWith("Trang Shopee")
