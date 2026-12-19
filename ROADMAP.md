@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.7.0 — Phân tích hiệu quả sản phẩm
+
+Đã nối sổ Affiliate với bước phân tích của Văn phòng AI. Tiếp theo cần kiểm chứng ngưỡng gợi ý trên báo cáo đã ẩn dữ liệu cá nhân, xử lý đơn nhiều mặt hàng và đối chiếu hiệu quả giữa các tháng.
+
 ## V5.6.0 — Đối chiếu hoa hồng bằng tệp
 
 Đã có luồng nhập và đối chiếu CSV trên điện thoại. Bước tiếp theo là kiểm tra với báo cáo thật đã loại thông tin cá nhân và xác định quy tắc tổng hợp đơn nhiều sản phẩm theo cấu trúc báo cáo thực tế. Chưa tự đồng bộ dữ liệu tài khoản.

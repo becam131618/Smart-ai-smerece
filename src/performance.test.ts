@@ -1,0 +1,115 @@
+import { expect, test } from "vitest";
+import type { Order } from "./business";
+import { seed } from "./seed";
+import type { Product } from "./model";
+import { itemKey, performanceByProduct, performanceNote } from "./performance";
+import { handoff, planTeam, teamState } from "./handoff";
+
+const p: Product = {
+  ...seed().products[0],
+  origin: "Danh mục",
+  research: undefined,
+  affiliate: { network: "Shopee", rate: 10, url: "https://example.org/offer" },
+};
+function sale(ref: string, patch: Partial<Order> = {}): Order {
+  return {
+    ref,
+    item: itemKey(p),
+    date: "2025-01-01",
+    kind: "Affiliate",
+    status: "Hoàn tất",
+    amount: 100000,
+    commission: 12000,
+    cost: 2000,
+    customerId: "",
+    ...patch,
+  };
+}
+const rows = [sale("ORDER1", { paid: true }), sale("ORDER2"), sale("ORDER3")];
+function analyze(orders = rows, product = p) {
+  return performanceByProduct(orders, [product], 100)[0];
+}
+test("Chỉ xét đơn Affiliate, phân biệt hoa hồng đã nhận và ghi nhận", () => {
+  expect(
+    analyze([
+      ...rows,
+      sale("D", { kind: "Bán trực tiếp", commission: 0 }),
+      sale("E", { kind: undefined }),
+    ]),
+  ).toMatchObject({
+    completed: 3,
+    affiliate: 36000,
+    paid: 12000,
+    unpaid: 24000,
+    profit: 30000,
+    decision: "Tiếp tục",
+  });
+});
+test("Tính cả chi phí hủy và trả, dừng ở mốc 50% hoặc âm", () => {
+  expect(
+    analyze([
+      ...rows.slice(0, 2),
+      sale("H", { status: "Đã hủy" }),
+      sale("T", { status: "Hoàn trả" }),
+    ]),
+  ).toMatchObject({
+    decision: "Tạm dừng",
+    profit: 16000,
+    canceled: 1,
+    returned: 1,
+  });
+  expect(analyze([...rows, sale("L", { cost: 60000 })]).decision).toBe(
+    "Tạm dừng",
+  );
+});
+test("Không suy diễn khi thiếu chi phí, ít đơn, còn chờ hoặc hòa vốn", () => {
+  expect(analyze([...rows, sale("M", { cost: undefined })])).toMatchObject({
+    profit: null,
+    decision: "Bổ sung chi phí",
+  });
+  expect(analyze(rows.slice(1)).decision).toBe("Theo dõi");
+  expect(
+    analyze([...rows, sale("P", { status: "Chờ xác nhận" })]).decision,
+  ).toBe("Theo dõi");
+  expect(analyze(rows.map((o) => ({ ...o, cost: 12000 }))).decision).toBe(
+    "Theo dõi",
+  );
+});
+test("Kiểm tra liên kết và khớp chính xác sản phẩm", () => {
+  expect(analyze(rows, { ...p, affiliate: undefined }).decision).toBe(
+    "Kiểm tra liên kết",
+  );
+  expect(
+    analyze(rows, {
+      ...p,
+      shopeeInfo: { checked: 10, ends: 100, source: "API Shopee" },
+    }).decision,
+  ).toBe("Tạm dừng");
+  expect(analyze(rows, { ...p, origin: "Mẫu" }).decision).toBe("Dữ liệu mẫu");
+  expect(analyze(rows, { ...p, name: "Đổi tên" }).decision).toBe(
+    "Đối chiếu kho",
+  );
+  expect(
+    performanceByProduct([sale("N", { item: p.name }), ...rows], [p], 100).map(
+      (r) => r.decision,
+    ),
+  ).toEqual(["Tiếp tục", "Đối chiếu kho"]);
+});
+test("Ghi tóm tắt khi bàn giao cho nhân viên phân tích, không chép mã đơn", async () => {
+  const data = seed();
+  data.products[0] = p;
+  data.orders = rows;
+  const plan = await planTeam(p);
+  Object.assign(data, handoff(data, plan, { type: "start" }));
+  for (let i = 0; i < 6; i++) {
+    const { latest } = teamState(data, data.teams[0]);
+    Object.assign(
+      data,
+      handoff(data, plan, { type: "approve", id: latest.id }),
+    );
+  }
+  const { latest } = teamState(data, data.teams[0]);
+  expect(latest.result).toContain("sau chi phí đơn 30.000 ₫");
+  expect(latest.result).not.toContain("ORDER1");
+  expect(performanceNote([], p, 100)).toContain("Chưa có đơn");
+});

@@ -1,3 +1,4 @@
+import { performanceNote } from "./performance";
 import { teamNote } from "./teamNote";
 import { compose } from "./content";
 import { teamBrief, type TeamBrief } from "./model";
@@ -135,7 +136,11 @@ export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
     const work =
       (index === 4 || index === 6) && teamWork(data, team, Date.now());
     const result =
-      step.result + teamNote(index, team.product, team.brief, Date.now());
+      step.result +
+      teamNote(index, team.product, team.brief, Date.now()) +
+      (index === 6
+        ? performanceNote(data.orders, plan.product, Date.now())
+        : "");
     const task: Task = {
       ...step,
       result: work ? result + "\nKhi nhận việc · " + teamSummary(work) : result,

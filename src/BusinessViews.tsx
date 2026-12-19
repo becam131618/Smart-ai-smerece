@@ -1,3 +1,4 @@
+import { PerformancePanel } from "./PerformancePanel";
 import { OrderImport } from "./OrderImport";
 import { FinanceView, OrderFields } from "./FinanceView";
 import { BudgetInputs } from "./ConsultationForm";
@@ -243,7 +244,13 @@ export function Customers({
     </div>
   );
 }
-export function Reports({ data, save, now, target }: View) {
+export function Reports({
+  data,
+  save,
+  now,
+  target,
+  team,
+}: View & { team: (code: string) => void }) {
   const [edit, select] = useState<Order | null | undefined>(
       target === "new" ? null : undefined,
     ),
@@ -293,6 +300,14 @@ export function Reports({ data, save, now, target }: View) {
         <p>
           {stats.count}/{stats.rows.length} đơn hoàn tất
         </p>
+        <PerformancePanel
+          key={month}
+          orders={stats.rows}
+          data={data}
+          now={now}
+          edit={select}
+          team={team}
+        />
         <FinanceView data={data} save={save} month={month} now={now} />
         {stats.items.length > 0 && (
           <h3 className="mt-4">Giá trị theo sản phẩm</h3>

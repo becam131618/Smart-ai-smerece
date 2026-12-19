@@ -1,4 +1,16 @@
-# Smart AI Commerce 5.6.0
+# Smart AI Commerce 5.7.0
+
+## Đánh giá từng sản phẩm trên điện thoại
+
+Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao), chọn tháng đặt hàng hoặc để trống để xem toàn bộ. Trong **Hiệu quả Affiliate theo sản phẩm**, lọc theo đề xuất, chọn **Đối soát** rồi mở từng đơn để sửa thông tin. Chỉ ghi chi phí bằng 0 nếu đã biết chắc không có chi phí. Đơn cần khớp đầy đủ `Mã · Tên` trong kho. Khi đổi tên sản phẩm, kiểm tra lại đơn cũ. Không gán tổng đơn nhiều mặt hàng cho một sản phẩm.
+
+Hoa hồng chỉ tính trên đơn Affiliate hoàn tất, kể cả phần chưa nhận. Số sau chi phí đơn trừ chi phí của mọi trạng thái trong kỳ, chưa trừ chi phí chung. Dữ liệu lấy từ sổ trên thiết bị, chưa xác minh thanh toán qua sàn.
+
+- Sản phẩm mẫu và đơn chưa khớp kho không được đề xuất quảng bá. Ưu đãi đã hết hạn được khuyến nghị tạm dừng ngay.
+- Các trường hợp khác cần đủ chi phí, hết đơn chờ và ít nhất 3 đơn có kết quả. Tạm dừng nếu tỷ lệ hủy và trả từ 50% hoặc chi phí đơn vượt hoa hồng.
+- Chỉ gợi ý tiếp tục khi có liên kết Affiliate đã lưu, ít nhất 3 đơn hoàn tất, tỷ lệ hủy và trả dưới 50% và hoa hồng vượt chi phí đơn. Đây là ngưỡng tham khảo. Ứng dụng không tự thay đổi chiến dịch.
+
+Chọn **Mở trong Văn phòng AI** để xem quy trình của sản phẩm. Khi nhận việc ở bước 7, nhân viên phân tích ghi lại kết quả tất cả các tháng tại thời điểm đó. Báo cáo tính lại khi sổ thay đổi. Nếu nhân viên tạm nghỉ, báo cáo chỉ hiện số liệu.
 
 ## Nhập báo cáo Shopee Affiliate từ điện thoại
 

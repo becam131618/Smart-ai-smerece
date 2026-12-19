@@ -258,7 +258,8 @@ with sync_playwright() as pw:
  p.locator('[name=status]').select_option(label='Hoàn trả')
  click('Lưu đơn')
  p.get_by_text('0/1 đơn hoàn tất',exact=True).wait_for()
- assert p.locator('section .grid').get_by_text('0 ₫',exact=True).count()==2
+ assert p.locator('section .grid').filter(has_text='Giá trị đơn hoàn tất').get_by_text('0 ₫',exact=True).count()==2
+ assert p.locator('.performance .grid').get_by_text('0 ₫',exact=True).count()==1
  p.get_by_title('Xóa đơn').click()
  p.get_by_text('Chưa có đơn trong kỳ.').wait_for()
  nav(0)

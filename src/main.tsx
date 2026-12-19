@@ -256,7 +256,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v5.6.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v5.7.0</span>
         </footer>
       </aside>
       <header>
@@ -406,7 +406,11 @@ function App({ initial }: { initial: Data }) {
             consult={(id) => go(7, undefined, id)}
           />
         ) : page === 10 ? (
-          <Reports {...props} now={now} />
+          <Reports
+            {...props}
+            now={now}
+            team={(code) => go(1, undefined, code)}
+          />
         ) : (
           <Settings {...props} blocked={!!error} />
         )}

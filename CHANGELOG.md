@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 5.7.0 — Hiệu quả Affiliate theo sản phẩm
+
+- Lọc đề xuất theo tháng, xem hoa hồng đã nhận và chưa nhận, đối chiếu từng đơn và mở quy trình đúng sản phẩm từ Báo cáo.
+- Bổ sung số liệu khi bàn giao cho nhân viên phân tích. Giữ nguyên cấu trúc sao lưu và kết quả cũ.
+
 ## 5.6.0 — Đối chiếu báo cáo Shopee Affiliate
 
 - Đọc CSV cục bộ, hỗ trợ khớp cột trên điện thoại, ghép sản phẩm bằng mã shop và mặt hàng, xem trước thay đổi hoa hồng và xác nhận từng đợt.
