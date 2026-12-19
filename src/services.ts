@@ -1,12 +1,27 @@
-import { get, set } from "idb-keyval";
+import { get, update } from "idb-keyval";
 import { normalize, schema, type Product, type Data } from "./model";
 import { seed } from "./seed";
+export class StorageConflict extends Error {}
+let baseline: string | undefined;
+let queue = Promise.resolve();
 export const storage = {
   async load() {
-    return schema.parse((await get("smart-v1")) ?? seed());
+    const raw = await get("smart-v1");
+    baseline = JSON.stringify(raw);
+    return schema.parse(raw ?? seed());
   },
   save(data: Data) {
-    return set("smart-v1", schema.parse(data));
+    const next = schema.parse(data);
+    // So sánh và ghi trong cùng giao dịch để thẻ khác không thể chen vào.
+    const pending = queue.then(async () => {
+      await update("smart-v1", (raw) => {
+        if (JSON.stringify(raw) !== baseline) throw new StorageConflict();
+        return next;
+      });
+      baseline = JSON.stringify(next);
+    });
+    queue = pending.catch(() => {});
+    return pending;
   },
 };
 export const money = (p: Product) => p.price.toLocaleString("vi-VN") + " ₫";

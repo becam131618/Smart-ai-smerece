@@ -1,3 +1,4 @@
+import { purchase } from "./model";
 import { shopeeBrief } from "./shopeeAnalysis";
 import { salesSignal, salesText } from "./marketEvidence";
 import {
@@ -67,9 +68,9 @@ export const localDirector: DirectorAdapter = {
     if (!types.length && (all || /viet|noi dung|soan/.test(q)))
       types.push("Bài Facebook");
     const drafts = types.map((f) => compose(p, f, "", ""));
-    const link = p.affiliate?.url || p.url;
+    const { link, expired, affiliate } = purchase(p);
     const r = p.research;
-    const rate = p.affiliate?.rate ?? p.feedCommission ?? r?.commission;
+    const rate = affiliate?.rate ?? p.feedCommission ?? r?.commission;
     const steps: Plan["steps"] = [];
     function add(agent: number, title: string, result: string) {
       steps.push({ agent, title: p.code + " · " + title, result });
@@ -121,11 +122,11 @@ export const localDirector: DirectorAdapter = {
       add(
         4,
         "Kiểm tra tiếp thị",
-        p.shopeeInfo?.ends && p.shopeeInfo.ends <= Date.now()
+        expired
           ? "Ưu đãi Shopee đã hết hạn. Kiểm tra và cập nhật liên kết trước khi quảng bá."
-          : p.affiliate
+          : affiliate
             ? "Có liên kết tiếp thị từ " +
-              p.affiliate.network +
+              affiliate.network +
               ". Kiểm tra điều kiện trước khi dùng."
             : "Chưa gắn liên kết tiếp thị. Có thể bổ sung trong Marketing.",
       );
@@ -139,7 +140,7 @@ export const localDirector: DirectorAdapter = {
           money(p) +
           ". " +
           (link
-            ? (p.affiliate
+            ? (affiliate
                 ? "Mình có thể nhận hoa hồng qua liên kết này. "
                 : "") + link
             : "Bạn muốn mình kiểm tra thêm thông tin nào?"),
@@ -148,11 +149,13 @@ export const localDirector: DirectorAdapter = {
       add(
         6,
         "Ước tính hoa hồng",
-        rate === undefined
-          ? "Chưa có tỷ lệ để ước tính."
-          : (r?.sample && !p.affiliate && p.feedCommission == null
-              ? "Mô phỏng · "
-              : "") +
+        expired
+          ? "Ưu đãi đã hết hạn. Cần xác nhận lại hoa hồng."
+          : rate === undefined
+            ? "Chưa có tỷ lệ để ước tính."
+            : (r?.sample && !affiliate && p.feedCommission == null
+                ? "Mô phỏng · "
+                : "") +
               rate +
               "% · Dự kiến " +
               Math.round((p.price * rate) / 100).toLocaleString("vi-VN") +

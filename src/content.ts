@@ -1,14 +1,16 @@
+import { purchase } from "./model";
 import { normalize, type Draft, type Product } from "./model";
 import { money } from "./services";
 
 function details(p: Product) {
+  const { link, affiliate } = purchase(p);
   return {
     code: p.code,
     name: p.name,
     price: p.price,
     category: p.category,
-    link: p.affiliate?.url || p.url,
-    affiliate: !!p.affiliate,
+    link,
+    affiliate: !!affiliate,
     sample: p.origin === "Mẫu" || !!p.research?.sample,
   };
 }

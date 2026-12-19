@@ -1,3 +1,4 @@
+import { purchase } from "./model";
 import { Photo, ProductSource, photoReady } from "./Photo";
 
 import { useState } from "react";
@@ -5,14 +6,20 @@ import { Plus, Trash2, Pencil, ExternalLink } from "lucide-react";
 import { product, normalize, type Props, type Product } from "./model";
 import { money } from "./services";
 export function Link({ p }: { p: Product }) {
-  const href = p.affiliate?.url || p.url;
-  return href ? (
-    <a href={href} target="_blank" rel="noreferrer">
-      {p.affiliate ? "Mua qua liên kết tiếp thị" : "Mở liên kết mua hàng"}{" "}
-      <ExternalLink size={14} />
-    </a>
-  ) : (
-    <small>Chưa có liên kết mua hàng</small>
+  const { link: href, affiliate, expired } = purchase(p);
+  return (
+    <>
+      {" "}
+      {expired && <small>Ưu đãi Shopee đã hết hạn. </small>}{" "}
+      {href ? (
+        <a href={href} target="_blank" rel="noreferrer">
+          {affiliate ? "Mua qua liên kết tiếp thị" : "Mở liên kết mua hàng"}{" "}
+          <ExternalLink size={14} />
+        </a>
+      ) : (
+        <small>Chưa có liên kết mua hàng</small>
+      )}
+    </>
   );
 }
 export function Products({

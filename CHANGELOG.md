@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 5.0.1 — Bảo vệ dữ liệu và kiểm tra hạn Shopee
+
+- Chặn thẻ cũ ghi đè dữ liệu mới trong IndexedDB. Giữ khả năng xuất sao lưu khi gặp lỗi lưu.
+- Bỏ liên kết tiếp thị đã hết hạn theo mốc Shopee khi soạn bài và tư vấn. Ẩn liên kết khỏi bản xem trước không còn khớp kho.
+- Thêm kiểm thử hai thẻ, kiểm thử ưu đãi hết hạn và [báo cáo 12 phân hệ](AUDIT.md).
+
 ## 5.0.0 — Đồng bộ thủ công
 
 - Thêm sao lưu mã hóa trên điện thoại và trao đổi bản chung qua máy chủ riêng. Giữ đường nhập và xuất JSON cũ.

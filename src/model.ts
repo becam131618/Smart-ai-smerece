@@ -240,3 +240,11 @@ export function assign(s: string) {
     /bao cao|phan tich/,
   ].findIndex((r) => r.test(q));
 }
+
+export function purchase(p: Product, at = Date.now()) {
+  const expired = !!p.shopeeInfo?.ends && p.shopeeInfo.ends <= at;
+  const affiliate = expired ? undefined : p.affiliate;
+  const link =
+    affiliate?.url || (expired && p.url === p.affiliate?.url ? "" : p.url);
+  return { expired, affiliate, link };
+}

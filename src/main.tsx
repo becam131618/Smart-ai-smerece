@@ -42,7 +42,7 @@ import { Office } from "./Office";
 import { Products } from "./Products";
 import { Sales } from "./Sales";
 import { Settings } from "./Settings";
-import { storage } from "./services";
+import { storage, StorageConflict } from "./services";
 import type { Data, Props } from "./model";
 import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
@@ -100,7 +100,7 @@ function App({ initial }: { initial: Data }) {
     [open, toggle] = useState(false),
     [notice, show] = useState(false),
     [toast, tell] = useState(""),
-    [error, fail] = useState(false);
+    [error, fail] = useState("");
   const timer = useRef(0);
   const [dock, setDock] = useState(loadDock);
   const [selected, choose] = useState(-1);
@@ -191,12 +191,16 @@ function App({ initial }: { initial: Data }) {
     update(next);
     try {
       await storage.save(next);
-      fail(false);
+      fail("");
       tell("Đã lưu trên thiết bị");
       clearTimeout(timer.current);
       timer.current = window.setTimeout(() => tell(""), 2200);
-    } catch {
-      fail(true);
+    } catch (e) {
+      fail(
+        e instanceof StorageConflict
+          ? "Dữ liệu đã đổi ở thẻ khác. Thẻ này chưa lưu. Xuất sao lưu trước khi tải lại."
+          : "Không lưu được. Hãy xuất sao lưu trước khi tải lại.",
+      );
       tell("");
     }
   };
@@ -252,7 +256,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v5.0.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v5.0.1</span>
         </footer>
       </aside>
       <header>
@@ -404,7 +408,7 @@ function App({ initial }: { initial: Data }) {
         ) : page === 10 ? (
           <Reports {...props} now={now} />
         ) : (
-          <Settings {...props} />
+          <Settings {...props} blocked={!!error} />
         )}
         <p className="text-xs my-5">
           Thử nghiệm · Dữ liệu mẫu và dữ liệu bạn nhập được lưu cục bộ. AI mô
@@ -428,9 +432,7 @@ function App({ initial }: { initial: Data }) {
       </div>
       {(error || toast) && (
         <div className="toast" role="status">
-          {error
-            ? "Không lưu được. Hãy xuất sao lưu trước khi tải lại."
-            : toast}
+          {error || toast}
         </div>
       )}
     </div>

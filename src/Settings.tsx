@@ -1,10 +1,14 @@
 import { DeviceSync } from "./DeviceSync";
 import { backupFile, summary } from "./backup";
 import { services, schema, type Props } from "./model";
-export function Settings({ data, save }: Props) {
+export function Settings({
+  data,
+  save,
+  blocked,
+}: Props & { blocked: boolean }) {
   return (
     <>
-      <DeviceSync data={data} save={save} />
+      <DeviceSync blocked={blocked} data={data} save={save} />
       <section className="mb-4">
         <h2>Cài trên điện thoại</h2>
         <p>
@@ -68,6 +72,7 @@ export function Settings({ data, save }: Props) {
           Nhập sao lưu JSON
           <input
             type="file"
+            disabled={blocked}
             accept=".json"
             onChange={async (e) => {
               const file = e.target.files?.[0];

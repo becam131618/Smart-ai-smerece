@@ -1,4 +1,6 @@
-# Smart AI Commerce 5.0.0
+# Smart AI Commerce 5.0.1
+
+[Xem tình trạng 12 phân hệ, nguồn săn hàng và hướng xử lý khi hai thẻ cùng sửa](AUDIT.md)
 
 ## Đồng bộ thủ công và sao lưu mã hóa
 

@@ -4,7 +4,11 @@ import { seal, transfer, unlock } from "./secureBackup";
 import type { Data, Props } from "./model";
 
 type Preview = { local: Data; remote?: Data; revision?: number; at?: number };
-export function DeviceSync({ data, save }: Props) {
+export function DeviceSync({
+  data,
+  save,
+  blocked,
+}: Props & { blocked: boolean }) {
   const privateSite =
     location.protocol === "https:" && location.hostname.endsWith(".ts.net");
   const [pass, password] = useState("");
@@ -161,7 +165,7 @@ export function DeviceSync({ data, save }: Props) {
                       Hãy sao lưu trước khi thay thế. Số lượng giống nhau vẫn có
                       thể khác nội dung.
                     </small>
-                    {check.remote && (
+                    {!blocked && check.remote && (
                       <button
                         className="primary w-full"
                         onClick={() => {
@@ -181,31 +185,33 @@ export function DeviceSync({ data, save }: Props) {
                         Thay dữ liệu thiết bị này
                       </button>
                     )}
-                    {privateSite && check.revision !== undefined && (
-                      <button
-                        className="accent w-full"
-                        onClick={() => {
-                          if (
-                            confirm(
-                              "Gửi dữ liệu thiết bị này và thay bản chung trên laptop?",
+                    {!blocked &&
+                      privateSite &&
+                      check.revision !== undefined && (
+                        <button
+                          className="accent w-full"
+                          onClick={() => {
+                            if (
+                              confirm(
+                                "Gửi dữ liệu thiết bị này và thay bản chung trên laptop?",
+                              )
                             )
-                          )
-                            void action(async () => {
-                              const result = await transfer(token, {
-                                revision: check.revision!,
-                                snapshot: await seal(data, pass),
+                              void action(async () => {
+                                const result = await transfer(token, {
+                                  revision: check.revision!,
+                                  snapshot: await seal(data, pass),
+                                });
+                                tell(
+                                  "Đã lưu bản chung số " +
+                                    result.revision +
+                                    ". Mở thiết bị kia để nhận.",
+                                );
                               });
-                              tell(
-                                "Đã lưu bản chung số " +
-                                  result.revision +
-                                  ". Mở thiết bị kia để nhận.",
-                              );
-                            });
-                        }}
-                      >
-                        Gửi bản này lên laptop
-                      </button>
-                    )}
+                          }}
+                        >
+                          Gửi bản này lên laptop
+                        </button>
+                      )}
                   </>
                 )}
               </>

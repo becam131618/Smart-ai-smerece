@@ -1,3 +1,4 @@
+import { purchase } from "./model";
 import { careSuggestion, resumeArticle } from "./care";
 import { salesBrief } from "./teamWork";
 import { useRef, useState } from "react";
@@ -103,7 +104,7 @@ export function Sales({
                   </p>
                 </>
               )}
-              {context.product.affiliate && (
+              {purchase(context.product).affiliate && (
                 <small>
                   Mình có thể nhận hoa hồng nếu bạn mua qua liên kết này.
                 </small>
@@ -120,7 +121,7 @@ export function Sales({
             <div className="team-result my-2">
               <b>Gợi ý chăm sóc · Mô phỏng</b>
               <p>{suggestion.text}</p>
-              {suggestion.product?.affiliate && (
+              {suggestion.product && purchase(suggestion.product).affiliate && (
                 <small>
                   Mình có thể nhận hoa hồng nếu bạn mua qua liên kết này.
                 </small>
@@ -208,7 +209,7 @@ export function Sales({
                     </p>
                   </div>
                 </div>
-                {p.affiliate && (
+                {purchase(p).affiliate && (
                   <small>
                     Mình có thể nhận hoa hồng nếu bạn mua qua liên kết này.
                   </small>
@@ -224,7 +225,7 @@ export function Sales({
                       : "Chọn " + p.code + " để tư vấn"}
                   </button>
                 )}
-                {!p.url && !p.affiliate && (
+                {!purchase(p).link && (
                   <details>
                     <summary>Xem sản phẩm (mô phỏng)</summary>
                     {p.category} · {p.name} · {money(p)}

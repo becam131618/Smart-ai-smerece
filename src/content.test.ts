@@ -37,3 +37,20 @@ test("Khôi phục tệp cũ và bản nháp mới", () => {
   expect(schema.parse(JSON.parse(JSON.stringify(data)))).toEqual(data);
   expect(renderDraft(data.drafts[0])).toContain("Nhắn mình");
 });
+test("Hết hạn Shopee làm mất hiệu lực bản nháp và trả về liên kết gốc", () => {
+  const draft = compose(p, formats[0], "", "");
+  const ended = {
+    ...p,
+    shopeeInfo: { checked: 1, ends: 2, source: "Tệp Shopee" as const },
+  };
+  expect(current(draft, ended)).toBe(false);
+  const fresh = compose(ended, formats[0], "", "");
+  expect(fresh.link).toBe(p.url);
+  expect(fresh.affiliate).toBe(false);
+  expect(renderDraft(fresh)).not.toContain(p.affiliate.url);
+  expect(
+    renderDraft(
+      compose({ ...ended, url: p.affiliate.url }, formats[0], "", ""),
+    ),
+  ).not.toContain(p.affiliate.url);
+});

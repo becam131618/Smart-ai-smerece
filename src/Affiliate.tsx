@@ -249,7 +249,7 @@ export function Affiliate({
       )}
       {!!linked.length && (
         <section>
-          <h2>Đang sử dụng</h2>
+          <h2>Liên kết đã lưu</h2>
           {linked.map((p) => (
             <div className="py-3" key={p.code}>
               <Photo p={p} />

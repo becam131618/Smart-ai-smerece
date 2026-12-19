@@ -280,7 +280,7 @@ function Editor({
     stored(buffer(d, text));
   }
   const dirty = body !== d.body;
-  const text = renderDraft({ ...d, body });
+  const text = valid ? renderDraft({ ...d, body }) : body;
   function commit(approved: boolean) {
     if (!body.trim() || /https?:\/\//i.test(body))
       return alert("Nội dung không được trống hoặc chứa URL riêng.");
