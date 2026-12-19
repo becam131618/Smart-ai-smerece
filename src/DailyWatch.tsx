@@ -92,9 +92,11 @@ export function DailyWatch({
   const pick = busy || editing || error ? undefined : spotlight(picks);
   const [selected, focusOffer] = useState("");
   const rows =
-    tab === 3
-      ? (picks?.rows.filter((o) => o.p.url === selected) ?? [])
-      : (groups[tab] ?? []);
+    tab === 4
+      ? (picks?.rising ?? [])
+      : tab === 3
+        ? (picks?.rows.filter((o) => o.p.url === selected) ?? [])
+        : (groups[tab] ?? []);
   function view(url: string) {
     focusOffer(url);
     select(3);
@@ -204,7 +206,8 @@ export function DailyWatch({
               <small>
                 Quét các URL phù hợp trong{" "}
                 <a href="#nguon-san">Danh mục theo sàn</a>. Tệp nhập tay không
-                tự làm mới. Nếu một nguồn lỗi, giữ mốc cũ của cả nhóm.
+                tự làm mới. Khi mở Tổng quan mỗi ngày, từng sàn được cập nhật
+                riêng. Sàn lỗi giữ mốc cũ để so sánh khi kết nối lại.
               </small>
             )}
             {mode === "url" && (
@@ -265,7 +268,9 @@ export function DailyWatch({
         {busy && <p role="status">Đang kiểm tra nguồn…</p>}
         {error && (
           <p role="alert">
-            {error} {watch && "Vẫn giữ lần quét trước."}
+            {error}{" "}
+            {watch &&
+              "Vẫn giữ lần quét trước. Hãy kiểm tra lại giá và hoa hồng trước khi duyệt."}
           </p>
         )}
         {watch && picks && !editing && (
@@ -281,12 +286,44 @@ export function DailyWatch({
               · {watch.config.query || "Mọi mặt hàng"} ·{" "}
               {new Date(watch.at).toLocaleString("vi-VN")}
             </small>
-            <small>
-              {watch.previous
-                ? "So với " + new Date(watch.previous).toLocaleString("vi-VN")
-                : "Lần đầu dùng làm mốc so sánh."}{" "}
-              Chỉ tính hàng ngoài kho.
-            </small>
+            {watch.sources ? (
+              <div className="grid gap-2 my-3">
+                {Object.entries(watch.sources).map(
+                  ([name, { failed, snapshot }]) => {
+                    const date = failed ? snapshot?.at : snapshot?.previous;
+                    return (
+                      <div className="border-l-2 pl-3" key={name}>
+                        <b>
+                          {name} ·{" "}
+                          {failed
+                            ? "Chưa cập nhật"
+                            : snapshot?.offers.length + " sản phẩm"}
+                        </b>
+                        <small>
+                          {date
+                            ? (failed ? "Giữ mốc " : "So với ") +
+                              new Date(date).toLocaleString("vi-VN")
+                            : failed
+                              ? "Chưa có mốc"
+                              : "Lần đầu lập mốc"}
+                        </small>
+                      </div>
+                    );
+                  },
+                )}
+                <small>
+                  Chỉ đề xuất hàng ngoài kho từ các sàn đọc được trong lần quét
+                  này.
+                </small>
+              </div>
+            ) : (
+              <small>
+                {watch.previous
+                  ? "So với " + new Date(watch.previous).toLocaleString("vi-VN")
+                  : "Lần đầu dùng làm mốc so sánh."}{" "}
+                Chỉ tính hàng ngoài kho.
+              </small>
+            )}
             {watch.warnings.map((m) => (
               <small key={m}>{m}</small>
             ))}
@@ -350,6 +387,20 @@ export function DailyWatch({
                 </button>
               ))}
             </div>
+            {picks.today && !busy && !error && picks.rising.length > 0 && (
+              <button
+                className="accent w-full min-h-11"
+                aria-pressed={tab === 4}
+                onClick={() => {
+                  select(tab === 4 ? 0 : 4);
+                  expand(true);
+                }}
+              >
+                {tab === 4
+                  ? "Bỏ lọc"
+                  : "Tăng theo tuần và có hoa hồng · " + picks.rising.length}
+              </button>
+            )}
             {saved && (
               <button
                 id="approved-offer"
@@ -389,7 +440,7 @@ export function DailyWatch({
                     approve={(p) => {
                       save({ products: [p, ...data.products] });
                       mark(p.code);
-                      if (tab === 3) select(0);
+                      if (tab === 3 || tab === 4) select(0);
                     }}
                   />
                 ) : (

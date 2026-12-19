@@ -1,4 +1,4 @@
-import { loadFeeds, type Feed } from "./marketFeeds";
+import { loadFeeds, scanFeeds, type Market } from "./marketFeeds";
 import { recordSales, trendRadar, type Track } from "./trendRadar";
 import { catalogURL } from "./sheets";
 import { get, set, del } from "idb-keyval";
@@ -24,6 +24,12 @@ export type Watch = {
   previous?: number;
   tracks?: Map<string, Track>;
   feedKey?: string;
+  sources?: Partial<
+    Record<
+      Market,
+      { url: string; snapshot?: Omit<Watch, "sources">; failed: boolean }
+    >
+  >;
 };
 const key = "smart-watch-v1";
 export const loadWatch = () => get<Watch>(key);
@@ -115,14 +121,82 @@ export function dailyPicks(w: Watch, stock: Product[], now: number) {
   const rows = shortlist(offers, stock, parseRequest(w.config.query), now);
   const added = new Set(w.added),
     changed = new Set(w.changed);
+  const radar = trendRadar(rows, w.tracks);
   return {
+    rising: radar.ranked
+      .filter(({ item }) => item.sales?.qualified && (rateOf(item.p) ?? 0) > 0)
+      .map(({ item }) => item),
     today: vietnamDay(w.at) === vietnamDay(now),
-    radar: trendRadar(rows, w.tracks),
+    radar,
     rows,
     newRows: rows.filter((o) => added.has(watchId(o))),
     updates: rows.filter((o) => changed.has(watchId(o))),
   };
 }
+// Each market compares only with its last successful read of the same URL.
+// Failed snapshots are retained for comparison only, never forwarded to stock.
+export function combineMarkets(
+  config: WatchConfig,
+  scans: Awaited<ReturnType<typeof scanFeeds>>,
+  urls: Map<Market, string>,
+  at: number,
+  old?: Watch,
+): Watch {
+  const sources: NonNullable<Watch["sources"]> = {};
+  const next: Watch = {
+    config,
+    at,
+    sources,
+    offers: [],
+    added: [],
+    changed: [],
+    warnings: [],
+    tracks: new Map(),
+  };
+  for (const scan of scans) {
+    const { market, items } = scan;
+    const url = urls.get(market)!;
+    const saved = old?.sources?.[market];
+    let prior = saved?.url === url ? saved.snapshot : undefined;
+    // V7.1 stored one combined snapshot with sourceId on each offer.
+    if (old?.config.mode === "feeds" && !old.sources) {
+      const offers = old.offers.filter(
+        (o) => o.sourceId === url && identify(o.p.url).market === market,
+      );
+      if (offers.length)
+        prior = {
+          config: old.config,
+          at: old.at,
+          offers,
+          added: [],
+          changed: [],
+          warnings: [],
+          tracks: new Map(
+            offers.flatMap(({ p }) => {
+              const track = old.tracks?.get(p.url);
+              return track ? [[p.url, track] as const] : [];
+            }),
+          ),
+        };
+    }
+    for (const warning of scan.warnings)
+      next.warnings.push(market + " · " + warning);
+    if (!items?.length) {
+      sources[market] = { url, snapshot: prior, failed: true };
+      continue;
+    }
+    const snapshot = snapshotWatch(config, items, [], at, prior);
+    sources[market] = { url, snapshot, failed: false };
+    next.offers.push(...snapshot.offers);
+    next.added.push(...snapshot.added);
+    next.changed.push(...snapshot.changed);
+    snapshot.tracks?.forEach((track, id) => next.tracks?.set(id, track));
+  }
+  if (!next.offers.length)
+    throw Error(next.warnings.join(" ") || "Không có sản phẩm hợp lệ.");
+  return next;
+}
+
 export async function scanWatch(
   config: WatchConfig,
   signal: AbortSignal,
@@ -131,23 +205,37 @@ export async function scanWatch(
 ) {
   const q = parseRequest(config.query);
   let files: File[] = [];
-  let feeds: Feed[] = [];
-  let feedKey: string | undefined;
+
   if (config.mode === "tiki") {
     if ((q.market && q.market !== "tiki") || q.minimum != null || q.salesOnly)
       throw Error("Nguồn Tiki chỉ hỗ trợ tên hàng và mức giá.");
   } else if (config.mode === "feeds") {
-    feeds = (await loadFeeds()).filter(
+    const feeds = (await loadFeeds()).filter(
       (f) => "url" in f && (!q.market || f.market.toLowerCase() === q.market),
     );
     if (!feeds.length)
       throw Error(
         "Chưa có URL phù hợp. Thêm URL trong Săn hàng → Danh mục theo sàn.",
       );
-    feedKey = JSON.stringify(
-      feeds.map((f) => [f.market, "url" in f ? f.url : ""]).sort(),
-    );
-    if (old?.feedKey !== feedKey) old = undefined;
+    const ctrl = new AbortController();
+    const cancel = () => ctrl.abort();
+    signal.throwIfAborted();
+    signal.addEventListener("abort", cancel, { once: true });
+    const timer = setTimeout(cancel, 11000);
+    try {
+      const scans = await scanFeeds(feeds, q.market, ctrl.signal);
+      signal.throwIfAborted();
+      return combineMarkets(
+        config,
+        scans,
+        new Map(feeds.map((f) => [f.market, "url" in f ? f.url : ""])),
+        Date.now(),
+        old,
+      );
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+    }
   } else {
     if (config.mode === "url") {
       if (!publicHttps.safeParse(config.url).success)
@@ -170,22 +258,11 @@ export async function scanWatch(
       throw Error("Chọn một tệp CSV hoặc JSON tối đa 5 MB.");
     files = [file];
   }
-  const report = await discover(
-    q,
-    files,
-    signal,
-    config.mode !== "tiki",
-    undefined,
-    undefined,
-    feeds,
-  );
+  const report = await discover(q, files, signal, config.mode !== "tiki");
   if (signal.aborted) throw Error("Quá thời gian chờ.");
   if (report.issues.length && config.mode !== "tiki")
     throw Error(report.issues.join(" "));
   if (config.mode === "tiki" && report.issues.some((m) => m.startsWith("Tiki")))
     throw Error("Tiki chưa trả đủ kết quả. Thử lại sau.");
-  return {
-    ...snapshotWatch(config, report.offers, report.issues, report.at, old),
-    feedKey,
-  };
+  return snapshotWatch(config, report.offers, report.issues, report.at, old);
 }

@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 7.2.0 — Săn hàng hằng ngày theo từng sàn
+
+- Cập nhật riêng các sàn đọc được, giữ mốc và lịch sử lượt bán của sàn lỗi để so sánh khi kết nối lại. Tự đọc mốc V7.1 theo URL. Không đổi tệp sao lưu.
+- Lọc hàng ngoài kho có tăng trưởng tuần đủ điều kiện, hoa hồng dương và đạt tiêu chí của bảng xu hướng.
+
 ## 7.1.0 — Đối chiếu nguồn hàng trên điện thoại
 
 - Hướng dẫn và ghi tiến độ hồ sơ đối tác cho Shopee, Lazada, TikTok Shop và Droppii trên cùng trình duyệt.

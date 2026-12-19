@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  combineMarkets,
   dailyPicks,
   snapshotWatch,
   scanWatch,
@@ -137,4 +138,51 @@ test("Tách kỳ cũ, bỏ điểm thấp và tuần giảm, ưu tiên tăng tu�
     early: 1,
   });
   expect(r.ranked.map((x) => x.item.p.code)).toEqual(["ID2", "ID1"]);
+});
+test("Đọc mốc cũ theo URL, chỉ đặt lại sàn thay nguồn", () => {
+  const cfg: WatchConfig = { mode: "feeds", query: "", url: "" };
+  const url = "https://example.org/a";
+  const legacy = snapshotWatch(cfg, [{ ...item(1), sourceId: url }], [], at);
+  const updated = { ...item(1, 120000), source: "Shopee", sourceId: url };
+  const scan = {
+    market: "Shopee" as const,
+    items: [updated],
+    savedAt: at,
+    live: true,
+    source: "Shopee",
+    warnings: [],
+  };
+  const next = combineMarkets(
+    cfg,
+    [scan],
+    new Map([["Shopee", url]]),
+    at + day,
+    legacy,
+  );
+  expect(next.changed).toHaveLength(1);
+  expect(next.sources?.Shopee?.snapshot?.previous).toBe(at);
+  const replaced = combineMarkets(
+    cfg,
+    [{ ...scan, items: [{ ...updated, sourceId: url + "2" }] }],
+    new Map([["Shopee", url + "2"]]),
+    at + 2 * day,
+    next,
+  );
+  expect(replaced.sources?.Shopee?.snapshot?.previous).toBeUndefined();
+});
+test("Chỉ gợi ý tăng trưởng tuần có hoa hồng, loại hàng trong kho và điểm thấp", () => {
+  const offers = [10, 0, 12, 5].map((feedCommission, i) => ({
+    ...item(i + 1),
+    rating: i === 2 ? 4 : 5,
+    p: {
+      ...item(i + 1).p,
+      feedCommission,
+      weeklySales: { end: "2026-08-20", previous: 12, current: 25 },
+    },
+  }));
+  const w = snapshotWatch(source, offers, [], at);
+  expect(dailyPicks(w, [offers[3].p], at).rising.map((o) => o.p.code)).toEqual([
+    "ID1",
+  ]);
+  expect(dailyPicks(w, [], at + 8 * day).rising).toEqual([]);
 });

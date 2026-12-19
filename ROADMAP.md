@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.2.0 — Theo dõi độc lập từng nguồn
+
+Đã tách mốc so sánh theo URL của từng sàn. Tiếp theo cần kiểm chứng nguồn được đối tác cấp quyền và độ mới của dữ liệu trên điện thoại thật.
+
 ## V7.1.0 — Hồ sơ đối tác và danh mục nhiều sàn
 
 Đã có luồng kiểm tra các danh mục được cấp quyền, lọc theo sàn, tín hiệu bán và tỷ lệ hoa hồng. Cần kiểm chứng trên tài khoản đối tác và dữ liệu thật đã loại thông tin cá nhân trước khi xác nhận quyền kết nối trực tiếp từng sàn.
