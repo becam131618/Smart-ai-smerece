@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 7.6.0 — Kế hoạch điều hành hằng ngày
+
+- Tổng hợp hẹn khách, lịch, bản nháp, kết quả nhân viên, liên kết và các khoản cần đối soát. Mở trực tiếp bộ lọc liên quan và cập nhật khi quay lại Tổng quan.
+- Tách gợi ý bán trong kho khỏi tín hiệu tăng trưởng sớm. Kiểm tra hoa hồng đã nhập, mã sản phẩm và cảnh báo tạm dừng. Giữ nguyên dữ liệu sao lưu.
+
 ## 7.5.0 — Đối soát hoa hồng Affiliate
 
 - Tách hoa hồng chờ duyệt, chờ thanh toán, đã nhận đủ, hủy hoặc hoàn và đơn hoàn tất không có hoa hồng. Mở chi tiết theo tháng đặt hàng và sản phẩm.

@@ -356,6 +356,7 @@ export function Reports({
           </button>
         )}
         <SettlementPanel
+          target={target}
           key={"settlement-" + month}
           rows={stats.rows}
           data={data}

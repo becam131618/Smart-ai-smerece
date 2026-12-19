@@ -1,3 +1,4 @@
+import { DayPlan } from "./DayPlan";
 import { Portrait } from "./Overview";
 import { DeskReview } from "./DeskReview";
 import { AgentEditor } from "./AgentEditor";
@@ -30,6 +31,8 @@ export function ControlDesk({
   view,
   watch,
   picks,
+  started,
+  start,
   status,
 }: {
   data: Data;
@@ -41,13 +44,23 @@ export function ControlDesk({
   view: (url: string) => void;
   watch?: Watch;
   picks?: ReturnType<typeof dailyPicks>;
+  started: boolean;
+  start: (b: boolean) => void;
   status: string;
 }) {
   const [all, expand] = useState(false);
   const [person, pick] = useState<number>();
   const [review, inspect] = useState<string>();
-  const [started, start] = useState(false);
-  const [tab, select] = useState(0);
+
+  const [activeTab, select] = useState(0);
+  const tab = started ? 0 : activeTab;
+  function switchTab(index: number) {
+    select(index);
+    start(false);
+    requestAnimationFrame(() =>
+      document.querySelector(".control-desk")?.scrollIntoView(),
+    );
+  }
   const { list, staff } = agenda(data, groups, now);
   const { ranked, changes } = opportunities(data, watch, picks, now);
   const best =
@@ -73,9 +86,7 @@ export function ControlDesk({
   const urgent = list.find((row) => row.rank < 3);
   const focus = urgent ?? (warnings.length ? undefined : list[0]);
   const active = data.agents.filter((a) => a.active).length;
-  const remaining =
-    started && focus ? list.filter((row) => row !== focus) : list;
-  const shown = all ? remaining : remaining.slice(0, 3);
+  const shown = all ? list : list.slice(0, 3);
   return (
     <section className="control-desk mb-3">
       <div className="row">
@@ -96,6 +107,9 @@ export function ControlDesk({
           className="primary grow"
           aria-expanded={started}
           onClick={() => {
+            requestAnimationFrame(() =>
+              document.querySelector(".control-desk")?.scrollIntoView(),
+            );
             select(0);
             start(!started);
           }}
@@ -109,34 +123,16 @@ export function ControlDesk({
           </button>
         )}
       </div>
-      {started && tab === 0 && (
+      {started && tab === 0 && (focus || warnings.length > 0) && (
         <div className="desk-next">
           <small>Việc tiếp theo · {active}/7 nhân viên sẵn sàng</small>
           <button
             className="desk-task"
-            onClick={() =>
-              focus
-                ? visit(focus)
-                : warnings.length
-                  ? select(3)
-                  : best
-                    ? open(best)
-                    : go(2)
-            }
+            onClick={() => (focus ? visit(focus) : switchTab(3))}
           >
             <span className="grow min-w-0">
-              <b>
-                {focus?.label ??
-                  warnings[0]?.label ??
-                  best?.p.name ??
-                  "Tìm sản phẩm ngoài kho"}
-              </b>
-              <small>
-                {focus?.detail ??
-                  warnings[0]?.detail ??
-                  best?.reason ??
-                  "Chọn nguồn hàng để tìm sản phẩm tiềm năng."}
-              </small>
+              <b>{focus?.label ?? warnings[0]?.label}</b>
+              <small>{focus?.detail ?? warnings[0]?.detail}</small>
             </span>
             <ChevronRight />
           </button>
@@ -147,10 +143,7 @@ export function ControlDesk({
           <button
             key={label}
             aria-pressed={tab === i}
-            onClick={() => {
-              select(i);
-              start(false);
-            }}
+            onClick={() => switchTab(i)}
           >
             <b>
               {[list.length, active + "/7", ranked.length, warnings.length][i]}
@@ -235,9 +228,27 @@ export function ControlDesk({
         </>
       ) : tab === 2 ? (
         <GrowthPanel ranked={ranked} open={open} />
+      ) : started ? (
+        <DayPlan
+          data={data}
+          groups={groups}
+          now={now}
+          ranked={ranked}
+          go={go}
+          showGrowth={() => switchTab(2)}
+          review={
+            ready.length
+              ? {
+                  count: ready.length,
+                  detail: ready[0].detail,
+                  open: () => inspect(ready[0].id),
+                }
+              : undefined
+          }
+        />
       ) : (
         <>
-          {!started && list.length === 0 && (
+          {list.length === 0 && (
             <p className="my-2">Chưa có lịch, hẹn hoặc kết quả cần xử lý.</p>
           )}
           {shown.map((row) => {
@@ -264,7 +275,7 @@ export function ControlDesk({
               </button>
             );
           })}
-          {remaining.length > 3 && (
+          {list.length > 3 && (
             <button
               className="accent w-full"
               aria-expanded={all}
@@ -272,10 +283,10 @@ export function ControlDesk({
             >
               {all
                 ? "Thu gọn ưu tiên"
-                : "Xem thêm " + (remaining.length - 3) + " việc"}
+                : "Xem thêm " + (list.length - 3) + " việc"}
             </button>
           )}
-          {started && !focus && !warnings.length ? null : best ? (
+          {best ? (
             <button className="desk-pick" onClick={() => open(best)}>
               <Photo p={best.p} compact />
               <span className="min-w-0 grow">

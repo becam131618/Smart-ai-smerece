@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.6.0 — Điều hành hôm nay
+
+Đã liên kết công việc hằng ngày với Marketing và Báo cáo. Bước tiếp theo là kiểm chứng nguồn hàng và hoa hồng bằng dữ liệu đối tác được cấp quyền, theo dõi thời điểm cập nhật và cảnh báo nguồn cũ trước khi đề xuất bán.
+
 ## V7.5.0 — Đối soát hoa hồng
 
 Đã có đối chiếu tiền thực nhận theo mã đơn và số đồng khớp toàn phần. Tiếp theo cần kiểm chứng mẫu chứng từ đã ẩn thông tin riêng, bổ sung ngày thanh toán, tiền về từng phần, phí và thu hồi.

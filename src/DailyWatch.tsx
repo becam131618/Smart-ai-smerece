@@ -25,8 +25,12 @@ export function DailyWatch({
   save,
   now,
   go,
+  started,
+  start,
   groups: dailyGroups,
 }: Props & {
+  started: boolean;
+  start: (b: boolean) => void;
   groups: Groups;
   now: number;
   go: (page: number, id?: string, code?: string) => void;
@@ -115,6 +119,8 @@ export function DailyWatch({
   return (
     <>
       <ControlDesk
+        started={started}
+        start={start}
         save={save}
         data={data}
         now={now}

@@ -1,0 +1,47 @@
+import type { Data } from "./model";
+import type { Opportunity } from "./morning";
+import { auditLink } from "./linkAudit";
+import { performanceByProduct } from "./performance";
+import { settlement } from "./settlement";
+import { today } from "./business";
+import { state } from "./schedule";
+
+export function daySummary(data: Data, ranked: Opportunity[], now: number) {
+  const day = today(now);
+  const schedule = data.posts
+    .filter(
+      (p) => p.completed === undefined && (p.at <= now || today(p.at) === day),
+    )
+    .map((post) => ({ post, status: state(data, post, now) }))
+    .sort(
+      (a, b) =>
+        Number(b.status === "Đến hạn") - Number(a.status === "Đến hạn") ||
+        a.post.at - b.post.at,
+    );
+  const links = data.products
+    .filter((p) => p.affiliate)
+    .map((p) => auditLink(p, now).status);
+  const blocked = links.filter((s) => s === "blocked").length;
+  const manual = links.filter((s) => s === "manual").length;
+  const funds = settlement(data.orders)
+    .filter(
+      (g) => g.orders.length && (g.key === "unpaid" || g.key === "pending"),
+    )
+    .reverse();
+  const paused = new Set(
+    performanceByProduct(data.orders, data.products, now)
+      .filter((g) => g.decision === "Tạm dừng")
+      .map((g) => g.product?.code),
+  );
+  const candidate = ranked.find(
+    (r) =>
+      r.stock &&
+      r.rank >= 2 &&
+      r.p.origin !== "Mẫu" &&
+      !r.p.research?.sample &&
+      !paused.has(r.p.code) &&
+      (r.p.affiliate?.rate ?? 0) > 0 &&
+      auditLink(r.p, now).status === "matched",
+  );
+  return { schedule, blocked, manual, funds, candidate };
+}

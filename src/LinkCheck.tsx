@@ -60,11 +60,13 @@ export function LinkEvidence({ p }: { p: Product }) {
 }
 
 export function LinkCheck({
+  target,
   data,
   choose,
   report,
   editDraft,
 }: {
+  target?: string;
   data: Data;
   choose: (p: Product) => void;
   report: (code: string) => void;
@@ -73,7 +75,13 @@ export function LinkCheck({
   const rows = data.products
     .filter((p) => p.affiliate)
     .map((p) => ({ p, status: auditLink(p).status }));
-  const [filter, set] = useState<Status>();
+  const [filter, set] = useState<Status | undefined>(
+    target === "links:blocked"
+      ? "blocked"
+      : target === "links:manual"
+        ? "manual"
+        : undefined,
+  );
   const [id, open] = useState("");
   const visible = rows.filter((r) => r.status === filter);
   const p = visible.find((r) => r.p.code === id)?.p;

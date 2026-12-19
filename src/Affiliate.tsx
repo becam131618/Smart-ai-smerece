@@ -11,6 +11,7 @@ import { Link } from "./Products";
 import Papa from "papaparse";
 import { Link2 } from "lucide-react";
 export function Affiliate({
+  target,
   data,
   save,
   editDraft,
@@ -87,6 +88,7 @@ export function Affiliate({
   return (
     <div className="space-y-4">
       <LinkCheck
+        target={target}
         data={data}
         editDraft={editDraft}
         report={report}

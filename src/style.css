@@ -1557,3 +1557,5 @@ button.product-image,
   background: var(--hero);
 }
 .feed-report button { min-height: 44px; }
+.control-desk { scroll-margin-top: 5rem; }
+.day-plan .desk-task svg { flex-shrink: 0; width: 18px; }

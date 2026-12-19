@@ -104,6 +104,7 @@ function App({ initial }: { initial: Data }) {
     [toast, tell] = useState(""),
     [error, fail] = useState("");
   const timer = useRef(0);
+  const [brief, startBrief] = useState(location.hash === "#dieu-hanh");
   const [dock, setDock] = useState(loadDock);
   const [selected, choose] = useState(-1);
   const [target, focus] = useState<string>();
@@ -126,6 +127,7 @@ function App({ initial }: { initial: Data }) {
       setShared(url);
       const destination = url ? 2 : shortcutsByHash.get(location.hash);
       if (destination !== undefined) {
+        if (destination === 0) startBrief(location.hash === "#dieu-hanh");
         route(destination);
         setTrail([]);
         selectProduct(undefined);
@@ -227,6 +229,8 @@ function App({ initial }: { initial: Data }) {
     };
   }, []);
   useEffect(() => {
+    if (page === 10 && target?.startsWith("settlement:"))
+      document.getElementById("settlement")?.scrollIntoView();
     if (page === 10 && target?.startsWith("decision:"))
       document.getElementById("performance")?.scrollIntoView();
     if (target && (page === 4 || page === 6))
@@ -260,7 +264,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v7.5.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v7.6.0</span>
         </footer>
       </aside>
       <header>
@@ -321,10 +325,18 @@ function App({ initial }: { initial: Data }) {
         )}
       </header>
       <main key={page}>
-        {page === 0 && <ResumeTeam data={data} now={now} go={go} />}
+        {page === 0 && !brief && <ResumeTeam data={data} now={now} go={go} />}
         {page === 0 && (
-          <DailyWatch groups={groups} {...props} go={go} now={now} />
+          <DailyWatch
+            started={brief}
+            start={startBrief}
+            groups={groups}
+            {...props}
+            go={go}
+            now={now}
+          />
         )}
+        {page === 0 && brief && <ResumeTeam data={data} now={now} go={go} />}
         {page === 0 && <PhoneStart data={data} go={go} />}
         {page === 0 && (
           <DailyView

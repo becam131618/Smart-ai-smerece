@@ -1,4 +1,12 @@
-# Smart AI Commerce 7.5.0
+# Smart AI Commerce 7.6.0
+
+## Điều hành hôm nay trên điện thoại
+
+Mở [kế hoạch ngày](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh) hoặc vào **Tổng quan → Bắt đầu ngày làm việc**. Chạm từng nhóm để mở hẹn khách đầu tiên, lịch mô phỏng hôm nay hoặc quá hạn, kết quả nhân viên đang chờ duyệt và bản nháp. Dùng các thẻ Nhân viên, Xu hướng và Cảnh báo để xem chi tiết.
+
+Gợi ý ưu tiên bán dựa trên danh sách xu hướng trong kho tăng theo tuần. Chỉ chọn sản phẩm có tỷ lệ hoa hồng đã nhập lớn hơn 0 và mã trên liên kết khớp nguồn. Bỏ qua hàng mẫu, hàng cần cập nhật hoặc có đề xuất tạm dừng từ báo cáo. Khớp mã không đảm bảo được nhận hoa hồng. Sản phẩm có tín hiệu sớm vẫn xem được trong Xu hướng.
+
+Chạm nhóm liên kết để mở đúng bộ lọc Marketing. Khoản chờ thanh toán và chờ duyệt được tính trên toàn sổ Affiliate. Chạm từng khoản để mở nhóm tương ứng trong Báo cáo. Sau khi xử lý, dùng **← Việc hôm nay** để xem lại kế hoạch đã cập nhật. Các nhóm trống được ẩn.
 
 ## Đối soát hoa hồng trên điện thoại
 

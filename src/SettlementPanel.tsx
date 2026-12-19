@@ -191,14 +191,20 @@ export function SettlementPanel({
   ...props
 }: Props & { rows: Order[]; edit: (o: Order) => void; scoped: boolean }) {
   const groups = settlement(rows);
-  const [active, set] = useState<Stage>();
+  const [active, set] = useState<Stage | undefined>(
+    props.target === "settlement:unpaid"
+      ? "unpaid"
+      : props.target === "settlement:pending"
+        ? "pending"
+        : undefined,
+  );
   const [limit, more] = useState(5);
   const selected = groups.find((g) => g.key === active && g.orders.length);
   const index = orderIndex(props.data.products);
   return (
     <div
       id="settlement"
-      className="my-4 border-t border-slate-400/20 pt-4 [overflow-wrap:anywhere]"
+      className="scroll-mt-20 my-4 border-t border-slate-400/20 pt-4 [overflow-wrap:anywhere]"
     >
       <h3 className="font-bold">Đối soát hoa hồng Affiliate</h3>
       <small>
