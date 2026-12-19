@@ -229,13 +229,18 @@ export function MarketHub({
             "data:text/csv;charset=utf-8," +
             encodeURIComponent(
               market === "Shopee"
-                ? "\uFEFFShop ID,Item ID,Product Name,Price,Image URL,Product Link,Commission Rate,Affiliate Link,Sales,Rating Star,Period End Time\r\n"
-                : "\uFEFFMã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày\r\n",
+                ? "\uFEFFShop ID,Item ID,Product Name,Price,Image URL,Product Link,Commission Rate,Affiliate Link,Sales,Rating Star,Period End Time,Sold Previous 7d,Sold 7d,Period End,Source Updated At\r\n"
+                : "\uFEFFMã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày,Nguồn cập nhật lúc\r\n",
             )
           }
         >
           Tải mẫu CSV cho {market}
         </a>
+        <small>
+          Cột cuối là giờ nguồn cập nhật giá và hoa hồng, ví dụ
+          2026-06-15T09:30:00+07:00. Để trống nếu nguồn không cung cấp. Dữ liệu
+          quá 24 giờ cần kiểm tra lại.
+        </small>
         {market === "Shopee" && (
           <small>
             Mẫu Shopee dùng mã shop, mã hàng, tên, giá, ảnh và đường dẫn đầy đủ.

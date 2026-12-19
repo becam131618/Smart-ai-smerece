@@ -45,6 +45,7 @@ export const product = z.object({
   research: research.optional(),
   supplierCode: required.regex(/^[A-Z0-9_-]+$/).optional(),
   seller: required.max(200).optional(),
+  sourceUpdatedAt: z.iso.datetime({ offset: true }).optional(),
   weeklySales: salesPeriod.optional(),
   shopeeInfo: z
     .object({

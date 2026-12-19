@@ -30,6 +30,17 @@ export function checkPeriods(offers: Offer[], now: number) {
   return { fresh, old, unfinished, missing, expired, total: offers.length };
 }
 
+export function updateIssue(p: Product, readAt: number, now: number) {
+  if (!p.sourceUpdatedAt) return "";
+  const at = Date.parse(p.sourceUpdatedAt);
+  if (!Number.isFinite(at) || at > readAt)
+    return "Giờ cập nhật nguồn không hợp lệ hoặc sau lần đọc.";
+  if (now - at > 86400000) return "Giá và hoa hồng từ nguồn đã quá 24 giờ.";
+  if (p.weeklySales && vietnamDay(at) <= p.weeklySales.end)
+    return "Nguồn cập nhật trước khi kỳ bán kết thúc.";
+  return "";
+}
+
 export function sourceHealth(w: Watch, now: number) {
   const current = scanCurrent(w, now);
   const sources = w.sources
@@ -52,7 +63,11 @@ export function sourceHealth(w: Watch, now: number) {
       ];
   return sources.map(({ name, failed, snapshot }) => {
     const usable = current && !failed && !!snapshot && snapshot.at === w.at;
-    const periods = checkPeriods(usable ? snapshot.offers : [], now);
+    const offers = usable ? snapshot.offers : [];
+    const periods = checkPeriods(offers, now);
+    const outdated = offers.filter((o) => updateIssue(o.p, w.at, now)).length;
+    const undated = offers.filter((o) => !o.p.sourceUpdatedAt).length;
+    const missingRate = offers.filter((o) => o.p.feedCommission == null).length;
     const label =
       failed || w.failedAt
         ? "Chưa cập nhật"
@@ -72,13 +87,20 @@ export function sourceHealth(w: Watch, now: number) {
       usable,
       periods,
       label,
-      attention: !usable || !periods.fresh || periods.fresh !== periods.total,
+      outdated,
+      undated,
+      missingRate,
+      attention:
+        outdated > 0 ||
+        !usable ||
+        !periods.fresh ||
+        periods.fresh !== periods.total,
     };
   });
 }
 
 // Only the successful portion of today's scan can corroborate a stock item.
-export function checkStockEvidence(w: Watch | undefined, now: number) {
+export function stockLookup(w: Watch | undefined, now: number) {
   const source = new Map<string, Offer | null>();
   if (w && scanCurrent(w, now)) {
     for (const o of w.offers) {
@@ -97,14 +119,24 @@ export function checkStockEvidence(w: Watch | undefined, now: number) {
       source.set(id.key, source.has(id.key) ? null : o);
     }
   }
+  return (p: Product) => (p.url ? source.get(identify(p.url).key) : undefined);
+}
+
+export function checkStockEvidence(
+  w: Watch | undefined,
+  now: number,
+  find = stockLookup(w, now),
+) {
   return (p: Product) => {
     if (!w || !scanCurrent(w, now)) return "Cần quét nguồn thành công hôm nay.";
-    const row = p.url && source.get(identify(p.url).key);
+    const row = find(p);
     if (!row) return "Chưa đối chiếu được mã hàng trong lần quét hôm nay.";
     if (row.p.origin === "Mẫu" || row.p.research?.sample)
       return "Nguồn là dữ liệu mẫu.";
     if (row.shopee?.ends && row.shopee.ends <= now)
       return "Ưu đãi nguồn đã hết hạn.";
+    const issue = updateIssue(row.p, w.at, now);
+    if (issue) return issue;
     const week = row.p.weeklySales;
     const signal = salesSignal(week, now);
     if (!week || !signal?.qualified)

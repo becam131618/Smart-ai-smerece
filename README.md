@@ -1,4 +1,10 @@
-# Smart AI Commerce 7.7.0
+# Smart AI Commerce 7.8.0
+
+## Đối chiếu giá và hoa hồng trên điện thoại
+
+Trong [Nguồn theo sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), tải mẫu CSV. Nếu đối tác cung cấp mốc cập nhật giá và hoa hồng của từng mặt hàng, giữ nguyên mốc đó trong cột **Nguồn cập nhật lúc** hoặc **Source Updated At**. JSON dùng `sourceUpdatedAt`. Ví dụ hợp lệ là `2026-06-15T09:30:00+07:00`. Để trống cột hoặc bỏ trường JSON nếu chưa biết. Không thay bằng giờ tải tệp.
+
+**Điều hành hôm nay** loại khỏi ưu tiên bán những mặt hàng có mốc quá 24 giờ, sau lần đọc hoặc trước khi kết thúc kỳ bán. Tệp cũ thiếu mốc vẫn dùng được và có ghi chú. Mở **sản phẩm lệch hoa hồng** để so sánh từng mã trong kho với nguồn rồi kiểm tra trong Marketing. Thẻ gợi ý phân biệt tỷ lệ tự nhập và tỷ lệ khớp danh mục. Cả hai đều cần kiểm tra quyền hưởng tại sàn.
 
 ## Kiểm tra nguồn trước khi bán trên điện thoại
 

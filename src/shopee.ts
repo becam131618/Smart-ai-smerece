@@ -29,6 +29,7 @@ const node = z.object({
   ),
   priceMin: amount,
   priceMax: amount.nullish(),
+  sourceUpdatedAt: z.iso.datetime({ offset: true }).optional(),
   weeklySales: salesPeriod.optional(),
   sales: decimal.pipe(z.number().int()).nullish(),
   ratingStar: decimal.pipe(z.number().max(5)).nullish(),
@@ -91,6 +92,7 @@ export function parseShopee(input: unknown, at = Date.now()) {
       category: category(n.productName) ?? "Chưa phân nhóm",
       price: n.priceMin,
       origin: "Danh mục",
+      sourceUpdatedAt: n.sourceUpdatedAt,
       weeklySales: n.weeklySales,
       seller: n.shopName || undefined,
       feedCommission:
@@ -151,6 +153,8 @@ export function readShopeeFile(text: string, at = Date.now()) {
           previous || current || end
             ? { previous: count(previous), current: count(current), end }
             : undefined,
+        sourceUpdatedAt:
+          r["nguon cap nhat luc"] || r["source updated at"] || undefined,
         itemId: r["item id"],
         shopId: r["shop id"],
         shopName: r["shop name"],

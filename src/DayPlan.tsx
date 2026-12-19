@@ -34,12 +34,16 @@ export function DayPlan({
   review?: { count: number; detail: string; open: () => void };
   showGrowth: () => void;
 }) {
-  const { schedule, blocked, manual, funds, candidate, reason } = daySummary(
-    data,
-    ranked,
-    now,
-    watch,
-  );
+  const {
+    schedule,
+    blocked,
+    manual,
+    funds,
+    candidate,
+    source,
+    mismatches,
+    reason,
+  } = daySummary(data, ranked, now, watch);
   const [clients, , drafts] = groups;
   const first = schedule[0];
   const actions = [
@@ -113,6 +117,21 @@ export function DayPlan({
   ];
   return (
     <div className="day-plan">
+      {mismatches.length > 0 && (
+        <details className="my-2 rounded-xl bg-slate-400/10 px-3">
+          <summary className="py-3 cursor-pointer font-bold">
+            {mismatches.length} sản phẩm lệch hoa hồng
+          </summary>
+          {mismatches.map((item) => (
+            <p key={item.code} className="pb-2 break-all">
+              {item.code} · Đã nhập {item.entered}% · Nguồn {item.rate}%
+            </p>
+          ))}
+          <button className="accent min-h-11" onClick={() => go(5)}>
+            Kiểm tra trong Marketing →
+          </button>
+        </details>
+      )}
       {candidate ? (
         <button
           className="desk-pick"
@@ -124,9 +143,22 @@ export function DayPlan({
             <b>{candidate.p.name}</b>
             <small>{candidate.reason}</small>
             <small>
-              Hoa hồng đã nhập {candidate.p.affiliate?.rate}% · Kiểm tra quyền
-              hưởng trước khi đăng
+              {source?.feedCommission != null
+                ? "Khớp tỷ lệ nguồn " + source.feedCommission + "%"
+                : "Hoa hồng tự nhập " +
+                  candidate.p.affiliate?.rate +
+                  "% · Nguồn thiếu tỷ lệ"}
             </small>
+            <small>
+              {source?.sourceUpdatedAt
+                ? "Nguồn cập nhật " +
+                  new Date(source.sourceUpdatedAt).toLocaleString("vi-VN", {
+                    timeZone: "Asia/Ho_Chi_Minh",
+                  }) +
+                  " (giờ Việt Nam)"
+                : "Chưa rõ giờ cập nhật của nguồn"}
+            </small>
+            <small>Kiểm tra quyền hưởng trước khi đăng</small>
           </span>
           <ArrowRight />
         </button>

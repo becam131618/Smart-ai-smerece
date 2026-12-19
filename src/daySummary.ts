@@ -1,5 +1,9 @@
 import type { Watch } from "./watch";
-import { checkStockEvidence } from "./sourceFreshness";
+import {
+  checkStockEvidence,
+  scanCurrent,
+  stockLookup,
+} from "./sourceFreshness";
 import type { Data } from "./model";
 import type { Opportunity } from "./morning";
 import { auditLink } from "./linkAudit";
@@ -40,7 +44,19 @@ export function daySummary(
       .filter((g) => g.decision === "Tạm dừng")
       .map((g) => g.product?.code),
   );
-  const evidence = checkStockEvidence(watch, now);
+  const find = stockLookup(watch, now);
+  const evidence = checkStockEvidence(watch, now, find);
+  const mismatches =
+    watch && scanCurrent(watch, now)
+      ? data.products.flatMap((p) => {
+          if (!p.affiliate || p.origin === "Mẫu" || p.research?.sample)
+            return [];
+          const rate = find(p)?.p.feedCommission;
+          return rate == null || p.affiliate.rate === rate
+            ? []
+            : [{ code: p.code, entered: p.affiliate.rate, rate }];
+        })
+      : [];
   const eligible = ranked.filter(
     (r) =>
       r.stock &&
@@ -53,5 +69,15 @@ export function daySummary(
   );
   const candidate = eligible.find((r) => !evidence(r.p));
   const reason = !candidate && eligible.length ? evidence(eligible[0].p) : "";
-  return { schedule, blocked, manual, funds, candidate, reason };
+  const source = candidate && find(candidate.p)?.p;
+  return {
+    mismatches,
+    source,
+    schedule,
+    blocked,
+    manual,
+    funds,
+    candidate,
+    reason,
+  };
 }

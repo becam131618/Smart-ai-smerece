@@ -7,13 +7,15 @@ url="https://example.org/catalog.csv"
 link="https://shopee.vn/product/12/34"
 today=datetime.now(timezone(timedelta(hours=7))).date()
 age=1
+stamp=""
+rate="5%"
 def reply(route):
     if age is None:
         route.abort()
         return
     day=(today-timedelta(days=age)).isoformat()
-    body=("Mã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày\n"
-          f"DEN,Đèn đọc sách,120000,Gia dụng,Shop,5%,{link},https://example.org/img,10,20,{day}")
+    body=("Mã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày,Nguồn cập nhật lúc\n"
+          f"DEN,Đèn đọc sách,120000,Gia dụng,Shop,{rate},{link},https://example.org/img,10,20,{day},{stamp}")
     route.fulfill(body=body,headers={"Access-Control-Allow-Origin":"*"})
 
 with sync_playwright() as pw:
@@ -51,6 +53,23 @@ with sync_playwright() as pw:
     p.goto(home+"#dieu-hanh")
     pick=p.locator(".day-plan .desk-pick")
     pick.wait_for()
+    pick.get_by_text("Khớp tỷ lệ nguồn 5%",exact=True).wait_for()
+    pick.get_by_text("Chưa rõ giờ cập nhật của nguồn",exact=True).wait_for()
+    stamp=(datetime.now(timezone.utc)-timedelta(hours=25)).isoformat()
+    tap("Quét lại nguồn")
+    box.get_by_text("1 mục bị loại",exact=False).wait_for()
+    assert not pick.count()
+    stamp=datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rate=""
+    tap("Quét lại nguồn")
+    pick.get_by_text("Nguồn thiếu tỷ lệ",exact=False).wait_for()
+    pick.get_by_text("Nguồn cập nhật",exact=False).wait_for()
+    rate="7%"
+    tap("Quét lại nguồn")
+    tap("1 sản phẩm lệch hoa hồng",p)
+    p.get_by_text("DEN · Đã nhập 5% · Nguồn 7%",exact=True).wait_for()
+    assert not pick.count()
+    rate="5%"
     age=9
     tap("Quét lại nguồn")
     box.get_by_text("Toàn bộ kỳ bán đã cũ",exact=False).wait_for()

@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 7.8.0 — Mốc cập nhật giá và hoa hồng
+
+- Nhận giờ cập nhật theo từng mặt hàng từ danh mục CSV, JSON và tệp Shopee. Trường tùy chọn `sourceUpdatedAt` giữ nguyên khi sao lưu. Dữ liệu cũ thiếu trường này được đọc trực tiếp.
+- Cảnh báo mốc quá 24 giờ hoặc mâu thuẫn với lần đọc và kỳ bán. Hiển thị mức hoa hồng tự nhập khi thiếu tỷ lệ từ nguồn.
+
 ## 7.7.0 — Kiểm tra nguồn trước khi ưu tiên bán
 
 - Phân biệt thời điểm quét và kỳ bán, báo riêng từng nguồn thiếu số liệu, quá cũ, chưa kết thúc kỳ hoặc hết hạn ưu đãi.

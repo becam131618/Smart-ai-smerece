@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V7.8.0 — Đối chiếu thông tin từng mặt hàng
+
+Đã tách giờ cập nhật của nguồn khỏi giờ tải danh mục. Tiếp theo cần đối chiếu kết quả với danh mục có quyền truy cập thực tế và kiểm tra điều kiện nhận hoa hồng theo tài khoản đối tác.
+
 ## V7.7.0 — Độ mới của nguồn hàng
 
 Đã kiểm tra kỳ bán và đối chiếu kho với lần quét trong ngày. Tiếp theo cần thử dữ liệu đối tác được cấp quyền, phân biệt thời điểm đối tác cập nhật với thời điểm tải danh mục và xác minh hoa hồng theo từng mặt hàng.

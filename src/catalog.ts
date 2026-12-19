@@ -48,6 +48,8 @@ function csvRows(text: string, requireOriginal: boolean) {
       seller:
         read("nha ban", "nha cung cap", "seller", "shop name", "supplier") ||
         undefined,
+      sourceUpdatedAt:
+        read("nguon cap nhat luc", "source updated at") || undefined,
       weeklySales:
         previous || current || end
           ? { previous: count(previous), current: count(current), end }
