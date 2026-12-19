@@ -1447,3 +1447,34 @@ button.product-image,
 .pack-review .product-image, .pack-review .photo-empty {
   width: 58px;
 }
+
+.desk-tabs {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.desk-tabs button {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  padding: 8px 1px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.desk-tabs b {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.desk-tabs [aria-pressed="true"] {
+  background: var(--hero);
+  color: var(--accent);
+  border-color: currentColor;
+}
+.desk-staff .portrait {
+  width: 40px;
+  height: 40px;
+}
+.stock-review {
+  scroll-margin-top: 84px;
+}

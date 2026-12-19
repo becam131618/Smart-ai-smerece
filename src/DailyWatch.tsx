@@ -118,7 +118,26 @@ export function DailyWatch({
         groups={dailyGroups}
         go={go}
         offer={pick}
-        view={() => pick && view(pick.item.p.url)}
+        view={view}
+        watch={busy || editing || error ? undefined : watch}
+        picks={picks}
+        status={
+          busy
+            ? "Đang quét nguồn…"
+            : error
+              ? "Quét lỗi · Kiểm tra nguồn bên dưới"
+              : editing
+                ? "Đang chỉnh nguồn"
+                : !watch
+                  ? "Chưa thiết lập nguồn"
+                  : !picks?.today
+                    ? "Nguồn cần cập nhật"
+                    : "Đã quét lúc " +
+                      new Date(watch.at).toLocaleTimeString("vi-VN", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+        }
       />
       {!editing && !busy && (
         <StockReview

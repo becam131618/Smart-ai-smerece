@@ -49,7 +49,11 @@ export function priorities(data: Data, groups: Groups, now: number) {
     const task = work.get(row.id);
     if (row.page === 5)
       result.push({ ...row, label: "Kế hoạch đến hạn", rank: 3 });
-    else if (task && (task.result.trim() || task.review === "Từ chối")) {
+    else if (
+      task &&
+      task.review !== "Đã duyệt" &&
+      (task.result.trim() || task.review === "Từ chối")
+    ) {
       const fix = task.review === "Từ chối";
       result.push({
         ...row,

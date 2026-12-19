@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 5.5.0 — Điều hành hôm nay
+
+- Gom việc ưu tiên, nhân viên cần xử lý và sản phẩm có tín hiệu tăng vào ba mục trên Tổng quan. Mở đúng nhiệm vụ, phân công hoặc kết quả nguồn.
+- Hiển thị tình trạng quét, lối tắt đối chiếu kho và lý do xếp hạng. Bỏ kết quả đã duyệt khỏi hàng đợi kể cả khi trạng thái công việc chưa cập nhật.
+- Bổ sung kiểm thử thứ tự, bộ lọc, chuyển người phụ trách và bố cục trên điện thoại. Không thay đổi cấu trúc sao lưu.
+
 ## 5.4.0 — Điều phối 7 vai trò theo sản phẩm
 
 - Dùng chung nhóm khách, đặc điểm đã kiểm chứng và chi phí dự kiến trong quy trình. Bổ sung ước tính số đơn hòa vốn, không thay đổi sổ tài chính.

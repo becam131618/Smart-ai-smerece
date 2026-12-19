@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.5.0 — Điều hành hôm nay
+
+Đã gom việc theo nhân viên và hiển thị tín hiệu bán tăng cho cả hàng trong kho và hàng mới. Cần kiểm tra chất lượng gợi ý với số liệu nhiều kỳ từ nguồn được cấp quyền, sau đó đối chiếu bằng hoa hồng thực nhận đã xác minh.
+
 ## V5.4.0 — Điều phối tập trung
 
 Đã có yêu cầu chung, xem từng vai trò, duyệt bài riêng và thử tư vấn ngay trong quy trình. Cần đánh giá trên iPhone thật với sản phẩm được phép tiếp thị, đối chiếu mức hoa hồng xác nhận với ước tính và kiểm tra giới hạn của từng chương trình.

@@ -1,4 +1,16 @@
-# Smart AI Commerce 5.4.0
+# Smart AI Commerce 5.5.0
+
+## Điều hành hôm nay trên điện thoại
+
+Mở [Tổng quan](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh). Ba số đầu màn hình lần lượt là số việc cần xử lý, số nhân viên có kết quả cần xem và số sản phẩm có tín hiệu tăng. Đây là ba cách xem dữ liệu, không cộng ba số thành tổng số việc.
+
+- **Ưu tiên** hiện ba việc đầu. Khách quá hẹn đứng trước lịch mô phỏng đến giờ và hẹn khách hôm nay. Chạm một việc để mở đúng hồ sơ, bài viết, lịch hoặc nhiệm vụ. Bấm xem thêm để mở phần còn lại. Nút đối chiếu kho chỉ xuất hiện khi phát hiện thay đổi cần duyệt.
+- **Nhân viên** gom việc theo người phụ trách. Một nhân viên có thể có nhiều việc. Bảng phân biệt kết quả cần duyệt, việc trả lại để sửa, nhân viên tạm dừng và quy trình có sản phẩm đã thay đổi. Chạm từng dòng để tiếp tục. Sau khi bàn giao, mục này chuyển sang nhân viên đang nhận việc.
+- **Xu hướng** kết hợp hàng ngoài kho từ lần quét thành công trong ngày và hàng trong kho có dữ liệu phù hợp. Chạm hàng ngoài kho để xem nguồn và duyệt. Chạm hàng trong kho để mở phân công theo mã. Bảng hiển thị bốn sản phẩm đầu và có nút xem tiếp.
+
+Dữ liệu tuần cần kỳ kết thúc cách hôm nay 1–7 ngày theo giờ Việt Nam, tuần trước ít nhất 10 lượt bán và tuần sau tăng ít nhất 5 lượt và 10%. Tín hiệu sớm dùng tốc độ tăng bộ đếm qua ba ngày. Hàng Shopee ngoài kho có đủ điểm đánh giá, tăng trưởng và hoa hồng dương được ưu tiên, sau đó đến tăng theo tuần và tín hiệu sớm. Trong cùng mức, ưu tiên mức tăng tuyệt đối cao hơn.
+
+Hàng mẫu, ưu đãi đã hết hạn, sản phẩm có điểm dưới 4,5 hoặc đang chờ đối chiếu kho không được đưa vào danh sách tăng trưởng. Khi chưa thiết lập nguồn theo dõi, số liệu tuần đã lưu trong kho vẫn có thể đủ điều kiện. Thẻ gợi ý ở mục Ưu tiên có thể giới thiệu thêm một mặt hàng chưa đủ bằng chứng tăng trưởng, có ghi chú riêng. Số bán của nguồn không xác nhận đơn hàng, thu nhập hay hiệu quả quảng bá của bạn.
 
 ## Điều phối 7 nhân viên trên một màn hình điện thoại
 
