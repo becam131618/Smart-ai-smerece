@@ -2,7 +2,8 @@ import { parseRequest } from "./discovery";
 import { ShopeeWeeks, type WeeksProps } from "./ShopeeWeeks";
 import { useState, useEffect } from "react";
 import { ShoppingBag } from "lucide-react";
-import { Platform } from "./AffiliateStart";
+import { ShopeeFirst } from "./ShopeeFirst";
+import { Platform, readStage } from "./AffiliateStart";
 import { platforms } from "./platforms";
 import { privateHost, type ShopeeAccess } from "./shopee";
 
@@ -30,6 +31,7 @@ function ShopeeSearch({ query }: { query: string }) {
   }
 }
 export function ShopeePanel({
+  beginner,
   query,
   access,
   connect,
@@ -41,6 +43,8 @@ export function ShopeePanel({
   files,
   share,
 }: {
+  beginner: import("./ShopeeFirst").Beginner &
+    import("./ShopeeFirst").Selection;
   query: string;
   access?: ShopeeAccess;
   connect: (value?: ShopeeAccess) => void;
@@ -52,6 +56,7 @@ export function ShopeePanel({
   files: () => void;
   share: () => void;
 }) {
+  const [stage, setStage] = useState(() => readStage("Shopee"));
   const [code, enter] = useState("");
   const host = privateHost(location.origin);
   const [open, toggle] = useState(location.hash === "#shopee-affiliate");
@@ -83,7 +88,11 @@ export function ShopeePanel({
       <a href={platforms[0].url} target="_blank" rel="noreferrer">
         Đăng ký hoặc đăng nhập Shopee ↗
       </a>
-      <Platform {...platforms[0]} />
+      <small>
+        Chuẩn bị đường dẫn kênh nội dung. Nộp hồ sơ trên Shopee rồi chạm dòng
+        trạng thái bên dưới để tự ghi tiến độ. Không nhập mật khẩu tại đây.
+      </small>
+      <Platform {...platforms[0]} onStage={setStage} />
       <p>
         <b>2. Tìm sản phẩm trên điện thoại</b>
       </p>
@@ -136,6 +145,8 @@ export function ShopeePanel({
           Dán chia sẻ từ Shopee
         </button>
       </div>
+      <a href="#nguon-san">Kiểm tra danh mục theo sàn →</a>
+      <ShopeeFirst {...beginner} stage={stage} />
       <ShopeeWeeks {...weeks} />
       <details>
         <summary>Các cột trong tệp Shopee</summary>
@@ -159,7 +170,7 @@ export function ShopeePanel({
         </a>
       </details>
       <p className="mt-2">
-        <b>3. Tự tìm qua API</b>
+        <b>4. Tự tìm qua API (tùy chọn)</b>
       </p>
       <small>
         Quyền Affiliate và quyền Open API được Shopee xét riêng. Chỉ đặt khóa

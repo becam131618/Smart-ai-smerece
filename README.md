@@ -1,4 +1,13 @@
-# Smart AI Commerce 5.2.0
+# Smart AI Commerce 5.3.0
+
+## Bài Shopee đầu tiên trên điện thoại
+
+1. Mở [Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) hoặc **Tổng quan → Bắt đầu trên điện thoại → Bắt đầu với Shopee Affiliate**. Chuẩn bị địa chỉ kênh nội dung rồi đăng ký trên trang chính thức. Trong ứng dụng, chạm **Shopee · Chưa đăng ký** để tự ghi tiến độ. Chỉ chọn **Đã được duyệt** sau khi nhận xác nhận từ Shopee. Tiến độ lưu riêng trong trình duyệt, không nằm trong bản sao lưu.
+2. Nếu chưa có danh mục, chọn **Dò chủ đề cho Shopee** để lấy ý tưởng rồi đối chiếu sản phẩm trên sàn. Dùng **Quét trang Shopee đã lưu**, **Chọn tệp sản phẩm** hoặc **Dán chia sẻ từ Shopee**. Xem [hướng dẫn nguồn](SHOPEE.md). Kiểm tra mã, nhà bán, ảnh, giá và phiên bản trước khi duyệt vào kho. Liên kết rút gọn chưa xác định được sản phẩm cần thay bằng URL đầy đủ.
+3. Chạm **Kiểm tra hoa hồng** cạnh mã vừa duyệt hoặc chọn sản phẩm ở bước 3 trong Shopee Affiliate. Khi chưa gắn tiếp thị, có thể soạn bài bằng liên kết gốc. Để gắn tiếp thị, sau khi cập nhật trạng thái hồ sơ, lấy liên kết từ tài khoản của bạn trên Shopee, nhập tỷ lệ phần trăm và xác nhận đúng sản phẩm, phân loại, tài khoản. Kiểm tra thời hạn và mức trần trên sàn. Ví dụ với giá 125.000 ₫ và tỷ lệ 10%, ước tính trước giới hạn là 12.500 ₫.
+4. Chọn bài Facebook hoặc kịch bản TikTok. Nhấn **Lưu liên kết và tạo bản nháp** để chuyển sang Xưởng nội dung, xem lại giá, liên kết và thông báo hoa hồng. Có thể mở lại bản nháp cùng định dạng còn khớp sản phẩm. Ứng dụng không tự đăng bài.
+
+Kiểm tra cục bộ phát hiện một số lỗi như sai tên miền, mã đích hiện rõ khác sản phẩm, tỷ lệ ngoài 0–100%, liên kết đã dùng cho mã khác hoặc ưu đãi đã hết hạn theo dữ liệu lưu. Ứng dụng không xác minh được quyền nhận hoa hồng, điểm đến của liên kết rút gọn hoặc trạng thái hồ sơ trên sàn. Quyền Open API được cấp riêng.
 
 ## Kết nối nguồn hàng từ điện thoại
 

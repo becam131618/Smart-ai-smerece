@@ -20,6 +20,9 @@ export function PhoneStart({
           màn hình chính.
         </p>
         <div className="grid gap-2 text-left">
+          <a href="#shopee-affiliate" className="min-h-11 items-center">
+            Bắt đầu với Shopee Affiliate →
+          </a>
           <button className="primary" onClick={() => go(2)}>
             1. Săn sản phẩm · {count} ngoài mẫu trong kho
           </button>

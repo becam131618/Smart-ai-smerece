@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.3.0 — Từ đăng ký đến bản nháp Shopee
+
+Đã nối hồ sơ tự ghi nhận, chọn sản phẩm trong kho, đối chiếu ưu đãi và soạn nội dung trên điện thoại. Cần thử với danh mục được phép dùng và tài khoản đã duyệt trên iPhone để đánh giá luồng thực tế. Chưa xác thực tài khoản hoặc quyền nhận hoa hồng qua API.
+
 ## V5.2.0 — Kiểm tra nguồn và bật theo dõi
 
 Đã nối Cài đặt, danh mục theo sàn và Săn hàng mỗi ngày. Bước tiếp theo là thử với tệp Shopee được cấp quyền trên iPhone và đối chiếu phân loại. Cần quyền riêng của đối tác để kiểm tra API tài khoản thật.

@@ -282,6 +282,7 @@ export function Hunt({
     <div className="space-y-4">
       {dialogs}
       <Finder
+        beginner={{ data, save, openDraft: editDraft }}
         prepare={draftAction({ data, save }, editDraft)}
         {...sources}
         products={products}

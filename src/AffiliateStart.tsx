@@ -5,7 +5,7 @@ const steps = ["Chưa đăng ký", "Đã gửi hồ sơ", "Đã được duyệt
 function key(name: string) {
   return "smart-affiliate-stage:" + name;
 }
-function read(name: string) {
+export function readStage(name: string) {
   try {
     const saved = localStorage.getItem(key(name));
     if (saved && steps.includes(saved)) return saved;
@@ -19,8 +19,9 @@ export function Platform({
   url,
   guide,
   action,
-}: (typeof platforms)[number]) {
-  const [stage, setStage] = useState(() => read(name));
+  onStage,
+}: (typeof platforms)[number] & { onStage?: (s: string) => void }) {
+  const [stage, setStage] = useState(() => readStage(name));
   const [error, setError] = useState(false);
   return (
     <details className="border-t border-slate-400/20 py-3">
@@ -45,6 +46,7 @@ export function Platform({
             try {
               localStorage.setItem(key(name), e.target.value);
               setStage(e.target.value);
+              onStage?.(e.target.value);
               setError(false);
             } catch {
               setError(true);

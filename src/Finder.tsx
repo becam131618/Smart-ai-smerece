@@ -1,3 +1,4 @@
+import { eligibleShopee } from "./firstOffer";
 import { MarketHub } from "./MarketHub";
 import { loadFeeds, type Feed } from "./marketFeeds";
 import type { Prepare } from "./offerDraft";
@@ -102,6 +103,7 @@ function Sources({ primary, partners, setPartners }: SourcesProps) {
 }
 
 export function Finder({
+  beginner,
   prepare,
   products,
   approve,
@@ -111,6 +113,7 @@ export function Finder({
   partners,
   setPartners,
 }: SourcesProps & {
+  beginner: import("./ShopeeFirst").Beginner;
   prepare: Prepare;
   products: Product[];
   approve: (p: Product) => void;
@@ -143,6 +146,7 @@ export function Finder({
   const [message, notice] = useState("");
   const [busy, run] = useState(false);
 
+  const [firstCode, pickFirst] = useState("");
   const [selected, select] = useState<Product>();
   const current = useRef<AbortController | null>(null);
   useEffect(
@@ -310,6 +314,7 @@ export function Finder({
         search={() => void search(undefined, "feeds")}
       />
       <ShopeePanel
+        beginner={{ ...beginner, code: firstCode, pick: pickFirst }}
         query={text}
         access={access}
         connect={(next) => {
@@ -421,6 +426,22 @@ export function Finder({
       {message && <p role="alert">{message}</p>}
       {saved && (
         <div id="approved-offer">
+          {eligibleShopee(saved) && (
+            <button
+              className="accent w-full"
+              onClick={() => {
+                pickFirst(saved.code);
+                jump("shopee-affiliate");
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("first-offer")
+                    ?.scrollIntoView({ block: "start" }),
+                );
+              }}
+            >
+              Kiểm tra hoa hồng · {saved.code}
+            </button>
+          )}
           <button className="primary w-full" onClick={() => team(saved.code)}>
             Giao việc cho 7 nhân viên AI
           </button>

@@ -40,7 +40,7 @@ const node = z.object({
   sample: z.boolean().optional(),
 });
 
-function productCode(url: URL) {
+export function productCode(url: URL) {
   if (
     !["shopee.vn", "www.shopee.vn"].includes(url.hostname) ||
     !/^\/(?:product\/\d+\/\d+|[^/]+-i\.\d+\.\d+)\/?$/i.test(url.pathname)
@@ -48,7 +48,7 @@ function productCode(url: URL) {
     return;
   return identify(url.href).code;
 }
-function validLink(
+export function validLink(
   link: string | undefined | null,
   code: string,
   productUrl: string,

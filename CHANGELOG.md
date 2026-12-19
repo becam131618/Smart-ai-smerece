@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 5.3.0 — Bài Shopee đầu tiên
+
+- Nối tiến độ đăng ký tự ghi nhận với sản phẩm đã duyệt trong kho. Thêm lối tắt từ Tổng quan và kết quả săn hàng.
+- Kiểm tra liên kết và ước tính hoa hồng, lưu cùng bản nháp Facebook hoặc TikTok. Hỗ trợ mở lại bài phù hợp và soạn bài với liên kết gốc khi chưa gắn tiếp thị.
+- Bổ sung kiểm thử nghiệp vụ và thao tác chạm trên điện thoại. Giữ nguyên định dạng sao lưu.
+
 ## 5.2.0 — Trung tâm nguồn hàng trên điện thoại
 
 - Mở trung tâm trực tiếp từ Cài đặt. Liên kết quy trình đăng ký Shopee, mẫu CSV theo sàn, kiểm tra lại URL và tệp.
