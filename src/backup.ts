@@ -10,6 +10,7 @@ export function summary(data: Data) {
     data.products.length + " sản phẩm",
     data.customers.length + " khách",
     data.orders.length + " đơn",
+    data.expenses.length + " khoản chi chung",
     data.drafts.length + " bản nháp",
     data.teams.length + " quy trình bàn giao",
     data.brand?.name ?? "chưa chọn thương hiệu",

@@ -133,7 +133,7 @@ with sync_playwright() as pw:
  click('Quét ngay')
  p.get_by_text('Không đọc được nguồn.',exact=False).wait_for()
  click('Quét tệp CSV hoặc JSON từ điện thoại')
- csv_input=p.locator('[accept=".csv,.json"]')
+ csv_input=p.get_by_label("Chọn danh mục",exact=True)
  csv_input.set_input_files('public/mau.csv')
  p.get_by_text('mau.csv · 2 ứng viên mới').wait_for()
  click('+ Lưu vào kho')
@@ -258,7 +258,7 @@ with sync_playwright() as pw:
  p.locator('[name=status]').select_option(label='Hoàn trả')
  click('Lưu đơn')
  p.get_by_text('0/1 đơn hoàn tất',exact=True).wait_for()
- assert p.get_by_text('0 ₫',exact=True).count()==2
+ assert p.locator('section .grid').get_by_text('0 ₫',exact=True).count()==2
  p.get_by_title('Xóa đơn').click()
  p.get_by_text('Chưa có đơn trong kỳ.').wait_for()
  nav(0)

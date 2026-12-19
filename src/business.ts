@@ -60,6 +60,9 @@ export const states = [
 ] as const;
 export const order = z
   .object({
+    kind: z.enum(["Affiliate", "Bán trực tiếp"]).optional(),
+    cost: z.number().int().nonnegative().optional(),
+    paid: z.boolean().optional(),
     ref: required.toUpperCase(),
     date: z.iso.date(),
     customerId: z.string(),
@@ -68,7 +71,15 @@ export const order = z
     commission: z.number().int().nonnegative(),
     status: z.enum(states),
   })
-  .refine((o) => o.commission <= o.amount);
+  .refine(
+    (o) =>
+      o.commission <= o.amount &&
+      (o.kind !== "Bán trực tiếp" || o.commission === 0) &&
+      (!o.paid ||
+        (o.kind === "Affiliate" &&
+          o.status === "Hoàn tất" &&
+          o.commission > 0)),
+  );
 export type Order = z.infer<typeof order>;
 export const today = (time = Date.now()) => localTime(time).slice(0, 10);
 export const due = (c: Customer, date: string) =>

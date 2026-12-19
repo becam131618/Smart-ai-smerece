@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 4.6.0 — Chi phí và lãi lỗ
+
+- Phân loại đơn Affiliate và bán trực tiếp. Theo dõi hoa hồng đã nhận đủ và chưa nhận đủ.
+- Thêm sổ chi phí chung, chi phí từng đơn và báo cáo theo tháng. Giữ chi phí của đơn hủy, hoàn trả.
+- Đọc đơn cũ với các trường kind, paid, cost tùy chọn. Trường expenses mặc định là danh sách trống.
+
 ## 4.5.0 — Từ bài viết đến chăm sóc khách
 
 - Gắn phiên bản bài đã duyệt vào ghi chú tư vấn bằng trường article tùy chọn. Giữ tương thích với ghi chú cũ.

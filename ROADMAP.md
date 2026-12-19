@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V4.6.0 — Sổ tài chính nhập tay
+
+Đã có báo cáo theo tháng, phân loại đơn, trạng thái hoa hồng và chi phí. Chưa đồng bộ giao dịch, đối soát thanh toán từng phần hoặc nhập tự động từ sàn.
+
 ## V4.5.0 — Chăm sóc khách theo bài viết
 
 Đã kết nối bài đã duyệt với hồ sơ, lịch hẹn và gợi ý tư vấn mô phỏng. Nhận tin, đăng bài và gửi phản hồi thật qua nền tảng vẫn cần tích hợp API được cấp quyền.

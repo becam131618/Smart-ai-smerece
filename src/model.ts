@@ -1,3 +1,4 @@
+import { expense } from "./finance";
 import { salesPeriod } from "./marketEvidence";
 import { customer, order } from "./business";
 import { research } from "./research";
@@ -171,6 +172,7 @@ export const schema = z
       )
       .default([]),
     customers: z.array(customer).default([]),
+    expenses: z.array(expense).default([]),
     orders: z.array(order).default([]),
     posts: z.array(post).default([]),
     drafts: z.array(draft).default([]),
@@ -183,6 +185,7 @@ export const schema = z
       new Set(d.teams.map((t) => t.product.code)).size === d.teams.length &&
       validTeams(d.teams, d.tasks) &&
       new Set(d.customers.map((c) => c.id)).size === d.customers.length &&
+      new Set(d.expenses.map((e) => e.id)).size === d.expenses.length &&
       new Set(d.orders.map((o) => o.ref)).size === d.orders.length &&
       d.orders.every(
         (o) => !o.customerId || d.customers.some((c) => c.id === o.customerId),

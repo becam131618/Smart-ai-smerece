@@ -1,3 +1,4 @@
+import { FinanceView, OrderFields } from "./FinanceView";
 import { BudgetInputs } from "./ConsultationForm";
 import { resolveInterest } from "./consulting";
 import { Photo } from "./Photo";
@@ -13,7 +14,6 @@ import {
   removeCustomer,
   order,
   report,
-  states,
   today,
   type Order,
   type Customer,
@@ -261,8 +261,8 @@ export function Reports({ data, save, now, target }: View) {
           </button>
         </div>
         <p className="my-3">
-          Dữ liệu nhập thủ công. Chỉ tính đơn hoàn tất. Giá trị đơn hàng có thể
-          khác thu nhập của bạn.
+          Dữ liệu nhập thủ công. Chỉ ghi thu nhập của đơn hoàn tất. Giá trị đơn
+          hàng có thể khác thu nhập của bạn.
         </p>
         <label>
           Tháng đặt hàng · để trống xem tất cả
@@ -291,6 +291,7 @@ export function Reports({ data, save, now, target }: View) {
         <p>
           {stats.count}/{stats.rows.length} đơn hoàn tất
         </p>
+        <FinanceView data={data} save={save} month={month} now={now} />
         {stats.items.length > 0 && (
           <h3 className="mt-4">Giá trị theo sản phẩm</h3>
         )}
@@ -330,7 +331,17 @@ export function Reports({ data, save, now, target }: View) {
               {o.item} · {money(o.amount)}
             </p>
             <small>
-              Hoa hồng {money(o.commission)} ·{" "}
+              {o.kind ?? "Chưa phân loại"} · Chi phí{" "}
+              {o.cost == null ? "chưa nhập" : money(o.cost)} ·{" "}
+              {o.kind !== "Bán trực tiếp" &&
+                "Hoa hồng " +
+                  money(o.commission) +
+                  (o.paid
+                    ? " (đã nhận)"
+                    : o.kind && o.status === "Hoàn tất" && o.commission
+                      ? " (chưa nhận)"
+                      : "") +
+                  " · "}
               {data.customers.find((c) => c.id === o.customerId)?.name ??
                 "Không gắn khách"}
             </small>
@@ -391,11 +402,14 @@ export function Reports({ data, save, now, target }: View) {
               const result = order.safeParse({
                 ...f,
                 amount: Number(f.amount),
-                commission: Number(f.commission),
+                kind: f.kind || undefined,
+                cost: f.cost ? Number(f.cost) : undefined,
+                paid: f.paid === "on",
+                commission: Number(f.commission ?? 0),
               });
               if (!result.success || result.data.date > today())
                 return alert(
-                  "Kiểm tra ngày, mã, sản phẩm và hoa hồng không vượt giá trị đơn.",
+                  "Kiểm tra ngày, mã, sản phẩm và hoa hồng. Chỉ đánh dấu đã nhận với hoa hồng dương của đơn Affiliate hoàn tất, không vượt giá trị đơn.",
                 );
               const o = result.data;
               if (
@@ -406,7 +420,8 @@ export function Reports({ data, save, now, target }: View) {
                 orders: [o, ...data.orders.filter((x) => x.ref !== edit?.ref)],
               });
               select(undefined);
-              filter("");
+              if (month && !o.date.startsWith(month))
+                filter(o.date.slice(0, 7));
             }}
           >
             <h2>{edit ? "Sửa đơn" : "Ghi đơn đã phát sinh"}</h2>
@@ -454,24 +469,7 @@ export function Reports({ data, save, now, target }: View) {
                 defaultValue={edit?.amount}
               />
             </label>
-            <label>
-              Hoa hồng đã xác nhận (đồng)
-              <input
-                required
-                type="number"
-                min="0"
-                name="commission"
-                defaultValue={edit?.commission ?? 0}
-              />
-            </label>
-            <label>
-              Trạng thái
-              <select name="status" defaultValue={edit?.status}>
-                {states.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
+            <OrderFields order={edit} />
             <div className="row">
               <button type="button" onClick={() => select(undefined)}>
                 Hủy

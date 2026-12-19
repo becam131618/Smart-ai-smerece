@@ -1,4 +1,15 @@
-# Smart AI Commerce 4.5.0
+# Smart AI Commerce 4.6.0
+
+## Sổ tài chính trên điện thoại
+
+Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao) → **Ghi đơn**. Chỉ nhập đơn đã phát sinh và đối chiếu với báo cáo của sàn. Chọn đúng hình thức kinh doanh.
+
+- **Affiliate** tính phần hoa hồng đã xác nhận của đơn hoàn tất. Đánh dấu **Đã nhận đủ hoa hồng** khi đã nhận toàn bộ. Chưa hỗ trợ thanh toán một phần.
+- **Bán trực tiếp** tính giá trị đơn hoàn tất. Nhập giá vốn và các phí thực trả vào chi phí của đơn. Nếu đơn hủy hoặc hoàn trả, sửa chi phí thành phần còn thực trả sau hoàn tiền.
+- **Ghi chi phí chung** dùng cho quảng cáo hoặc chi phí chưa tính vào từng đơn. Có thể sửa hoặc xóa. Tránh nhập trùng.
+- **Lãi lỗ tạm tính** bằng doanh thu trực tiếp cộng hoa hồng Affiliate đã xác nhận, trừ chi phí tất cả đơn và khoản chi chung. Lọc theo tháng đặt đơn và ngày chi chung. Kết quả bao gồm hoa hồng chưa nhận nên có thể khác dòng tiền thực tế.
+
+Sao lưu cũ vẫn đọc được. Sổ chi chung khởi tạo trống. Chọn **Sửa đơn** để phân loại đơn cũ và bổ sung chi phí. Nhập 0 khi đã xác nhận không phát sinh phí. Nếu còn đơn thiếu dữ liệu trong kỳ, ứng dụng tạm ẩn kết quả lãi lỗ. Dữ liệu chỉ lưu trên trình duyệt, chưa đối soát tự động với sàn.
 
 ## Theo dõi tư vấn từ bài viết
 
