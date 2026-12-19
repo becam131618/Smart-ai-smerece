@@ -1,3 +1,6 @@
+import { teamNote } from "./teamNote";
+import { compose } from "./content";
+import { teamBrief, type TeamBrief } from "./model";
 import { validTeamText } from "./teamPrompt";
 import { matches, teamWork, teamSummary } from "./teamWork";
 import { localDirector, type Plan } from "./director";
@@ -36,14 +39,19 @@ export function teamState(data: Data, team: Team) {
 }
 
 type Action =
-  | { type: "start" }
+  | { type: "start"; brief?: TeamBrief }
   | { type: "approve"; id: string }
   | { type: "reject" | "revise" | "suggest"; id: string; text: string };
 
 export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
   const code = plan.product.code;
   const before = data.teams.find((t) => t.product.code === code);
+  const brief =
+    action.type === "start" && action.brief
+      ? teamBrief.parse(action.brief)
+      : undefined;
   const team: Team = before ?? {
+    ...(brief ? { brief } : {}),
     product: teamProduct.parse(plan.product),
     tasks: [],
     drafts: [],
@@ -126,11 +134,11 @@ export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
       );
     const work =
       (index === 4 || index === 6) && teamWork(data, team, Date.now());
+    const result =
+      step.result + teamNote(index, team.product, team.brief, Date.now());
     const task: Task = {
       ...step,
-      result: work
-        ? step.result + "\nKhi nhận việc · " + teamSummary(work)
-        : step.result,
+      result: work ? result + "\nKhi nhận việc · " + teamSummary(work) : result,
       time,
       id: crypto.getRandomValues(new Uint32Array(4)).join("-"),
       stage: "Đang làm",
@@ -140,8 +148,18 @@ export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
     next = { ...next, tasks: [...team.tasks, task.id], feedback: undefined };
     log(index, "Nhận việc · " + step.title + " · " + task.result);
     if (index === 3) {
-      drafts = [...plan.drafts, ...drafts];
-      next.drafts = plan.drafts.map((d) => d.id);
+      const batch = team.brief
+        ? plan.drafts.map((d) =>
+            compose(
+              team.product,
+              d.format,
+              team.brief!.highlight,
+              team.brief!.audience,
+            ),
+          )
+        : plan.drafts;
+      drafts = [...batch, ...drafts];
+      next.drafts = batch.map((d) => d.id);
     }
   }
   return {

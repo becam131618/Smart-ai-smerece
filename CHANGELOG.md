@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 5.4.0 — Điều phối 7 vai trò theo sản phẩm
+
+- Dùng chung nhóm khách, đặc điểm đã kiểm chứng và chi phí dự kiến trong quy trình. Bổ sung ước tính số đơn hòa vốn, không thay đổi sổ tài chính.
+- Xem kết quả và bước dự kiến từng nhân viên, thử ba tình huống tư vấn, xem và duyệt riêng bản nháp Facebook và TikTok trên màn hình phân công.
+- Giữ tương thích bản sao lưu cũ. Kiểm thử tải lại, khôi phục bản nháp, duyệt riêng và thao tác chạm ở 360 px.
+
 ## 5.3.0 — Bài Shopee đầu tiên
 
 - Nối tiến độ đăng ký tự ghi nhận với sản phẩm đã duyệt trong kho. Thêm lối tắt từ Tổng quan và kết quả săn hàng.

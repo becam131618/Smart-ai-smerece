@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V5.4.0 — Điều phối tập trung
+
+Đã có yêu cầu chung, xem từng vai trò, duyệt bài riêng và thử tư vấn ngay trong quy trình. Cần đánh giá trên iPhone thật với sản phẩm được phép tiếp thị, đối chiếu mức hoa hồng xác nhận với ước tính và kiểm tra giới hạn của từng chương trình.
+
 ## V5.3.0 — Từ đăng ký đến bản nháp Shopee
 
 Đã nối hồ sơ tự ghi nhận, chọn sản phẩm trong kho, đối chiếu ưu đãi và soạn nội dung trên điện thoại. Cần thử với danh mục được phép dùng và tài khoản đã duyệt trên iPhone để đánh giá luồng thực tế. Chưa xác thực tài khoản hoặc quyền nhận hoa hồng qua API.

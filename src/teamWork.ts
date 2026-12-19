@@ -131,11 +131,7 @@ export function teamWork(data: Data, team: Team, now: number) {
 }
 export type Work = NonNullable<ReturnType<typeof teamWork>>;
 
-export function replaceMissing(
-  data: Data,
-  team: Team,
-  id: string,
-) {
+export function replaceMissing(data: Data, team: Team, id: string) {
   const slot = teamWork(data, team, Date.now())?.slots.find((s) => s.id === id);
   if (
     !data.teams.includes(team) ||
@@ -146,7 +142,12 @@ export function replaceMissing(
     throw Error(
       "Kiểm tra quy trình, bản nháp và trạng thái nhân viên nội dung.",
     );
-  const draft = compose(team.product, slot.format, "", "");
+  const draft = compose(
+    team.product,
+    slot.format,
+    team.brief?.highlight ?? "",
+    team.brief?.audience ?? "",
+  );
   const event =
     new Date().toLocaleString("vi-VN") +
     " · " +

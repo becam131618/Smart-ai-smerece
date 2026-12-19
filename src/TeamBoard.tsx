@@ -1,3 +1,4 @@
+import { DeskLinks, StartTeam, TeamDesk, InlineReview } from "./TeamDesk";
 import { TeamAssistant } from "./TeamAssistant";
 import { shopeeBrief } from "./shopeeAnalysis";
 import { teamWork } from "./teamWork";
@@ -196,6 +197,9 @@ export function TeamBoard({
             Đối chiếu sản phẩm gốc ↗
           </a>
         )}
+        {team && !state?.stale && (
+          <DeskLinks hasDrafts={!!team.drafts.length} />
+        )}
       </section>
       {state?.stale ? (
         <section>
@@ -224,13 +228,12 @@ export function TeamBoard({
               </div>
             </div>
           ))}
-          <button
-            className="primary mt-3 w-full"
-            disabled={!plan}
-            onClick={() => apply({ type: "start" })}
-          >
-            Bắt đầu giao việc <ArrowRight />
-          </button>
+          <StartTeam
+            product={display}
+            plan={plan}
+            now={now}
+            start={(brief) => apply({ type: "start", brief })}
+          />
         </section>
       ) : task && !state?.complete ? (
         <section>
@@ -338,12 +341,15 @@ export function TeamBoard({
           </p>
         </section>
       )}
+      {team && !state?.stale && (
+        <TeamDesk data={data} team={team} plan={plan} now={now} />
+      )}
       {team && work && (!!work.slots.length || !!work.clients.length) && (
         <TeamActivity team={team} work={work} data={data} save={save} go={go} />
       )}
       {error && <section role="alert">{error}</section>}
       {team && !state?.stale && !!team.drafts.length && (
-        <section>
+        <section id="team-copy" className="scroll-mt-20">
           <h2>Bản nháp của quy trình</h2>
           <small>
             Duyệt kết quả công việc và duyệt đăng nội dung là hai thao tác
@@ -368,6 +374,14 @@ export function TeamBoard({
                   </div>
                   <ArrowRight />
                 </button>
+                {current(draft, product) && (
+                  <InlineReview
+                    data={data}
+                    save={save}
+                    team={team}
+                    draft={draft}
+                  />
+                )}
                 <DraftActions data={data} save={save} draft={draft} go={go} />
               </div>
             ) : (

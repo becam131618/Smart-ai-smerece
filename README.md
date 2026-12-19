@@ -1,4 +1,16 @@
-# Smart AI Commerce 5.3.0
+# Smart AI Commerce 5.4.0
+
+## Điều phối 7 nhân viên trên một màn hình điện thoại
+
+1. Mở [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong), chọn sản phẩm trong kho và nhấn **Xem phân công**. Khi săn hàng, cũng có thể chọn **Giao việc cho 7 nhân viên AI** sau khi duyệt sản phẩm.
+2. Mở **Yêu cầu chung cho cả đội** trước khi bắt đầu. Điền nhóm khách mục tiêu, một đặc điểm đã kiểm tra trên trang gốc và chi phí dự kiến bằng đồng. Có thể bỏ trống. Không nhập dữ liệu riêng của khách hoặc đường dẫn. Yêu cầu được lưu cùng quy trình và xuất hiện trong câu lệnh nếu dùng trợ lý. Muốn thay yêu cầu chung, đóng quy trình rồi lập lại. Bản nháp cũ vẫn được giữ.
+3. Nhấn **Bắt đầu giao việc → Xem 7 vai trò**. Chạm từng nhân viên để xem đề xuất hoặc kết quả đã lưu. Vai trò chưa được giao chỉ hiện dự kiến. Từng bước cần người dùng duyệt trước khi bàn giao. Có thể trả lại để sửa.
+4. Khi An nhận việc nội dung, chọn **Xem bài của đội** rồi mở **Xem tại đây** dưới từng bài Facebook hoặc TikTok. Kiểm tra giá, đặc điểm, liên kết và thông báo hoa hồng trước khi **Duyệt riêng bài này**. Nếu còn chỉnh sửa tạm trong phiên hiện tại, mở bài ở Xưởng nội dung để xử lý. Duyệt bài không duyệt nhiệm vụ hay lịch đăng thay bạn.
+5. Chọn **Thử trả lời khách** để xem phản hồi về giá, tồn kho hoặc lựa chọn rẻ hơn. Phản hồi dùng quy tắc và dữ liệu kho. Không gửi tin thật. Xem bước phân tích để kiểm tra số đơn hòa vốn dự kiến.
+
+Ví dụ, với giá 290.000 đồng, tỷ lệ 12% và chi phí dự kiến 100.000 đồng, cần ít nhất 3 đơn đủ điều kiện nếu mỗi đơn có một sản phẩm. Ước tính chưa tính trần hoa hồng, hoàn hàng và các chi phí khác. Khi chưa gắn liên kết, phép tính chỉ mô phỏng theo dữ liệu tham khảo. Không tạo đơn hay ghi chi phí vào sổ.
+
+Trường `teams[].brief` là tùy chọn. Bản sao lưu cũ mở được mà không cần chuyển đổi. Quy trình cũ tiếp tục dùng cách soạn mặc định. Khi tạo lại bài bị thiếu, ứng dụng sử dụng yêu cầu đã lưu của quy trình đó.
 
 ## Bài Shopee đầu tiên trên điện thoại
 

@@ -26,6 +26,7 @@ export function teamPrompt(
     .filter((t) => t?.review === "Đã duyệt")
     .map((t) => [roles[t!.agent], excerpt(t!.result)]);
   const facts = {
+    yêu_cầu_chung: team.brief,
     mã: p.code,
     tên: p.name,
     giá_đồng: p.price,

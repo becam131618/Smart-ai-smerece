@@ -130,7 +130,19 @@ const post = z.object({
 });
 export type Post = z.infer<typeof post>;
 export const teamProduct = product.omit({ photo: true });
+const instruction = z
+  .string()
+  .trim()
+  .max(200)
+  .refine((value) => !/(?:https?:|www\.)/i.test(value));
+export const teamBrief = z.object({
+  audience: instruction,
+  highlight: instruction,
+  budget: z.number().int().nonnegative().max(1000000000),
+});
+export type TeamBrief = z.infer<typeof teamBrief>;
 const team = z.object({
+  brief: teamBrief.optional(),
   product: teamProduct,
   tasks: z.array(required).min(1).max(7),
   drafts: z.array(required).max(2),
