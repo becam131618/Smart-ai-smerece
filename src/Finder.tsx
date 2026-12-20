@@ -177,7 +177,7 @@ export function Finder({
     files?: File[],
     action?: "topics" | "saved" | "feeds" | "shopee" | "growth",
     market?: Market,
-    trial?: Parameters<Trial>,
+    trial?: Parameters<Trial>[0],
   ) {
     const mode = action === "growth" ? (market ? "feeds" : undefined) : action;
     current.current?.abort();
@@ -194,7 +194,13 @@ export function Finder({
       const onlyTopics = mode === "topics";
       setTopicsOnly(onlyTopics);
       const q = parseRequest(
-        trial ? "" : onlyTopics ? "Shopee" : mode === "saved" ? "" : text,
+        trial
+          ? trial.keyword
+          : onlyTopics
+            ? "Shopee"
+            : mode === "saved"
+              ? ""
+              : text,
       );
       if (action === "growth") q.salesOnly = true;
       if (
@@ -225,7 +231,9 @@ export function Finder({
         ),
       ];
       const batch = trial
-        ? await (await import("./publicMarket")).publicBatch(...trial)
+        ? await (
+            await import("./publicMarket")
+          ).readTrial({ ...trial, keyword: q.term })
         : undefined;
       if (trial && controller.signal.aborted)
         throw Error("Đã hết thời gian đọc trang. Thử bản lưu Safari.");
@@ -241,7 +249,7 @@ export function Finder({
         batch,
       );
       if (current.current === controller) {
-        if (trial) setText(trial[1]);
+        if (trial) setText(trial.keyword);
         show(result);
         if (result.shopeeStatus)
           setApiState(
@@ -461,7 +469,14 @@ export function Finder({
         </div>
       </form>
       <MarketHub
-        trial={(...args) => search(undefined, "saved", args[0], args)}
+        trial={(request) =>
+          search(
+            undefined,
+            "saved",
+            request.market === "both" ? undefined : request.market,
+            request,
+          )
+        }
         key={hubKey}
         initial={initial}
         stock={products}
@@ -787,7 +802,10 @@ export function Finder({
               setup={setupMarket}
             />
           ) : (
-            <MarketResults {...resultProps} />
+            <MarketResults
+              {...resultProps}
+              publicTrial={!!report.publicMarket}
+            />
           )}
           {!report.localOnly && !report.shopeeOnly && !report.q.salesOnly && (
             <div className="topic-list">

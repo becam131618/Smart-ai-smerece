@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.13.0 — So sánh Shopee và Lazada
+
+- Thử tìm từ khóa trên hai sàn cùng lúc, lọc theo ngân sách và báo riêng nguồn thất bại.
+- Đọc hai bản lưu Safari trong một lượt, chọn giá thấp theo từng sàn và chuyển tới bảng so sánh để duyệt sản phẩm.
+- Kiểm thử tình huống một nguồn bị chặn, lọc giá và so sánh hai tệp trên màn hình nhỏ.
+
 ## 8.12.0 — Thử sản phẩm trước khi đăng nhập Affiliate
 
 - Chọn sàn và mở trang chính thức khi cần. Thử đọc kết quả công khai hoặc bản lưu Safari của Shopee và Lazada, lọc và duyệt vào kho mà không thay nguồn đã lưu.

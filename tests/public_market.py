@@ -47,6 +47,20 @@ with sync_playwright() as pw:
     assert not p.evaluate("!!window.ran")
     assert len(calls)==2,calls
     assert "0/4" in hub.inner_text()
+    hub.get_by_label("Từ khóa trên Lazada").fill("tai nghe dưới 200k")
+    tap("Tìm trên Shopee và Lazada")
+    p.locator("#offer-status").get_by_text("Lazada · Không đọc được",exact=False).wait_for()
+    assert p.locator(".offer").count()==0 and len(calls)==4
+    assert all("200k" not in url for url in calls)
+    tap("So sánh hai bản lưu Safari")
+    for name,html in [("Shopee",'<link rel="canonical" href="https://shopee.vn/search">'+shop),("Lazada",laz)]:
+        hub.get_by_label("Trang "+name,exact=True).set_input_files({"name":"page.html","mimeType":"text/html","buffer":html.encode()})
+    tap("Đọc hai bản lưu")
+    p.get_by_text("So sánh hai mức giá",exact=True).tap()
+    pair=p.locator(".market-pair")
+    assert "Chênh 100.000" in pair.inner_text()
+    assert "Tai nghe trắng" in pair.inner_text() and "Tai nghe tím" in pair.inner_text()
+    assert len(calls)==4
     p.get_by_title("Đổi giao diện").tap()
     p.locator(".app.dark").wait_for()
     for width in (320,360,430):

@@ -1,3 +1,4 @@
+import { identify } from "./scout";
 import { platforms } from "./platforms";
 import type { Offer } from "./discovery";
 import { readArchive } from "./webarchive";
@@ -32,7 +33,7 @@ export async function publicBatch(
         credentials: "omit",
         redirect: "error",
         referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(9000),
       });
       if (
         !response.ok ||
@@ -58,4 +59,48 @@ export async function publicBatch(
       " · " +
       (file ? "Bản lưu trên thiết bị" : "Tìm công khai"),
   };
+}
+
+export type TrialRequest =
+  | { market: PublicMarket; keyword: string; file?: File }
+  | { market: "both"; keyword: string; files?: Record<PublicMarket, File> };
+
+export async function readTrial(request: TrialRequest) {
+  const markets: PublicMarket[] =
+    request.market === "both" ? ["Shopee", "Lazada"] : [request.market];
+  const results = await Promise.allSettled(
+    markets.map((market) =>
+      publicBatch(
+        market,
+        request.keyword,
+        request.market === "both" ? request.files?.[market] : request.file,
+      ),
+    ),
+  );
+  const batches: PublicBatch[] = [];
+  const warnings: string[] = [];
+  results.forEach((result, index) => {
+    if (result.status === "fulfilled") batches.push(result.value);
+    else
+      warnings.push(
+        markets[index] +
+          " · " +
+          (result.reason instanceof Error
+            ? result.reason.message
+            : "Không đọc được trang."),
+      );
+  });
+  if (!batches.length) throw Error(warnings.join(" "));
+  return { batches, warnings };
+}
+
+export function pricePicks<T extends Offer>(items: T[]) {
+  const picks = new Map<string, T>();
+  for (const item of items) {
+    const market = identify(item.p.url).market;
+    if (market !== "Shopee" && market !== "Lazada") continue;
+    const current = picks.get(market);
+    if (!current || item.p.price < current.p.price) picks.set(market, item);
+  }
+  return [...picks.values()];
 }

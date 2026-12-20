@@ -166,7 +166,7 @@ export async function discover(
   history?: History,
   connected: Feed[] = [],
   shopeeOnly = false,
-  batch?: import("./publicMarket").PublicBatch,
+  trial?: Awaited<ReturnType<typeof import("./publicMarket").readTrial>>,
 ) {
   if (shopeeOnly) {
     if (q.market && q.market !== "shopee")
@@ -337,14 +337,20 @@ export async function discover(
       issues.push(feed.source + " · " + warning);
   }
   if (signal.aborted) issues.push("Đã hết thời gian chờ. Bạn có thể tìm lại.");
-  if (batch) {
+  if (trial) issues.push(...trial.warnings);
+  for (const batch of trial?.batches ?? []) {
     loadedProducts = true;
     sources.push(batch.source);
     supplied.push(
       ...batch.rows.map((row) => ({ ...row, source: batch.source })),
     );
     if (batch.invalid)
-      issues.push("Bỏ " + batch.invalid + " mục trùng hoặc thiếu dữ liệu.");
+      issues.push(
+        batch.market +
+          " · Bỏ " +
+          batch.invalid +
+          " mục trùng hoặc thiếu dữ liệu.",
+      );
   }
   const results = [...shopee, ...supplied, ...offers];
   const at = Date.now();
@@ -461,9 +467,9 @@ export async function discover(
     sources,
     issues,
     at,
-    publicMarket: batch?.market,
+    publicMarket: trial?.batches.map((b) => b.market).join(" và "),
     catalog:
-      !!batch || marketFeeds.length > 0 || catalogs.length > 0 || !!useHistory,
+      !!trial || marketFeeds.length > 0 || catalogs.length > 0 || !!useHistory,
     loadedProducts,
   };
 }

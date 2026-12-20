@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.12.0
+# Smart AI Commerce 8.13.0
+
+## Tìm và so sánh hai sàn trên điện thoại
+
+Mở [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san) → Shopee → **Thử Shopee không cần Affiliate**. Nhập “tai nghe dưới 500k” rồi chọn **Tìm trên Shopee và Lazada**. Ứng dụng gửi từ khóa hàng hóa và lọc ngân sách trên thiết bị. Nếu một sàn không đọc được, xem thông báo bên cạnh kết quả còn lại.
+
+Nếu trình duyệt bị chặn, mở từng liên kết kết quả, lưu hai trang công khai như hướng dẫn bên dưới rồi chọn **So sánh hai bản lưu Safari**. Dùng ô Yêu cầu tìm hàng để lọc lại danh sách vừa đọc. Chọn **So sánh hai mức giá** để đối chiếu hai sản phẩm giá thấp nhất, mỗi sàn một sản phẩm ngoài kho, trong kết quả lọc. Kiểm tra mẫu, phân loại, thời điểm lưu và phí vận chuyển trước khi duyệt. Hai sản phẩm có thể khác nhau. Giá thấp không xác nhận tăng trưởng.
 
 ## Thử Shopee hoặc Lazada trên điện thoại
 

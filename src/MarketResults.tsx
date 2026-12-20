@@ -1,3 +1,4 @@
+import { pricePicks } from "./publicMarket";
 import type { Prepare } from "./offerDraft";
 import { OfferDraftActions } from "./OfferDraftActions";
 import { analyzeShopee, prioritizeShopee } from "./shopeeAnalysis";
@@ -103,6 +104,7 @@ function Pair({
   );
 }
 export function MarketResults({
+  publicTrial,
   workspace,
   prepare,
   rows,
@@ -111,6 +113,7 @@ export function MarketResults({
   maxPrice,
   approve,
 }: {
+  publicTrial?: boolean;
   workspace: Props;
   prepare: Prepare;
   rows: Candidate[];
@@ -162,6 +165,7 @@ export function MarketResults({
     }
   }
   if (!rows.length) return null;
+  const cheapest = publicTrial ? pricePicks(list) : [];
   const pair = rows.filter((row) => picked.includes(row.p.url));
   return (
     <>
@@ -183,6 +187,46 @@ export function MarketResults({
           close={() => preview(undefined)}
           team={team}
         />
+      )}
+      {cheapest.length > 0 && (
+        <div className="team-result grid gap-2">
+          <b>Giá thấp nhất trong kết quả từng sàn</b>
+          {cheapest.map(({ p }) => (
+            <div className="with-photo" key={p.url}>
+              <Photo p={p} compact />
+              <div className="min-w-0 break-words">
+                <b>
+                  {identify(p.url).market} · {money(p)}
+                </b>
+                <a href={p.url} target="_blank" rel="noreferrer">
+                  {p.name} ↗
+                </a>
+                <button className="accent" onClick={() => choose(p)}>
+                  {identify(p.url).market === "Shopee"
+                    ? "Xem để duyệt"
+                    : "Duyệt vào kho Lazada"}
+                </button>
+              </div>
+            </div>
+          ))}
+          <small>
+            Giá chưa gồm phí. Có thể khác mẫu hoặc phân loại. Giá thấp chưa
+            chứng minh sức mua.
+          </small>
+          {cheapest.length === 2 && (
+            <button
+              className="primary"
+              onClick={() => {
+                select(cheapest.map((row) => row.p.url));
+                requestAnimationFrame(() =>
+                  document.getElementById("comparison")?.scrollIntoView(),
+                );
+              }}
+            >
+              So sánh hai mức giá
+            </button>
+          )}
+        </div>
       )}
       {(!!shopeeRows.length || onlyShopee) && (
         <div className="shopee-analysis">
@@ -237,9 +281,11 @@ export function MarketResults({
         </button>
       </div>
       <small>
-        {ranked
-          ? "Đã xếp theo tiêu chí Shopee."
-          : "Ưu tiên lượt bán tăng theo tuần, sau đó xét lượt tìm và điểm nghiên cứu."}{" "}
+        {publicTrial
+          ? "Xem giá và lượt bán nếu nguồn có công bố. Chưa có số liệu hai tuần."
+          : ranked
+            ? "Đã xếp theo tiêu chí Shopee."
+            : "Ưu tiên lượt bán tăng theo tuần, sau đó xét lượt tìm và điểm nghiên cứu."}{" "}
         Số liệu do nguồn cung cấp, chưa đối soát.
       </small>
       {!list.length && (
@@ -300,7 +346,9 @@ export function MarketResults({
                   Đã bán {sold.toLocaleString("vi-VN")} theo{" "}
                   {shopee
                     ? source?.startsWith("Trang Shopee")
-                      ? "trang Shopee đã lưu"
+                      ? source.endsWith("Tìm công khai")
+                        ? "trang Shopee công khai"
+                        : "trang Shopee đã lưu"
                       : source?.includes("API")
                         ? "API Shopee"
                         : source?.includes("URL vừa đọc")
