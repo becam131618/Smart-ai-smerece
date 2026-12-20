@@ -1,3 +1,4 @@
+import { CampaignLinks, type CampaignVisit } from "./CampaignLinks";
 import { ProposalReview } from "./ProposalReview";
 import { useState } from "react";
 import { Check, X } from "lucide-react";
@@ -11,7 +12,13 @@ export function DeskReview({
   id,
   close,
   open,
-}: Props & { id: string; close: () => void; open: () => void }) {
+  go,
+}: Props & {
+  id: string;
+  go: CampaignVisit;
+  close: () => void;
+  open: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, tell] = useState("");
   const info = reviewInfo(data, id);
@@ -61,8 +68,10 @@ export function DeskReview({
         )}
         <h3>{task.title}</h3>
         <p className="team-result my-3">{task.result}</p>
+        <CampaignLinks task={task} data={data} go={go} />
         {task.proposal && (
           <ProposalReview
+            go={go}
             key={task.id}
             data={data}
             task={task}

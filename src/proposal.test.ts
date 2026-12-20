@@ -1,3 +1,4 @@
+import { plannedStart, proposalCampaign } from "./proposalCampaign";
 import { backupFile } from "./backup";
 import { test, expect } from "vitest";
 import { schema } from "./model";
@@ -117,4 +118,71 @@ test("Đối chiếu Shopee cần tên phân loại và giá đúng, báo rủi 
   const patch = stockDecision(state, t, range, now, 140000, "Đỏ");
   expect(patch.products[0].name).toBe("Đèn · Đỏ");
   expect(patch.products[0].shopeeInfo?.rating).toBe(4.2);
+});
+
+test("Bàn giao tạo một chiến dịch, hai việc chờ duyệt và không đăng bài", async () => {
+  const start = plannedStart(now);
+  expect(new Date(start).getHours()).toBe(19);
+  const patch = proposalCampaign(data, task, check, now, p.price, "", start);
+  const next = schema.parse(
+    JSON.parse(await backupFile({ ...data, ...patch }).text()),
+  );
+  expect(next.products.length).toBe(data.products.length + 1);
+  expect(next.tasks.length).toBe(data.tasks.length + 2);
+  expect(next.tasks.slice(0, 2).map((t) => t.agent)).toEqual([3, 4]);
+  expect(next.tasks.slice(0, 2).every((t) => t.review === "Chờ duyệt")).toBe(
+    true,
+  );
+  expect(next.tasks[2].review).toBe("Đã duyệt");
+  expect(next.drafts).toHaveLength(4);
+  const campaign = next.drafts[0].campaign!;
+  expect(
+    next.tasks.slice(0, 3).every((t) => t.campaignId === campaign.id),
+  ).toBe(true);
+  expect(
+    next.drafts.every(
+      (d) =>
+        d.campaign?.id === campaign.id &&
+        d.campaign.start === start &&
+        !d.approved &&
+        !d.affiliate &&
+        d.code === p.code,
+    ),
+  ).toBe(true);
+  expect(next.posts).toEqual([]);
+  expect(next.campaignPlans).toEqual([]);
+  expect(next.expenses).toEqual([]);
+  for (const i of [0, 3, 4])
+    expect(next.agents[i].history[0]).toContain(p.name);
+  expect(() =>
+    proposalCampaign(next, next.tasks[2], check, now, p.price, "", start),
+  ).toThrow();
+});
+
+test("Không ghi dở dang khi nhân viên dừng, giờ sai hoặc ưu đãi sắp hết hạn", () => {
+  const start = plannedStart(now);
+  for (const index of [3, 4]) {
+    const state = {
+      ...data,
+      agents: data.agents.map((a, i) => ({ ...a, active: i !== index })),
+    };
+    expect(() =>
+      proposalCampaign(state, task, check, now, p.price, "", start),
+    ).toThrow("tạm dừng");
+    expect(
+      stockDecision(state, task, check, now, p.price, "").products[0].code,
+    ).toBe(p.code);
+  }
+  expect(() =>
+    proposalCampaign(data, task, check, now, p.price, "", now),
+  ).toThrow("tương lai");
+  const short = {
+    ...check,
+    items: [{ p, shopee: { max: p.price, ends: start + 3600000 } }],
+  };
+  expect(() =>
+    proposalCampaign(data, task, short, now, p.price, "", start),
+  ).toThrow("hết hạn");
+  expect(data.tasks[0].review).toBe("Chờ duyệt");
+  expect(data.drafts).toHaveLength(0);
 });

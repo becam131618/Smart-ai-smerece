@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.11.0 — Bàn giao nội dung và kế hoạch đa kênh
+
+Đã kết nối duyệt kho với hai nhiệm vụ nội bộ và bốn bản nháp. Bước tiếp theo là tổng hợp tiến độ từng kênh và cảnh báo khi giá, liên kết hoặc ưu đãi thay đổi sau khi lập kế hoạch.
+
 ## V8.10.0 — Nghiên cứu và duyệt nhập kho
 
 Đã nối đề xuất theo sàn với báo cáo nghiên cứu, đối chiếu và phê duyệt sản phẩm. Tiếp theo là hỗ trợ bàn giao sản phẩm vừa duyệt cho nhóm nội dung, giữ kiểm tra quyền hưởng hoa hồng và phê duyệt của người dùng.

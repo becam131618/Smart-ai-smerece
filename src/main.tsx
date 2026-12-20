@@ -230,6 +230,10 @@ function App({ initial }: { initial: Data }) {
     };
   }, []);
   useEffect(() => {
+    if (page === 5 && target?.startsWith("campaign:"))
+      document
+        .getElementById("selected-campaign")
+        ?.scrollIntoView({ block: "start" });
     if (page === 10 && target?.startsWith("settlement:"))
       document.getElementById("settlement")?.scrollIntoView();
     if (page === 10 && target?.startsWith("decision:"))
@@ -265,7 +269,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.10.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.11.0</span>
         </footer>
       </aside>
       <header>

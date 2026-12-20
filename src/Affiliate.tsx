@@ -101,6 +101,7 @@ export function Affiliate({
         }}
       />
       <Campaign
+        target={target}
         productCode={productCode}
         data={data}
         save={save}

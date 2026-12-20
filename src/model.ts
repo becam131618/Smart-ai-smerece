@@ -91,6 +91,7 @@ export const proposalSchema = product
 export type Proposal = z.infer<typeof proposalSchema>;
 const task = z.object({
   proposal: proposalSchema.optional(),
+  campaignId: required.optional(),
   id: required,
   title: required,
   agent: z.number().int().min(0).max(6),

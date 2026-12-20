@@ -1,4 +1,13 @@
-# Smart AI Commerce 8.10.0
+# Smart AI Commerce 8.11.0
+
+## Bàn giao cho Nội dung và Marketing khi duyệt nhập kho
+
+1. Mở [Điều hành hôm nay](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh) và chọn báo cáo nghiên cứu đang chờ duyệt. Chạm **Đối chiếu nguồn trước khi nhập kho**. Nếu là sản phẩm có nhiều mức giá, nhập đúng phân loại và giá đã kiểm tra.
+2. Bật **Giao thêm cho Nội dung và Marketing**. Giờ đề xuất là 19 giờ ngày mai theo thiết bị. Có thể đổi giờ trước khi chạm **Duyệt, lưu kho và giao việc**. Bỏ chọn nếu chỉ muốn lưu kho.
+3. Xem chiến dịch vừa mở trong Marketing. Kế hoạch dự kiến lần lượt dành cho Facebook, TikTok và YouTube Shorts trong ba ngày liên tiếp. Kịch bản tư vấn chỉ dùng để tham khảo. Bốn bản nháp đều được tạo theo mẫu, chờ bạn kiểm tra.
+4. Trong [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong), mở nhiệm vụ **Rà soát nội dung** để sửa từng bản nháp hoặc **Rà soát kế hoạch Marketing** để xem chiến dịch. Duyệt nhiệm vụ nội bộ không tự duyệt bài. Hãy kiểm tra giá và liên kết tiếp thị. Nếu sửa dữ liệu kho khiến bản nháp cũ không còn khớp, cần cập nhật nội dung trước khi duyệt.
+
+Cả hai nhân viên cần đang nhận việc. Nếu ưu đãi Shopee hết hạn trước hoặc đúng giờ dự kiến của một kênh, hãy chọn giờ sớm hơn hoặc chỉ lưu kho. Thao tác bàn giao không tạo lịch đăng, không đặt ngân sách và không gửi nội dung ra ngoài.
 
 ## Từ nghiên cứu đến duyệt nhập kho trên điện thoại
 

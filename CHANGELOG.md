@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.11.0 — Bàn giao sau khi duyệt sản phẩm
+
+- Thêm tùy chọn lưu kho và giao hai nhiệm vụ cùng lúc. Tạo bốn bản nháp chưa duyệt và kế hoạch ba ngày, kiểm tra nhân viên tạm dừng, giờ bắt đầu và hạn ưu đãi.
+- Mở đúng chiến dịch sau khi duyệt và từ nhiệm vụ. Nhân viên nội dung có liên kết đến từng bản nháp.
+- Trường nhiệm vụ `campaignId` là tùy chọn trong bản sao lưu phiên bản 1. Dữ liệu cũ tiếp tục dùng được. Đã kiểm thử khôi phục liên kết giữa nhiệm vụ và bản nháp.
+
 ## 8.10.0 — Duyệt sản phẩm từ kết quả nghiên cứu
 
 - Tự lập báo cáo theo quy tắc khi giao đánh giá một sản phẩm từ Điều hành hôm nay.

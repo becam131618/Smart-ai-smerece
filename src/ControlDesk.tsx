@@ -346,6 +346,7 @@ export function ControlDesk({
       )}
       {review && (
         <DeskReview
+          go={go}
           data={data}
           save={save}
           id={review}

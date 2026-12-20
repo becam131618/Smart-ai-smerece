@@ -10,6 +10,7 @@ export function Campaign({
   save,
   editDraft,
   productCode,
+  target,
 }: Props & { productCode?: string; editDraft: (id: string) => void }) {
   const [sku, choose] = useState(productCode ?? data.products[0]?.code);
   const groups = new Map<string, Draft[]>();
@@ -19,10 +20,13 @@ export function Campaign({
       if (!groups.has(id)) groups.set(id, []);
       groups.get(id)!.push(d);
     }
+  const selected = target?.startsWith("campaign:")
+    ? target.slice(9)
+    : undefined;
   return (
     <section className="break-words space-y-3">
       <h2>Chiến dịch đa kênh</h2>
-      <details open={!!productCode}>
+      <details open={!!productCode && !selected}>
         <summary>Tạo chiến dịch</summary>
         <p>
           Ba ngày liên tiếp cho Facebook, TikTok và YouTube Shorts, kèm kịch bản
@@ -129,18 +133,32 @@ export function Campaign({
           <p>Thêm sản phẩm vào kho trước.</p>
         )}
       </details>
+      {selected && !groups.has(selected) && (
+        <small>Không tìm thấy bản nháp của chiến dịch đã chọn.</small>
+      )}
       {[...groups].map(([id, ds]) => {
         const first = ds[0];
         const tracking = data.campaignPlans.find((plan) => plan.id === id);
         const product = data.products.find((x) => x.code === first.code);
         return (
-          <details key={id} open={id === groups.keys().next().value}>
+          <details
+            key={id}
+            className="scroll-mt-20"
+            id={selected === id ? "selected-campaign" : undefined}
+            open={id === (selected ?? groups.keys().next().value)}
+          >
             <summary>
               {first.sample ? "Mẫu · " : ""}
               {first.name} · {first.code} ·{" "}
               {ds.filter((d) => d.approved && current(d, product)).length}/4 đã
               duyệt
             </summary>
+            {data.tasks.some((t) => t.campaignId === id) && (
+              <small>
+                Đã bàn giao cho Nội dung và Marketing. Kiểm tra liên kết tiếp
+                thị và duyệt từng bản nháp trước khi lập lịch mô phỏng.
+              </small>
+            )}
             {tracking && (
               <small>
                 Chiến dịch · {tracking.code} ·{" "}

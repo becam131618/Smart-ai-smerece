@@ -1,3 +1,4 @@
+import { CampaignLinks } from "./CampaignLinks";
 import { ProposalReview } from "./ProposalReview";
 import { feedMarkets } from "./marketFeeds";
 import { AgentEditor } from "./AgentEditor";
@@ -283,6 +284,7 @@ export function Office({
                 </small>
                 <p className="team-result whitespace-pre-line">{edit.result}</p>
                 <ProposalReview
+                  go={go}
                   key={edit.id}
                   data={data}
                   task={edit}
@@ -293,6 +295,17 @@ export function Office({
             ) : (
               <small>Phân công theo từ khóa · Cập nhật kết quả thủ công</small>
             )}
+            <CampaignLinks
+              task={edit}
+              data={data}
+              go={(page, id, code) => {
+                if (
+                  tasks.find((t) => t.id === edit.id) === edit ||
+                  confirm("Rời nhiệm vụ và bỏ các thay đổi chưa lưu?")
+                )
+                  go(page, id, code);
+              }}
+            />
             {taskMarket && (
               <button
                 type="button"
