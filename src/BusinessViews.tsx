@@ -2,6 +2,7 @@ import { SettlementPanel } from "./SettlementPanel";
 import { scopedOrders } from "./productFlow";
 import { itemKey } from "./orderIdentity";
 import { orderIndex, productId } from "./orderIdentity";
+import { CampaignComparison } from "./CampaignComparison";
 import { PerformancePanel } from "./PerformancePanel";
 import { OrderImport } from "./OrderImport";
 import { FinanceView, OrderFields } from "./FinanceView";
@@ -364,6 +365,14 @@ export function Reports({
           edit={select}
           scoped={!!product || !!month}
         />
+        <CampaignComparison
+          key={JSON.stringify([month, productCode])}
+          orders={stats.rows}
+          data={data}
+          now={now}
+          edit={select}
+          team={team}
+        />
         <PerformancePanel
           initial={
             target?.startsWith("decision:") ? target.slice(9) : undefined
@@ -413,6 +422,7 @@ export function Reports({
               {index.label(o)} · {money(o.amount)}
             </p>
             <small>
+              {o.campaignCode && "Chiến dịch " + o.campaignCode + " · "}
               {o.source && o.source + " · "}
               {o.kind ?? "Chưa phân loại"} · Chi phí{" "}
               {o.cost == null ? "chưa nhập" : money(o.cost)} ·{" "}
@@ -510,6 +520,10 @@ export function Reports({
                     ? productId(chosen)
                     : undefined),
                 amount: Number(f.amount),
+                campaignCode:
+                  f.kind === "Affiliate"
+                    ? String(f.campaignCode ?? "").trim() || undefined
+                    : undefined,
                 kind: f.kind || undefined,
                 cost: f.cost ? Number(f.cost) : undefined,
                 paid: f.paid === "on",

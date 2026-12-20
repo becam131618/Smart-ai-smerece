@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.0.0
+# Smart AI Commerce 8.1.0
+
+## So sánh chiến dịch Affiliate trên điện thoại
+
+Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao), chọn **Ghi đơn** hoặc sửa đơn Affiliate và nhập **Mã chiến dịch** theo báo cáo đối tác. Có thể thêm cột **Mã chiến dịch** hoặc **Campaign Code** vào CSV Shopee. Mã dài 1–48 ký tự, bắt đầu bằng chữ hoặc số, dùng chữ Latin không dấu, số, gạch ngang hoặc gạch dưới. Chữ hoa và chữ thường được phân biệt. Dùng một mã riêng cho từng chiến dịch. Đơn chưa rõ nguồn nên để trống mã. Khi cập nhật CSV, mã trống giữ nguyên mã cũ, mã khác bị từ chối để kiểm tra thủ công.
+
+Trong **So sánh chiến dịch Affiliate**, chọn A và B. Bộ lọc tháng dùng ngày đặt đơn. Chỉ tính đơn Affiliate đã có mã, bỏ đơn ghép được với sản phẩm mẫu. Tiền còn lại bằng hoa hồng đã đánh dấu nhận đủ trừ chi phí của mọi đơn, gồm cả hủy và hoàn. Chi phí chung chưa được phân bổ. Bình quân chia cho tổng số đơn và làm tròn đến đồng. Mỗi bên cần ít nhất ba đơn, đủ chi phí, không còn đơn chờ xác nhận hoặc hoa hồng chưa nhận. Đây là số liệu mô tả trong kỳ, không chứng minh hiệu quả quảng cáo.
+
+Mở **Sản phẩm và đơn hàng** để xem lý do gợi ý theo quy tắc, kiểm tra đơn hoặc chuyển sang Văn phòng AI. Khi một mặt hàng cần tạm dừng, ứng dụng có thể gợi ý mặt hàng khác cùng nhóm trong chiến dịch đủ điều kiện tiếp tục, có liên kết khớp mã và đã nhận đủ hoa hồng. Bạn quyết định việc thay thế. Ứng dụng không tự sửa liên kết, chạy quảng cáo hoặc lấy mã từ tên sản phẩm.
 
 ## Từ săn hàng đến giao việc trên điện thoại
 

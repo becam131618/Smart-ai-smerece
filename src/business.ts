@@ -58,9 +58,14 @@ export const states = [
   "Đã hủy",
   "Hoàn trả",
 ] as const;
+export const campaignCode = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/);
 export const order = z
   .object({
     kind: z.enum(["Affiliate", "Bán trực tiếp"]).optional(),
+    campaignCode: campaignCode.optional(),
     source: z.literal("Shopee CSV").optional(),
     cost: z.number().int().nonnegative().optional(),
     paid: z.boolean().optional(),
@@ -83,6 +88,7 @@ export const order = z
   })
   .refine(
     (o) =>
+      (!o.campaignCode || o.kind === "Affiliate") &&
       o.commission <= o.amount &&
       (o.kind !== "Bán trực tiếp" || o.commission === 0) &&
       (!o.paid ||

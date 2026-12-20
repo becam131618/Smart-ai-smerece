@@ -1,4 +1,4 @@
-import { order, today, type Order } from "./business";
+import { campaignCode, order, today, type Order } from "./business";
 import { readCSV } from "./catalog";
 import { normalize, type Product } from "./model";
 import { productCode } from "./shopee";
@@ -88,7 +88,18 @@ export function previewOrders(
 ): Entry[] {
   const { fields, rows, keys } =
     typeof input === "string" ? readReport(input) : input;
-  const used = new Set(["shop id", "item id", "model id", "variation id"]);
+  const campaignHeaders = keys.filter((k) =>
+    ["ma chien dich", "campaign code"].includes(k),
+  );
+  if (campaignHeaders.length > 1)
+    throw Error("Chỉ dùng một cột mã chiến dịch.");
+  const used = new Set([
+    ...campaignHeaders,
+    "shop id",
+    "item id",
+    "model id",
+    "variation id",
+  ]);
   for (const [i, key] of fieldKeys.entries()) {
     const header = fields[key];
     if (!header || !keys.includes(header) || used.has(header))
@@ -145,7 +156,13 @@ export function previewOrders(
     if (!status) return skip("Chưa nhận diện trạng thái hoa hồng.");
     const date = dateOnly(r[fields.date]);
     const old = ledger.get(ref);
+    const code = campaignHeaders.length ? r[campaignHeaders[0]] : "";
+    if (code && !campaignCode.safeParse(code).success)
+      return skip("Mã chiến dịch không hợp lệ.");
+    if (code && old?.campaignCode && code !== old.campaignCode)
+      return skip("Khác mã chiến dịch. Kiểm tra sổ.");
     const result = order.safeParse({
+      campaignCode: code || old?.campaignCode,
       ref,
       date,
       sourceItem: name,
@@ -187,6 +204,7 @@ export function previewOrders(
       )
         return skip("Khác ngày, giá trị, loại hoặc sản phẩm. Kiểm tra sổ.");
       if (
+        old.campaignCode === next.campaignCode &&
         old.status === status &&
         old.commission === next.commission &&
         old.productId === next.productId &&

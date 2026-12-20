@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.1.0 — So sánh chiến dịch Affiliate
+
+- Thêm mã chiến dịch khi ghi đơn và nhập CSV Shopee. Trường `campaignCode` là tùy chọn. Sao lưu phiên bản 1 cũ đọc trực tiếp được, đơn cũ nằm trong nhóm chưa có mã đến khi người dùng bổ sung.
+- So sánh hai chiến dịch theo tiền đã nhận, khoản chờ, chi phí và bình quân mỗi đơn. Có thể sửa từng đơn và xem gợi ý theo mặt hàng ngay trong báo cáo.
+- Kiểm tra mã xung đột khi nhập lại, điều kiện gợi ý hàng thay thế và bố cục điện thoại.
+
 ## 8.0.0 — Xem trước chiến dịch từ kết quả săn hàng
 
 - Xem thông tin nguồn, phân công, bài Facebook và kịch bản TikTok trước khi lưu. Hỗ trợ danh mục theo sàn, săn hàng và theo dõi hằng ngày.

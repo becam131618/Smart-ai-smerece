@@ -36,6 +36,24 @@ export function OrderFields({ order }: { order?: Order | null }) {
           ))}
         </select>
       </label>
+      {kind === "Affiliate" && (
+        <label>
+          Mã chiến dịch (tùy chọn)
+          <input
+            name="campaignCode"
+            maxLength={48}
+            autoCapitalize="none"
+            autoCorrect="off"
+            defaultValue={order?.campaignCode}
+            pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,47}"
+          />
+          <small>
+            Dùng đúng mã theo dõi của chiến dịch. Bắt đầu bằng chữ hoặc số, chỉ
+            dùng chữ không dấu, số, dấu gạch ngang và gạch dưới. Phân biệt chữ
+            hoa và thường.
+          </small>
+        </label>
+      )}
       {kind !== "Bán trực tiếp" ? (
         <>
           <label>

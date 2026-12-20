@@ -36,12 +36,13 @@ with sync_playwright() as pw:
     tap("Nhập báo cáo Shopee Affiliate")
     upload(header+"\n"+row)
     box.get_by_text("Đã có trong sổ, không đổi.").wait_for()
-    upload(header+",Net Commission\n"+row.replace("Chờ xác nhận","Hoàn tất")+",11250")
+    upload(header+",Net Commission,Mã chiến dịch\n"+row.replace("Chờ xác nhận","Hoàn tất")+",11250,Test-01")
     box.get_by_text("Chọn cột riêng cho Hoa hồng.").wait_for()
     box.get_by_role("combobox",name="Hoa hồng",exact=True).select_option("net commission")
     tap("Xem trước theo cột đã chọn")
     box.get_by_label("Cập nhật TEST01").check()
     assert "11.250 ₫" in box.inner_text()
+    assert "Chiến dịch Test-01" in box.inner_text()
     for w in (320,360,430):
         p.set_viewport_size({"width":w,"height":800})
         p.get_by_title("Đổi giao diện").tap()
@@ -64,5 +65,6 @@ with sync_playwright() as pw:
     box.get_by_text("Đã có trong sổ, không đổi.").wait_for()
     assert p.locator("article").count()==1
     assert "10.700 ₫" in p.locator(".performance").inner_text()
+    assert p.locator("#campaign-comparison select").input_value()=="Test-01"
     assert not errors,errors
     print("ORDER IMPORT PASS")

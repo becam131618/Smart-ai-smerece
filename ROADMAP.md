@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.1.0 — Hiệu quả theo mã chiến dịch
+
+Đã hỗ trợ so sánh theo mã do người dùng hoặc CSV cung cấp. Tiếp theo cần gắn mã theo dõi với chiến dịch ngay khi lập kế hoạch và đối chiếu chi phí quảng cáo thực tế để tính hiệu quả sau chi phí chung. Cần dữ liệu đối tác được cấp quyền để xác minh nguồn đơn.
+
 ## V8.0.0 — Từ săn hàng đến chiến dịch
 
 Đã nối kết quả săn hàng với bản xem thử, phân công và tạo hai bản nháp ở bước 4. Tiếp theo cần hỗ trợ so sánh hiệu quả giữa các chiến dịch bằng số liệu đã đối soát. Kết nối Shopee thực tế vẫn cần tài khoản được cấp quyền.

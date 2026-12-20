@@ -97,7 +97,8 @@ export function OrderImport({
               Xuất báo cáo từ tài khoản Affiliate nếu được hỗ trợ. Dùng một dòng
               tổng cho mỗi đơn, ngày đặt dạng DD/MM/YYYY hoặc YYYY-MM-DD và số
               đồng nguyên không phân cách. Shop ID và Item ID là tùy chọn, dùng
-              cùng nhau để ghép kho.
+              cùng nhau để ghép kho. Thêm cột Mã chiến dịch hoặc Campaign Code
+              khi có mã theo dõi chính xác. Không suy đoán mã từ tên sản phẩm.
             </p>
             <p>
               Dùng trạng thái hoa hồng do sàn xác nhận (Chờ xác nhận, Hoàn tất,
@@ -116,7 +117,9 @@ export function OrderImport({
             download="bao-cao-shopee.csv"
             href={
               "data:text/csv;charset=utf-8," +
-              encodeURIComponent("\uFEFF" + orderTemplate + "\r\n")
+              encodeURIComponent(
+                "\uFEFF" + orderTemplate + ",Mã chiến dịch\r\n",
+              )
             }
           >
             Tải mẫu CSV trống
@@ -244,6 +247,9 @@ export function OrderImport({
                       <>
                         <p>
                           {e.next.item} · {e.next.date}
+                          {e.next.campaignCode && (
+                            <small>Chiến dịch {e.next.campaignCode}</small>
+                          )}
                           {e.next.productId && (
                             <small>
                               {e.next.productId}{" "}
