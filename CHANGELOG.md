@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.10.0 — Duyệt sản phẩm từ kết quả nghiên cứu
+
+- Tự lập báo cáo theo quy tắc khi giao đánh giá một sản phẩm từ Điều hành hôm nay.
+- Đối chiếu dữ liệu với danh mục trước khi duyệt vào kho. Kiểm tra định danh, mức tăng, hoa hồng, thời hạn và phân loại. Lưu lịch sử và kết quả mà không tự gắn liên kết tiếp thị.
+- Bổ sung trường tùy chọn `proposal` trên nhiệm vụ trong schema phiên bản 1. Bản sao lưu cũ không cần chuyển đổi. Đã kiểm thử đọc bản cũ và khôi phục báo cáo mới.
+
 ## 8.9.0 — Nguồn hàng trong Điều hành hôm nay
 
 - Giám đốc AI tổng hợp lỗi, dữ liệu cũ và mặt hàng cần nghiên cứu theo từng sàn. Kết quả quét lỗi thay thế gợi ý từ mốc cũ.

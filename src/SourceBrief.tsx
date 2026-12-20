@@ -64,7 +64,8 @@ export function SourceBrief({
         </small>
       </summary>
       <small>
-        Gợi ý theo quy tắc trên thiết bị. Giao việc tạo nhiệm vụ chờ xử lý.
+        Gợi ý theo quy tắc trên thiết bị. Khi giao đánh giá sản phẩm, nhân viên
+        sẽ lập báo cáo để bạn duyệt.
       </small>
       {rows.map((row) => {
         const existing = data.tasks.find(

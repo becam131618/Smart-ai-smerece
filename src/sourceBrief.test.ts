@@ -63,8 +63,9 @@ test("Giao một lần, lưu lịch sử hai nhân viên và tôn trọng tạm 
   const patch = sourceAssignment(data, row, now)!;
   expect(patch.tasks[0]).toMatchObject({
     agent: 1,
-    stage: "Chờ xử lý",
-    result: "",
+    stage: "Đang làm",
+    review: "Chờ duyệt",
+    result: expect.stringContaining("20 → 40"),
   });
   for (const i of [0, 1])
     expect(patch.agents[i].history[0]).toContain("Lazada");

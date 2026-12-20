@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.10.0 — Nghiên cứu và duyệt nhập kho
+
+Đã nối đề xuất theo sàn với báo cáo nghiên cứu, đối chiếu và phê duyệt sản phẩm. Tiếp theo là hỗ trợ bàn giao sản phẩm vừa duyệt cho nhóm nội dung, giữ kiểm tra quyền hưởng hoa hồng và phê duyệt của người dùng.
+
 ## V8.9.0 — Điều phối công việc theo nguồn
 
 Đã kết nối danh mục, theo dõi hằng ngày và nhiệm vụ nghiên cứu trong Văn phòng AI. Tiếp theo là hỗ trợ đối chiếu sản phẩm từ nhiệm vụ với dữ liệu mới nhất trước khi duyệt vào kho, kể cả khi nguồn thay đổi giá hoặc hoa hồng.

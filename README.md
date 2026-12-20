@@ -1,4 +1,13 @@
-# Smart AI Commerce 8.9.0
+# Smart AI Commerce 8.10.0
+
+## Từ nghiên cứu đến duyệt nhập kho trên điện thoại
+
+1. Mở [Điều hành hôm nay](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh) → **Giám đốc AI**. Khi có đề xuất **Đánh giá** một sản phẩm, giao cho nhân viên nghiên cứu. Ứng dụng lập báo cáo theo quy tắc từ danh mục đã đọc. Các việc như sửa nguồn lỗi vẫn xử lý thủ công.
+2. Chạm **Duyệt** ở bảng điều hành hoặc **Xem nhiệm vụ** của sàn. Xem ảnh gốc, giá, hoa hồng ước tính, lượt bán hai tuần và cảnh báo về điểm đánh giá, nhà bán, thời điểm cập nhật. Mức ước tính bằng giá nhân tỷ lệ trong danh mục, chưa tính giới hạn chi trả, phí hay đơn hoàn.
+3. Chạm **Đối chiếu nguồn trước khi nhập kho**. Ứng dụng đọc lại URL đã lưu hoặc kiểm tra tệp trên thiết bị nhập trong ngày theo giờ Việt Nam. Với tệp, hãy nhập bản mới nhất trong Trung tâm nguồn hàng trước khi đối chiếu. Dữ liệu phải khớp sàn, mã, định danh liên kết, tên và nhà bán. Cần số bán hai tuần đủ mới, tăng trưởng đạt tiêu chí và hoa hồng dương. Nếu giá hoặc tỷ lệ thay đổi, xem lại số mới. Nếu có nhiều mức giá Shopee, nhập phân loại và giá đã xác minh.
+4. Chọn **Duyệt và lưu vào kho** trong vòng 5 phút sau khi đối chiếu. Ứng dụng cập nhật kho, nhiệm vụ và lịch sử. Liên kết tiếp thị cần duyệt riêng. Chọn **Hoàn thành không nhập kho** ở bảng điều hành nếu chỉ muốn hoàn tất việc nội bộ.
+
+Nhiệm vụ cũ chưa lưu dữ liệu đối chiếu vẫn mở được. Bản sao lưu mới có thể chứa mã, ảnh dạng URL, liên kết gốc, nhà bán, giá và số liệu của sản phẩm được đề xuất. Sau khi khôi phục trên thiết bị khác, cần thiết lập lại danh mục trước khi duyệt.
 
 ## Giám đốc AI rà soát nguồn hàng
 

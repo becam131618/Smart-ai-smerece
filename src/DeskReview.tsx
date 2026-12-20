@@ -1,3 +1,4 @@
+import { ProposalReview } from "./ProposalReview";
 import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { roles, type Props } from "./model";
@@ -60,6 +61,15 @@ export function DeskReview({
         )}
         <h3>{task.title}</h3>
         <p className="team-result my-3">{task.result}</p>
+        {task.proposal && (
+          <ProposalReview
+            key={task.id}
+            data={data}
+            task={task}
+            save={save}
+            close={close}
+          />
+        )}
         <small>Chỉ duyệt nhiệm vụ nội bộ. Không đăng bài hoặc gửi tin.</small>
         {(error || blocked) && <p role="alert">{error || blocked}</p>}
         {!blocked && (
@@ -69,7 +79,11 @@ export function DeskReview({
             onClick={approve}
           >
             <Check />
-            {next ? "Duyệt và chuyển cho " + next.name : "Duyệt và hoàn thành"}
+            {next
+              ? "Duyệt và chuyển cho " + next.name
+              : task.proposal
+                ? "Hoàn thành không nhập kho"
+                : "Duyệt và hoàn thành"}
           </button>
         )}
         <button className="accent w-full" disabled={busy} onClick={open}>

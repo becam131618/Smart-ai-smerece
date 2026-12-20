@@ -1,3 +1,4 @@
+import { ProposalReview } from "./ProposalReview";
 import { feedMarkets } from "./marketFeeds";
 import { AgentEditor } from "./AgentEditor";
 import { teamForTask } from "./handoff";
@@ -275,7 +276,23 @@ export function Office({
             }}
           >
             <h2>{edit.id ? "Chi tiết nhiệm vụ" : "Giao nhiệm vụ"}</h2>
-            <small>Phân công theo từ khóa · Cập nhật kết quả thủ công</small>
+            {edit.proposal ? (
+              <>
+                <small>
+                  Phân tích tự động theo quy tắc · Chỉ lưu kho khi bạn duyệt
+                </small>
+                <p className="team-result whitespace-pre-line">{edit.result}</p>
+                <ProposalReview
+                  key={edit.id}
+                  data={data}
+                  task={edit}
+                  save={save}
+                  close={() => set(undefined)}
+                />
+              </>
+            ) : (
+              <small>Phân công theo từ khóa · Cập nhật kết quả thủ công</small>
+            )}
             {taskMarket && (
               <button
                 type="button"

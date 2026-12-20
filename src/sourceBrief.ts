@@ -1,3 +1,5 @@
+import { proposalFor, reportText } from "./proposal";
+import type { Proposal } from "./model";
 import { rateOf } from "./catalog";
 import type { Feed, Market } from "./marketFeeds";
 import { salesSignal, vietnamDay } from "./marketEvidence";
@@ -70,8 +72,13 @@ export function sourceBrief(
     .map((feed) => {
       const market = feed.market;
       const read = reading(feed, watch, now);
-      function action(priority: number, title: string, detail: string) {
-        return { market, priority, title, detail };
+      function action(
+        priority: number,
+        title: string,
+        detail: string,
+        proposal?: Proposal,
+      ) {
+        return { market, priority, title, detail, proposal };
       }
       if (!read)
         return action(
@@ -102,7 +109,14 @@ export function sourceBrief(
         )
         .sort((a, b) => b.p.weeklySales!.current - a.p.weeklySales!.current);
       const top = rising[0]?.p;
-      if (top?.weeklySales)
+      if (top?.weeklySales) {
+        const proposal = proposalFor(rising[0], read.at);
+        if (!proposal)
+          return action(
+            1,
+            "Kiểm tra sản phẩm",
+            "Thiếu ảnh gốc hoặc dữ liệu sản phẩm không hợp lệ.",
+          );
         return action(
           2,
           "Đánh giá " + top.code + " · " + top.name,
@@ -114,7 +128,9 @@ export function sourceBrief(
             " lượt/tuần · " +
             rateOf(top) +
             "% theo nguồn. Đối chiếu giá và điều kiện trước khi duyệt.",
+          proposal,
         );
+      }
       if (current.length < outside.length)
         return action(
           1,
@@ -160,8 +176,10 @@ export function sourceAssignment(data: Data, row: Row, now: number) {
     title,
     time,
     agent: 1,
-    stage: "Chờ xử lý",
-    result: "",
+    proposal: row.proposal,
+    stage: row.proposal ? "Đang làm" : "Chờ xử lý",
+    review: row.proposal ? "Chờ duyệt" : undefined,
+    result: row.proposal ? reportText(row.proposal, now) : "",
   };
   return {
     tasks: [task, ...data.tasks],
@@ -173,7 +191,11 @@ export function sourceAssignment(data: Data, row: Row, now: number) {
             history: [
               time +
                 " · " +
-                (i === 0 ? "Điều phối" : "Nhận việc") +
+                (i === 0
+                  ? "Điều phối"
+                  : row.proposal
+                    ? "Đã phân tích, chờ duyệt"
+                    : "Nhận việc") +
                 " · " +
                 title,
               ...a.history,

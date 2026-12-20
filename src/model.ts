@@ -68,7 +68,29 @@ export const product = z.object({
 });
 export type Product = z.infer<typeof product>;
 export const stages = ["Chờ xử lý", "Đang làm", "Hoàn thành"] as const;
+export const proposalSchema = product
+  .pick({
+    code: true,
+    name: true,
+    category: true,
+    price: true,
+    seller: true,
+    sourceUpdatedAt: true,
+  })
+  .extend({
+    url: publicHttps,
+    photo: publicHttps,
+    weeklySales: salesPeriod,
+    feedCommission: z.number().positive().max(100),
+    max: z.number().int().positive(),
+    rating: z.number().positive().max(5).optional(),
+    ends: z.number().int().positive().optional(),
+    checked: z.number().int().nonnegative().max(253402300799999),
+  })
+  .refine((p) => p.max >= p.price);
+export type Proposal = z.infer<typeof proposalSchema>;
 const task = z.object({
+  proposal: proposalSchema.optional(),
   id: required,
   title: required,
   agent: z.number().int().min(0).max(6),

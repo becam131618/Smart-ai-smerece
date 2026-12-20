@@ -1,0 +1,192 @@
+import { useEffect, useRef, useState } from "react";
+import { estimate } from "./shopeeAnalysis";
+import { loadFeeds } from "./marketFeeds";
+import { Photo } from "./Photo";
+import { checkSaved, type Check } from "./sourceCheck";
+import { matchProposal, reportText, stockDecision, terms } from "./proposal";
+import type { Props, Task } from "./model";
+
+export function ProposalReview({
+  data,
+  task,
+  save,
+  close,
+}: Props & { task: Task; close: () => void }) {
+  const [review, set] = useState<{
+    check: Check;
+    match: ReturnType<typeof matchProposal>;
+  }>();
+  const [price, quote] = useState("");
+  const [variant, choose] = useState("");
+  const [busy, run] = useState(false);
+  const [error, tell] = useState("");
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  const old = task.proposal;
+  if (!old) return null;
+  async function verify() {
+    const ctrl = new AbortController();
+    request.current = ctrl;
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    run(true);
+    tell("");
+    set(undefined);
+    choose("");
+    try {
+      const feed = (await loadFeeds()).find((f) =>
+        task.id.startsWith("source:" + f.market + ":"),
+      );
+      if (!feed)
+        throw Error(
+          "Chưa có danh mục trên thiết bị này. Mở nguồn để thiết lập.",
+        );
+      const check = await checkSaved(feed, ctrl.signal);
+      ctrl.signal.throwIfAborted();
+      const match = matchProposal(task, check, data.products, Date.now());
+      set({ check, match });
+      quote(
+        match.current.max === match.current.price
+          ? String(match.current.price)
+          : "",
+      );
+    } catch (e) {
+      tell(
+        ctrl.signal.aborted
+          ? "Hết thời gian kiểm tra."
+          : e instanceof TypeError
+            ? "Không tải được nguồn. Kiểm tra mạng và quyền đọc."
+            : e instanceof Error
+              ? e.message
+              : "Không kiểm tra được nguồn.",
+      );
+    } finally {
+      clearTimeout(timer);
+      run(false);
+    }
+  }
+  function approve() {
+    if (!review) return;
+    try {
+      const patch = stockDecision(
+        data,
+        task,
+        review.check,
+        Date.now(),
+        Number(price),
+        variant,
+      );
+      save(patch);
+      close();
+    } catch (e) {
+      tell(e instanceof Error ? e.message : "Không thể lưu kho.");
+    }
+  }
+  const current = review?.match.current;
+  const ready =
+    task.review === "Chờ duyệt" &&
+    task.stage !== "Hoàn thành" &&
+    task.agent === 1 &&
+    data.tasks.includes(task) &&
+    data.agents[0].active &&
+    data.agents[1].active;
+  return (
+    <div className="proposal-review grid gap-2 my-3 min-w-0">
+      <div className="flex items-center gap-3">
+        <Photo p={current ?? old} compact />
+        <div className="min-w-0">
+          <b>{old.name}</b>
+          <a href={current?.url ?? old.url} target="_blank" rel="noreferrer">
+            Xem sản phẩm gốc ↗
+          </a>
+        </div>
+      </div>
+      <small>Lúc giao việc · {terms(old)}</small>
+      {ready ? (
+        <>
+          <button
+            className="accent w-full min-h-11"
+            type="button"
+            disabled={busy}
+            onClick={verify}
+          >
+            {busy ? "Đang đối chiếu…" : "Đối chiếu nguồn trước khi nhập kho"}
+          </button>
+          {current && (
+            <>
+              <b>
+                {terms(old) !== terms(current)
+                  ? "Giá hoặc hoa hồng đã thay đổi"
+                  : "Giá và hoa hồng khớp"}
+              </b>
+              <small>
+                {review && "url" in review.check.feed
+                  ? "URL vừa đọc"
+                  : "Tệp trên thiết bị"}{" "}
+                · {new Date(current.checked).toLocaleString("vi-VN")}
+              </small>
+              <p className="team-result whitespace-pre-line">
+                {reportText(current, current.checked)}
+              </p>
+              {current.max !== current.price && (
+                <>
+                  <label>
+                    Phân loại đã kiểm tra
+                    <input
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.preventDefault();
+                      }}
+                      value={variant}
+                      onChange={(e) => choose(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Giá phân loại (₫)
+                    <input
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.preventDefault();
+                      }}
+                      inputMode="numeric"
+                      value={price}
+                      onChange={(e) => quote(e.target.value)}
+                    />
+                  </label>
+                  {Number.isSafeInteger(Number(price)) &&
+                    Number(price) >= current.price &&
+                    Number(price) <= current.max && (
+                      <small>
+                        Hoa hồng ước tính theo phân loại ·{" "}
+                        {estimate(
+                          Number(price),
+                          current.feedCommission,
+                        )?.toLocaleString("vi-VN")}{" "}
+                        ₫
+                      </small>
+                    )}
+                </>
+              )}
+              <small>
+                Hoàn thành nhiệm vụ và lưu thông tin vừa đối chiếu. Liên kết
+                tiếp thị cần duyệt riêng.
+              </small>
+              <button
+                type="button"
+                className="primary min-h-11"
+                onClick={approve}
+              >
+                Duyệt và lưu vào kho
+              </button>
+            </>
+          )}
+        </>
+      ) : (
+        task.review === "Chờ duyệt" && (
+          <small>
+            Lưu thay đổi nhiệm vụ và kiểm tra quyền nhận việc trước khi duyệt
+            kho.
+          </small>
+        )
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}
