@@ -15,6 +15,7 @@ export function seed(): Data {
     customers: [],
     orders: [],
     expenses: [],
+    adProfiles: [],
     campaignPlans: [],
     dark: false,
     connections: ["", "", ""],

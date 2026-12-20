@@ -1,3 +1,4 @@
+import { SaveAdProfile, ManageAdProfiles } from "./AdProfileControls";
 import { AdColumns } from "./AdColumns";
 import { adReport, type AdMapping, type AdReport } from "./adReport";
 import { useRef, useState } from "react";
@@ -7,10 +8,12 @@ import type { Props } from "./model";
 
 export function AdImport({ data, save, month }: Props & { month: string }) {
   const picker = useRef<HTMLInputElement>(null);
+  const sequence = useRef(0);
   const [source, setSource] = useState<{
     name: string;
     text: string;
     report: AdReport;
+    id: number;
   }>();
   const [preview, show] = useState<{
     name: string;
@@ -49,7 +52,7 @@ export function AdImport({ data, save, month }: Props & { month: string }) {
       const report = adReport(text);
       if (report.standard)
         show({ name: file.name, text, rows: readAds(text, data) });
-      else setSource({ name: file.name, text, report });
+      else setSource({ name: file.name, text, report, id: ++sequence.current });
     } catch (e) {
       tell((e as Error).message);
     } finally {
@@ -122,10 +125,13 @@ export function AdImport({ data, save, month }: Props & { month: string }) {
             if (file) void read(file);
           }}
         />
+        {!source && <ManageAdProfiles data={data} save={save} />}
         {source && (
           <>
             <small>{source.name}</small>
             <AdColumns
+              key={source.id}
+              profiles={data.adProfiles}
               report={source.report}
               onChange={clearRows}
               check={(mapping) => {
@@ -142,6 +148,14 @@ export function AdImport({ data, save, month }: Props & { month: string }) {
                 }
               }}
             />
+            {preview?.mapping && rows.some((r) => r.entry) && (
+              <SaveAdProfile
+                report={source.report}
+                mapping={preview.mapping}
+                data={data}
+                save={save}
+              />
+            )}
             {!preview && (
               <button className="min-h-11" onClick={reset}>
                 Đóng tệp

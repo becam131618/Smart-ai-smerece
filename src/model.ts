@@ -1,3 +1,4 @@
+import { adProfiles } from "./adProfiles";
 import { auditLink } from "./linkAudit";
 import { expense } from "./finance";
 import { salesPeriod } from "./marketEvidence";
@@ -188,6 +189,7 @@ export const schema = z
       )
       .default([]),
     customers: z.array(customer).default([]),
+    adProfiles: adProfiles.default([]),
     campaignPlans: z
       .array(
         z.object({

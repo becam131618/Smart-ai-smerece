@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.5.0 — Lưu mẫu cột CSV quảng cáo
+
+- Thêm lựa chọn lưu, cập nhật và xóa mẫu theo tên nguồn. Khi đổi mẫu, ứng dụng bỏ lựa chọn khoản chi và xác nhận VND cũ.
+- Bản sao lưu phiên bản 1 có thêm `adProfiles`. Khi đọc dữ liệu cũ thiếu trường này, ứng dụng dùng danh sách rỗng. Mẫu không chứa dòng giao dịch hay xác nhận tiền tệ.
+
 ## 8.4.0 — Đối chiếu cột và tiền tệ trong CSV quảng cáo
 
 - Nhận diện tên cột tiếng Việt và tiếng Anh, cho chọn cột thủ công và xem dòng dữ liệu đầu tiên trên điện thoại.

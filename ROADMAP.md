@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.5.0 — Dùng lại cách ghép cột theo nguồn
+
+Đã hỗ trợ lưu mẫu cột, đối chiếu khi đổi thứ tự và chọn nguồn trên điện thoại. Bước tiếp theo là kiểm tra tệp xuất đã ẩn thông tin cá nhân của từng đối tác, đặc biệt là mã giao dịch, tiền tệ và cách ghi số tiền, trước khi tự động hóa thêm.
+
 ## V8.4.0 — Nhận diện cột báo cáo quảng cáo
 
 Đã hỗ trợ ghép cột CSV và kiểm tra VND bằng tệp thử. Bước tiếp theo là kiểm chứng bằng mẫu xuất đã ẩn dữ liệu riêng của từng nền tảng và hỗ trợ ghi nhớ cách ghép cột khi cấu trúc tệp không đổi.

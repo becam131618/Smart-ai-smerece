@@ -1,3 +1,4 @@
+import { matchingProfiles, type AdProfile } from "./adProfiles";
 import { useState } from "react";
 import {
   columns,
@@ -7,15 +8,20 @@ import {
 } from "./adReport";
 
 export function AdColumns({
+  profiles,
   report,
   onChange,
   check,
 }: {
+  profiles: AdProfile[];
   report: AdReport;
   onChange: () => void;
   check: (value: AdMapping) => void;
 }) {
-  const [indices, choose] = useState(report.indices);
+  const matches = matchingProfiles(profiles, report);
+  const initial = matches.length === 1 ? matches[0] : undefined;
+  const [current, setCurrent] = useState(initial?.name ?? "");
+  const [indices, choose] = useState(initial?.indices ?? report.indices);
   const [confirmed, confirm] = useState(false);
   const ask = needsConfirmation(report, indices);
   const fixed = report.currencies.length > 0;
@@ -27,6 +33,48 @@ export function AdColumns({
         liệu dòng đầu. Mỗi dòng cần mã giao dịch riêng, không dùng mã chiến dịch
         thay thế.
       </small>
+      {matches.length > 0 ? (
+        <>
+          <label className="min-w-0">
+            Mẫu nguồn phù hợp
+            <select
+              className="w-full"
+              aria-label="Mẫu nguồn phù hợp"
+              value={current}
+              onChange={(e) => {
+                const name = e.target.value;
+                setCurrent(name);
+                choose(
+                  matches.find((p) => p.name === name)?.indices ??
+                    report.indices,
+                );
+                confirm(false);
+                onChange();
+              }}
+            >
+              <option value="">Tự chọn cột</option>
+              {matches.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>
+            {current
+              ? "Đã điền theo mẫu " + current + ". Kiểm tra lại trước khi ghi."
+              : matches.length > 1
+                ? "Nhiều mẫu trùng cấu trúc. Chọn đúng nguồn hoặc tự ghép cột."
+                : "Chọn mẫu để dùng lại cách ghép đã lưu."}
+          </small>
+        </>
+      ) : (
+        profiles.length > 0 && (
+          <small>
+            Không có mẫu khớp toàn bộ tiêu đề. Kiểm tra cách ghép mới.
+          </small>
+        )
+      )}
       {columns.map((title, i) =>
         i === 5 && fixed ? (
           <small key={title}>
@@ -41,6 +89,7 @@ export function AdColumns({
               aria-label={title}
               value={indices[i]}
               onChange={(e) => {
+                setCurrent("");
                 choose(
                   indices.map((x, n) => (n === i ? Number(e.target.value) : x)),
                 );

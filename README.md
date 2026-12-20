@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.4.0
+# Smart AI Commerce 8.5.0
+
+## Dùng lại mẫu cột theo nguồn quảng cáo
+
+Trong **Báo cáo → Nhập chi phí quảng cáo từ CSV**, chọn tệp ngoài mẫu chuẩn và đối chiếu cột như hướng dẫn dưới đây. Khi bản xem trước có ít nhất một khoản hợp lệ để nhập, mở **Lưu cách ghép cột cho lần sau**, nhập **Tên nguồn báo cáo** rồi chạm **Lưu mẫu cột**. Dùng lại tên cũ để cập nhật sau khi xác nhận. Mở **Mẫu cột đã lưu** để xem hoặc xóa mẫu mà vẫn giữ các khoản chi.
+
+Lần sau, nếu toàn bộ tên cột trùng khớp, ứng dụng có thể ghép lại dù thứ tự cột thay đổi. Nếu có nhiều mẫu phù hợp, hãy chọn đúng nguồn. Nếu thêm, bớt hoặc đổi tên cột, hãy đối chiếu lại. Kiểm tra tiền tệ từng tệp và xem lại các khoản trước khi ghi. Mẫu chỉ chứa tên nguồn, tiêu đề và cách ghép cột.
 
 ## Đối chiếu cột CSV quảng cáo trên điện thoại
 

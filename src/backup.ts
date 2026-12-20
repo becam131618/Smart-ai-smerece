@@ -11,6 +11,9 @@ export function summary(data: Data) {
     data.customers.length + " khách",
     data.orders.length + " đơn",
     data.expenses.length + " khoản chi chung",
+    ...(data.adProfiles.length
+      ? [data.adProfiles.length + " mẫu cột quảng cáo"]
+      : []),
     ...(data.campaignPlans.length
       ? [data.campaignPlans.length + " kế hoạch chiến dịch"]
       : []),
