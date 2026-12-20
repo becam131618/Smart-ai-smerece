@@ -6,6 +6,8 @@ import { Photo } from "./Photo";
 import { campaignMetrics, campaignProducts } from "./campaignMetrics";
 
 type Props = {
+  scoped: boolean;
+  month: string;
   orders: Order[];
   data: Data;
   now: number;
@@ -38,10 +40,20 @@ function Ledger({ rows, edit }: { rows: Order[]; edit: Props["edit"] }) {
     </details>
   );
 }
-export function CampaignComparison({ orders, data, now, edit, team }: Props) {
+export function CampaignComparison({
+  orders,
+  data,
+  now,
+  edit,
+  team,
+  month,
+  scoped,
+}: Props) {
   const { campaigns, missing, samples } = campaignMetrics(
     orders,
     data.products,
+    scoped ? undefined : data,
+    month,
   );
   const [first, pick] = useState("");
   const [second, compare] = useState("");
@@ -63,6 +75,11 @@ export function CampaignComparison({ orders, data, now, edit, team }: Props) {
       <small>
         Theo ngày đặt và bộ lọc báo cáo. Chỉ ghép đơn có cùng mã chiến dịch. Đã
         bỏ {samples} đơn khớp hàng mẫu.
+      </small>
+      <small>
+        {scoped
+          ? "Đang lọc theo sản phẩm. Chỉ tính chi phí từng đơn để tránh phân bổ toàn bộ quảng cáo cho một sản phẩm."
+          : "Gắn mã khi ghi chi phí chung để tính quảng cáo theo ngày chi. Ngân sách áp dụng cho toàn chiến dịch."}
       </small>
       {missing.length > 0 && (
         <div className="rounded-xl bg-slate-400/10 p-3">
@@ -100,6 +117,35 @@ export function CampaignComparison({ orders, data, now, edit, team }: Props) {
               </label>
             ))}
           </div>
+          {pair.map(
+            (g) =>
+              g.plan && (
+                <div key={g.code} className="rounded-xl bg-slate-400/10 p-3">
+                  <b>
+                    {g.code} · {g.plan.product}
+                  </b>
+                  <small>
+                    Quảng cáo toàn chiến dịch · {vnd(g.lifetime)} /{" "}
+                    {g.plan.budget ? vnd(g.plan.budget) : "Chưa đặt ngân sách"}
+                  </small>
+                  {!!g.plan.budget && (
+                    <>
+                      <progress
+                        className="w-full accent-teal-600"
+                        aria-label={"Ngân sách " + g.code}
+                        value={Math.min(g.plan.budget, g.lifetime)}
+                        max={g.plan.budget}
+                      />
+                      <b>
+                        {g.lifetime > g.plan.budget
+                          ? "Vượt ngân sách " + vnd(g.lifetime - g.plan.budget)
+                          : "Còn lại " + vnd(g.plan.budget - g.lifetime)}
+                      </b>
+                    </>
+                  )}
+                </div>
+              ),
+          )}
           <div className="rounded-xl bg-teal-500/10 p-3">
             {[
               "Hoàn tất / tổng đơn",
@@ -109,6 +155,9 @@ export function CampaignComparison({ orders, data, now, edit, team }: Props) {
               "Chi phí đơn",
               "Còn lại sau chi phí",
               "Bình quân mỗi đơn",
+              ...(!scoped
+                ? ["Quảng cáo trong kỳ", "Tỷ suất hoàn vốn (ROI)"]
+                : []),
             ].map((label, index) => (
               <div
                 key={label}
@@ -128,6 +177,12 @@ export function CampaignComparison({ orders, data, now, edit, team }: Props) {
                           g.net == null ? "Chưa đủ" : vnd(g.fees),
                           g.net == null ? "—" : vnd(g.net),
                           g.average == null ? "—" : vnd(Math.round(g.average)),
+                          vnd(g.ads),
+                          g.roi == null
+                            ? "—"
+                            : g.roi.toLocaleString("vi-VN", {
+                                maximumFractionDigits: 1,
+                              }) + "%",
                         ][index]
                       }
                     </b>
@@ -156,7 +211,10 @@ export function CampaignComparison({ orders, data, now, edit, team }: Props) {
           )}
           <small>
             Lấy hoa hồng đã đánh dấu nhận đủ trừ chi phí mọi đơn, kể cả hủy và
-            hoàn. Chưa trừ chi phí chung. Chỉ so bình quân khi mỗi bên có ít
+            hoàn.{" "}
+            {!scoped &&
+              "Trừ thêm quảng cáo gắn mã. ROI bằng tiền còn lại chia cho tổng hai loại chi phí, chỉ hiện khi có chi phí và đủ điều kiện so sánh. "}
+            Chưa trừ khoản chung không có mã. Chỉ so bình quân khi mỗi bên có ít
             nhất 3 đơn, đủ chi phí, hết đơn chờ và đã nhận đủ tiền.
           </small>
           {pair.map((g) => (
@@ -164,7 +222,7 @@ export function CampaignComparison({ orders, data, now, edit, team }: Props) {
               <summary>{g.code} · Sản phẩm và đơn hàng</summary>
               <small>
                 {active
-                  ? "Gợi ý theo quy tắc từ đơn trong chiến dịch này."
+                  ? "Gợi ý theo từng sản phẩm, chưa phân bổ quảng cáo."
                   : "Nhân viên phân tích đang tạm nghỉ."}
               </small>
               {active &&
@@ -204,7 +262,11 @@ export function CampaignComparison({ orders, data, now, edit, team }: Props) {
                     )}
                   </div>
                 ))}
-              <Ledger rows={g.rows} edit={edit} />
+              {g.rows.length ? (
+                <Ledger rows={g.rows} edit={edit} />
+              ) : (
+                <small>Chưa có đơn trong kỳ.</small>
+              )}
             </details>
           ))}
         </>

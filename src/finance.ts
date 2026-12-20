@@ -1,7 +1,8 @@
 import { z } from "zod";
-import type { Order } from "./business";
+import { campaignCode, type Order } from "./business";
 
 export const expense = z.object({
+  campaignCode: campaignCode.optional(),
   id: z.string().min(1),
   date: z.iso.date(),
   label: z.string().trim().min(1).max(150),

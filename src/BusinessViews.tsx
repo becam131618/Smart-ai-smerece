@@ -2,6 +2,7 @@ import { SettlementPanel } from "./SettlementPanel";
 import { scopedOrders } from "./productFlow";
 import { itemKey } from "./orderIdentity";
 import { orderIndex, productId } from "./orderIdentity";
+import { knownCampaigns } from "./campaignBudget";
 import { CampaignComparison } from "./CampaignComparison";
 import { PerformancePanel } from "./PerformancePanel";
 import { OrderImport } from "./OrderImport";
@@ -365,7 +366,14 @@ export function Reports({
           edit={select}
           scoped={!!product || !!month}
         />
+        <datalist id="campaign-codes">
+          {knownCampaigns(data).map((code) => (
+            <option key={code} value={code} />
+          ))}
+        </datalist>
         <CampaignComparison
+          month={month}
+          scoped={!!product}
           key={JSON.stringify([month, productCode])}
           orders={stats.rows}
           data={data}

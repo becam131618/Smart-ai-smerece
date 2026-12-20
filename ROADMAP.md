@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.2.0 — Theo dõi ngân sách chiến dịch
+
+Đã kết nối kế hoạch, ngân sách dự kiến, quảng cáo thực chi và hoa hồng đã nhận qua mã chiến dịch. Tiếp theo cần đối chiếu tệp chi quảng cáo từ đối tác, phát hiện khoản trùng và kiểm tra mã theo dõi trên dữ liệu được cấp quyền.
+
 ## V8.1.0 — Hiệu quả theo mã chiến dịch
 
 Đã hỗ trợ so sánh theo mã do người dùng hoặc CSV cung cấp. Tiếp theo cần gắn mã theo dõi với chiến dịch ngay khi lập kế hoạch và đối chiếu chi phí quảng cáo thực tế để tính hiệu quả sau chi phí chung. Cần dữ liệu đối tác được cấp quyền để xác minh nguồn đơn.

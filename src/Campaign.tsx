@@ -1,3 +1,4 @@
+import { trackPlan } from "./campaignBudget";
 import { Photo } from "./Photo";
 import { useState } from "react";
 import { bundle, slot } from "./campaign";
@@ -45,7 +46,14 @@ export function Campaign({
                   String(f.get("feature")),
                   String(f.get("audience")),
                 );
-                save({ drafts: [...drafts, ...data.drafts] });
+                const tracking = trackPlan(
+                  data,
+                  p,
+                  drafts[0].id,
+                  String(f.get("campaignCode") ?? ""),
+                  Number(f.get("budget")),
+                );
+                save({ ...tracking, drafts: [...drafts, ...data.drafts] });
                 e.currentTarget.closest("details")!.open = false;
               } catch (err) {
                 alert((err as Error).message);
@@ -85,6 +93,36 @@ export function Campaign({
                 defaultValue={localTime(Date.now() + 86400000)}
               />
             </label>
+            {data.products.some(
+              (p) =>
+                p.code === sku && p.origin !== "Mẫu" && !p.research?.sample,
+            ) && (
+              <div className="grid gap-2" key={sku}>
+                <label>
+                  Mã chiến dịch (tùy chọn)
+                  <input
+                    name="campaignCode"
+                    autoCapitalize="none"
+                    maxLength={48}
+                  />
+                </label>
+                <label>
+                  Ngân sách quảng cáo (₫)
+                  <input
+                    name="budget"
+                    type="number"
+                    min="0"
+                    max="1000000000"
+                    inputMode="numeric"
+                  />
+                </label>
+                <small>
+                  Đặt mã riêng nếu theo dõi ngân sách. Dùng cùng mã cho đơn và
+                  khoản quảng cáo trong Báo cáo. Không tự sửa liên kết hoặc chi
+                  tiền.
+                </small>
+              </div>
+            )}
             <button className="primary">Tạo 4 bản nháp</button>
           </form>
         ) : (
@@ -93,6 +131,7 @@ export function Campaign({
       </details>
       {[...groups].map(([id, ds]) => {
         const first = ds[0];
+        const tracking = data.campaignPlans.find((plan) => plan.id === id);
         const product = data.products.find((x) => x.code === first.code);
         return (
           <details key={id} open={id === groups.keys().next().value}>
@@ -102,6 +141,16 @@ export function Campaign({
               {ds.filter((d) => d.approved && current(d, product)).length}/4 đã
               duyệt
             </summary>
+            {tracking && (
+              <small>
+                Chiến dịch · {tracking.code} ·{" "}
+                {tracking.budget
+                  ? "Ngân sách " +
+                    tracking.budget.toLocaleString("vi-VN") +
+                    " ₫"
+                  : "Chưa đặt ngân sách"}
+              </small>
+            )}
             <Photo p={product?.name === first.name ? product : undefined} />
             {ds.length < 4 && <small>Đã xóa một phần bản nháp.</small>}
             {ds

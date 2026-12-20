@@ -1,10 +1,18 @@
-# Smart AI Commerce 8.1.0
+# Smart AI Commerce 8.2.0
+
+## Ngân sách và quảng cáo trên điện thoại
+
+1. Trong [Marketing](https://becam131618.github.io/Smart-ai-smerece/#marketing), mở **Tạo chiến dịch** và chọn sản phẩm thật. Nhập mã mới và ngân sách quảng cáo. Khi giao việc từ màn hình săn hàng hoặc Văn phòng AI, bạn cũng có thể nhập mã ở **Yêu cầu chung cho cả đội**. Khi có mã, chi phí dự kiến là ngân sách quảng cáo. Để trống hoặc nhập 0 nếu chưa đặt giới hạn.
+2. Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao), chọn **+ Ghi chi phí chung** và gắn mã cho từng khoản quảng cáo đã chi. Nếu từng ghi khoản này rồi, chọn **Sửa chi** để thêm mã. Không ghi lại khoản đã tính trong chi phí đơn. Chi phí chung khác để trống mã.
+3. Dùng đúng mã trên đơn Affiliate tương ứng. Mã nội bộ không tự truyền đến sàn. Chỉ ghép khi có bằng chứng về nguồn đơn. Để trống bộ lọc tháng để xem cả kế hoạch chưa có đơn. Thanh ngân sách luôn cộng tiền quảng cáo trong toàn bộ chiến dịch, kể cả khi lọc tháng.
+
+Bảng so sánh tính chi phí đơn theo ngày đặt và quảng cáo theo ngày chi. Tỷ suất hoàn vốn (ROI) bằng tiền còn lại chia tổng chi phí đơn và quảng cáo gắn mã, nhân 100%. Ứng dụng ẩn ROI khi tổng chi bằng 0 hoặc chưa đủ điều kiện tính bình quân. Khi lọc theo một sản phẩm, ứng dụng bỏ qua quảng cáo của cả chiến dịch và ẩn ROI. Báo cáo lãi lỗ toàn cửa hàng vẫn tính mỗi khoản chi chung một lần và dùng hoa hồng đã xác nhận, kể cả phần chưa nhận.
 
 ## So sánh chiến dịch Affiliate trên điện thoại
 
 Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao), chọn **Ghi đơn** hoặc sửa đơn Affiliate và nhập **Mã chiến dịch** theo báo cáo đối tác. Có thể thêm cột **Mã chiến dịch** hoặc **Campaign Code** vào CSV Shopee. Mã dài 1–48 ký tự, bắt đầu bằng chữ hoặc số, dùng chữ Latin không dấu, số, gạch ngang hoặc gạch dưới. Chữ hoa và chữ thường được phân biệt. Dùng một mã riêng cho từng chiến dịch. Đơn chưa rõ nguồn nên để trống mã. Khi cập nhật CSV, mã trống giữ nguyên mã cũ, mã khác bị từ chối để kiểm tra thủ công.
 
-Trong **So sánh chiến dịch Affiliate**, chọn A và B. Bộ lọc tháng dùng ngày đặt đơn. Chỉ tính đơn Affiliate đã có mã, bỏ đơn ghép được với sản phẩm mẫu. Tiền còn lại bằng hoa hồng đã đánh dấu nhận đủ trừ chi phí của mọi đơn, gồm cả hủy và hoàn. Chi phí chung chưa được phân bổ. Bình quân chia cho tổng số đơn và làm tròn đến đồng. Mỗi bên cần ít nhất ba đơn, đủ chi phí, không còn đơn chờ xác nhận hoặc hoa hồng chưa nhận. Đây là số liệu mô tả trong kỳ, không chứng minh hiệu quả quảng cáo.
+Trong **So sánh chiến dịch Affiliate**, chọn A và B. Bộ lọc tháng dùng ngày đặt đơn. Chỉ tính đơn Affiliate đã có mã, bỏ đơn ghép được với sản phẩm mẫu. Tiền còn lại bằng hoa hồng đã đánh dấu nhận đủ trừ chi phí của mọi đơn, gồm cả hủy và hoàn. Trừ thêm chi phí quảng cáo gắn mã khi xem toàn chiến dịch. Bình quân chia cho tổng số đơn và làm tròn đến đồng. Mỗi bên cần ít nhất ba đơn, đủ chi phí, không còn đơn chờ xác nhận hoặc hoa hồng chưa nhận. Đây là số liệu mô tả trong kỳ, không chứng minh hiệu quả quảng cáo.
 
 Mở **Sản phẩm và đơn hàng** để xem lý do gợi ý theo quy tắc, kiểm tra đơn hoặc chuyển sang Văn phòng AI. Khi một mặt hàng cần tạm dừng, ứng dụng có thể gợi ý mặt hàng khác cùng nhóm trong chiến dịch đủ điều kiện tiếp tục, có liên kết khớp mã và đã nhận đủ hoa hồng. Bạn quyết định việc thay thế. Ứng dụng không tự sửa liên kết, chạy quảng cáo hoặc lấy mã từ tên sản phẩm.
 

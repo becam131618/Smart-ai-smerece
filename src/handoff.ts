@@ -1,3 +1,4 @@
+import { trackPlan } from "./campaignBudget";
 import { performanceNote } from "./performance";
 import { teamNote } from "./teamNote";
 import { compose } from "./content";
@@ -169,6 +170,15 @@ export function handoff(data: Data, plan: Plan, action: Action): Partial<Data> {
     agents,
     drafts,
     tasks,
+    ...(brief?.campaignCode
+      ? trackPlan(
+          data,
+          plan.product,
+          next.tasks[0],
+          brief.campaignCode,
+          brief.budget,
+        )
+      : {}),
     teams: [next, ...data.teams.filter((t) => t !== before)],
   };
 }

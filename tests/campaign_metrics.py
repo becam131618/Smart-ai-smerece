@@ -32,6 +32,12 @@ with sync_playwright() as pw:
     box.get_by_text("FB-01 cao hơn 5.000 ₫ mỗi đơn.",exact=True).wait_for()
     box.locator("select").first.select_option(label="TT_02")
     assert box.locator("select").last.input_value()=="FB-01"
+    page.get_by_text("+ Ghi chi phí chung",exact=True).tap()
+    for k,v in dict(label="Quảng cáo thử",amount="12000",campaignCode="FB-01").items():
+        form.locator("[name="+k+"]").fill(v)
+    form.get_by_text("Lưu khoản chi",exact=True).tap()
+    box.get_by_text("FB-01 cao hơn 1.000 ₫ mỗi đơn.",exact=True).wait_for()
+    box.get_by_text("B · 100%",exact=True).wait_for()
     for w in [320,360,430]:
         page.set_viewport_size({"width":w,"height":800})
         page.get_by_title("Đổi giao diện").tap()

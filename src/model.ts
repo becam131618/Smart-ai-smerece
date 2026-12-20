@@ -1,7 +1,7 @@
 import { auditLink } from "./linkAudit";
 import { expense } from "./finance";
 import { salesPeriod } from "./marketEvidence";
-import { customer, order } from "./business";
+import { customer, order, campaignCode } from "./business";
 import { research } from "./research";
 import { z } from "zod";
 export const roles = [
@@ -139,6 +139,7 @@ const instruction = z
   .max(200)
   .refine((value) => !/(?:https?:|www\.)/i.test(value));
 export const teamBrief = z.object({
+  campaignCode: campaignCode.optional(),
   audience: instruction,
   highlight: instruction,
   budget: z.number().int().nonnegative().max(1000000000),
@@ -187,6 +188,21 @@ export const schema = z
       )
       .default([]),
     customers: z.array(customer).default([]),
+    campaignPlans: z
+      .array(
+        z.object({
+          code: campaignCode,
+          budget: z.number().int().min(0).max(1e9),
+          id: required,
+          product: required,
+        }),
+      )
+      .refine(
+        (plans) =>
+          new Set(plans.map((p) => p.code)).size === plans.length &&
+          new Set(plans.map((p) => p.id)).size === plans.length,
+      )
+      .default([]),
     expenses: z.array(expense).default([]),
     orders: z.array(order).default([]),
     posts: z.array(post).default([]),

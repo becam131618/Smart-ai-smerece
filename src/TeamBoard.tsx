@@ -150,6 +150,9 @@ export function TeamBoard({
           <h2>Giao việc theo sản phẩm</h2>
           <span className="tag s2">{state?.approved ?? 0}/7</span>
         </div>
+        {team?.brief?.campaignCode && (
+          <small>Chiến dịch · {team.brief.campaignCode}</small>
+        )}
         <div className="with-photo my-3">
           {!state?.stale && <Photo p={product} compact />}
           <div>

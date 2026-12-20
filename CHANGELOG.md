@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.2.0 — Ngân sách và tỷ suất hoàn vốn
+
+- Lưu mã và ngân sách quảng cáo khi tạo chiến dịch đa kênh hoặc bắt đầu giao việc. Chặn mã đã được sử dụng. Kế hoạch vẫn còn trong báo cáo sau khi đóng quy trình.
+- Gắn mã cho khoản quảng cáo trong sổ chi phí chung. Theo dõi mức đã chi, phần còn lại, mức vượt ngân sách và ROI theo kỳ.
+- Sao lưu phiên bản 1 cũ được đọc với danh sách `campaignPlans` rỗng. Trường `campaignCode` trong yêu cầu giao việc và khoản chi là tùy chọn. Khoản chi cũ chưa gắn mã vẫn được tính vào tổng chi phí chung.
+
 ## 8.1.0 — So sánh chiến dịch Affiliate
 
 - Thêm mã chiến dịch khi ghi đơn và nhập CSV Shopee. Trường `campaignCode` là tùy chọn. Sao lưu phiên bản 1 cũ đọc trực tiếp được, đơn cũ nằm trong nhóm chưa có mã đến khi người dùng bổ sung.

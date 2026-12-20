@@ -30,7 +30,9 @@ export function StartTeam({
   now: number;
 }) {
   const [input, write] = useState({ audience: "", highlight: "", budget: "" });
+  const [code, setCode] = useState("");
   const result = teamBrief.safeParse({
+    campaignCode: code.trim() || undefined,
     ...input,
     budget: Number(input.budget),
   });
@@ -59,6 +61,22 @@ export function StartTeam({
               onChange={(e) => write({ ...input, highlight: e.target.value })}
             />
           </label>
+          {product.origin !== "Mẫu" && !product.research?.sample && (
+            <label>
+              Mã chiến dịch (tùy chọn)
+              <input
+                name="campaignCode"
+                autoCapitalize="none"
+                maxLength={48}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+              <small>
+                Dùng mã riêng để theo dõi ngân sách quảng cáo và đơn trong Báo
+                cáo. Không tự gắn mã vào liên kết.
+              </small>
+            </label>
+          )}
           <label>
             Chi phí dự kiến (₫)
             <input
@@ -76,7 +94,8 @@ export function StartTeam({
       </details>
       {!b || !/^[0-9]*$/.test(input.budget) ? (
         <p role="alert">
-          Bỏ liên kết và nhập số tiền nguyên từ 0 đến 1 tỷ đồng.
+          Bỏ liên kết và nhập số tiền nguyên từ 0 đến 1 tỷ đồng. Mã bắt đầu bằng
+          chữ hoặc số, chỉ dùng chữ không dấu, số, gạch ngang và gạch dưới.
         </p>
       ) : (
         <>
@@ -86,7 +105,11 @@ export function StartTeam({
             className="primary w-full"
             disabled={!plan}
             onClick={() =>
-              start(b.audience || b.highlight || b.budget ? b : undefined)
+              start(
+                b.campaignCode || b.audience || b.highlight || b.budget
+                  ? b
+                  : undefined,
+              )
             }
           >
             {preview ? "Lưu kho và bắt đầu giao việc" : "Bắt đầu giao việc"}

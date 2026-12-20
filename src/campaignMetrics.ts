@@ -1,11 +1,16 @@
 import { auditLink } from "./linkAudit";
 import type { Order } from "./business";
 import { finances } from "./finance";
-import type { Product } from "./model";
+import type { Data, Product } from "./model";
 import { orderIndex } from "./orderIdentity";
 import { performanceByProduct } from "./performance";
 
-export function campaignMetrics(orders: Order[], products: Product[]) {
+export function campaignMetrics(
+  orders: Order[],
+  products: Product[],
+  ledger?: Pick<Data, "expenses" | "campaignPlans">,
+  month = "",
+) {
   const index = orderIndex(products);
   const groups = new Map<string, Order[]>();
   const missing: Order[] = [];
@@ -25,12 +30,31 @@ export function campaignMetrics(orders: Order[], products: Product[]) {
     rows.push(o);
     groups.set(o.campaignCode, rows);
   }
+  const plans = new Map(ledger?.campaignPlans.map((p) => [p.code, p]));
+  const spent = new Map<string, number>();
+  const allSpend = new Map<string, number>();
+  for (const e of ledger?.expenses ?? []) {
+    const code = e.campaignCode;
+    if (!code) continue;
+    allSpend.set(code, (allSpend.get(code) ?? 0) + e.amount);
+    if (e.date.startsWith(month)) {
+      spent.set(code, (spent.get(code) ?? 0) + e.amount);
+      if (!groups.has(code)) groups.set(code, []);
+    }
+  }
+  if (!month)
+    for (const code of plans.keys())
+      if (!groups.has(code)) groups.set(code, []);
   const campaigns = Array.from(groups, ([code, rows]) => {
     const money = finances(rows, [], "");
     const pending = rows.filter((o) => o.status === "Chờ xác nhận").length;
     const complete = rows.filter((o) => o.status === "Hoàn tất").length;
     const excluded = rows.length - complete - pending;
-    const net = money.missing ? null : money.paid - money.fees;
+    const ads = spent.get(code) ?? 0;
+    const lifetime = allSpend.get(code) ?? 0;
+    const plan = plans.get(code);
+    const costs = money.fees + ads;
+    const net = money.missing ? null : money.paid - costs;
     const reason = money.missing
       ? "Thiếu chi phí của " + money.missing + " đơn"
       : pending
@@ -47,6 +71,13 @@ export function campaignMetrics(orders: Order[], products: Product[]) {
       pending,
       excluded,
       net,
+      ads,
+      lifetime,
+      plan,
+      roi:
+        !ledger || reason || net === null || !costs
+          ? null
+          : (net / costs) * 100,
       reason,
       paid: money.paid,
       unpaid: money.unpaid,

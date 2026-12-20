@@ -41,6 +41,7 @@ export function OrderFields({ order }: { order?: Order | null }) {
           Mã chiến dịch (tùy chọn)
           <input
             name="campaignCode"
+            list="campaign-codes"
             maxLength={48}
             autoCapitalize="none"
             autoCorrect="off"
@@ -151,7 +152,8 @@ export function FinanceView({
           <span className="grow">
             {e.label}
             <small>
-              {e.date} · {money(e.amount)}
+              {e.date} · {money(e.amount)}{" "}
+              {e.campaignCode && " · Quảng cáo " + e.campaignCode}
             </small>
           </span>
           <button className="accent" onClick={() => select(e)}>
@@ -175,13 +177,17 @@ export function FinanceView({
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               const parsed = expense.safeParse({
+                campaignCode:
+                  String(f.get("campaignCode") ?? "").trim() || undefined,
                 id: edit?.id ?? crypto.randomUUID(),
                 date: f.get("date"),
                 label: f.get("label"),
                 amount: Number(f.get("amount")),
               });
               if (!parsed.success || parsed.data.date > today())
-                return alert("Kiểm tra ngày, nội dung và số tiền.");
+                return alert(
+                  "Kiểm tra ngày, mã chiến dịch, nội dung và số tiền.",
+                );
               save({
                 expenses: [
                   parsed.data,
@@ -204,6 +210,20 @@ export function FinanceView({
                 max={today(now)}
                 defaultValue={edit?.date ?? today(now)}
               />
+            </label>
+            <label>
+              Mã chiến dịch quảng cáo (tùy chọn)
+              <input
+                name="campaignCode"
+                list="campaign-codes"
+                maxLength={48}
+                autoCapitalize="none"
+                defaultValue={edit?.campaignCode}
+              />
+              <small>
+                Chỉ gắn mã cho chi phí quảng cáo. Để trống nếu đây là khoản
+                chung.
+              </small>
             </label>
             <label>
               Nội dung chi

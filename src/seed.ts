@@ -15,6 +15,7 @@ export function seed(): Data {
     customers: [],
     orders: [],
     expenses: [],
+    campaignPlans: [],
     dark: false,
     connections: ["", "", ""],
     agents: roles.map((_, i) => ({
