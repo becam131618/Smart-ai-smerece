@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.6.0 — Săn hàng theo số bán hai tuần
+
+Đã dùng chung mốc Shopee cho tìm kiếm thông thường và lọc tăng trưởng. Tiếp theo cần đối chiếu dữ liệu Lazada và TikTok Shop được cấp quyền để xác định loại bộ đếm, kỳ thống kê và cách nhận diện biến thể trước khi tự tính tăng trưởng từ các sàn này.
+
 ## V8.5.0 — Dùng lại cách ghép cột theo nguồn
 
 Đã hỗ trợ lưu mẫu cột, đối chiếu khi đổi thứ tự và chọn nguồn trên điện thoại. Bước tiếp theo là kiểm tra tệp xuất đã ẩn thông tin cá nhân của từng đối tác, đặc biệt là mã giao dịch, tiền tệ và cách ghi số tiền, trước khi tự động hóa thêm.

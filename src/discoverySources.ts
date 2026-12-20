@@ -183,12 +183,6 @@ export async function discover(
   const shopee: Offer[] = [];
   async function fromShopee() {
     if (!access || localOnly || (q.market && q.market !== "shopee")) return;
-    if (q.salesOnly && !shopeeOnly) {
-      issues.push(
-        "Shopee chỉ trả số đã bán, cần danh mục có hai tuần để lọc tăng trưởng.",
-      );
-      return;
-    }
     try {
       const { rows, invalid } = await loadShopee(q.term, access, signal);
       loadedProducts = true;
@@ -327,7 +321,7 @@ export async function discover(
   const [feeds, marketFeeds] = await Promise.all([
     scanFeeds(connected, q.market, signal),
     Promise.all(catalogs.map(fromCatalog)),
-    localOnly || shopeeOnly ? null : publicSources(),
+    localOnly || shopeeOnly || q.salesOnly ? null : publicSources(),
     fromShopee(),
   ]);
   const supplied: Offer[] = [];
@@ -353,7 +347,6 @@ export async function discover(
   }
   let tracking;
   if (
-    shopeeOnly &&
     !signal.aborted &&
     results.some(
       (o) =>
@@ -373,6 +366,18 @@ export async function discover(
       issues.push("Không lưu được mốc bán hàng tự động trên thiết bị.");
     }
   }
+  // Only live listings supersede older prices before the budget filter.
+  const live = new Map<string, Offer>();
+  for (const row of [...supplied, ...shopee]) {
+    if (
+      !shopeeOnly &&
+      row.sourceId !== "Shopee Affiliate" &&
+      !row.sourceId?.startsWith("https://")
+    )
+      continue;
+    const id = identify(row.p.url);
+    if (id.market === "Shopee" && id.code) live.set(id.key, row);
+  }
   const useHistory = history && (!q.market || q.market === "shopee");
   if (useHistory) {
     const saved = weeklyOffers(history, at);
@@ -391,12 +396,6 @@ export async function discover(
             " hết hạn.",
         );
       // Live prices and links win. Attach only completed weeks from the same shop and item.
-      const live = new Map(
-        (shopeeOnly ? [...supplied, ...shopee] : shopee).map((offer) => [
-          identify(offer.p.url).key,
-          offer,
-        ]),
-      );
       const older = [];
       for (const item of saved.offers) {
         const fresh = live.get(identify(item.p.url).key);
@@ -424,12 +423,18 @@ export async function discover(
     issues.push(
       "Chưa có nguồn Shopee. Chọn tệp hoặc URL danh mục được cấp quyền để bắt đầu.",
     );
+  const current = live.size
+    ? results.filter((row) => {
+        const fresh = live.get(identify(row.p.url).key);
+        return !fresh || fresh === row;
+      })
+    : results;
   return {
     q,
     shopeeOnly,
     scans: localOnly && connected.length ? feeds : undefined,
     tracking,
-    offers: shopeeOnly ? uniqueShopee(results) : results,
+    offers: shopeeOnly ? uniqueShopee(current) : current,
     signals,
     shopeeStatus,
     localOnly,

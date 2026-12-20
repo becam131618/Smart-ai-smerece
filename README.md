@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.5.0
+# Smart AI Commerce 8.6.0
+
+## Tìm sản phẩm tăng lượt bán trên điện thoại
+
+Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang) và chạm **Tìm hàng tăng lượt bán**. Để trống để tìm trên các nguồn đã nối hoặc nhập “tai nghe dưới 500k hoa hồng từ 10%”. Nếu chưa có dữ liệu, chọn **Chọn nguồn để tìm theo lượt bán** để thiết lập danh mục được cấp quyền. GitHub Pages dùng tệp và URL đọc được từ trình duyệt. API Shopee cần máy chủ riêng đã kết nối.
+
+Chỉ sản phẩm ngoài kho có hai tuần liên tiếp kết thúc trong 7 ngày qua mới được xét. Tuần trước phải đạt ít nhất 10 lượt bán, tuần sau tăng ít nhất 5 lượt và 10%. Bộ lọc bỏ qua lượt đọc Wikipedia và xếp hạng Tiki. Kết quả trống có thể do chưa đủ mốc.
+
+Khi quét, ứng dụng tự lưu bộ đếm từ API Shopee hoặc URL danh mục Shopee có số đã bán tương thích trên thiết bị. Quét lại cùng giờ mỗi ngày, dùng cùng nguồn. Ví dụ, các mốc ngày 1, 8 và 15 cho phép ước tính hai tuần từ ngày 16. Mở lại một tệp cũ không tạo mốc mới. Dùng **Xóa mốc tự động** để xóa lịch sử bộ đếm. Ứng dụng không tự quét khi đã đóng.
 
 ## Dùng lại mẫu cột theo nguồn quảng cáo
 

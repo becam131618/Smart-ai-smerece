@@ -109,3 +109,36 @@ test("Giá cũ không xuất hiện lại khi giá API vượt ngân sách", () 
     shortlist(offers, [], parseRequest("Shopee dưới 90k"), now),
   ).toHaveLength(0);
 });
+
+test("Tìm tăng trưởng gọi API đã nối, không lấy lượt đọc thay lượt bán", async () => {
+  const api = await import("./shopee");
+  const request = vi
+    .spyOn(api, "loadShopee")
+    .mockResolvedValue({ rows: [item(240)], invalid: 0 });
+  const network = vi.spyOn(globalThis, "fetch").mockRejectedValue(Error());
+  const tracking = await import("./shopeeTracking");
+  const capture = vi
+    .spyOn(tracking, "trackLive")
+    .mockResolvedValue({ count: 1, matched: 0, resets: 0 });
+  try {
+    const q = parseRequest("Đèn có lượt bán tăng");
+    const signal = new AbortController().signal;
+    const access = { token: "" };
+    const report = await discover(q, [], signal, false, access);
+    expect(request).toHaveBeenCalledWith(q.term, access, signal);
+    expect(capture).toHaveBeenCalledTimes(1);
+    expect(report.tracking?.count).toBe(1);
+    expect(shortlist(report.offers, [], q)).toEqual([]);
+    await discover(
+      parseRequest("Lazada có lượt bán tăng"),
+      [],
+      signal,
+      false,
+      access,
+    );
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(network).not.toHaveBeenCalled();
+  } finally {
+    vi.restoreAllMocks();
+  }
+});

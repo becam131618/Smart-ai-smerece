@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.6.0 — Tìm hàng tăng lượt bán
+
+- Thêm thao tác quét nguồn đã nối theo mức tăng lượt bán với yêu cầu tùy chọn.
+- Tìm chung và quét danh mục URL cũng lưu mốc Shopee. Khi lọc tăng trưởng, có thể dùng API Shopee đã kết nối. Ưu tiên giá từ API khi trùng sản phẩm Shopee trước khi lọc ngân sách.
+- Thử trên trình duyệt với bộ đếm giả lập trong 16 ngày và kiểm tra xóa mốc.
+
 ## 8.5.0 — Lưu mẫu cột CSV quảng cáo
 
 - Thêm lựa chọn lưu, cập nhật và xóa mẫu theo tên nguồn. Khi đổi mẫu, ứng dụng bỏ lựa chọn khoản chi và xác nhận VND cũ.

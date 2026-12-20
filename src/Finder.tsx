@@ -2,7 +2,7 @@ import { FeedReport } from "./FeedComparison";
 import { clearCounters } from "./shopeeTracking";
 import { eligibleShopee } from "./firstOffer";
 import { MarketHub } from "./MarketHub";
-import { loadFeeds, type Feed, type Market } from "./marketFeeds";
+import { feedMarkets, loadFeeds, type Feed, type Market } from "./marketFeeds";
 import type { Prepare } from "./offerDraft";
 import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
@@ -169,9 +169,10 @@ export function Finder({
   );
   async function search(
     files?: File[],
-    mode?: "topics" | "saved" | "feeds" | "shopee",
+    action?: "topics" | "saved" | "feeds" | "shopee" | "growth",
     market?: Market,
   ) {
+    const mode = action === "growth" ? undefined : action;
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
@@ -188,6 +189,7 @@ export function Finder({
       const q = parseRequest(
         onlyTopics ? "Shopee" : mode === "saved" ? "" : text,
       );
+      if (action === "growth") q.salesOnly = true;
       if (
         files &&
         (files.length > 5 ||
@@ -350,6 +352,17 @@ export function Finder({
           <Radar className={busy ? "animate-spin" : ""} />
           {busy ? "Đang tìm…" : "Tìm hàng"}
         </button>
+        <button
+          type="button"
+          className="accent w-full min-h-11"
+          disabled={busy || !feeds}
+          onClick={() => void search(undefined, "growth")}
+        >
+          <TrendingUp /> Tìm hàng tăng lượt bán
+        </button>
+        <small>
+          So sánh hai tuần từ nguồn đã nối. Có thể để trống ô tìm kiếm.
+        </small>
         <small>
           Từ khóa có thể gửi tới Wikipedia tiếng Việt và Tiki. Ứng dụng cũng
           quét danh mục đã nối và lưu mốc so sánh trên thiết bị.{" "}
@@ -618,9 +631,32 @@ export function Finder({
             {report.issues.map((m) => (
               <small key={m}>{m}</small>
             ))}
-            {report.shopeeOnly && (
+            {report.q.salesOnly && (
+              <small>
+                Tuần trước từ 10 lượt bán, tuần sau tăng ít nhất 5 lượt và 10%.
+                Chỉ xét kỳ đã kết thúc trong 7 ngày qua.
+              </small>
+            )}
+            {report.q.salesOnly &&
+              !report.shopeeOnly &&
+              !report.localOnly &&
+              !report.loadedProducts && (
+                <button
+                  className="accent w-full"
+                  onClick={() =>
+                    setupMarket(
+                      feedMarkets.find(
+                        (m) => normalize(m) === report.q.market,
+                      ) ?? "Shopee",
+                    )
+                  }
+                >
+                  Chọn nguồn để tìm theo lượt bán →
+                </button>
+              )}
+            {(report.shopeeOnly || report.tracking) && (
               <div className="shopee-receipt">
-                {report.loadedProducts && (
+                {report.shopeeOnly && report.loadedProducts && (
                   <p>
                     {report.offers.length} mục từ nguồn · {rows.length} mục mới
                     sau khi lọc và loại trùng kho.
@@ -628,8 +664,8 @@ export function Finder({
                 )}
                 {report.tracking && (
                   <small>
-                    Đã ghi {report.tracking.count} mốc bộ đếm trực tuyến ·{" "}
-                    {report.tracking.matched} mục đủ hai tuần ·{" "}
+                    Đã ghi {report.tracking.count} mốc bộ đếm trực tuyến Shopee
+                    · {report.tracking.matched} mục đủ hai tuần ·{" "}
                     {report.tracking.resets} mục có bộ đếm giảm.
                   </small>
                 )}
@@ -711,7 +747,7 @@ export function Finder({
           ) : (
             <MarketResults {...resultProps} />
           )}
-          {!report.localOnly && !report.shopeeOnly && (
+          {!report.localOnly && !report.shopeeOnly && !report.q.salesOnly && (
             <div className="topic-list">
               <b className="flex items-center gap-2">
                 <TrendingUp /> Chủ đề được đọc nhiều hơn
