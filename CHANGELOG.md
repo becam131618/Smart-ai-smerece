@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.4.0 — Đối chiếu cột và tiền tệ trong CSV quảng cáo
+
+- Nhận diện tên cột tiếng Việt và tiếng Anh, cho chọn cột thủ công và xem dòng dữ liệu đầu tiên trên điện thoại.
+- Kiểm tra tiền tệ từng dòng, chặn cột ngoại tệ đã nhận diện và yêu cầu xác nhận VND khi thiếu thông tin ngoài mẫu.
+- Kiểm tra lại cách ghép cột khi ghi. Giữ tương thích với mẫu năm cột và định dạng sao lưu hiện tại.
+
 ## 8.3.0 — Đối chiếu chi phí quảng cáo
 
 - Thêm mẫu CSV, xem trước trên điện thoại, chọn từng khoản hoặc chọn các khoản mới và xác nhận tổng tiền trước khi ghi.

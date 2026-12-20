@@ -1,4 +1,14 @@
-# Smart AI Commerce 8.3.0
+# Smart AI Commerce 8.4.0
+
+## Đối chiếu cột CSV quảng cáo trên điện thoại
+
+Mở [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao) → **Nhập chi phí quảng cáo từ CSV** → **Chọn tệp chi quảng cáo**. Mẫu năm cột của ứng dụng vẫn dùng VND và mở thẳng bản xem trước. Tệp khác có thể thêm cột, đổi thứ tự hoặc dùng tiêu đề tiếng Anh. Dùng CSV UTF-8, phân cách bằng dấu phẩy, dấu chấm phẩy hoặc tab, tối đa 120 cột.
+
+1. Kiểm tra dòng đầu bên dưới từng trường. Ứng dụng nhận diện các tên như `Transaction ID`, `Day`, `Campaign ID`, `Campaign name`, `Amount spent (VND)`, `Cost` và `Currency`. Chọn lại nếu có nhiều cột phù hợp. Cần một mã giao dịch ổn định cho từng dòng. Không dùng báo cáo tổng hợp thiếu mã giao dịch.
+2. Chọn đúng cột tiền tệ nếu chưa tự nhận diện. Tất cả cột tiền tệ đã nhận diện đều được kiểm tra. Dòng có đơn vị trống, mâu thuẫn hoặc khác VND bị loại. Khi tệp ngoài mẫu không có cột tiền tệ và tiêu đề số tiền không nêu VND, chỉ xác nhận nếu đã kiểm tra toàn bộ tệp. Ứng dụng không đổi ngoại tệ.
+3. Chạm **Xem trước theo cột đã chọn**. Kiểm tra từng khoản trước khi ghi. Đổi cột sẽ xóa bản xem trước và lựa chọn cũ. Chỉ số tiền đồng nguyên dương không có dấu phân cách mới được chấp nhận.
+
+Đây là trình nhập tệp cục bộ, chưa có kết nối trực tiếp tài khoản quảng cáo. Khả năng nhận diện phụ thuộc vào tên cột và dữ liệu có trong tệp.
 
 ## Nhập chi quảng cáo và kiểm tra chiến dịch trên điện thoại
 

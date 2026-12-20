@@ -1,4 +1,4 @@
-import { readCSV } from "./catalog";
+import { adReport, mappedAds, type AdMapping } from "./adReport";
 import { expense, type Expense } from "./finance";
 import { today } from "./business";
 import { knownCampaigns } from "./campaignBudget";
@@ -18,22 +18,13 @@ export type AdRow = {
   warning?: string;
 };
 const fingerprint = (e: Expense) => e.date + "|" + e.amount;
-export function readAds(text: string, data: Data, day = today()): AdRow[] {
-  const rows = readCSV(text);
-  if (!rows.length || rows.length > 1000)
-    throw Error("Chọn tệp có từ 1 đến 1.000 khoản chi.");
-  const keys = Object.keys(rows[0]);
-  if (
-    keys.length !== 5 ||
-    ![
-      "ma giao dich",
-      "ngay chi",
-      "ma chien dich",
-      "noi dung chi",
-      "so tien",
-    ].every((k) => keys.includes(k))
-  )
-    throw Error("Dùng đúng năm cột trong mẫu chi quảng cáo.");
+export function readAds(
+  text: string,
+  data: Data,
+  day = today(),
+  mapping?: AdMapping,
+): AdRow[] {
+  const rows = mappedAds(adReport(text), mapping);
   const known = new Set(knownCampaigns(data));
   const ledger = new Map(data.expenses.map((e) => [e.id, e]));
   const refs = new Map<string, number>();
@@ -50,6 +41,11 @@ export function readAds(text: string, data: Data, day = today()): AdRow[] {
       return { ...base, issue: "Mã giao dịch không hợp lệ." };
     if (refs.get(ref)! > 1)
       return { ...base, issue: "Mã giao dịch lặp trong tệp." };
+    if (r.invalidCurrency)
+      return {
+        ...base,
+        issue: "Thiếu tiền tệ hoặc không phải VND. Không quy đổi.",
+      };
     const date = r["ngay chi"].replace(
       /^(\d{2})\/(\d{2})\/(\d{4})$/,
       "$3-$2-$1",
@@ -99,8 +95,15 @@ export function readAds(text: string, data: Data, day = today()): AdRow[] {
   });
 }
 
-export function mergeAds(text: string, data: Data, selected: AdRow[]) {
-  const fresh = new Map(readAds(text, data).map((row) => [row.line, row]));
+export function mergeAds(
+  text: string,
+  data: Data,
+  selected: AdRow[],
+  mapping?: AdMapping,
+) {
+  const fresh = new Map(
+    readAds(text, data, today(), mapping).map((row) => [row.line, row]),
+  );
   const entries = selected.map((row) => {
     const current = fresh.get(row.line);
     if (!current?.entry || JSON.stringify(current) !== JSON.stringify(row))

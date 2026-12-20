@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.4.0 — Nhận diện cột báo cáo quảng cáo
+
+Đã hỗ trợ ghép cột CSV và kiểm tra VND bằng tệp thử. Bước tiếp theo là kiểm chứng bằng mẫu xuất đã ẩn dữ liệu riêng của từng nền tảng và hỗ trợ ghi nhớ cách ghép cột khi cấu trúc tệp không đổi.
+
 ## V8.3.0 — Đối chiếu tệp chi quảng cáo
 
 Đã nhập CSV theo mẫu chuẩn và cảnh báo chiến dịch chưa bù chi phí. Bước tiếp theo là hỗ trợ ánh xạ tên cột theo tệp xuất thực tế của đối tác và kiểm tra đơn vị tiền tệ trước khi nhập.

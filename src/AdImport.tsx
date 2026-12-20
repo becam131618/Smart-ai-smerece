@@ -1,3 +1,5 @@
+import { AdColumns } from "./AdColumns";
+import { adReport, type AdMapping, type AdReport } from "./adReport";
 import { useRef, useState } from "react";
 import { adTemplate, readAds, mergeAds, type AdRow } from "./adLedger";
 import { vnd } from "./performance";
@@ -5,10 +7,16 @@ import type { Props } from "./model";
 
 export function AdImport({ data, save, month }: Props & { month: string }) {
   const picker = useRef<HTMLInputElement>(null);
+  const [source, setSource] = useState<{
+    name: string;
+    text: string;
+    report: AdReport;
+  }>();
   const [preview, show] = useState<{
     name: string;
     text: string;
     rows: AdRow[];
+    mapping?: AdMapping;
   }>();
   const [chosen, select] = useState<number[]>([]);
   const [busy, loading] = useState(false);
@@ -23,6 +31,10 @@ export function AdImport({ data, save, month }: Props & { month: string }) {
     (r) => !r.entry!.date.startsWith(month),
   ).length;
   function reset() {
+    setSource(undefined);
+    clearRows();
+  }
+  function clearRows() {
     show(undefined);
     select([]);
     more(12);
@@ -34,7 +46,10 @@ export function AdImport({ data, save, month }: Props & { month: string }) {
     try {
       if (file.size > 2000000) throw Error("Tệp tối đa 2 MB.");
       const text = await file.text();
-      show({ name: file.name, text, rows: readAds(text, data) });
+      const report = adReport(text);
+      if (report.standard)
+        show({ name: file.name, text, rows: readAds(text, data) });
+      else setSource({ name: file.name, text, report });
     } catch (e) {
       tell((e as Error).message);
     } finally {
@@ -55,7 +70,7 @@ export function AdImport({ data, save, month }: Props & { month: string }) {
     )
       return;
     try {
-      const expenses = mergeAds(preview.text, data, selected);
+      const expenses = mergeAds(preview.text, data, selected, preview.mapping);
       save({ expenses });
       reset();
       tell(
@@ -107,10 +122,41 @@ export function AdImport({ data, save, month }: Props & { month: string }) {
             if (file) void read(file);
           }}
         />
+        {source && (
+          <>
+            <small>{source.name}</small>
+            <AdColumns
+              report={source.report}
+              onChange={clearRows}
+              check={(mapping) => {
+                clearRows();
+                try {
+                  show({
+                    name: source.name,
+                    text: source.text,
+                    mapping,
+                    rows: readAds(source.text, data, undefined, mapping),
+                  });
+                } catch (e) {
+                  tell((e as Error).message);
+                }
+              }}
+            />
+            {!preview && (
+              <button className="min-h-11" onClick={reset}>
+                Đóng tệp
+              </button>
+            )}
+          </>
+        )}
         {message && <p role="status">{message}</p>}
         {preview && (
           <>
-            <small>{preview.name}</small>
+            <small>
+              {preview.name} ·{" "}
+              {preview.mapping ? "Đã kiểm tra đơn vị" : "Mẫu chuẩn"} · Chỉ ghi
+              VND
+            </small>
             <b>
               {safe.length} mới · {review.length} cần kiểm tra ·{" "}
               {rows.length - safe.length - review.length} bỏ qua
