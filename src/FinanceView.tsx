@@ -1,3 +1,5 @@
+import { AdImport } from "./AdImport";
+import { transaction } from "./adLedger";
 import { useState } from "react";
 import { expense, finances, type Expense } from "./finance";
 import { states, today, type Order } from "./business";
@@ -147,6 +149,7 @@ export function FinanceView({
       <button className="accent w-full" onClick={() => select(null)}>
         + Ghi chi phí chung
       </button>
+      <AdImport data={data} save={save} month={month} />
       {stats.costs.map((e) => (
         <div key={e.id} className="item flex-wrap">
           <span className="grow">
@@ -154,6 +157,7 @@ export function FinanceView({
             <small>
               {e.date} · {money(e.amount)}{" "}
               {e.campaignCode && " · Quảng cáo " + e.campaignCode}
+              {transaction(e) && " · Giao dịch " + transaction(e)}
             </small>
           </span>
           <button className="accent" onClick={() => select(e)}>

@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.3.0 — Đối chiếu chi phí quảng cáo
+
+- Thêm mẫu CSV, xem trước trên điện thoại, chọn từng khoản hoặc chọn các khoản mới và xác nhận tổng tiền trước khi ghi.
+- Phát hiện mã giao dịch trùng, mã xung đột, giao dịch có cùng ngày và số tiền. Dùng mã định danh khoản chi hiện có để lưu mã giao dịch, giữ định dạng sao lưu phiên bản 1.
+- Cảnh báo chiến dịch có chi quảng cáo chưa bù được chi phí. Phân biệt lỗ trong kỳ và khoản tạm thiếu.
+
 ## 8.2.0 — Ngân sách và tỷ suất hoàn vốn
 
 - Lưu mã và ngân sách quảng cáo khi tạo chiến dịch đa kênh hoặc bắt đầu giao việc. Chặn mã đã được sử dụng. Kế hoạch vẫn còn trong báo cáo sau khi đóng quy trình.

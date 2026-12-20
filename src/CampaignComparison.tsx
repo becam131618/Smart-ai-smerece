@@ -3,7 +3,11 @@ import type { Order } from "./business";
 import type { Data } from "./model";
 import { vnd } from "./performance";
 import { Photo } from "./Photo";
-import { campaignMetrics, campaignProducts } from "./campaignMetrics";
+import {
+  campaignAlerts,
+  campaignMetrics,
+  campaignProducts,
+} from "./campaignMetrics";
 
 type Props = {
   scoped: boolean;
@@ -55,6 +59,7 @@ export function CampaignComparison({
     scoped ? undefined : data,
     month,
   );
+  const alerts = campaignAlerts(campaigns);
   const [first, pick] = useState("");
   const [second, compare] = useState("");
   const a = campaigns.find((g) => g.code === first) ?? campaigns[0];
@@ -81,6 +86,32 @@ export function CampaignComparison({
           ? "Đang lọc theo sản phẩm. Chỉ tính chi phí từng đơn để tránh phân bổ toàn bộ quảng cáo cho một sản phẩm."
           : "Gắn mã khi ghi chi phí chung để tính quảng cáo theo ngày chi. Ngân sách áp dụng cho toàn chiến dịch."}
       </small>
+      {!!alerts.length && (
+        <details className="bg-amber-500/10 rounded-xl px-3" open>
+          <summary>{alerts.length} chiến dịch chưa bù chi phí</summary>
+          {alerts.map((row) => (
+            <button
+              key={row.code}
+              className="block text-left w-full py-2 min-h-11"
+              onClick={() => {
+                if (row.code === b?.code) compare(a.code);
+                pick(row.code);
+                document.getElementById("campaign-pair")?.scrollIntoView();
+              }}
+            >
+              <b>
+                {row.code} · {row.confirmed ? "Lỗ trong kỳ" : "Tạm thiếu"}{" "}
+                {vnd(row.loss)}
+              </b>
+              <small>
+                {row.reason ||
+                  "Kiểm tra chi quảng cáo và đơn hủy trước khi tăng ngân sách."}
+              </small>
+              <span className="accent">Xem trong cột A →</span>
+            </button>
+          ))}
+        </details>
+      )}
       {missing.length > 0 && (
         <div className="rounded-xl bg-slate-400/10 p-3">
           <b>{missing.length} đơn chưa có mã chiến dịch</b>
@@ -95,7 +126,10 @@ export function CampaignComparison({
       )}
       {!!a && (
         <>
-          <div className="grid grid-cols-2 gap-2">
+          <div
+            id="campaign-pair"
+            className="grid grid-cols-2 gap-2 scroll-mt-20"
+          >
             {pair.map((g, i) => (
               <label key={i} className="min-w-0">
                 Chiến dịch {i ? "B" : "A"}

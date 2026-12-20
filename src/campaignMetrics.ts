@@ -127,3 +127,19 @@ export function campaignProducts(
         : undefined,
   }));
 }
+
+export function campaignAlerts(groups: CampaignMetrics[]) {
+  return groups
+    .filter((g) => g.ads > 0 && g.net !== null && g.net < 0)
+    .map((g) => ({
+      code: g.code,
+      loss: -g.net!,
+      confirmed: g.roi !== null,
+      reason: g.rows.length
+        ? g.reason
+        : "Đã chi quảng cáo, chưa có đơn gắn mã trong kỳ.",
+    }))
+    .sort(
+      (a, b) => Number(b.confirmed) - Number(a.confirmed) || b.loss - a.loss,
+    );
+}

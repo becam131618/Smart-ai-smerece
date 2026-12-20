@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.3.0 — Đối chiếu tệp chi quảng cáo
+
+Đã nhập CSV theo mẫu chuẩn và cảnh báo chiến dịch chưa bù chi phí. Bước tiếp theo là hỗ trợ ánh xạ tên cột theo tệp xuất thực tế của đối tác và kiểm tra đơn vị tiền tệ trước khi nhập.
+
 ## V8.2.0 — Theo dõi ngân sách chiến dịch
 
 Đã kết nối kế hoạch, ngân sách dự kiến, quảng cáo thực chi và hoa hồng đã nhận qua mã chiến dịch. Tiếp theo cần đối chiếu tệp chi quảng cáo từ đối tác, phát hiện khoản trùng và kiểm tra mã theo dõi trên dữ liệu được cấp quyền.

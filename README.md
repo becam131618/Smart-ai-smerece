@@ -1,4 +1,22 @@
-# Smart AI Commerce 8.2.0
+# Smart AI Commerce 8.3.0
+
+## Nhập chi quảng cáo và kiểm tra chiến dịch trên điện thoại
+
+Trong [Báo cáo](https://becam131618.github.io/Smart-ai-smerece/#bao-cao), mở **Nhập chi phí quảng cáo từ CSV** dưới nút ghi chi phí chung. Tải mẫu, chuẩn hóa dữ liệu thành CSV UTF-8, rồi chọn tệp. Tối đa 1.000 dòng và 2 MB. Mỗi dòng là một giao dịch đã chi.
+
+| Cột | Quy cách |
+| --- | --- |
+| Mã giao dịch | Duy nhất toàn sổ, phân biệt hoa thường. Tối đa 80 ký tự, bắt đầu bằng chữ Latin không dấu hoặc số, có thể thêm dấu chấm, gạch ngang, gạch dưới. Giữ nguyên qua các lần nhập. |
+| Ngày chi | YYYY-MM-DD hoặc DD/MM/YYYY, từ năm 2000 đến hôm nay |
+| Mã chiến dịch | Dùng đúng mã đã đặt trong kế hoạch hoặc sổ đơn |
+| Nội dung chi | 1 đến 150 ký tự |
+| Số tiền | Đồng Việt Nam nguyên dương, không ký hiệu hay dấu phân cách |
+
+**Chọn các khoản mới** chọn toàn bộ dòng hợp lệ không có cảnh báo, kể cả dòng chưa mở rộng. Kiểm tra riêng mã chiến dịch mới và khoản trùng ngày, số tiền. Các dòng lặp mã giao dịch trong tệp hoặc đã có mã trong sổ đều bị chặn. Nếu sai dữ liệu, sửa khoản hiện có trong sổ. Mã giao dịch được giữ khi sửa và sao lưu. Khi xóa khoản chi, mã đó cũng được xóa.
+
+Kiểm tra tổng tiền và xác nhận trước khi ghi. Trình nhập đọc tại thiết bị và xét toàn sổ kể cả khi lọc tháng. Không nhập lại khoản đã nằm trong chi phí từng đơn. Giao dịch có mã khác và sai ngày hoặc số tiền có thể không được phát hiện là trùng.
+
+Mục **So sánh chiến dịch Affiliate** hiển thị chiến dịch có chi quảng cáo và tiền còn lại âm. Chạm cảnh báo để đưa chiến dịch vào cột A. Chỉ hiện **Lỗ trong kỳ** khi đủ điều kiện tính ROI. Nếu chưa đủ đơn hoặc còn chờ tiền, số âm là **Tạm thiếu**. Khi thiếu chi phí đơn, chưa tính được số âm. Không tự dừng quảng cáo.
 
 ## Ngân sách và quảng cáo trên điện thoại
 
