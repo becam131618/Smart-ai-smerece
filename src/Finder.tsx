@@ -20,7 +20,7 @@ type Report = Awaited<ReturnType<typeof discover>>;
 function jump(id: string) {
   const target = document.getElementById(id);
   if (target instanceof HTMLDetailsElement) target.open = true;
-  target?.scrollIntoView({ block: "center" });
+  target?.scrollIntoView({ block: id === "nguon-san" ? "start" : "center" });
 }
 function Searches({ term, market }: { term: string; market: string }) {
   const keyword = encodeURIComponent(term);
@@ -173,7 +173,7 @@ export function Finder({
     action?: "topics" | "saved" | "feeds" | "shopee" | "growth",
     market?: Market,
   ) {
-    const mode = action === "growth" ? undefined : action;
+    const mode = action === "growth" ? (market ? "feeds" : undefined) : action;
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
@@ -385,6 +385,16 @@ export function Finder({
             : "Thiết lập nguồn hàng 4 sàn"}{" "}
           →
         </button>
+        {!!feeds?.length && (
+          <button
+            type="button"
+            className="accent min-h-11 w-full"
+            disabled={busy}
+            onClick={() => jump("nguon-san")}
+          >
+            Trung tâm nguồn hàng →
+          </button>
+        )}
         <div className="shopee-run">
           <div className="row">
             <b>Săn hàng Shopee</b>
@@ -447,6 +457,7 @@ export function Finder({
           show(undefined);
           notice("");
         }}
+        growth={(market) => void search(undefined, "growth", market)}
         search={(market) => void search(undefined, "feeds", market)}
       />
       <ShopeePanel

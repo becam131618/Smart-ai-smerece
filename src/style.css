@@ -1559,3 +1559,27 @@ button.product-image,
 .feed-report button { min-height: 44px; }
 .control-desk { scroll-margin-top: 5rem; }
 .day-plan .desk-task svg { flex-shrink: 0; width: 18px; }
+
+.source-card {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 12px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  min-width: 0;
+}
+.source-card[aria-pressed="true"] {
+  background: var(--hero);
+  border-color: var(--accent);
+}
+.source-card span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.source-card svg { color: var(--accent); }

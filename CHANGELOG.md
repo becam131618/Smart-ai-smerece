@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.8.0 — Trung tâm nguồn hàng
+
+- Hiển thị trạng thái bốn sàn, phân biệt danh mục đã lưu, đọc được, hết hiệu lực, tệp cũ và lỗi đọc.
+- Kiểm tra đồng thời các nguồn, giữ kết quả thành công khi nguồn khác lỗi. Thêm hướng dẫn theo từng nguồn và lối tắt lọc tăng trưởng trong một danh mục.
+- Kiểm thử lỗi HTTP 403, thử lại, gỡ nguồn, lọc đúng sàn và giao diện điện thoại.
+
 ## 8.7.0 — Theo dõi tổng bán tích lũy của đối tác
 
 - Tự so sánh hai tuần từ URL danh mục Lazada và TikTok Shop có tổng bán tích lũy và thời điểm nguồn cập nhật.

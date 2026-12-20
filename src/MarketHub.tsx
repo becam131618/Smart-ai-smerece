@@ -1,18 +1,14 @@
+import { SourceOverview } from "./SourceOverview";
+import { checkSources, type Results } from "./sourceOverview";
 import { Registration } from "./AffiliateStart";
 import { FeedPreview } from "./FeedPreview";
-import { checkSaved, startTracking, type Check } from "./sourceCheck";
+import { startTracking } from "./sourceCheck";
 import { loadWatch, saveWatch } from "./watch";
 import type { Product } from "./model";
 import { useState } from "react";
 import { Store, ExternalLink } from "lucide-react";
 import { shopping } from "./platforms";
-import {
-  inspectFeed,
-  feedMarkets,
-  storeFeeds,
-  type Market,
-  type Feed,
-} from "./marketFeeds";
+import { inspectFeed, storeFeeds, type Market, type Feed } from "./marketFeeds";
 
 export function MarketHub({
   initial,
@@ -21,15 +17,45 @@ export function MarketHub({
   disabled,
   change,
   search,
+  growth,
 }: {
   initial: Market;
   feeds: Feed[];
   stock: Product[];
   disabled: boolean;
   change: (next: Feed[]) => void;
+  growth: (market: Market) => void;
   search: (market?: Market) => void;
 }) {
-  const [checked, preview] = useState<Check>();
+  const [results, setResults] = useState<Results>({});
+  const [checking, setChecking] = useState(false);
+  const [market, pick] = useState<Market>(initial);
+  const result = results[market];
+  const checked = result && "items" in result ? result : undefined;
+  async function verify(list: Feed[]) {
+    run(true);
+    setChecking(true);
+    tell("");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const next = await checkSources(list, ctrl.signal);
+      setResults((old) => ({ ...old, ...next }));
+      const failed = list.filter(
+        (f) => next[f.market] && "error" in next[f.market]!,
+      );
+      if (failed.length)
+        tell(
+          "Không đọc được " +
+            failed.map((f) => f.market).join(", ") +
+            ". Vẫn giữ nguồn cũ.",
+        );
+    } finally {
+      clearTimeout(timer);
+      setChecking(false);
+      run(false);
+    }
+  }
   async function track() {
     if (!checked) return;
     run(true);
@@ -53,16 +79,14 @@ export function MarketHub({
       run(false);
     }
   }
-  const [market, pick] = useState<Market>(initial);
   const [busy, run] = useState(false);
   const [message, tell] = useState("");
   const [link, setLink] = useState("");
   const [mode, choose] = useState("file");
   const current = feeds.find((f) => f.market === market);
   const platform = shopping.find((s) => s.name === market)!;
-  async function update(input?: File | string, checkOnly = false) {
+  async function update(input?: File | string) {
     if (
-      !checkOnly &&
       current &&
       !confirm(
         (input ? "Thay" : "Gỡ") +
@@ -73,15 +97,10 @@ export function MarketHub({
     )
       return;
     run(true);
-    preview(undefined);
     tell("");
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
     try {
-      if (checkOnly && current) {
-        preview(await checkSaved(current, ctrl.signal));
-        return;
-      }
       const rest = feeds.filter((f) => f.market !== market);
       const result = input
         ? await inspectFeed(market, input, ctrl.signal)
@@ -90,7 +109,7 @@ export function MarketHub({
       const next = feed ? [...rest, feed] : rest;
       await storeFeeds(next);
       change(next);
-      preview(result);
+      setResults((old) => ({ ...old, [market]: result }));
       setLink("");
       tell(
         feed
@@ -125,29 +144,21 @@ export function MarketHub({
         <Store /> Danh mục theo sàn · {feeds.length}/4
       </summary>
       <fieldset disabled={busy || disabled} className="min-w-0 grid gap-3 mt-3">
-        <b>1. Chọn sàn và mở trang chính thức</b>
-        <small>
-          Dấu ✓ cho biết đã lưu danh mục. Quét để kiểm tra dữ liệu hiện có.
-        </small>
-        <div className="grid grid-cols-2 gap-2">
-          {feedMarkets.map((name) => (
-            <button
-              key={name}
-              className={market === name ? "primary" : "accent"}
-              aria-pressed={name === market}
-              onClick={() => {
-                pick(name);
-                preview(undefined);
-                choose("file");
-                setLink("");
-                tell("");
-              }}
-            >
-              {name}
-              {feeds.some((f) => f.market === name) ? " ✓" : ""}
-            </button>
-          ))}
-        </div>
+        <SourceOverview
+          feeds={feeds}
+          stock={stock}
+          market={market}
+          results={results}
+          checking={checking}
+          checkAll={() => void verify(feeds)}
+          growth={() => growth(market)}
+          select={(name) => {
+            pick(name);
+            choose("file");
+            setLink("");
+            tell("");
+          }}
+        />
         <Registration name={market} key={market} />
         <a href={platform.url} target="_blank" rel="noreferrer">
           Mở {market} <ExternalLink />
@@ -187,7 +198,7 @@ export function MarketHub({
             </small>
             <button
               className="primary w-full"
-              onClick={() => void update(undefined, true)}
+              onClick={() => void verify([current])}
             >
               Kiểm tra nguồn {market}
             </button>

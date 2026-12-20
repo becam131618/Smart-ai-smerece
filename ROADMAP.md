@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.8.0 — Kiểm tra danh mục bốn sàn
+
+Đã có bảng trạng thái và kiểm tra đồng thời tệp, URL trên điện thoại. Bước tiếp theo là đưa cảnh báo nguồn cần cập nhật vào lịch làm việc hằng ngày và đối chiếu định dạng dữ liệu thực được cấp quyền.
+
 ## V8.7.0 — Theo dõi Lazada và TikTok Shop qua URL
 
 Đã hỗ trợ danh mục có tổng bán tích lũy khai báo rõ và giờ cập nhật. Cần xác minh định dạng xuất thực tế, phạm vi bộ đếm và mã biến thể với đối tác trước khi nhận diện tự động các trường riêng của từng sàn.

@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.7.0
+# Smart AI Commerce 8.8.0
+
+## Kiểm tra nguồn hàng trên điện thoại
+
+Mở [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san). Chọn Shopee, Lazada, TikTok Shop hoặc Droppii để xem hồ sơ đối tác, mở trang chính thức và thêm danh mục có quyền sử dụng.
+
+- Nếu đã lưu nguồn, chạm **Kiểm tra tất cả nguồn đã lưu**. Ứng dụng đọc lại các URL và kiểm tra bản tệp trên thiết bị. Kết quả chỉ hiển thị trong phiên này. Sau khi tải lại, dấu ✓ chỉ cho biết có danh mục đã lưu.
+- Chọn từng thẻ để xem thời điểm kiểm tra, hướng dẫn khắc phục lỗi và số sản phẩm ngoài kho có hoa hồng dương hoặc có sẵn số bán hai tuần gần đây. Hai nhóm có thể trùng nhau. Việc kiểm tra không tạo mốc bán mới và không xác nhận quyền nhận hoa hồng.
+- Nếu có số bán tuần phù hợp, chạm **Tìm hàng tăng lượt bán** trên thẻ sàn đã chọn để lọc trong danh mục đó theo yêu cầu hiện tại. Với URL chỉ có bộ đếm tích lũy, dùng nút tìm hàng hằng ngày để lưu mốc.
 
 ## Ước tính lượt bán Lazada và TikTok Shop
 
