@@ -1,3 +1,4 @@
+import { PublicTrial, type Trial } from "./PublicTrial";
 import { forgetCheck, rememberChecks } from "./sourceBrief";
 import { SourceOverview } from "./SourceOverview";
 import { checkSources, type Results } from "./sourceOverview";
@@ -12,6 +13,7 @@ import { shopping } from "./platforms";
 import { inspectFeed, storeFeeds, type Market, type Feed } from "./marketFeeds";
 
 export function MarketHub({
+  trial,
   initial,
   feeds,
   stock,
@@ -20,6 +22,7 @@ export function MarketHub({
   search,
   growth,
 }: {
+  trial: Trial;
   initial: Market;
   feeds: Feed[];
   stock: Product[];
@@ -164,10 +167,13 @@ export function MarketHub({
             tell("");
           }}
         />
-        <Registration name={market} key={market} />
+        {(market === "Shopee" || market === "Lazada") && (
+          <PublicTrial key={"trial-" + market} market={market} trial={trial} />
+        )}
         <a href={platform.url} target="_blank" rel="noreferrer">
-          Mở {market} <ExternalLink />
+          Mở {market} để đăng nhập khi cần <ExternalLink />
         </a>
+        <Registration name={market} key={market} />
         <small>
           {market === "Shopee"
             ? "API Shopee cần thiết lập riêng trong Shopee Affiliate."

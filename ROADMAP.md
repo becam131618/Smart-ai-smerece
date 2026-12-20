@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.12.0 — Giai đoạn 1, chọn sàn và thử sản phẩm
+
+Ưu tiên kiểm chứng trên iPhone với trang Shopee và Lazada thật. Đối chiếu mã, ảnh và giá ở từng sàn, kiểm tra khi trang yêu cầu đăng nhập. Sau đó xác minh API Shopee Affiliate khi được cấp quyền. TikTok Shop và Droppii hiện dùng danh mục do đối tác cấp.
+
 ## V8.11.0 — Bàn giao nội dung và kế hoạch đa kênh
 
 Đã kết nối duyệt kho với hai nhiệm vụ nội bộ và bốn bản nháp. Bước tiếp theo là tổng hợp tiến độ từng kênh và cảnh báo khi giá, liên kết hoặc ưu đãi thay đổi sau khi lập kế hoạch.

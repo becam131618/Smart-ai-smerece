@@ -1,0 +1,55 @@
+"""Thử không đăng nhập với phản hồi công khai giả lập và tệp HTML."""
+import shutil
+from playwright.sync_api import sync_playwright
+
+laz = '''<link rel="canonical" href="https://www.lazada.vn/catalog/">
+<script>window.ran=true</script><div data-qa-locator="product-item">
+<a href="/products/tai-nghe-i123-s456.html?ref=1"><img alt="Tai nghe tím" src="//vn-live.slatic.net/p/test.jpg"></a>
+<div>₫150.000</div></div>'''
+shop = '''<a href="/product/12/34"><img alt="Tai nghe trắng"
+src="https://down-vn.img.susercontent.com/file/white">₫250.000</a>'''
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+    p = browser.new_page(viewport={"width":360,"height":780},is_mobile=True,has_touch=True,service_workers="block")
+    p.set_default_timeout(6000)
+    calls=[]
+    def respond(r):
+        if r.request.resource_type=="image":
+            return r.fulfill(path="public/icon-192.png")
+        calls.append(r.request.url)
+        if "shopee.vn/search?" in r.request.url:
+            return r.fulfill(body=shop,headers={"Access-Control-Allow-Origin":"*"})
+        r.abort()
+    p.route("https://*/**",respond)
+    p.goto("http://localhost:4173/#nguon-san")
+    hub=p.locator("#nguon-san")
+    def tap(t):
+        hub.get_by_text(t,exact=True).tap()
+    for name in ["Shopee","Lazada","TikTok Shop","Droppii"]:
+        tap(name)
+        assert hub.get_by_text("Mở "+name+" để đăng nhập khi cần").get_attribute("href").startswith("https://")
+    tap("Shopee")
+    tap("Thử Shopee không cần Affiliate")
+    tap("Thử đọc trang công khai")
+    p.locator(".offer").get_by_text("Tai nghe trắng",exact=True).first.wait_for()
+    tap("Lazada")
+    tap("Thử Lazada không cần Affiliate")
+    tap("Thử đọc trang công khai")
+    hub.get_by_text("Không đọc được trang trực tiếp",exact=False).wait_for()
+    field=hub.get_by_label("Đọc bản lưu Lazada")
+    def upload(html):
+        field.set_input_files({"name":"page.html","mimeType":"text/html","buffer":html.encode()})
+    upload(laz.replace("www.lazada.vn","shopee.vn"))
+    hub.get_by_text("Cần trang công khai đúng sàn",exact=False).wait_for()
+    upload(laz)
+    p.locator(".offer").get_by_text("Tai nghe tím",exact=True).first.wait_for()
+    assert "150.000" in p.locator(".offer").inner_text()
+    assert not p.evaluate("!!window.ran")
+    assert len(calls)==2,calls
+    assert "0/4" in hub.inner_text()
+    p.get_by_title("Đổi giao diện").tap()
+    p.locator(".app.dark").wait_for()
+    for width in (320,360,430):
+        p.set_viewport_size({"width":width,"height":780})
+        assert p.evaluate("document.documentElement.scrollWidth")<=width
+    browser.close()

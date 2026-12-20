@@ -58,15 +58,18 @@ export function prioritizeShopee(items: Candidate[]) {
 export function evidence(item: Offer, checked: number): Product["shopeeInfo"] {
   if (!item.shopee) return;
   return {
-    source: item.source?.startsWith("Trang Shopee")
-      ? "Trang đã lưu"
-      : item.source?.startsWith("Tệp Shopee đã lưu")
-        ? "Mốc đã lưu"
-        : item.sourceId === "Shopee Affiliate"
-          ? "API Shopee"
-          : item.sourceId?.startsWith("https://")
-            ? "URL Shopee"
-            : "Tệp Shopee",
+    source:
+      item.source === "Trang Shopee · Tìm công khai"
+        ? "Trang công khai"
+        : item.source?.startsWith("Trang Shopee")
+          ? "Trang đã lưu"
+          : item.source?.startsWith("Tệp Shopee đã lưu")
+            ? "Mốc đã lưu"
+            : item.sourceId === "Shopee Affiliate"
+              ? "API Shopee"
+              : item.sourceId?.startsWith("https://")
+                ? "URL Shopee"
+                : "Tệp Shopee",
     rating: item.rating,
     sold: item.sold,
     checked,

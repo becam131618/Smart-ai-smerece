@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.12.0 — Thử sản phẩm trước khi đăng nhập Affiliate
+
+- Chọn sàn và mở trang chính thức khi cần. Thử đọc kết quả công khai hoặc bản lưu Safari của Shopee và Lazada, lọc và duyệt vào kho mà không thay nguồn đã lưu.
+- Bổ sung nhãn nguồn Shopee “Trang công khai”. Các giá trị trong bản sao lưu cũ vẫn được chấp nhận.
+
 ## 8.11.0 — Bàn giao sau khi duyệt sản phẩm
 
 - Thêm tùy chọn lưu kho và giao hai nhiệm vụ cùng lúc. Tạo bốn bản nháp chưa duyệt và kế hoạch ba ngày, kiểm tra nhân viên tạm dừng, giờ bắt đầu và hạn ưu đãi.

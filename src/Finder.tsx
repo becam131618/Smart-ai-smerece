@@ -1,3 +1,4 @@
+import type { Trial } from "./PublicTrial";
 import { clearPartnerCounters } from "./partnerTracking";
 import { FeedReport } from "./FeedComparison";
 import { clearCounters } from "./shopeeTracking";
@@ -176,6 +177,7 @@ export function Finder({
     files?: File[],
     action?: "topics" | "saved" | "feeds" | "shopee" | "growth",
     market?: Market,
+    trial?: Parameters<Trial>,
   ) {
     const mode = action === "growth" ? (market ? "feeds" : undefined) : action;
     current.current?.abort();
@@ -192,7 +194,7 @@ export function Finder({
       const onlyTopics = mode === "topics";
       setTopicsOnly(onlyTopics);
       const q = parseRequest(
-        onlyTopics ? "Shopee" : mode === "saved" ? "" : text,
+        trial ? "" : onlyTopics ? "Shopee" : mode === "saved" ? "" : text,
       );
       if (action === "growth") q.salesOnly = true;
       if (
@@ -222,17 +224,24 @@ export function Finder({
           [primary, ...partners].filter((u) => u.startsWith("https://")),
         ),
       ];
+      const batch = trial
+        ? await (await import("./publicMarket")).publicBatch(...trial)
+        : undefined;
+      if (trial && controller.signal.aborted)
+        throw Error("Đã hết thời gian đọc trang. Thử bản lưu Safari.");
       const result = await discover(
         q,
         mode ? [] : (files ?? urls),
         controller.signal,
         !!files || mode === "saved" || mode === "feeds",
         mode && !onlyShopee ? undefined : access,
-        files || onlyTopics || mode === "feeds" ? undefined : history,
+        trial || files || onlyTopics || mode === "feeds" ? undefined : history,
         !files && (!mode || mode === "feeds" || onlyShopee) ? feeds : [],
         onlyShopee,
+        batch,
       );
       if (current.current === controller) {
+        if (trial) setText(trial[1]);
         show(result);
         if (result.shopeeStatus)
           setApiState(
@@ -249,6 +258,7 @@ export function Finder({
       }
     } catch (err) {
       if (current.current === controller) {
+        if (trial) throw err;
         notice(err instanceof Error ? err.message : "Không thể tìm hàng.");
         requestAnimationFrame(() => jump("finder-message"));
       }
@@ -266,7 +276,7 @@ export function Finder({
     !report.shopeeOnly &&
     report.catalog &&
     report.offers.length > 0 &&
-    report.offers.every((o) => o.shopee);
+    (report.publicMarket || report.offers.every((o) => o.shopee));
   function refilter() {
     if (!report) return;
     try {
@@ -345,7 +355,7 @@ export function Finder({
         )}
         {localBatch && (
           <button className="accent w-full" type="submit">
-            Lọc lại trên danh sách Shopee vừa đọc
+            Lọc lại trên danh sách {report.publicMarket || "Shopee"} vừa đọc
           </button>
         )}
         <button
@@ -451,6 +461,7 @@ export function Finder({
         </div>
       </form>
       <MarketHub
+        trial={(...args) => search(undefined, "saved", args[0], args)}
         key={hubKey}
         initial={initial}
         stock={products}

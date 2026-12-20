@@ -1,4 +1,13 @@
-# Smart AI Commerce 8.11.0
+# Smart AI Commerce 8.12.0
+
+## Thử Shopee hoặc Lazada trên điện thoại
+
+1. Vào [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), chọn sàn, mở **Thử … không cần Affiliate**. Nhập từ khóa rồi chọn **Thử đọc trang công khai**. Trình duyệt gửi yêu cầu tìm kiếm không kèm thông tin đăng nhập.
+2. Nếu sàn chặn đọc chéo trang hoặc chỉ trả khung trống, chọn **Mở kết quả**. Trong Safari, khi ảnh và giá đã hiện, dùng Chia sẻ → Tùy chọn → Kho lưu trữ web (nếu có) → Lưu vào Tệp. Chọn **Đọc bản lưu**. Chỉ dùng trang công khai được phép đọc. Sàn có thể yêu cầu đăng nhập mua sắm. Không lưu trang tài khoản.
+3. Ứng dụng đọc tối đa 1.000 mục có mã, tên, ảnh nguồn và giá rõ ràng. Kết quả tạm thời không thay danh mục. Đối chiếu sản phẩm, giá và phân loại trước khi duyệt vào kho. Chưa có số liệu xác nhận xu hướng hay hoa hồng.
+4. Khi cần, chọn **Mở … để đăng nhập khi cần** tại sàn tương ứng. Đăng nhập diễn ra trên trang chính thức. Cấp quyền API là bước riêng.
+
+Kiểm tra giao diện bằng `python tests/public_market.py` với Chromium và Playwright khi bản dựng chạy ở cổng 4173. Phản hồi sàn được mô phỏng trong bài kiểm tra.
 
 ## Bàn giao cho Nội dung và Marketing khi duyệt nhập kho
 

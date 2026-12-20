@@ -1,10 +1,12 @@
+import { lazadaLink, parseLazada } from "./lazadaPage";
+import type { PublicMarket } from "./publicMarket";
 import { readArchive } from "./webarchive";
 import { parseShopee } from "./shopee";
 import { structuredListing } from "./pageInfo";
 
 // Each card must supply its own identity, image and price. Do not borrow fields
 // from neighboring products, or inspect scripts other than JSON-LD.
-function linkOf(raw: unknown, base: string) {
+function shopeeLink(raw: unknown, base: string) {
   if (typeof raw !== "string" || !raw.trim()) return;
   try {
     const url = new URL(raw, base);
@@ -87,7 +89,13 @@ export function cardSales(text: string) {
 }
 
 export async function scanShopeePage(file: File) {
-  const source = await readArchive(file);
+  return scanMarketHtml(await readArchive(file), "Shopee");
+}
+export function scanMarketHtml(
+  source: { html: string; url?: string },
+  market: PublicMarket,
+) {
+  const linkOf = market === "Shopee" ? shopeeLink : lazadaLink;
   const template = document.createElement("template");
   template.innerHTML = source.html;
   const doc = template.content;
@@ -95,8 +103,12 @@ export async function scanShopeePage(file: File) {
     source.url ??
     doc.querySelector('link[rel="canonical"]')?.getAttribute("href") ??
     doc.querySelector('meta[property="og:url"]')?.getAttribute("content");
-  if (!base || !/^https:\/\/(?:www\.)?shopee\.vn\//i.test(base))
-    throw Error("Bản lưu thiếu địa chỉ trang Shopee Việt Nam.");
+  const host =
+    market === "Shopee"
+      ? /^https:\/\/(?:www\.)?shopee\.vn\//i
+      : /^https:\/\/(?:www\.)?lazada\.vn\//i;
+  if (!base || !host.test(base))
+    throw Error("Cần trang công khai đúng sàn " + market + " Việt Nam.");
   const nodes: Entry[] = [];
   for (const tag of doc.querySelectorAll(
     'script[type="application/ld+json"]',
@@ -107,10 +119,21 @@ export async function scanShopeePage(file: File) {
     } catch {
       continue;
     }
-    for (const item of listings(data)) {
+    const products = listings(data);
+    for (const item of products) {
       if (nodes.length >= 1000) break;
       const offers = objects(item.offers);
-      const link = linkOf(item.url ?? offers[0]?.url, base);
+      const link = linkOf(
+        item.url ??
+          offers[0]?.url ??
+          (products.length === 1 &&
+          item["@type"] === "Product" &&
+          doc.querySelectorAll('script[type="application/ld+json"]').length ===
+            1
+            ? base
+            : undefined),
+        base,
+      );
       if (!link) continue;
       const target = linkOf(offers[0]?.url, base);
       if (
@@ -129,9 +152,20 @@ export async function scanShopeePage(file: File) {
       });
     }
   }
-  for (const a of doc.querySelectorAll("a[href]")) {
+  const selector = '[data-qa-locator="product-item"]';
+  for (const a of doc.querySelectorAll(
+    market === "Lazada" ? selector + ",a[href]" : "a[href]",
+  )) {
     if (nodes.length >= 1000) break;
-    const link = linkOf(a.getAttribute("href"), base);
+    if (market === "Lazada" && a.parentElement?.closest(selector)) continue;
+    const links =
+      market === "Lazada" && a.matches(selector)
+        ? Array.from(a.querySelectorAll("a[href]"))
+            .map((el) => linkOf(el.getAttribute("href"), base))
+            .filter(Boolean)
+        : [linkOf(a.getAttribute("href"), base)];
+    const link = links[0];
+    if (links.some((other) => other?.itemId !== link?.itemId)) continue;
     if (!link) continue;
     const images = a.querySelectorAll("img[alt]");
     const img = images.length === 1 ? images[0] : undefined;
@@ -155,7 +189,7 @@ export async function scanShopeePage(file: File) {
       sales: cardSales(text),
     });
   }
-  const result = parseShopee(nodes);
+  const result = market === "Shopee" ? parseShopee(nodes) : parseLazada(nodes);
   if (!result.rows.length)
     throw Error(
       "Không tìm thấy mục có đủ mã, tên, ảnh và một giá rõ ràng. Hãy lưu lại khi các thẻ hàng đã tải xong hoặc chọn tệp ưu đãi.",
