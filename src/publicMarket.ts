@@ -10,6 +10,7 @@ export type PublicBatch = {
   rows: Offer[];
   unavailable: string[];
   invalid: number;
+  diagnostic: string;
   source: string;
 };
 
@@ -23,9 +24,18 @@ export async function publicBatch(
   market: PublicMarket,
   keyword: string,
   file?: File,
+  pasted?: string,
 ): Promise<PublicBatch> {
   let page;
-  if (file) page = await readArchive(file);
+  if (pasted !== undefined) {
+    if (!pasted.trim())
+      throw Error(
+        "Bản sao chỉ có văn bản hoặc đường dẫn. Chọn cả ảnh, tên và giá trên trang công khai hoặc dùng bản lưu Safari.",
+      );
+    if (new Blob([pasted]).size > 2000000)
+      throw Error("Nội dung dán vượt 2 MB. Hãy sao chép ít sản phẩm hơn.");
+    page = { html: pasted, pasted: true };
+  } else if (file) page = await readArchive(file);
   else {
     if (!keyword.trim()) throw Error("Nhập từ khóa để tìm trên sàn.");
     const url = searchAddress(market, keyword);
@@ -58,12 +68,16 @@ export async function publicBatch(
       "Trang " +
       market +
       " · " +
-      (file ? "Bản lưu trên thiết bị" : "Tìm công khai"),
+      (pasted !== undefined
+        ? "Nội dung đã dán"
+        : file
+          ? "Bản lưu trên thiết bị"
+          : "Tìm công khai"),
   };
 }
 
 export type TrialRequest =
-  | { market: PublicMarket; keyword: string; file?: File }
+  | { market: PublicMarket; keyword: string; file?: File; pasted?: string }
   | { market: "both"; keyword: string; files?: Record<PublicMarket, File> };
 
 export async function readTrial(request: TrialRequest) {
@@ -75,6 +89,7 @@ export async function readTrial(request: TrialRequest) {
         market,
         request.keyword,
         request.market === "both" ? request.files?.[market] : request.file,
+        request.market === "both" ? undefined : request.pasted,
       ),
     ),
   );

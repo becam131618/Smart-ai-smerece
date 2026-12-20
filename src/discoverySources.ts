@@ -348,7 +348,10 @@ export async function discover(
   if (trial) issues.push(...trial.warnings);
   for (const batch of trial?.batches ?? []) {
     loadedProducts = true;
-    sources.push(batch.source);
+    sources.push(
+      batch.source + " · " + batch.rows.length + " sản phẩm đọc được",
+    );
+    if (batch.invalid) issues.push(batch.market + " · " + batch.diagnostic);
     if (batch.unavailable.length)
       issues.push(
         batch.market +

@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.17.0 — Thử đọc danh sách đã sao chép
+
+Đã kiểm thử với sự kiện dán mô phỏng. Cần kiểm chứng dữ liệu thực tế từ Safari trên iPhone và thử lại truy cập công khai sau khi xuất bản cấu hình mạng. Quyền truy cập của môi trường phát triển độc lập với quyền đọc chéo trang trên điện thoại.
+
 ## V8.16.0 — Cảnh báo từ trang công khai
 
 Đối chiếu theo lần đọc, có xác nhận trước khi thay đổi giá hoặc duyệt nội dung. Cần kiểm chứng dữ liệu thật trên iPhone và nguồn được cấp quyền trước khi mở rộng sang giám sát định kỳ.

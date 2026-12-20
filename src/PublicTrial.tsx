@@ -84,6 +84,33 @@ export function PublicTrial({
                 Mở kết quả trên {name} ↗
               </a>
             ))}
+          <details>
+            <summary>Dán nhiều sản phẩm từ {market}</summary>
+            <small>
+              Trên trang công khai, chọn vùng có ảnh, tên, giá và liên kết sản
+              phẩm rồi sao chép. Nhấn giữ ô bên dưới và chọn Dán. Nếu trình
+              duyệt chỉ sao chép chữ, hãy dùng bản lưu Safari.
+            </small>
+            <textarea
+              className="min-h-20"
+              aria-label={"Dán sản phẩm " + market}
+              value=""
+              placeholder="Dán nội dung từ trang sản phẩm"
+              onChange={() => {}}
+              onPaste={(e) => {
+                e.preventDefault();
+                void read({
+                  market,
+                  keyword: "",
+                  pasted: e.clipboardData.getData("text/html"),
+                });
+              }}
+            />
+            <small>
+              Chỉ đọc khi bạn dán. Nội dung được xử lý trên thiết bị, ảnh tải từ
+              sàn. Không dán trang tài khoản.
+            </small>
+          </details>
           <small>
             Trên Safari, chờ hiện giá và ảnh, chọn Chia sẻ → Tùy chọn → Kho lưu
             trữ web (nếu có) → Lưu vào Tệp. Chỉ chọn trang công khai. Ứng dụng

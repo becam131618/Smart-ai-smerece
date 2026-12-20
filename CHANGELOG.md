@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.17.0 — Dán danh sách từ trang công khai
+
+- Đọc thẻ sản phẩm từ nội dung sao chép có định dạng, yêu cầu địa chỉ đầy đủ đúng sàn. Bỏ mã trùng, ảnh ngoài nguồn và mục không rõ giá.
+- Hiển thị số sản phẩm đọc được, gợi ý trường còn thiếu và hỗ trợ tên ảnh từ thuộc tính title. Bổ sung nhãn nguồn “Nội dung đã dán”, giữ các nhãn cũ khi nhập sao lưu.
+
 ## 8.16.0 — Đối chiếu sản phẩm trong kho khi đọc lại nguồn công khai
 
 - So giá, trạng thái bán được công bố, liên kết tiếp thị và bản nháp với kho trong luồng thử Shopee và Lazada.

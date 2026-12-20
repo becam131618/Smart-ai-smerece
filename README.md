@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.16.0
+# Smart AI Commerce 8.17.0
+
+## Dán nhiều sản phẩm từ trang công khai
+
+Mở [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), chọn Shopee hoặc Lazada rồi mở **Thử … không cần Affiliate**. Trong Safari, sao chép vùng kết quả có liên kết đầy đủ, ảnh gốc, tên và giá. Trở lại ứng dụng, chọn **Dán nhiều sản phẩm** và nhấn giữ ô nhập để dán. Ứng dụng xử lý tối đa 2 MB trên máy, tải ảnh nguồn và chuyển các mục hợp lệ sang danh sách nghiên cứu.
+
+Tùy trang và trình duyệt, bản sao có thể chỉ chứa chữ, ảnh riêng lẻ hoặc liên kết rút gọn. Nếu thiếu dữ liệu, dùng bản lưu Safari như hướng dẫn bên dưới. Chỉ sao chép thông tin công khai được phép sử dụng. Nhãn “Nội dung đã dán” cho biết xuất xứ dữ liệu. Cần kiểm tra lại giá và tình trạng hàng tại sàn.
+
+Chạy `python tests/public_paste.py` với Chromium và Playwright sau khi chạy bản dựng ở cổng 4173 để kiểm tra sự kiện dán mô phỏng.
 
 ## Kiểm tra sản phẩm đang quảng cáo
 

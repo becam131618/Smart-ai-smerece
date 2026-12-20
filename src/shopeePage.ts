@@ -94,22 +94,24 @@ export async function scanShopeePage(file: File) {
   return scanMarketHtml(await readArchive(file), "Shopee");
 }
 export function scanMarketHtml(
-  source: { html: string; url?: string },
+  source: { html: string; url?: string; pasted?: boolean },
   market: PublicMarket,
 ) {
   const linkOf = market === "Shopee" ? shopeeLink : lazadaLink;
   const template = document.createElement("template");
   template.innerHTML = source.html;
   const doc = template.content;
-  const base =
-    source.url ??
-    doc.querySelector('link[rel="canonical"]')?.getAttribute("href") ??
-    doc.querySelector('meta[property="og:url"]')?.getAttribute("content");
+  // Clipboard fragments have no trusted page URL. Only accept absolute marketplace links.
+  const base = source.pasted
+    ? "https://invalid.invalid/"
+    : (source.url ??
+      doc.querySelector('link[rel="canonical"]')?.getAttribute("href") ??
+      doc.querySelector('meta[property="og:url"]')?.getAttribute("content"));
   const host =
     market === "Shopee"
       ? /^https:\/\/(?:www\.)?shopee\.vn\//i
       : /^https:\/\/(?:www\.)?lazada\.vn\//i;
-  if (!base || !host.test(base))
+  if (!base || (!source.pasted && !host.test(base)))
     throw Error("Cần trang công khai đúng sàn " + market + " Việt Nam.");
   const nodes: Entry[] = [];
   const unavailable = new Set<string>();
@@ -117,9 +119,10 @@ export function scanMarketHtml(
     string,
     NonNullable<ReturnType<typeof publicRating>>
   >();
-  for (const tag of doc.querySelectorAll(
-    'script[type="application/ld+json"]',
-  )) {
+  const scripts = source.pasted
+    ? []
+    : doc.querySelectorAll('script[type="application/ld+json"]');
+  for (const tag of scripts) {
     let data: unknown;
     try {
       data = JSON.parse(tag.textContent ?? "");
@@ -135,8 +138,7 @@ export function scanMarketHtml(
           offers[0]?.url ??
           (products.length === 1 &&
           item["@type"] === "Product" &&
-          doc.querySelectorAll('script[type="application/ld+json"]').length ===
-            1
+          scripts.length === 1
             ? base
             : undefined),
         base,
@@ -182,9 +184,10 @@ export function scanMarketHtml(
     const link = links[0];
     if (links.some((other) => other?.itemId !== link?.itemId)) continue;
     if (!link) continue;
-    const images = a.querySelectorAll("img[alt]");
+    const images = a.querySelectorAll("img[alt], img[title]");
     const img = images.length === 1 ? images[0] : undefined;
-    const name = img?.getAttribute("alt")?.trim();
+    const name =
+      img?.getAttribute("alt")?.trim() || img?.getAttribute("title")?.trim();
     const raw = img?.getAttribute("data-src") || img?.getAttribute("src");
     const imageUrl = raw?.startsWith("//") ? "https:" + raw : raw;
     const card = a.cloneNode(true) as Element;
@@ -205,15 +208,44 @@ export function scanMarketHtml(
     });
   }
   const result = market === "Shopee" ? parseShopee(nodes) : parseLazada(nodes);
+  const diagnostic = scanDiagnostic(nodes);
   if (!result.rows.length && !unavailable.size)
     throw Error(
-      "Không tìm thấy mục có đủ mã, tên, ảnh và một giá rõ ràng. Hãy lưu lại khi các thẻ hàng đã tải xong hoặc chọn tệp ưu đãi.",
+      diagnostic +
+        " Hãy mở đúng sàn, chờ tải đủ ảnh và giá rồi thử bản lưu Safari.",
     );
+
   return {
     ...result,
+    diagnostic,
     unavailable: [...unavailable],
     rows: result.rows
       .filter((row) => !unavailable.has(row.p.code))
       .map((row) => ({ ...row, ...ratings.get(row.p.code) })),
   };
+}
+
+export function scanDiagnostic(nodes: Entry[]) {
+  if (!nodes.length)
+    return "Không thấy liên kết sản phẩm đầy đủ của sàn đã chọn.";
+  const missing = (field: string) =>
+    nodes.filter((node) => !node[field]).length;
+  const details = [
+    ["productName", "thiếu tên"],
+    ["imageUrl", "thiếu ảnh"],
+    ["priceMin", "giá không rõ"],
+  ]
+    .map(([field, label]) => {
+      const count = missing(field);
+      return count ? count + " " + label : "";
+    })
+    .filter(Boolean);
+  return (
+    "Đã đọc " +
+    nodes.length +
+    " mục có mã. " +
+    (details.length
+      ? details.join(", ") + ". Một mục có thể thiếu nhiều trường."
+      : "Kiểm tra ảnh đúng nguồn và các mã trùng.")
+  );
 }

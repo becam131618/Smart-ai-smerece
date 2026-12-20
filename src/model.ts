@@ -53,6 +53,7 @@ export const product = z.object({
     .object({
       source: z.enum([
         "Trang đã lưu",
+        "Nội dung đã dán",
         "Trang công khai",
         "Tệp Shopee",
         "URL Shopee",

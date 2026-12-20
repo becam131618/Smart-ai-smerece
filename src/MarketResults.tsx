@@ -377,7 +377,9 @@ export function MarketResults({
                     ? source?.startsWith("Trang Shopee")
                       ? source.endsWith("Tìm công khai")
                         ? "trang Shopee công khai"
-                        : "trang Shopee đã lưu"
+                        : source.endsWith("Nội dung đã dán")
+                          ? "nội dung Shopee đã dán"
+                          : "trang Shopee đã lưu"
                       : source?.includes("API")
                         ? "API Shopee"
                         : source?.includes("URL vừa đọc")

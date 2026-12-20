@@ -46,3 +46,20 @@ test("Giá thấp nhất theo từng sàn không phụ thuộc thứ tự hay đ
   expect(pricePicks([c, b])).toEqual([c]);
   expect(pricePicks([])).toEqual([]);
 });
+
+test("Không đọc mạng khi dán văn bản trống hay quá lớn", async () => {
+  const { readTrial } = await import("./publicMarket");
+  await expect(
+    readTrial({ market: "Shopee", keyword: "", pasted: "" }),
+  ).rejects.toThrow("chỉ có văn bản");
+  await expect(
+    readTrial({ market: "Shopee", keyword: "", pasted: "a".repeat(2000001) }),
+  ).rejects.toThrow("2 MB");
+});
+test("Báo đúng trường còn thiếu từ mục có mã", async () => {
+  const { scanDiagnostic } = await import("./shopeePage");
+  expect(scanDiagnostic([])).toContain("liên kết sản phẩm");
+  expect(
+    scanDiagnostic([{ productName: "Đèn" }, { imageUrl: "a", priceMin: 100 }]),
+  ).toContain("1 thiếu tên, 1 thiếu ảnh, 1 giá không rõ");
+});
