@@ -1,3 +1,4 @@
+import { unavailableStatus } from "./publicAlerts";
 import { publicRating } from "./publicResearch";
 import { lazadaLink, parseLazada } from "./lazadaPage";
 import type { PublicMarket } from "./publicMarket";
@@ -111,6 +112,7 @@ export function scanMarketHtml(
   if (!base || !host.test(base))
     throw Error("Cần trang công khai đúng sàn " + market + " Việt Nam.");
   const nodes: Entry[] = [];
+  const unavailable = new Set<string>();
   const ratings = new Map<
     string,
     NonNullable<ReturnType<typeof publicRating>>
@@ -154,6 +156,8 @@ export function scanMarketHtml(
         market === "Shopee"
           ? "SH-" + link.shopId + "-" + link.itemId
           : link.itemId;
+      if (offers.length === 1 && unavailableStatus(offers[0].availability))
+        unavailable.add(code);
       if (rating && !ratings.has(code)) ratings.set(code, rating);
       nodes.push({
         ...link,
@@ -201,12 +205,15 @@ export function scanMarketHtml(
     });
   }
   const result = market === "Shopee" ? parseShopee(nodes) : parseLazada(nodes);
-  if (!result.rows.length)
+  if (!result.rows.length && !unavailable.size)
     throw Error(
       "Không tìm thấy mục có đủ mã, tên, ảnh và một giá rõ ràng. Hãy lưu lại khi các thẻ hàng đã tải xong hoặc chọn tệp ưu đãi.",
     );
   return {
     ...result,
-    rows: result.rows.map((row) => ({ ...row, ...ratings.get(row.p.code) })),
+    unavailable: [...unavailable],
+    rows: result.rows
+      .filter((row) => !unavailable.has(row.p.code))
+      .map((row) => ({ ...row, ...ratings.get(row.p.code) })),
   };
 }

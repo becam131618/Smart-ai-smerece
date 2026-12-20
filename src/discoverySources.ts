@@ -226,9 +226,17 @@ export async function discover(
             ...row,
             source: "Trang Shopee · " + source,
           })),
-          warnings: page.invalid
-            ? ["Bỏ " + page.invalid + " mục trùng hoặc chưa rõ thông tin."]
-            : [],
+          warnings: [
+            ...(page.invalid
+              ? ["Bỏ " + page.invalid + " mục trùng hoặc chưa rõ thông tin."]
+              : []),
+            ...(page.unavailable.length
+              ? [
+                  "Nguồn báo ngừng bán hoặc hết hàng · " +
+                    page.unavailable.length,
+                ]
+              : []),
+          ],
         };
       }
       const text = typeof catalog === "string" ? null : await catalog.text();
@@ -341,6 +349,12 @@ export async function discover(
   for (const batch of trial?.batches ?? []) {
     loadedProducts = true;
     sources.push(batch.source);
+    if (batch.unavailable.length)
+      issues.push(
+        batch.market +
+          " · Nguồn báo hết hàng hoặc ngừng bán · " +
+          batch.unavailable.length,
+      );
     supplied.push(
       ...batch.rows.map((row) => ({ ...row, source: batch.source })),
     );
@@ -467,6 +481,7 @@ export async function discover(
     sources,
     issues,
     at,
+    unavailable: trial?.batches.flatMap((batch) => batch.unavailable) ?? [],
     publicMarket: trial?.batches.map((b) => b.market).join(" và "),
     catalog:
       !!trial || marketFeeds.length > 0 || catalogs.length > 0 || !!useHistory,

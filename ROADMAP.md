@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.16.0 — Cảnh báo từ trang công khai
+
+Đối chiếu theo lần đọc, có xác nhận trước khi thay đổi giá hoặc duyệt nội dung. Cần kiểm chứng dữ liệu thật trên iPhone và nguồn được cấp quyền trước khi mở rộng sang giám sát định kỳ.
+
 ## V8.15.0 — Từ báo cáo công khai đến chiến dịch
 
 Đã nối báo cáo công khai với nhập kho có xác nhận và bàn giao cho Nội dung, Marketing. Bước tiếp theo là kiểm chứng nguồn thật trên điện thoại, theo dõi thay đổi giá và cảnh báo bản nháp cần cập nhật trước khi dùng.

@@ -1,4 +1,13 @@
-# Smart AI Commerce 8.15.0
+# Smart AI Commerce 8.16.0
+
+## Kiểm tra sản phẩm đang quảng cáo
+
+1. Mở [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), chọn Shopee hoặc Lazada, thử đọc trang công khai hoặc chọn bản lưu Safari mới. Nếu sản phẩm có trong kho, ứng dụng đối chiếu mã sàn trước khi lọc danh sách sản phẩm mới.
+2. Xem **Kho cần đối chiếu** phía trên kết quả. Sản phẩm có bản nháp hoặc lịch đã duyệt được ưu tiên. Kiểm tra giá, phân loại và tình trạng bán trên trang gốc. Một kết quả vắng mặt không chứng minh sản phẩm hết hàng. Chỉ trạng thái hết hàng hoặc ngừng bán được ghi rõ trong dữ liệu có cấu trúc mới tạo cảnh báo tồn kho.
+3. Nếu giá nguồn đúng với phân loại trong kho, chạm **Xác nhận giá nguồn và cập nhật kho**. Bạn cũng có thể giữ giá và bỏ duyệt nội dung. Cả hai thao tác đều cần xác nhận và sẽ bỏ duyệt bản nháp cùng lịch chưa hoàn thành của mã đó. Nội dung cũ và lịch đã hoàn thành được giữ để đối chiếu.
+4. Mở chiến dịch hoặc bản nháp để rà soát và duyệt lại. Không có thay đổi nào được gửi đến sàn hoặc mạng xã hội.
+
+Cảnh báo chỉ phản ánh lần đọc hiện tại. Bản lưu có thể cũ. Kiểm tra liên kết dựa trên mã, sàn, phân loại và thời hạn đã biết. Ứng dụng chưa kiểm tra được trang đích có truy cập được hay không.
 
 ## Nhập kho từ báo cáo Shopee hoặc Lazada trên điện thoại
 

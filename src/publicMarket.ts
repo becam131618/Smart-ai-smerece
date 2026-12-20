@@ -8,6 +8,7 @@ export type PublicMarket = "Shopee" | "Lazada";
 export type PublicBatch = {
   market: PublicMarket;
   rows: Offer[];
+  unavailable: string[];
   invalid: number;
   source: string;
 };

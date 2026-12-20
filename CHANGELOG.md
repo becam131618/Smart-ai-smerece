@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.16.0 — Đối chiếu sản phẩm trong kho khi đọc lại nguồn công khai
+
+- So giá, trạng thái bán được công bố, liên kết tiếp thị và bản nháp với kho trong luồng thử Shopee và Lazada.
+- Ưu tiên sản phẩm đã có nội dung được duyệt. Cho phép xác nhận giá mới hoặc giữ giá và thu hồi duyệt nội dung, bảo toàn lịch sử đã hoàn thành.
+- Kiểm thử đọc lại trang thiếu giá do hết hàng, hủy xác nhận, cập nhật giá và kiểm tra sau tải lại.
+
 ## 8.15.0 — Nhập kho từ báo cáo nghiên cứu công khai
 
 - Cho phép người dùng xác nhận thông tin tại sàn, lưu giá vừa kiểm tra, hoàn thành báo cáo và ghi lịch sử cho Giám đốc, Nghiên cứu, Quản lý sản phẩm.

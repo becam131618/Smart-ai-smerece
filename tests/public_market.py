@@ -103,4 +103,28 @@ with sync_playwright() as pw:
     p.get_by_text("Đèn bàn · Trắng",exact=True).first.wait_for()
     assert "225.000" in p.locator("main").inner_text()
     assert len(calls)==4
+    p.goto("http://localhost:4173/#nguon-san")
+    tap("Lazada")
+    tap("Thử Lazada không cần Affiliate")
+    upload(rated.replace('"price":240000','"availability":"https://schema.org/OutOfStock"'))
+    panel=p.locator(".stock-review")
+    panel.get_by_text("Nguồn báo hết hàng hoặc ngừng bán",exact=True).wait_for()
+    assert panel.get_by_text("Xác nhận giá nguồn và cập nhật kho").count()==0
+    upload(rated)
+    panel.get_by_text("Giá kho 225.000",exact=False).wait_for()
+    assert "4 bản nháp" in panel.inner_text()
+    p.once("dialog",lambda d:d.dismiss())
+    panel.get_by_text("Xác nhận giá nguồn và cập nhật kho").tap()
+    assert "Giá kho 225.000" in panel.inner_text()
+    p.once("dialog",lambda d:d.accept())
+    panel.get_by_text("Xác nhận giá nguồn và cập nhật kho").tap()
+    panel.get_by_text("4 bản nháp không còn khớp kho.").wait_for()
+    for width in (320,360,430):
+        p.set_viewport_size({"width":width,"height":780})
+        assert p.evaluate("document.documentElement.scrollWidth")<=width
+    p.get_by_text("Đã lưu trên thiết bị").first.wait_for()
+    p.reload()
+    p.get_by_text("Kho",exact=True).last.tap()
+    p.get_by_text("Đèn bàn · Trắng",exact=True).first.wait_for()
+    assert "240.000" in p.locator("main").inner_text()
     browser.close()

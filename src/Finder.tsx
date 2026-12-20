@@ -1,3 +1,4 @@
+import { PublicAlerts } from "./PublicAlerts";
 import type { Trial } from "./PublicTrial";
 import { clearPartnerCounters } from "./partnerTracking";
 import { FeedReport } from "./FeedComparison";
@@ -797,6 +798,15 @@ export function Finder({
                 </small>
               )}
           </div>
+          {report.publicMarket && (
+            <PublicAlerts
+              {...beginner}
+              campaign={campaign}
+              offers={report.offers}
+              unavailable={report.unavailable}
+              at={report.at}
+            />
+          )}
           {report.scans ? (
             <FeedReport
               {...resultProps}
