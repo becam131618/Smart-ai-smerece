@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.14.0 — Báo cáo nghiên cứu từ kết quả công khai
+
+- Đọc điểm và số đánh giá nếu trang cung cấp đúng mã sản phẩm. Phân loại bằng quy tắc trên thiết bị, hiển thị lý do và dữ liệu cần bổ sung.
+- Giao nhiệm vụ có ảnh, giá, liên kết gốc và báo cáo cho nhân viên nghiên cứu. Chặn giao trùng nhiệm vụ đang mở và tôn trọng trạng thái tạm dừng.
+- Thêm trường tùy chọn `publicListing` cho nhiệm vụ. Bản sao lưu cũ không có trường này vẫn đọc được, không cần chuyển đổi.
+
 ## 8.13.0 — So sánh Shopee và Lazada
 
 - Thử tìm từ khóa trên hai sàn cùng lúc, lọc theo ngân sách và báo riêng nguồn thất bại.

@@ -269,7 +269,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.13.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.14.0</span>
         </footer>
       </aside>
       <header>
@@ -388,6 +388,7 @@ function App({ initial }: { initial: Data }) {
           <Office {...props} home={!page} go={go} />
         ) : page === 2 ? (
           <Hunt
+            openResearchTask={(id) => go(1, id)}
             key={shared}
             shared={shared}
             closeShare={closeShare}

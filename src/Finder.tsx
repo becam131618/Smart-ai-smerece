@@ -107,6 +107,7 @@ function Sources({ primary, partners, setPartners }: SourcesProps) {
 }
 
 export function Finder({
+  openResearchTask,
   sourceTarget,
   beginner,
   prepare,
@@ -118,6 +119,7 @@ export function Finder({
   partners,
   setPartners,
 }: SourcesProps & {
+  openResearchTask: (id: string) => void;
   sourceTarget?: string;
   beginner: import("./ShopeeFirst").Beginner;
   prepare: Prepare;
@@ -803,6 +805,7 @@ export function Finder({
             />
           ) : (
             <MarketResults
+              openResearchTask={openResearchTask}
               {...resultProps}
               publicTrial={!!report.publicMarket}
             />

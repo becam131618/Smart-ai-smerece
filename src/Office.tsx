@@ -1,3 +1,4 @@
+import { Photo } from "./Photo";
 import { CampaignLinks } from "./CampaignLinks";
 import { ProposalReview } from "./ProposalReview";
 import { feedMarkets } from "./marketFeeds";
@@ -277,6 +278,21 @@ export function Office({
             }}
           >
             <h2>{edit.id ? "Chi tiết nhiệm vụ" : "Giao nhiệm vụ"}</h2>
+            {edit.publicListing && (
+              <div className="with-photo">
+                <Photo p={edit.publicListing} compact />
+                <div className="min-w-0 break-words">
+                  <b>{edit.publicListing.name}</b>
+                  <a
+                    href={edit.publicListing.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Đối chiếu nguồn sản phẩm ↗
+                  </a>
+                </div>
+              </div>
+            )}
             {edit.proposal ? (
               <>
                 <small>
@@ -293,7 +309,11 @@ export function Office({
                 />
               </>
             ) : (
-              <small>Phân công theo từ khóa · Cập nhật kết quả thủ công</small>
+              <small>
+                {edit.publicListing
+                  ? "Báo cáo theo quy tắc tại thời điểm giao việc · Duyệt báo cáo không tự nhập kho."
+                  : "Phân công theo từ khóa · Cập nhật kết quả thủ công"}
+              </small>
             )}
             <CampaignLinks
               task={edit}

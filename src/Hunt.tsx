@@ -40,6 +40,7 @@ const template = {
   },
 };
 export function Hunt({
+  openResearchTask,
   target,
   data,
   save,
@@ -49,6 +50,7 @@ export function Hunt({
   shared,
   closeShare,
 }: Props & {
+  openResearchTask: (id: string) => void;
   shared: string;
   closeShare: () => void;
   team: (code: string) => void;
@@ -283,6 +285,7 @@ export function Hunt({
     <div className="space-y-4">
       {dialogs}
       <Finder
+        openResearchTask={openResearchTask}
         sourceTarget={target}
         beginner={{ data, save, openDraft: editDraft }}
         prepare={draftAction({ data, save }, editDraft)}

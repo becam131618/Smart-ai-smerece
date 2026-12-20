@@ -1,3 +1,4 @@
+import { identify as identifyListing } from "./marketIdentity";
 import { adProfiles } from "./adProfiles";
 import { auditLink } from "./linkAudit";
 import { expense } from "./finance";
@@ -91,6 +92,18 @@ export const proposalSchema = product
   .refine((p) => p.max >= p.price);
 export type Proposal = z.infer<typeof proposalSchema>;
 const task = z.object({
+  publicListing: product
+    .pick({ code: true, name: true, category: true, price: true })
+    .extend({ url: publicHttps, photo: publicHttps })
+    .refine((p) => {
+      try {
+        const id = identifyListing(p.url);
+        return ["Shopee", "Lazada"].includes(id.market) && id.code === p.code;
+      } catch {
+        return false;
+      }
+    })
+    .optional(),
   proposal: proposalSchema.optional(),
   campaignId: required.optional(),
   id: required,

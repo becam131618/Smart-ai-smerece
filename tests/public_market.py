@@ -66,4 +66,18 @@ with sync_playwright() as pw:
     for width in (320,360,430):
         p.set_viewport_size({"width":width,"height":780})
         assert p.evaluate("document.documentElement.scrollWidth")<=width
+    rated = laz + """<script type="application/ld+json">
+    {"@type":"Product","url":"/products/den-i456-s700.html","name":"Đèn bàn",
+    "image":"https://vn-live.slatic.net/p/den.jpg","offers":{"price":240000,"priceCurrency":"VND"},
+    "aggregateRating":{"ratingValue":"4.8","ratingCount":"27"}}</script>"""
+    upload(rated)
+    first=p.locator(".offer").first
+    first.get_by_text("Nghiên cứu · Ưu tiên xem phản hồi").tap()
+    assert "4.8/5 từ 27 đánh giá" in first.inner_text()
+    first.get_by_text("Giao nghiên cứu cho",exact=False).tap()
+    first.get_by_text("Mở báo cáo trong Văn phòng AI").tap()
+    modal=p.locator(".modal")
+    assert modal.get_by_text("Đối chiếu nguồn sản phẩm").get_attribute("href").endswith("den-i456-s700.html")
+    assert "Chưa xác minh hoa hồng" in modal.get_by_role("textbox",name="Kết quả").input_value()
+    assert modal.evaluate("e=>e.scrollWidth<=e.clientWidth")
     browser.close()

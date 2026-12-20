@@ -47,7 +47,15 @@ export function parseLazada(nodes: Record<string, unknown>[]) {
       )
     )
       continue;
-    rows.push({ p: parsed.data });
+    rows.push({
+      p: parsed.data,
+      sold:
+        typeof n.sales === "number" &&
+        Number.isSafeInteger(n.sales) &&
+        n.sales >= 0
+          ? n.sales
+          : undefined,
+    });
     seen.add(link.itemId);
   }
   return { rows, invalid: nodes.length - rows.length };

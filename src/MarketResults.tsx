@@ -1,3 +1,5 @@
+import { ResearchCard } from "./ResearchCard";
+import { rankPublic } from "./publicResearch";
 import { pricePicks } from "./publicMarket";
 import type { Prepare } from "./offerDraft";
 import { OfferDraftActions } from "./OfferDraftActions";
@@ -104,6 +106,7 @@ function Pair({
   );
 }
 export function MarketResults({
+  openResearchTask,
   publicTrial,
   workspace,
   prepare,
@@ -113,6 +116,7 @@ export function MarketResults({
   maxPrice,
   approve,
 }: {
+  openResearchTask?: (id: string) => void;
   publicTrial?: boolean;
   workspace: Props;
   prepare: Prepare;
@@ -130,7 +134,11 @@ export function MarketResults({
   const [onlyShopee, focus] = useState(false);
   const shopeeRows = prioritizeShopee(rows);
   const ranked = onlyShopee || shopeeRows.length === rows.length;
-  const base = ranked ? shopeeRows : rows;
+  const base = publicTrial
+    ? rankPublic(onlyShopee ? shopeeRows : rows)
+    : ranked
+      ? shopeeRows
+      : rows;
   const growing = base.filter((r) => r.sales?.qualified);
   const list = risingOnly ? growing : base;
   function choose(p: Product) {
@@ -165,6 +173,20 @@ export function MarketResults({
     }
   }
   if (!rows.length) return null;
+  const focusButton = !!shopeeRows.length &&
+    shopeeRows.length !== rows.length && (
+      <button
+        className="accent w-full"
+        onClick={() => {
+          focus(!onlyShopee);
+          select([]);
+          filter(false);
+          more(4);
+        }}
+      >
+        {onlyShopee ? "Xem mọi nguồn" : "Xếp hạng riêng Shopee"}
+      </button>
+    );
   const cheapest = publicTrial ? pricePicks(list) : [];
   const pair = rows.filter((row) => picked.includes(row.p.url));
   return (
@@ -228,7 +250,18 @@ export function MarketResults({
           )}
         </div>
       )}
-      {(!!shopeeRows.length || onlyShopee) && (
+      {publicTrial && (
+        <div className="shopee-analysis">
+          <b>Nghiên cứu thị trường · {base.length} sản phẩm</b>
+          <small>
+            Phân tích theo quy tắc. Ưu tiên xem sản phẩm từ 4,5/5 với ít nhất 20
+            đánh giá, sau đó xét dữ liệu đánh giá và số đã bán. Điểm dưới 4,5
+            xếp cuối. Mở mục Nghiên cứu trên từng sản phẩm để giao việc.
+          </small>
+          {focusButton}
+        </div>
+      )}
+      {!publicTrial && (!!shopeeRows.length || onlyShopee) && (
         <div className="shopee-analysis">
           <b>Phân tích Shopee · {shopeeRows.length} sản phẩm</b>
           <p>
@@ -236,19 +269,7 @@ export function MarketResults({
             ưu tiên đối chiếu ·{" "}
             {shopeeRows.filter((r) => r.sales?.qualified).length} tăng theo tuần
           </p>
-          {shopeeRows.length !== rows.length && (
-            <button
-              className="accent w-full"
-              onClick={() => {
-                focus(!onlyShopee);
-                select([]);
-                filter(false);
-                more(4);
-              }}
-            >
-              {onlyShopee ? "Xem mọi nguồn" : "Xếp hạng riêng Shopee"}
-            </button>
-          )}
+          {focusButton}
           <details>
             <summary>Cách chọn sản phẩm ưu tiên</summary>
             <small>
@@ -335,7 +356,15 @@ export function MarketResults({
                 </div>
               </div>
               {source && <small>Nguồn {source}</small>}
-              {shopee && <Assessment item={list[index]} />}
+              {publicTrial && openResearchTask ? (
+                <ResearchCard
+                  {...workspace}
+                  open={openResearchTask}
+                  item={list[index]}
+                />
+              ) : (
+                shopee && <Assessment item={list[index]} />
+              )}
               <small>
                 {seller(p)} · Hoa hồng {shopee ? "tối đa " : ""}
                 {commission(p)}

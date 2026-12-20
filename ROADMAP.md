@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.14.0 — Nghiên cứu trước khi nhập kho
+
+Đã nối danh sách công khai với báo cáo trong Văn phòng AI. Tiếp theo cần kiểm chứng dữ liệu sàn thật trên iPhone và hỗ trợ kiểm tra lại giá, phân loại, thông tin đối tác trước khi chuyển từ báo cáo sang nhập kho. Chỉ xác nhận xu hướng khi đủ số liệu theo kỳ.
+
 ## V8.13.0 — So sánh hai sàn trước khi đăng nhập
 
 Có thể đối chiếu giá trong kết quả đọc được trên hai sàn. Tiếp tục kiểm chứng trang công khai trên iPhone. Cần thêm dữ liệu theo thời gian từ nguồn được phép để đánh giá xu hướng bán và xác minh hoa hồng qua tài khoản đối tác.

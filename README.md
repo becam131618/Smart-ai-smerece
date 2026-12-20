@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.13.0
+# Smart AI Commerce 8.14.0
+
+## Nghiên cứu sản phẩm công khai
+
+Mở [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), thử tìm Shopee hoặc Lazada hoặc đọc bản lưu Safari. Trong danh sách kết quả, chạm **Nghiên cứu** dưới ảnh sản phẩm để xem căn cứ, dữ liệu còn thiếu và các mục nên kiểm tra.
+
+- Quy tắc cục bộ ưu tiên xem phản hồi khi điểm từ 4,5/5 và có ít nhất 20 đánh giá. Đây là ngưỡng sàng lọc của ứng dụng. Điểm dưới 4,5 được xếp sau. Ứng dụng chỉ dùng điểm kèm số đánh giá trong dữ liệu có cấu trúc của sản phẩm. Tổng đã bán không cho biết tốc độ bán.
+- Chạm **Giao nghiên cứu** để lưu nhiệm vụ, báo cáo chờ duyệt và lịch sử cho nhân viên nghiên cứu. Mở báo cáo trong Văn phòng AI để đối chiếu link gốc, thêm nhận xét và xét duyệt. Khi rời Săn hàng, danh sách tạm có thể mất. Báo cáo đã lưu giữ thông tin tại lúc giao việc, không tự cập nhật giá.
+- Duyệt báo cáo không tự nhập kho, tạo liên kết tiếp thị hay đăng nội dung. Để nhập hàng, kiểm tra giá và phân loại rồi chọn **Duyệt vào kho** từ kết quả Săn hàng.
 
 ## Tìm và so sánh hai sàn trên điện thoại
 
