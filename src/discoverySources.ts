@@ -1,3 +1,4 @@
+import { trackPartners } from "./partnerTracking";
 import { identify } from "./scout";
 import { trackLive } from "./shopeeTracking";
 import { scanFeeds, type Feed } from "./marketFeeds";
@@ -345,6 +346,14 @@ export async function discover(
       issues.push("Không thể lưu mốc so sánh trên thiết bị này.");
     }
   }
+  let partnerTracking;
+  if (!signal.aborted) {
+    try {
+      partnerTracking = await trackPartners(feeds, at);
+    } catch {
+      issues.push("Không lưu được mốc Lazada hoặc TikTok Shop trên thiết bị.");
+    }
+  }
   let tracking;
   if (
     !signal.aborted &&
@@ -434,6 +443,7 @@ export async function discover(
     shopeeOnly,
     scans: localOnly && connected.length ? feeds : undefined,
     tracking,
+    partnerTracking,
     offers: shopeeOnly ? uniqueShopee(current) : current,
     signals,
     shopeeStatus,

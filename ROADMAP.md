@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.7.0 — Theo dõi Lazada và TikTok Shop qua URL
+
+Đã hỗ trợ danh mục có tổng bán tích lũy khai báo rõ và giờ cập nhật. Cần xác minh định dạng xuất thực tế, phạm vi bộ đếm và mã biến thể với đối tác trước khi nhận diện tự động các trường riêng của từng sàn.
+
 ## V8.6.0 — Săn hàng theo số bán hai tuần
 
 Đã dùng chung mốc Shopee cho tìm kiếm thông thường và lọc tăng trưởng. Tiếp theo cần đối chiếu dữ liệu Lazada và TikTok Shop được cấp quyền để xác định loại bộ đếm, kỳ thống kê và cách nhận diện biến thể trước khi tự tính tăng trưởng từ các sàn này.

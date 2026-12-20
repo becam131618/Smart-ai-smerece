@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.7.0 — Theo dõi tổng bán tích lũy của đối tác
+
+- Tự so sánh hai tuần từ URL danh mục Lazada và TikTok Shop có tổng bán tích lũy và thời điểm nguồn cập nhật.
+- Bổ sung mẫu CSV, hướng dẫn trên điện thoại và số mốc được ghi hoặc bị bỏ qua. Tách lịch sử đối tác khỏi Shopee. Dữ liệu cũ không cần chuyển đổi.
+- Kiểm tra quét lặp, đổi nguồn, mốc cũ, bộ đếm giảm, cùng mã hàng trên hai sàn và xóa lịch sử.
+
 ## 8.6.0 — Tìm hàng tăng lượt bán
 
 - Thêm thao tác quét nguồn đã nối theo mức tăng lượt bán với yêu cầu tùy chọn.

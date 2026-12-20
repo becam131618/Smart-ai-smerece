@@ -306,7 +306,7 @@ export function MarketResults({
                         : source?.includes("URL vừa đọc")
                           ? "danh mục URL Shopee"
                           : "tệp Shopee"
-                    : "Tiki"}
+                    : source || "Tiki"}
                 </small>
               )}
               {rating != null && (!!reviews || shopee) && (

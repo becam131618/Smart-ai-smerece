@@ -230,7 +230,9 @@ export function MarketHub({
             encodeURIComponent(
               market === "Shopee"
                 ? "\uFEFFShop ID,Item ID,Product Name,Price,Image URL,Product Link,Commission Rate,Affiliate Link,Sales,Rating Star,Period End Time,Sold Previous 7d,Sold 7d,Period End,Source Updated At\r\n"
-                : "\uFEFFMã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày,Nguồn cập nhật lúc\r\n",
+                : "\uFEFFMã sản phẩm,Tên sản phẩm,Giá bán,Ngành hàng,Nhà bán,Hoa hồng,Link sản phẩm,Ảnh sản phẩm,Đã bán 7 ngày trước,Đã bán 7 ngày,Đến ngày," +
+                    (market === "Droppii" ? "" : "Tổng bán tích lũy,") +
+                    "Nguồn cập nhật lúc\r\n",
             )
           }
         >
@@ -241,6 +243,29 @@ export function MarketHub({
           2026-06-15T09:30:00+07:00. Để trống nếu nguồn không cung cấp. Dữ liệu
           quá 24 giờ cần kiểm tra lại.
         </small>
+        {(market === "Lazada" || market === "TikTok Shop") && (
+          <details>
+            <summary>Theo dõi lượt bán {market} từ URL</summary>
+            <p>
+              Trong danh mục CSV được cấp quyền, dùng mã hàng ổn định, liên kết
+              gốc và ảnh HTTPS. Điền hai cột sau nếu nguồn chưa có số bán hai
+              tuần.
+            </p>
+            <small>
+              <b>Tổng bán tích lũy</b> là số sản phẩm đã bán từ đầu, ghi số
+              nguyên. Không dùng số đơn hay số bán 30 ngày.
+            </small>
+            <small>
+              <b>Nguồn cập nhật lúc</b> là thời điểm thống kê có múi giờ, ví dụ
+              2026-05-10T09:00:00+07:00. Chỉ dùng mốc trong 24 giờ qua.
+            </small>
+            <p>
+              Lưu URL rồi bấm Tìm hàng mỗi ngày cùng giờ. Cần ba mốc cách nhau 7
+              ngày. Thay URL sẽ bắt đầu chuỗi mới. Tệp trên máy cần có sẵn số
+              bán hai tuần.
+            </p>
+          </details>
+        )}
         {market === "Shopee" && (
           <small>
             Mẫu Shopee dùng mã shop, mã hàng, tên, giá, ảnh và đường dẫn đầy đủ.

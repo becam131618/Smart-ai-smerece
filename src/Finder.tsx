@@ -1,3 +1,4 @@
+import { clearPartnerCounters } from "./partnerTracking";
 import { FeedReport } from "./FeedComparison";
 import { clearCounters } from "./shopeeTracking";
 import { eligibleShopee } from "./firstOffer";
@@ -654,7 +655,9 @@ export function Finder({
                   Chọn nguồn để tìm theo lượt bán →
                 </button>
               )}
-            {(report.shopeeOnly || report.tracking) && (
+            {(report.shopeeOnly ||
+              report.tracking ||
+              report.partnerTracking) && (
               <div className="shopee-receipt">
                 {report.shopeeOnly && report.loadedProducts && (
                   <p>
@@ -669,25 +672,38 @@ export function Finder({
                     {report.tracking.resets} mục có bộ đếm giảm.
                   </small>
                 )}
-                {report.tracking && (
+                {report.partnerTracking && (
+                  <small>
+                    {report.partnerTracking.markets} ·{" "}
+                    {report.partnerTracking.added} mốc mới hoặc cập nhật ·{" "}
+                    {report.partnerTracking.matched} mục đủ hai tuần ·{" "}
+                    {report.partnerTracking.resets} bộ đếm giảm ·{" "}
+                    {report.partnerTracking.skipped} mốc bỏ qua do quá 24 giờ,
+                    sai thời gian hoặc mâu thuẫn.
+                  </small>
+                )}
+                {(report.tracking || report.partnerTracking) && (
                   <small>
                     Quét lại cùng giờ mỗi ngày. Chỉ ước tính tăng trưởng từ ba
                     ngày đã kết thúc cách nhau 7 ngày. Tổng đã bán riêng lẻ
                     không chứng minh xu hướng.
                   </small>
                 )}
-                {report.tracking && (
+                {(report.tracking || report.partnerTracking) && (
                   <button
                     className="accent w-full"
                     onClick={async () => {
                       if (
                         !confirm(
-                          "Xóa các mốc bộ đếm tự động trên thiết bị? Kho và mốc từ tệp vẫn được giữ.",
+                          "Xóa các mốc bộ đếm tự động của Shopee, Lazada và TikTok Shop trên thiết bị? Kho và mốc từ tệp vẫn được giữ.",
                         )
                       )
                         return;
                       try {
-                        await clearCounters();
+                        await Promise.all([
+                          clearCounters(),
+                          clearPartnerCounters(),
+                        ]);
                         show(undefined);
                         notice("Đã xóa mốc bộ đếm tự động.");
                         jump("finder");

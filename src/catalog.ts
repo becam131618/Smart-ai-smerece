@@ -40,11 +40,13 @@ function csvRows(text: string, requireOriginal: boolean) {
     )
       .replace(/%$/, "")
       .replace(",", ".");
+    const lifetime = read("lifetime units sold", "tong ban tich luy");
     const previous = read("da ban 7 ngay truoc", "sold previous 7d");
     const current = read("da ban 7 ngay", "sold 7d");
     const end = read("den ngay", "ngay ket thuc", "period end");
     const count = (s: string) => (/^\d+$/.test(s) ? Number(s) : NaN);
     return {
+      lifetimeUnitsSold: lifetime ? count(lifetime) : undefined,
       seller:
         read("nha ban", "nha cung cap", "seller", "shop name", "supplier") ||
         undefined,
@@ -138,7 +140,11 @@ export function catalogPhoto(row: unknown) {
   return { ...data, photo };
 }
 
-export function parseCatalog(text: string, requireOriginal = false) {
+export function parseCatalog(
+  text: string,
+  requireOriginal = false,
+  counters?: Map<string, number>,
+) {
   const input = text.trim();
   const raw: unknown = input.startsWith("[")
     ? JSON.parse(input)
@@ -151,6 +157,14 @@ export function parseCatalog(text: string, requireOriginal = false) {
     const result = product.safeParse(catalogPhoto(row));
     if (!result.success || codes.has(result.data.code)) continue;
     codes.add(result.data.code);
+    if (counters && row.lifetimeUnitsSold != null) {
+      const n = row.lifetimeUnitsSold;
+      if (!Number.isSafeInteger(n) || n < 0 || !result.data.sourceUpdatedAt)
+        throw Error(
+          "Tổng bán tích lũy cần số nguyên không âm và thời điểm nguồn cập nhật có múi giờ.",
+        );
+      counters.set(result.data.code, n);
+    }
     items.push({
       ...result.data,
       affiliate: undefined,

@@ -1,12 +1,10 @@
 import { del, update } from "idb-keyval";
 import type { Offer } from "./discovery";
 import { vietnamDay } from "./marketEvidence";
-import { shift, checkpoints } from "./shopeeHistory";
+import { counterWeeks, type Ledger } from "./counterWeeks";
+import { shift } from "./shopeeHistory";
 
 const key = "smart-shopee-counter-days-v1";
-type Sample = { at: number; sold: number };
-type Ledger = Record<string, Record<string, Sample>>;
-
 export function captureCounters(
   old: Ledger,
   offers: Offer[],
@@ -47,37 +45,9 @@ export function captureCounters(
     samples[id] = { at, sold };
     count++;
     if (p.weeklySales) continue;
-    const entries = Object.keys(days)
-      .sort()
-      .reverse()
-      .flatMap((d) => (days[d][id] ? [days[d][id]] : []));
-    for (let age = 1; age <= 7; age++) {
-      const end = shift(day, -age);
-      const [a, b, c] = checkpoints(end).map((d) => days[d]?.[id]);
-      if (!a || !b || !c) continue;
-      // Compare observations taken at similar hours. Reject any intervening reset.
-      const week = 7 * 86400000;
-      if (
-        [b.at - a.at, c.at - b.at].some(
-          (span) => Math.abs(span - week) > 2 * 3600000,
-        )
-      )
-        continue;
-      if (
-        entries.some(
-          (x, i) => i > 0 && x.at >= a.at && x.sold > entries[i - 1].sold,
-        )
-      ) {
-        resets++;
-        break;
-      }
-      updates.set(offer, {
-        previous: b.sold - a.sold,
-        current: c.sold - b.sold,
-        end,
-      });
-      break;
-    }
+    const period = counterWeeks(days, id, day);
+    if (period === "reset") resets++;
+    else if (period) updates.set(offer, period);
   }
   return { days, count, updates, resets };
 }

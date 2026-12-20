@@ -22,14 +22,22 @@ export const storeFeeds = (feeds: Feed[]) => set(key, feeds);
 
 export function parseFeed(market: Market, text: string, at: number): Offer[] {
   const shopee = market === "Shopee" ? readShopeeFile(text, at) : undefined;
-  const catalog = shopee ?? parseCatalog(text, true);
+  const counters =
+    market === "Lazada" || market === "TikTok Shop"
+      ? new Map<string, number>()
+      : undefined;
+  const catalog = shopee ?? parseCatalog(text, true, counters);
   if (catalog.invalid)
     throw Error(
       catalog.invalid +
         " dòng lỗi, trùng hoặc ngoài kỳ. Kiểm tra lại trước khi lưu.",
     );
   const rows: Offer[] =
-    "rows" in catalog ? catalog.rows : catalog.items.map((p) => ({ p }));
+    "rows" in catalog
+      ? catalog.rows
+      : catalog.items.map((p) =>
+          counters?.has(p.code) ? { p, sold: counters.get(p.code) } : { p },
+        );
   if (!rows.length || rows.length > 1000) throw Error("Cần 1–1.000 sản phẩm.");
   const ids = new Set<string>();
   for (const [i, { p }] of rows.entries()) {
@@ -133,6 +141,16 @@ export async function scanFeeds(
                     (items.length - active.length) +
                     " ưu đãi hết hạn.",
                 ];
+          if (market === "Lazada" || market === "TikTok Shop") {
+            const incomplete = active.filter(
+              (o) => !o.p.weeklySales && (o.sold == null || !live),
+            ).length;
+            if (incomplete)
+              warnings.push(
+                incomplete +
+                  " mục thiếu số bán hai tuần. Để tính tự động, dùng URL có tổng bán tích lũy và giờ cập nhật.",
+              );
+          }
           if (!live && now - feed.at >= 7 * 86400000)
             warnings.push(
               "Tệp đã lưu từ 7 ngày trở lên. Kiểm tra lại giá và hoa hồng.",

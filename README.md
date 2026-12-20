@@ -1,4 +1,13 @@
-# Smart AI Commerce 8.6.0
+# Smart AI Commerce 8.7.0
+
+## Ước tính lượt bán Lazada và TikTok Shop
+
+1. Trên điện thoại, mở [Danh mục theo sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), chọn Lazada hoặc TikTok Shop rồi mở **Theo dõi lượt bán**. Dùng URL danh mục được cấp quyền mà trình duyệt có thể đọc. Liên kết trang sản phẩm riêng lẻ không cung cấp danh mục này.
+2. Ngoài các trường sản phẩm và ảnh HTTPS trong mẫu, CSV cần **Tổng bán tích lũy** (Lifetime Units Sold) và **Nguồn cập nhật lúc** (Source Updated At). JSON dùng `lifetimeUnitsSold` và `sourceUpdatedAt`. Dùng số nguyên sản phẩm đã bán từ đầu và thời điểm thống kê có múi giờ như `2026-05-10T09:00:00+07:00`. Không thay bằng số đơn hoặc lượt bán 30 ngày. Nếu có sẵn số bán hai tuần, điền các cột tuần để dùng trực tiếp.
+3. Lưu URL rồi chọn **Tìm hàng tăng lượt bán** mỗi ngày. Ứng dụng dùng ngày Việt Nam của nguồn, chỉ nhận mốc trong 24 giờ qua. Ba mốc cần cách nhau từng tuần, sai lệch tối đa hai giờ mỗi khoảng. Ví dụ tổng 100, 120, 160 vào ngày 1, 8 và 15 cho ước tính 20 và 40 lượt, có thể xét từ ngày 16.
+4. Giữ ổn định nguồn, liên kết định danh sản phẩm, mã hàng và tên nhà bán. Thay nguồn sẽ bắt đầu chuỗi mới. Lịch sử mốc nằm trong IndexedDB của trình duyệt, tách khỏi bản sao lưu kho. **Xóa mốc tự động** xóa lịch sử bộ đếm của cả ba sàn.
+
+Chưa có kết nối API tài khoản Lazada hoặc TikTok Shop. Tệp trên máy cần có số bán hai tuần để lọc tăng trưởng. Thử nghiệm dùng dữ liệu mô phỏng.
 
 ## Tìm sản phẩm tăng lượt bán trên điện thoại
 
