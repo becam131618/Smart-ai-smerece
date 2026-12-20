@@ -155,6 +155,8 @@ export function DailyWatch({
   return (
     <>
       <ControlDesk
+        dailyWatch={watch}
+        readingSources={loading || busy}
         started={started}
         start={start}
         save={save}

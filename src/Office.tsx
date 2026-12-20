@@ -1,3 +1,4 @@
+import { feedMarkets } from "./marketFeeds";
 import { AgentEditor } from "./AgentEditor";
 import { teamForTask } from "./handoff";
 import { Overview, Portrait } from "./Overview";
@@ -105,6 +106,9 @@ export function Office({
     set(undefined);
     type("");
   }
+  const taskMarket = feedMarkets.find((m) =>
+    edit?.id.startsWith("source:" + m + ":"),
+  );
   const active = agents.filter((a) => a.active).length;
   const running = tasks.filter((t) => t.stage === stages[1]).length;
   const metrics = [
@@ -272,6 +276,23 @@ export function Office({
           >
             <h2>{edit.id ? "Chi tiết nhiệm vụ" : "Giao nhiệm vụ"}</h2>
             <small>Phân công theo từ khóa · Cập nhật kết quả thủ công</small>
+            {taskMarket && (
+              <button
+                type="button"
+                className="accent min-h-11"
+                onClick={() => {
+                  const saved = tasks.find((t) => t.id === edit.id);
+                  if (
+                    saved !== edit &&
+                    !confirm("Rời nhiệm vụ và bỏ các thay đổi chưa lưu?")
+                  )
+                    return;
+                  go(2, "source:" + taskMarket);
+                }}
+              >
+                Mở danh mục {taskMarket} →
+              </button>
+            )}
             <label>
               Nội dung
               <textarea

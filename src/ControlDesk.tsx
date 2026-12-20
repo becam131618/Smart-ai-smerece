@@ -1,3 +1,4 @@
+import { SourceBrief } from "./SourceBrief";
 import { sourceHealth } from "./sourceFreshness";
 import { DayPlan } from "./DayPlan";
 import { Portrait } from "./Overview";
@@ -23,6 +24,8 @@ import { money } from "./services";
 import type { Data } from "./model";
 
 export function ControlDesk({
+  dailyWatch,
+  readingSources,
   data,
   save,
   groups,
@@ -36,6 +39,8 @@ export function ControlDesk({
   start,
   status,
 }: {
+  dailyWatch?: Watch;
+  readingSources: boolean;
   data: Data;
   save: Props["save"];
   groups: Groups;
@@ -142,6 +147,15 @@ export function ControlDesk({
           </button>
         )}
       </div>
+      {!readingSources && (
+        <SourceBrief
+          data={data}
+          save={save}
+          now={now}
+          watch={dailyWatch}
+          go={go}
+        />
+      )}
       {started && tab === 0 && (focus || warnings.length > 0) && (
         <div className="desk-next">
           <small>Việc tiếp theo · {active}/7 nhân viên sẵn sàng</small>

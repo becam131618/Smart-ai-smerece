@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.8.0
+# Smart AI Commerce 8.9.0
+
+## Giám đốc AI rà soát nguồn hàng
+
+Sau khi lưu danh mục trong [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), mở [Điều hành hôm nay](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh). Chạm **Giám đốc AI** để xem việc ưu tiên của từng sàn.
+
+- Bảng dùng tệp trên thiết bị, lần kiểm tra URL trong thẻ hiện tại và kết quả theo dõi hằng ngày nếu đã thiết lập. Kiểm tra URL thủ công hết hiệu lực sau khi tải lại hoặc sang ngày mới theo giờ Việt Nam. Bảng không tự tải thêm URL. Dùng **Mở nguồn** để kiểm tra khi cần.
+- Mỗi sàn có một đề xuất. Khi có nhiều sản phẩm ngoài kho đạt tiêu chí tăng trưởng và có hoa hồng dương, ưu tiên số bán tuần gần nhất cao nhất. Giá và điều kiện hưởng hoa hồng cần được đối chiếu với sàn. Đề xuất dựa trên quy tắc tại thiết bị.
+- Chọn **Giao … nghiên cứu** để tạo việc chờ xử lý, ghi lịch sử cho Giám đốc và nhân viên nghiên cứu. Nếu một trong hai đang tạm dừng, không thể giao. Chọn **Xem nhiệm vụ** để cập nhật kết quả thủ công hoặc mở lại danh mục. Nhiệm vụ cùng tiêu đề chưa hoàn thành được dùng lại.
 
 ## Kiểm tra nguồn hàng trên điện thoại
 

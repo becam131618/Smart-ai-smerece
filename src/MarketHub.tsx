@@ -1,3 +1,4 @@
+import { forgetCheck, rememberChecks } from "./sourceBrief";
 import { SourceOverview } from "./SourceOverview";
 import { checkSources, type Results } from "./sourceOverview";
 import { Registration } from "./AffiliateStart";
@@ -40,6 +41,7 @@ export function MarketHub({
     const timer = setTimeout(() => ctrl.abort(), 15000);
     try {
       const next = await checkSources(list, ctrl.signal);
+      rememberChecks(list, next, Date.now());
       setResults((old) => ({ ...old, ...next }));
       const failed = list.filter(
         (f) => next[f.market] && "error" in next[f.market]!,
@@ -108,6 +110,9 @@ export function MarketHub({
       const feed = result?.feed;
       const next = feed ? [...rest, feed] : rest;
       await storeFeeds(next);
+      if (feed && result)
+        rememberChecks([feed], { [market]: result }, result.at);
+      if (!feed) forgetCheck(market);
       change(next);
       setResults((old) => ({ ...old, [market]: result }));
       setLink("");

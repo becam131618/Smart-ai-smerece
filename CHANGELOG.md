@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.9.0 — Nguồn hàng trong Điều hành hôm nay
+
+- Giám đốc AI tổng hợp lỗi, dữ liệu cũ và mặt hàng cần nghiên cứu theo từng sàn. Kết quả quét lỗi thay thế gợi ý từ mốc cũ.
+- Giao nhiệm vụ có xác nhận bằng nút bấm, kiểm tra trạng thái nhân viên, lưu lịch sử và mở lại đúng sàn từ chi tiết nhiệm vụ.
+- Cập nhật đồng hồ khi đổi trang bằng liên kết nội bộ để nhận đúng kết quả vừa kiểm tra.
+
 ## 8.8.0 — Trung tâm nguồn hàng
 
 - Hiển thị trạng thái bốn sàn, phân biệt danh mục đã lưu, đọc được, hết hiệu lực, tệp cũ và lỗi đọc.

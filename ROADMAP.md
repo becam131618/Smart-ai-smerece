@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.9.0 — Điều phối công việc theo nguồn
+
+Đã kết nối danh mục, theo dõi hằng ngày và nhiệm vụ nghiên cứu trong Văn phòng AI. Tiếp theo là hỗ trợ đối chiếu sản phẩm từ nhiệm vụ với dữ liệu mới nhất trước khi duyệt vào kho, kể cả khi nguồn thay đổi giá hoặc hoa hồng.
+
 ## V8.8.0 — Kiểm tra danh mục bốn sàn
 
 Đã có bảng trạng thái và kiểm tra đồng thời tệp, URL trên điện thoại. Bước tiếp theo là đưa cảnh báo nguồn cần cập nhật vào lịch làm việc hằng ngày và đối chiếu định dạng dữ liệu thực được cấp quyền.

@@ -106,6 +106,7 @@ function Sources({ primary, partners, setPartners }: SourcesProps) {
 }
 
 export function Finder({
+  sourceTarget,
   beginner,
   prepare,
   products,
@@ -116,6 +117,7 @@ export function Finder({
   partners,
   setPartners,
 }: SourcesProps & {
+  sourceTarget?: string;
   beginner: import("./ShopeeFirst").Beginner;
   prepare: Prepare;
   products: Product[];
@@ -123,6 +125,7 @@ export function Finder({
   team: (code: string) => void;
   campaign: (code: string) => void;
 }) {
+  const requested = feedMarkets.find((m) => sourceTarget === "source:" + m);
   const [feeds, updateFeeds] = useState<Feed[]>();
   useEffect(() => {
     loadFeeds()
@@ -132,14 +135,15 @@ export function Finder({
       if (location.hash === "#nguon-san")
         requestAnimationFrame(() => jump("nguon-san"));
     };
-    openHub();
+    if (requested) requestAnimationFrame(() => jump("nguon-san"));
+    else openHub();
     window.addEventListener("hashchange", openHub);
     return () => window.removeEventListener("hashchange", openHub);
-  }, []);
+  }, [requested]);
   const [hubKey, resetHub] = useState(0);
   const [apiState, setApiState] = useState("");
   const shopeeFeed = feeds?.find((f) => f.market === "Shopee");
-  const [initial, init] = useState<Market>("Shopee");
+  const [initial, init] = useState<Market>(requested ?? "Shopee");
   function setupMarket(market: Market) {
     init(market);
     resetHub((n) => n + 1);

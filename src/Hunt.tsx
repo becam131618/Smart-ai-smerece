@@ -40,6 +40,7 @@ const template = {
   },
 };
 export function Hunt({
+  target,
   data,
   save,
   editDraft,
@@ -282,6 +283,7 @@ export function Hunt({
     <div className="space-y-4">
       {dialogs}
       <Finder
+        sourceTarget={target}
         beginner={{ data, save, openDraft: editDraft }}
         prepare={draftAction({ data, save }, editDraft)}
         {...sources}

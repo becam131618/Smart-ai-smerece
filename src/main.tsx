@@ -127,6 +127,7 @@ function App({ initial }: { initial: Data }) {
       setShared(url);
       const destination = url ? 2 : shortcutsByHash.get(location.hash);
       if (destination !== undefined) {
+        setNow(Date.now());
         if (destination === 0) startBrief(location.hash === "#dieu-hanh");
         route(destination);
         setTrail([]);
@@ -264,7 +265,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.8.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.9.0</span>
         </footer>
       </aside>
       <header>
