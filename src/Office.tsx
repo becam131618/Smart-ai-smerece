@@ -1,3 +1,4 @@
+import { PublicStockReview } from "./PublicStockReview";
 import { Photo } from "./Photo";
 import { CampaignLinks } from "./CampaignLinks";
 import { ProposalReview } from "./ProposalReview";
@@ -314,6 +315,16 @@ export function Office({
                   ? "Báo cáo theo quy tắc tại thời điểm giao việc · Duyệt báo cáo không tự nhập kho."
                   : "Phân công theo từ khóa · Cập nhật kết quả thủ công"}
               </small>
+            )}
+            {edit.publicListing && !edit.proposal && (
+              <PublicStockReview
+                key={edit.id}
+                data={data}
+                save={save}
+                task={edit}
+                go={go}
+                close={() => set(undefined)}
+              />
             )}
             <CampaignLinks
               task={edit}

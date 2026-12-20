@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.15.0 — Nhập kho từ báo cáo nghiên cứu công khai
+
+- Cho phép người dùng xác nhận thông tin tại sàn, lưu giá vừa kiểm tra, hoàn thành báo cáo và ghi lịch sử cho Giám đốc, Nghiên cứu, Quản lý sản phẩm.
+- Dùng chung chức năng soạn bản nháp và giao việc với luồng duyệt danh mục đối tác. Kiểm tra nhiệm vụ trùng, trạng thái nhân viên, giá và thời gian trước khi lưu.
+- Thử quy trình từ bản lưu Lazada đến chiến dịch và kiểm tra kho sau khi tải lại trang.
+
 ## 8.14.0 — Báo cáo nghiên cứu từ kết quả công khai
 
 - Đọc điểm và số đánh giá nếu trang cung cấp đúng mã sản phẩm. Phân loại bằng quy tắc trên thiết bị, hiển thị lý do và dữ liệu cần bổ sung.

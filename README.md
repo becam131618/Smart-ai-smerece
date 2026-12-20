@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.14.0
+# Smart AI Commerce 8.15.0
+
+## Nhập kho từ báo cáo Shopee hoặc Lazada trên điện thoại
+
+1. Vào [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong), mở nhiệm vụ nghiên cứu sản phẩm công khai. Chọn **Đối chiếu nguồn sản phẩm** để kiểm tra ảnh, mã, nhà bán, phân loại và giá tại sàn.
+2. Trở lại nhiệm vụ, mở **Duyệt báo cáo và nhập kho**. Nhập giá bằng đồng, ví dụ `225000`. Điền nhà bán và phân loại nếu có, rồi xác nhận đã kiểm tra. Thay đổi thông tin sẽ bỏ dấu xác nhận. Giá ban đầu vẫn nằm trong báo cáo.
+3. Chọn **Duyệt và lưu vào kho**. Nếu muốn chuẩn bị chiến dịch ngay, bật **Giao thêm cho Nội dung và Marketing**, chọn giờ dự kiến rồi chọn **Duyệt, lưu kho và giao việc**. Ứng dụng tạo 4 bản nháp theo mẫu, kế hoạch 3 ngày và 2 nhiệm vụ chờ duyệt. Chưa đăng bài, gửi tin, đặt lịch hoặc chi tiền.
+
+Giá do bạn đối chiếu thủ công. Ứng dụng lưu ảnh và liên kết gốc, chưa xác minh hoa hồng. Chức năng này dùng được với nhiệm vụ nghiên cứu công khai đã lưu từ 8.14.0. Nếu sửa báo cáo, hãy lưu nhiệm vụ và mở lại trước khi nhập kho.
 
 ## Nghiên cứu sản phẩm công khai
 
@@ -6,7 +14,7 @@ Mở [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#
 
 - Quy tắc cục bộ ưu tiên xem phản hồi khi điểm từ 4,5/5 và có ít nhất 20 đánh giá. Đây là ngưỡng sàng lọc của ứng dụng. Điểm dưới 4,5 được xếp sau. Ứng dụng chỉ dùng điểm kèm số đánh giá trong dữ liệu có cấu trúc của sản phẩm. Tổng đã bán không cho biết tốc độ bán.
 - Chạm **Giao nghiên cứu** để lưu nhiệm vụ, báo cáo chờ duyệt và lịch sử cho nhân viên nghiên cứu. Mở báo cáo trong Văn phòng AI để đối chiếu link gốc, thêm nhận xét và xét duyệt. Khi rời Săn hàng, danh sách tạm có thể mất. Báo cáo đã lưu giữ thông tin tại lúc giao việc, không tự cập nhật giá.
-- Duyệt báo cáo không tự nhập kho, tạo liên kết tiếp thị hay đăng nội dung. Để nhập hàng, kiểm tra giá và phân loại rồi chọn **Duyệt vào kho** từ kết quả Săn hàng.
+- Nút **Lưu nhiệm vụ** chỉ cập nhật báo cáo. Để nhập kho, dùng phần **Duyệt báo cáo và nhập kho** hoặc **Duyệt vào kho** từ kết quả Săn hàng.
 
 ## Tìm và so sánh hai sàn trên điện thoại
 

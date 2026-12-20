@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.15.0 — Từ báo cáo công khai đến chiến dịch
+
+Đã nối báo cáo công khai với nhập kho có xác nhận và bàn giao cho Nội dung, Marketing. Bước tiếp theo là kiểm chứng nguồn thật trên điện thoại, theo dõi thay đổi giá và cảnh báo bản nháp cần cập nhật trước khi dùng.
+
 ## V8.14.0 — Nghiên cứu trước khi nhập kho
 
 Đã nối danh sách công khai với báo cáo trong Văn phòng AI. Tiếp theo cần kiểm chứng dữ liệu sàn thật trên iPhone và hỗ trợ kiểm tra lại giá, phân loại, thông tin đối tác trước khi chuyển từ báo cáo sang nhập kho. Chỉ xác nhận xu hướng khi đủ số liệu theo kỳ.

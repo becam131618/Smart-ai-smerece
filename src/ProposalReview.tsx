@@ -1,3 +1,4 @@
+import { CampaignOptions } from "./CampaignOptions";
 import { plannedStart, proposalCampaign } from "./proposalCampaign";
 import { localTime } from "./time";
 import type { CampaignVisit } from "./CampaignLinks";
@@ -22,7 +23,6 @@ export function ProposalReview({
   }>();
   const [handoff, select] = useState(false);
   const [start, schedule] = useState(() => localTime(plannedStart(Date.now())));
-  const available = data.agents[3].active && data.agents[4].active;
   const [price, quote] = useState("");
   const [variant, choose] = useState("");
   const [busy, run] = useState(false);
@@ -190,46 +190,16 @@ export function ProposalReview({
                 Hoàn thành nhiệm vụ và lưu thông tin vừa đối chiếu. Liên kết
                 tiếp thị cần duyệt riêng.
               </small>
-              {available ? (
-                <label className="flex gap-2 items-center min-h-11">
-                  <input
-                    className="shrink-0"
-                    type="checkbox"
-                    checked={handoff}
-                    onChange={(e) => {
-                      select(e.target.checked);
-                      tell("");
-                    }}
-                  />
-                  Giao thêm cho Nội dung và Marketing
-                </label>
-              ) : (
-                <small>
-                  Nhân viên nội dung hoặc Marketing đang tạm dừng. Bạn vẫn có
-                  thể lưu kho.
-                </small>
-              )}
-              {handoff && (
-                <>
-                  <small>
-                    {data.agents[3].name} soạn 4 bản nháp theo mẫu.{" "}
-                    {data.agents[4].name} lập kế hoạch Facebook, TikTok và
-                    YouTube Shorts trong 3 ngày. Chưa đăng, lên lịch hoặc chi
-                    tiền.
-                  </small>
-                  <label>
-                    Giờ dự kiến ngày đầu
-                    <input
-                      type="datetime-local"
-                      value={start}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") e.preventDefault();
-                      }}
-                      onChange={(e) => schedule(e.target.value)}
-                    />
-                  </label>
-                </>
-              )}
+              <CampaignOptions
+                data={data}
+                handoff={handoff}
+                select={(flag) => {
+                  select(flag);
+                  tell("");
+                }}
+                start={start}
+                schedule={schedule}
+              />
               <button
                 type="button"
                 className="primary min-h-11"

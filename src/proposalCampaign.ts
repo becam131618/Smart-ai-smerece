@@ -21,6 +21,16 @@ export function proposalCampaign(
   start: number,
 ) {
   const approved = stockDecision(data, task, check, now, price, variant);
+  return campaignAfterStock(data, task, approved, now, start);
+}
+
+export function campaignAfterStock(
+  data: Data,
+  task: Task,
+  approved: ReturnType<typeof stockDecision>,
+  now: number,
+  start: number,
+) {
   const product = approved.products[0];
   const issue = campaignIssue(product, now);
   if (issue) throw Error(issue);
