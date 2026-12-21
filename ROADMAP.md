@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.20.0 — Từ kết quả công khai đến báo cáo
+
+Đã nối dữ liệu tuần trên thiết bị vào kết quả công khai. Tiếp theo cần kiểm chứng sản phẩm và ảnh trên iPhone với nguồn thực, sau đó đối chiếu với dữ liệu Shopee Affiliate khi có quyền truy cập.
+
 ## V8.19.0 — Tìm theo chủ đề tăng lượt đọc
 
 Luồng thử tìm từ Săn hàng đã nối tín hiệu Wikipedia với tìm kiếm công khai Shopee và Lazada. Cần kiểm chứng trên thiết bị thật. Để đánh giá mức tăng lượt bán, tiếp tục ưu tiên dữ liệu do đối tác cung cấp theo kỳ.

@@ -303,7 +303,13 @@ export function MarketResults({
       </div>
       <small>
         {publicTrial
-          ? "Xem giá và lượt bán nếu nguồn có công bố. Chưa có số liệu hai tuần."
+          ? base.some((r) => r.sales?.fresh)
+            ? "Khớp số bán hai tuần trên thiết bị cho " +
+              base.filter((r) => r.sales?.fresh).length +
+              "/" +
+              base.length +
+              " sản phẩm. Ưu tiên lượt bán tăng, xếp sau cùng nếu điểm dưới 4,5."
+            : "Chưa khớp số bán hai tuần. Có thể bổ sung tệp trong Nguồn sàn."
           : ranked
             ? "Đã xếp theo tiêu chí Shopee."
             : "Ưu tiên lượt bán tăng theo tuần, sau đó xét lượt tìm và điểm nghiên cứu."}{" "}
@@ -400,6 +406,9 @@ export function MarketResults({
                   }
                 >
                   <b>{sales.reason}</b>
+                  {list[index].salesSource && (
+                    <small>{list[index].salesSource}</small>
+                  )}
                   <div>{salesText(sales)}</div>
                   <small>Lượt bán 7 ngày trước → 7 ngày đến {sales.end}</small>
                 </div>

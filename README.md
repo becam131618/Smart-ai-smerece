@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.19.0
+# Smart AI Commerce 8.20.0
+
+## Đối chiếu lượt bán ngay khi tìm trên sàn
+
+Trong [Nguồn sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), lưu tệp Shopee hoặc Lazada có số bán hai tuần. Có thể dùng ba mốc tổng bán Shopee cách nhau 7 ngày. Trở lại **Săn hàng**, chọn sàn, tìm và chạm **Lượt bán tăng**. Chạm **Nghiên cứu** để xem nguồn, kỳ so sánh và giao báo cáo.
+
+Ứng dụng khớp mã shop và mã hàng Shopee hoặc mã hàng kèm phân loại Lazada trong liên kết. Chỉ dùng kỳ mới nhất đã kết thúc trong 7 ngày qua theo giờ Việt Nam. Nếu số liệu cùng kỳ mâu thuẫn, ứng dụng bỏ qua và cảnh báo. Ngưỡng tăng yêu cầu tuần trước từ 10 lượt, tuần sau tăng ít nhất 5 lượt và 10%. Mặt hàng dưới 4,5 sao kèm số đánh giá vẫn xếp cuối.
+
+Tìm công khai không tải lại URL đối tác và không lấy giá hay hoa hồng từ tệp. Nếu chưa có tệp hoặc mốc phù hợp, vẫn xem được sản phẩm mà trang cho phép đọc. Chạy thử bằng `python tests/public_evidence.py` với dữ liệu giả lập trên cổng 4173.
 
 ## Tìm hàng nhanh trên điện thoại
 

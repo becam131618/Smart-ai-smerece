@@ -285,6 +285,11 @@ export function Finder({
         : undefined;
       if (trial && controller.signal.aborted)
         throw Error("Đã hết thời gian đọc trang. Thử bản lưu Safari.");
+      if (batch) {
+        const { publicEvidence } = await import("./publicEvidence");
+        const match = publicEvidence(feeds ?? [], history, Date.now());
+        for (const group of batch.batches) group.rows = group.rows.map(match);
+      }
       const result = await discover(
         q,
         mode ? [] : (files ?? urls),
@@ -421,7 +426,8 @@ export function Finder({
             Thử trang công khai{" "}
             {huntMode === "Cả hai" ? "Shopee và Lazada" : huntMode}. Khi để
             trống, ứng dụng chọn một chủ đề tăng lượt đọc trên Wikipedia tiếng
-            Việt. Lượt đọc không xác nhận doanh số.
+            Việt. Lượt đọc không xác nhận doanh số. Ứng dụng đối chiếu mã sản
+            phẩm với số bán theo tuần đã lưu trên thiết bị.
           </small>
         )}
         <input

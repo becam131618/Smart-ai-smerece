@@ -1,3 +1,4 @@
+import { salesSignal, salesText } from "./marketEvidence";
 import type { Offer } from "./discovery";
 import type { Data, Task } from "./model";
 import { identify } from "./scout";
@@ -24,16 +25,29 @@ export function publicRating(input: unknown) {
   return { rating, reviews };
 }
 
-export function researchNote({ p, rating, reviews, sold, source }: Offer) {
+export function researchNote(
+  { p, rating, reviews, sold, source, salesSource }: Offer,
+  at = Date.now(),
+) {
+  const sales = salesSignal(p.weeklySales, at);
   const rated = rating != null && !!reviews;
   const concern = rated && rating < 4.5;
   const supported = rated && reviews >= 20;
-  const level = concern ? 0 : supported ? 3 : sold || rated ? 2 : 1;
+  const level = concern
+    ? 0
+    : sales?.qualified
+      ? 4
+      : supported
+        ? 3
+        : sold || rated || sales?.fresh
+          ? 2
+          : 1;
   const label = [
     "Kiểm tra phản hồi xấu",
     "Thiếu dữ liệu sức mua",
     "Cần kiểm chứng thêm",
     "Ưu tiên xem phản hồi",
+    "Lượt bán tăng",
   ][level];
   const lines = [
     label + " · " + (source || identify(p.url).market),
@@ -54,7 +68,17 @@ export function researchNote({ p, rating, reviews, sold, source }: Offer) {
       : "Trang ghi đã bán " +
         sold.toLocaleString("vi-VN") +
         ". Chưa rõ khoảng thời gian.",
-    "Chưa đủ số bán hai tuần để kết luận xu hướng. Chưa xác minh hoa hồng.",
+    sales?.fresh
+      ? [
+          salesSource,
+          sales.reason,
+          salesText(sales),
+          "Hai tuần đến " + sales.end,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "Chưa đủ số bán hai tuần để kết luận xu hướng.",
+    "Chưa xác minh hoa hồng.",
     "Đối chiếu phân loại, giá sau phí, uy tín shop và điều kiện tiếp thị trước khi duyệt.",
   ];
   return { label, level, result: lines.join("\n") };
@@ -99,7 +123,7 @@ export function assignResearch(data: Data, item: Offer, now: number) {
     stage: "Đang làm",
     time,
     review: "Chờ duyệt",
-    result: researchNote(item).result,
+    result: researchNote(item, now).result,
     publicListing: {
       code,
       name: p.name,

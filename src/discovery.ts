@@ -184,6 +184,7 @@ export type Offer = {
   p: Product;
   source?: string;
   sourceId?: string;
+  salesSource?: string;
   change?: string;
   shopee?: { max: number; ends?: number; offerLink?: string };
   sold?: number;

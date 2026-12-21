@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.20.0 — Đối chiếu số bán với sản phẩm công khai
+
+- Dùng tệp đã lưu và ba mốc Shopee để xếp hạng, lọc và lưu căn cứ vào báo cáo nghiên cứu.
+- Cảnh báo khi các nguồn cùng kỳ mâu thuẫn. Giữ giá, ảnh và liên kết gốc.
+
 ## 8.19.0 — Chọn sàn ngay trong Săn hàng
 
 - Ghi nhớ nguồn cho nút Tìm hàng. Thử tìm công khai trên một hoặc hai sàn, giữ kết quả đọc được nếu một sàn lỗi.
