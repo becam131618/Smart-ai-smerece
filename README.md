@@ -1,4 +1,8 @@
-# Smart AI Commerce 8.24.0
+# Smart AI Commerce 8.25.0
+
+## Kết nối Shopee trên điện thoại qua HTTPS
+
+Tại [Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate), mục 4, có thể ghép nối với [máy chủ HTTPS riêng](GATEWAY.md). Cần quyền Open API và máy chủ đang chạy. Chỉ nhập mã ghép nối trên giao diện. Khóa Shopee ở máy chủ. Nếu máy chủ chạy độc lập, laptop có thể tắt.
 
 ## Tìm hàng qua Shopee Affiliate trên bản riêng
 
@@ -6,7 +10,7 @@
 2. Trong **Săn hàng**, chọn riêng **Shopee** rồi chạm **Tìm hàng**. Để trống để hỏi API tối đa 50 ưu đãi hoặc nhập “tai nghe dưới 500k hoa hồng từ 10%”. Máy chủ nhận từ khóa đã tách. Ứng dụng lọc giá và hoa hồng trên thiết bị, đồng thời xét danh mục và mốc Shopee đã lưu.
 3. Kiểm tra dòng nguồn kết quả. Nếu API lỗi, cảnh báo vẫn hiển thị khi có dữ liệu từ danh mục. Chỉ dùng **Tìm hàng tăng lượt bán** khi có dữ liệu theo tuần hoặc đủ mốc so sánh. Một lần đọc bộ đếm chưa xác nhận tăng trưởng.
 
-**Cả hai** dùng trang công khai và danh mục theo sàn. **Tổng hợp** giữ cách tìm đa nguồn trước đây. GitHub Pages là bản tĩnh, không có kết nối API riêng. Các luồng đọc trang công khai, liên kết và bản lưu Safari vẫn dùng được khi chưa bật Affiliate, tùy khả năng truy cập trang. Kiểm tra bằng `python tests/shopee_api.py` với máy chủ mô phỏng.
+**Cả hai** dùng trang công khai và danh mục theo sàn. **Tổng hợp** giữ cách tìm đa nguồn trước đây. GitHub Pages là bản tĩnh, cần ghép nối máy chủ để dùng API. Các luồng đọc trang công khai, liên kết và bản lưu Safari vẫn dùng được khi chưa bật Affiliate, tùy khả năng truy cập trang. Kiểm tra bằng `python tests/shopee_api.py` với máy chủ mô phỏng.
 
 ## Đọc nhiều trang Shopee và Lazada trên iPhone
 

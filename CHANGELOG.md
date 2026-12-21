@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.25.0 — Dịch vụ đọc Shopee qua HTTPS
+
+- Ghép nối từ giao diện HTTPS theo phiên, hỗ trợ kiểm tra quyền và tìm ưu đãi.
+- Tách dịch vụ đọc Shopee khỏi đồng bộ và AI cục bộ. Giới hạn nguồn truy cập, kích thước yêu cầu và số lượt gọi.
+
 ## 8.24.0 — Dùng kết nối Shopee trong Tìm hàng
 
 - Khi chọn riêng Shopee và đã bật API trong phiên, nút Tìm hàng dùng luồng Săn riêng Shopee. Giữ chế độ thử công khai khi chưa bật.

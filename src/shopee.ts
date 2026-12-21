@@ -180,7 +180,22 @@ export function readShopeeFile(text: string, at = Date.now()) {
   );
 }
 
-export type ShopeeAccess = { token: string };
+export type ShopeeAccess = { token: string; gateway?: string };
+export function gatewayOrigin(address: string) {
+  if (
+    !/^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}\/?$/i.test(
+      address,
+    )
+  )
+    return;
+  try {
+    return new URL(address).origin;
+  } catch {
+    return;
+  }
+}
+export const validPairToken = (token: string) =>
+  /^[A-Za-z0-9_-]{43}$/.test(token);
 export function privateHost(origin: string) {
   const url = new URL(origin);
   if (url.origin === "http://127.0.0.1:4317") return "local";
@@ -206,9 +221,18 @@ export async function loadShopee(
   check = false,
 ) {
   const host = privateHost(location.origin);
-  if (!host || (host === "phone" && !access.token))
+  const remote = access.gateway !== undefined;
+  if (
+    remote &&
+    (location.protocol !== "https:" ||
+      !access.gateway ||
+      gatewayOrigin(access.gateway) !== access.gateway ||
+      !validPairToken(access.token))
+  )
+    throw Error("Kiểm tra tên miền HTTPS và mã ghép nối.");
+  if (!remote && (!host || (host === "phone" && !access.token)))
     throw Error("Hãy ghép nối với máy chủ riêng.");
-  const res = await fetch("/api/shopee/offers", {
+  const res = await fetch((access.gateway ?? "") + "/api/shopee/offers", {
     method: "POST",
     credentials: "omit",
     referrerPolicy: "same-origin",
@@ -217,7 +241,9 @@ export async function loadShopee(
     signal,
     headers: {
       "content-type": "application/json",
-      ...(host === "phone" ? { authorization: "Bearer " + access.token } : {}),
+      ...(remote || host === "phone"
+        ? { authorization: "Bearer " + access.token }
+        : {}),
     },
     body: JSON.stringify(check ? { check: true } : { keyword }),
   }).catch(() => undefined);

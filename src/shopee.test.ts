@@ -95,3 +95,22 @@ test("Không yêu cầu mã ghép nối trên trang công khai", () => {
   expect(privateHost("https://pc.test.ts.net")).toBe("phone");
   expect(privateHost("https://pc.test.ts.net.example.org")).toBeUndefined();
 });
+
+test("Chỉ ghép nối tên miền HTTPS và mã riêng đúng định dạng", async () => {
+  const { gatewayOrigin, validPairToken } = await import("./shopee");
+  expect(gatewayOrigin("https://API.example.org/")).toBe(
+    "https://api.example.org",
+  );
+  for (const url of [
+    "http://api.example.org",
+    "https://name@api.example.org",
+    "https://api.example.org/token",
+    "https://api.example.org?x",
+    "https://api.example.org#key",
+    "https://127.0.0.1",
+    "https://api.example.org:440",
+  ])
+    expect(gatewayOrigin(url)).toBeUndefined();
+  expect(validPairToken("a".repeat(43))).toBe(true);
+  expect(validPairToken("a".repeat(42))).toBe(false);
+});

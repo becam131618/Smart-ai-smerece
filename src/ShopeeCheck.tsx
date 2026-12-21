@@ -105,7 +105,7 @@ export function ShopeeCheck({
         <small>
           {privateHost(location.origin)
             ? "Bật tìm qua Shopee ở mục 4 để kiểm tra API."
-            : "Bản web công khai chỉ kiểm tra danh mục. API cần máy chủ riêng."}
+            : "Để kiểm tra API, kết nối máy chủ HTTPS riêng ở mục 4."}
         </small>
       )}
       {pending && <small role="status">Đang đọc nguồn…</small>}

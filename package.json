@@ -1,6 +1,6 @@
 {
   "name": "smart-ai-commerce",
-  "version": "8.24.0",
+  "version": "8.25.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
     "lint": "eslint src",
     "preview": "vite preview",
     "postbuild": "node scripts/offline.mjs",
+    "gateway": "node --env-file-if-exists=.env.shopee server/gateway.mjs",
     "ai": "node --env-file-if-exists=.env.shopee server/local.mjs",
     "test:server": "node --test server/check.mjs",
     "ai:phone": "node --env-file-if-exists=.env.shopee server/local.mjs --phone"

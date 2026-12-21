@@ -1,3 +1,4 @@
+import { ShopeeGateway } from "./ShopeeGateway";
 import { ShopeeCheck } from "./ShopeeCheck";
 import type { Feed } from "./marketFeeds";
 import { parseRequest } from "./discovery";
@@ -210,10 +211,16 @@ export function ShopeePanel({
       </a>
       {!host ? (
         <>
-          <small>
-            Trang này chưa có máy chủ riêng. Tìm trực tiếp cần bản chạy trên
-            laptop có khóa được Shopee cấp.
-          </small>
+          {location.protocol === "https:" ? (
+            <ShopeeGateway
+              access={access}
+              connect={connect}
+              busy={busy}
+              status={status}
+            />
+          ) : (
+            <small>Kết nối từ xa cần giao diện HTTPS.</small>
+          )}
           <a
             href="https://github.com/becam131618/Smart-ai-smerece/blob/main/SHOPEE.md"
             target="_blank"

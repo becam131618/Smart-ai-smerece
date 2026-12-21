@@ -1,5 +1,7 @@
 # Săn hàng với Shopee Affiliate Việt Nam
 
+Có thể dùng [máy chủ HTTPS riêng](GATEWAY.md) để kết nối từ giao diện GitHub Pages khi đã có quyền Open API. Không cần mở laptop nếu dịch vụ chạy trên máy khác.
+
 ## Kiểm tra trước khi săn
 
 - Trên điện thoại, **Kiểm tra danh mục Shopee** đọc lại URL hoặc kiểm tra bản tệp đã lưu trên trình duyệt. Kết quả không chứng minh quyền API.
@@ -86,4 +88,4 @@ SHOPEE_APP_SECRET=
 3. Nếu chỉ dùng laptop, chạy `npm.cmd run ai` rồi mở http://127.0.0.1:4317/#shopee-affiliate. Để dùng từ iPhone, cài Tailscale trên hai máy, bật cùng mạng riêng tin cậy. Chạy `npm.cmd run ai:phone`. Trong cửa sổ thứ hai chạy `tailscale serve status` để kiểm tra dịch vụ cũ. Nếu địa chỉ còn trống, chạy `tailscale serve http://127.0.0.1:4317`. Chỉ dùng Serve trong mạng riêng. Xem [lưu ý về HTTPS, chuyển dữ liệu và dừng dịch vụ](PHONE.md). GitHub Pages và địa chỉ riêng lưu hai kho độc lập.
 4. Trên iPhone, mở đúng địa chỉ HTTPS đuôi .ts.net mà laptop hiển thị, vào **Săn hàng → Shopee Affiliate** và nhập mã ghép nối từ cửa sổ đầu. Chọn **Bật tìm qua Shopee** rồi bấm **Kiểm tra quyền đọc Shopee**. Khi tìm hàng, để trống hoặc nhập yêu cầu như “tai nghe Shopee dưới 500k hoa hồng từ 10%”. Chỉ khi có thông báo **Đã đọc API Shopee** thì ứng dụng mới nhận được danh sách từ API. Nhấn **Tắt tìm qua Shopee** để ngừng truy vấn. Dừng Serve và ứng dụng bằng Ctrl+C. Khởi động lại sẽ đổi mã ghép nối.
 
-Mỗi lần tìm phù hợp sẽ gửi từ khóa công khai qua máy chủ riêng đến Shopee, truy vấn tối đa 50 ưu đãi đầu tiên theo lượt bán. Các nguồn khác của Tìm hàng vẫn có thể hoạt động. Lọc theo giá thấp nhất và hoa hồng tối đa. Số bán tích lũy không đủ để xác định xu hướng tăng tuần này. Khi chọn **Lượt bán tăng**, chọn sàn khác hoặc phân tích tệp, ứng dụng bỏ qua API Shopee. Nếu truy vấn thất bại, kiểm tra quyền, đồng hồ laptop, hạn mức và tài liệu API. Đừng gửi khóa hay mã ghép nối cho người hỗ trợ.
+Mỗi lần tìm phù hợp sẽ gửi từ khóa công khai qua máy chủ riêng đến Shopee, truy vấn tối đa 50 ưu đãi đầu tiên theo lượt bán. Các nguồn khác của Tìm hàng vẫn có thể hoạt động. Lọc theo giá thấp nhất và hoa hồng tối đa. Số bán tích lũy không đủ để xác định xu hướng tăng tuần này. Khi chọn riêng Lazada hoặc phân tích tệp, ứng dụng bỏ qua API Shopee. Khi chọn riêng Shopee, tìm tăng trưởng có thể đọc API đã bật để ghi mốc. Nếu truy vấn thất bại, kiểm tra quyền, đồng hồ laptop, hạn mức và tài liệu API. Đừng gửi khóa hay mã ghép nối cho người hỗ trợ.

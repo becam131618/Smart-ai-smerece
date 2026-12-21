@@ -278,3 +278,71 @@ test("Kiểm tra quyền chỉ đọc tối đa một mục, không chuyển t�
   assert.deepEqual(await run([]), { nodes: [] });
   assert.deepEqual(await run([{}, {}]), { error: "unavailable" });
 });
+
+import { gateway } from "./gateway.mjs";
+import { randomBytes } from "node:crypto";
+
+test("Máy chủ Shopee riêng chỉ cho phép đúng giao diện, mã và thao tác đọc", async (t) => {
+  const origin = "https://shop.example.org";
+  const token = randomBytes(32).toString("base64url");
+  assert.throws(() => gateway({ origin, token: "" }));
+  assert.throws(() => gateway({ origin: origin + "/app", token }));
+  const calls = [];
+  const server = gateway(
+    { origin, token },
+    async (keyword, _env, _send, check) => {
+      calls.push({ keyword, check });
+      return { nodes: [] };
+    },
+  );
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const base = "http://127.0.0.1:" + server.address().port;
+  const path = "/api/shopee/offers";
+  function read(data, headers = {}, url = path) {
+    return fetch(base + url, {
+      method: "POST",
+      headers: {
+        origin,
+        authorization: "Bearer " + token,
+        "content-type": "application/json",
+        ...headers,
+      },
+      body: JSON.stringify(data),
+    });
+  }
+  const pre = await fetch(base + path, {
+    method: "OPTIONS",
+    headers: { origin },
+  });
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get("access-control-allow-origin"), origin);
+  const blocked = await read({ check: true }, { origin: origin + ".invalid" });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.headers.get("access-control-allow-origin"), null);
+  assert.equal(
+    (
+      await read(
+        { check: true },
+        { authorization: "Bearer " + token.split("").reverse().join("") },
+      )
+    ).status,
+    403,
+  );
+  for (const url of ["/api/sync", "/api/team", "/api/rewrite", path + "?x=1"])
+    assert.equal((await read({ check: true }, {}, url)).status, 404);
+  assert.equal((await read({ check: true, keyword: "x" })).status, 400);
+  assert.equal((await read({ keyword: "x".repeat(2100) })).status, 413);
+  assert.equal(calls.length, 0);
+  const ok = await read({ check: true });
+  assert.equal(ok.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await ok.json(), { nodes: [] });
+  assert.equal((await read({ keyword: "tai nghe" })).status, 200);
+  assert.deepEqual(calls, [
+    { keyword: "", check: true },
+    { keyword: "tai nghe", check: false },
+  ]);
+  for (let i = 4; i < 30; i++)
+    assert.equal((await read({ check: true })).status, 200);
+  assert.equal((await read({ check: true })).status, 429);
+});

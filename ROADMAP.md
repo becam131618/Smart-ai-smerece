@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.25.0 — Máy chủ Shopee độc lập
+
+Đã có dịch vụ đọc riêng và giao diện ghép nối. Bước nghiệm thu thực tế cần máy chủ HTTPS do người dùng quản lý, quyền Open API và kiểm tra từ Safari trên iPhone.
+
 ## V8.24.0 — Tìm hàng qua máy chủ Shopee đã bật
 
 Nút Tìm hàng đã dùng kết nối API khi chọn riêng Shopee trên bản riêng. Cần kiểm chứng với tài khoản được cấp quyền Open API, so sánh mã, ảnh, giá, liên kết và mức hoa hồng với trang sàn trên iPhone. GitHub Pages vẫn phục vụ bản thử công khai.
