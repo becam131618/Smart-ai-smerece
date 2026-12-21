@@ -5,6 +5,7 @@ import {
   savedHuntMode,
   rememberMode,
   planQuick,
+  primaryRoute,
   pickTopic,
 } from "./quickHunt";
 import { searchAddress, type PublicMarket } from "./publicMarket";
@@ -206,15 +207,15 @@ export function Finder({
     market?: Market,
     trial?: Parameters<Trial>[0],
   ) {
-    const quick = !files && !action && !trial && huntMode !== "Tổng hợp";
+    const growth = action === "growth";
+    const mainSearch = !files && !trial && !market && (!action || growth);
+    const route = mainSearch
+      ? primaryRoute(huntMode, !!access, growth)
+      : undefined;
+    const quick = route === "saved";
     inform(undefined);
-    const mode = quick
-      ? "saved"
-      : action === "growth"
-        ? market
-          ? "feeds"
-          : undefined
-        : action;
+    const mode =
+      route ?? (action === "growth" ? (market ? "feeds" : undefined) : action);
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
@@ -244,6 +245,7 @@ export function Finder({
           );
         trial = { ...trial, localPages: { ...trial.localPages, markets } };
       }
+      if (growth) q.salesOnly = true;
       const plan = quick ? planQuick(huntMode, q, feeds ?? []) : undefined;
       if (plan?.markets.length === 1) market = plan.markets[0];
       let useCatalog = plan?.direct;
@@ -272,7 +274,6 @@ export function Finder({
           keyword: text,
         };
       }
-      if (action === "growth") q.salesOnly = true;
       if (
         files &&
         (files.length > 5 ||
@@ -502,14 +503,19 @@ export function Finder({
         </div>
         {huntMode !== "Tổng hợp" && (
           <small>
-            {feeds?.some(
-              (f) =>
-                f.market === huntMode ||
-                (huntMode === "Cả hai" &&
-                  (f.market === "Shopee" || f.market === "Lazada")),
-            )
-              ? "Để trống hoặc lọc lượt bán, hoa hồng để quét danh mục đã nối của sàn đã chọn. Với tên hàng, thử trang công khai trước. Nếu không đọc được trang nào, tự chuyển sang danh mục. URL danh mục sẽ được tải lại."
-              : "Để trống để chọn chủ đề tăng lượt đọc trên Wikipedia rồi thử tìm trên sàn. Lượt đọc không xác nhận doanh số."}
+            {huntMode === "Shopee" && access
+              ? "Đã bật Shopee Affiliate cho phiên này. Tìm hàng sẽ đọc API qua máy chủ riêng, danh mục Shopee và mốc đã lưu. Để trống để lấy tối đa 50 ưu đãi từ API. Chỉ tên hàng được gửi qua API."
+              : feeds?.some(
+                    (f) =>
+                      f.market === huntMode ||
+                      (huntMode === "Cả hai" &&
+                        (f.market === "Shopee" || f.market === "Lazada")),
+                  )
+                ? "Để trống hoặc lọc lượt bán, hoa hồng để quét danh mục đã nối của sàn đã chọn. Với tên hàng, thử trang công khai trước. Nếu không đọc được trang nào, tự chuyển sang danh mục. URL danh mục sẽ được tải lại."
+                : "Để trống để chọn chủ đề tăng lượt đọc trên Wikipedia rồi thử tìm trên sàn. Lượt đọc không xác nhận doanh số."}
+            {access &&
+              huntMode === "Cả hai" &&
+              " Chọn riêng Shopee để dùng API Affiliate."}
           </small>
         )}
         <input

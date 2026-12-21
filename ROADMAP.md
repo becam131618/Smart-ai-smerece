@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.24.0 — Tìm hàng qua máy chủ Shopee đã bật
+
+Nút Tìm hàng đã dùng kết nối API khi chọn riêng Shopee trên bản riêng. Cần kiểm chứng với tài khoản được cấp quyền Open API, so sánh mã, ảnh, giá, liên kết và mức hoa hồng với trang sàn trên iPhone. GitHub Pages vẫn phục vụ bản thử công khai.
+
 ## V8.23.0 — Phân tích nhiều trang trên điện thoại
 
 Đã hỗ trợ đọc danh sách từ nhiều bản lưu và vùng sao chép. Cần thử trang thực trên Safari iPhone, đối chiếu mã, giá và ảnh. Tự động tìm hàng mới vẫn cần trang cho phép truy cập hoặc nguồn đối tác hợp lệ.

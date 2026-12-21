@@ -24,6 +24,14 @@ export function rememberMode(mode: HuntMode) {
     return false;
   }
 }
+// Only the explicit Shopee tab opts into private search. Public imports
+// and comparisons remain independent of the paired session.
+export function primaryRoute(mode: HuntMode, paired: boolean, growth: boolean) {
+  if (mode === "Tổng hợp") return undefined;
+  if (mode === "Shopee" && (paired || growth)) return "shopee";
+  return "saved";
+}
+
 export function planQuick(mode: HuntMode, q: RequestFilters, feeds: Feed[]) {
   const choices: PublicMarket[] =
     mode === "Tổng hợp"

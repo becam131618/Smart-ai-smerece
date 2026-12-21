@@ -1,6 +1,6 @@
 import { test, expect } from "vitest";
 import { parseRequest } from "./discovery";
-import { pickTopic, planQuick } from "./quickHunt";
+import { pickTopic, planQuick, primaryRoute } from "./quickHunt";
 
 const targetMarkets = (
   mode: Parameters<typeof planQuick>[0],
@@ -59,4 +59,15 @@ test("Tìm không từ khóa và tiêu chí số liệu chỉ dùng đúng danh 
   expect(() =>
     planQuick("Shopee", parseRequest("lượt bán tăng"), [feeds[0]]),
   ).toThrow();
+});
+
+test("Chỉ chọn riêng Shopee mới tự chuyển sang tìm qua máy chủ đã bật", () => {
+  expect(primaryRoute("Shopee", false, false)).toBe("saved");
+  expect(primaryRoute("Shopee", true, false)).toBe("shopee");
+  expect(primaryRoute("Shopee", false, true)).toBe("shopee");
+  for (const growth of [true, false]) {
+    expect(primaryRoute("Tổng hợp", true, growth)).toBeUndefined();
+    expect(primaryRoute("Lazada", true, growth)).toBe("saved");
+    expect(primaryRoute("Cả hai", true, growth)).toBe("saved");
+  }
 });

@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.24.0 — Dùng kết nối Shopee trong Tìm hàng
+
+- Khi chọn riêng Shopee và đã bật API trong phiên, nút Tìm hàng dùng luồng Săn riêng Shopee. Giữ chế độ thử công khai khi chưa bật.
+- Giới hạn tìm theo lượt bán tăng theo sàn đã chọn. Kiểm thử ghép nối sai, tìm trống, lọc giá, hoa hồng và tách biệt Lazada.
+
 ## 8.23.0 — Đọc nhiều trang Safari ngay trong Săn hàng
 
 - Nhận diện Shopee và Lazada, đọc lần lượt tối đa 5 trang hoặc nhận vùng sản phẩm đã sao chép có định dạng HTML.

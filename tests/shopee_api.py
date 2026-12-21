@@ -96,7 +96,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
 globalThis.fetch=async(url,opts)=>{
   if(opts.body.includes("limit: 1,")&&!opts.body.includes("keyword"))
     return Response.json({data:{productOfferV2:{nodes:["""+json.dumps(offer)+"""]}}});
-  if(url!=="https://open-api.affiliate.shopee.vn/graphql"||!opts.headers.authorization.includes("SHA256 Credential=123")||!opts.body.includes("tai nghe"))throw Error("request mismatch");
+  if(url!=="https://open-api.affiliate.shopee.vn/graphql"||!opts.headers.authorization.includes("SHA256 Credential=123")||(opts.body.includes("keyword")&&!opts.body.includes("tai nghe")))throw Error("request mismatch");
   return Response.json("""+json.dumps(result)+""");
 };
 """)
@@ -123,6 +123,15 @@ globalThis.fetch=async(url,opts)=>{
         tap("Kiểm tra quyền đọc Shopee")
         page.locator(".shopee-panel section").get_by_text("Kiểm tra lại mã ghép nối",exact=False).wait_for()
         assert calls==[{"check":True}]
+        group=page.get_by_role("group",name="Nguồn tìm hàng")
+        def mode(name):
+            group.get_by_text(name,exact=True).tap()
+        mode("Shopee")
+        tap("Tìm hàng")
+        status=page.locator("#offer-status")
+        status.get_by_text("Kiểm tra lại mã ghép nối",exact=False).first.wait_for()
+        assert calls==[{"check":True},{"keyword":"tai nghe"}]
+        assert page.locator(".offer").count()==0
         calls.clear()
         tap("Tắt tìm qua Shopee")
         page.get_by_label("Mã ghép nối từ laptop").fill(token)
@@ -132,6 +141,36 @@ globalThis.fetch=async(url,opts)=>{
         page.locator(".shopee-panel section").get_by_text("Đã đọc API Shopee",exact=False).wait_for()
         assert calls==[{"check":True}]
         assert not page.locator(".offer").count()
+        calls.clear()
+        query=page.get_by_label("Yêu cầu tìm hàng")
+        query.fill("")
+        tap("Tìm hàng")
+        status.get_by_text("1 sản phẩm mới phù hợp").wait_for()
+        assert calls==[{"keyword":""}]
+        assert "Đã đọc API Shopee" in status.inner_text()
+        query.fill("tai nghe dưới 100k")
+        tap("Tìm hàng")
+        status.get_by_text("0 sản phẩm mới phù hợp").wait_for()
+        assert calls[-1]=={"keyword":"tai nghe"}
+        query.fill("tai nghe hoa hồng từ 10%")
+        tap("Tìm hàng tăng lượt bán")
+        status.get_by_text("Tuần trước từ 10 lượt bán",exact=False).wait_for()
+        assert calls==[{"keyword":""}]+[{"keyword":"tai nghe"}]*2
+        assert page.locator(".offer").count()==0
+        mode("Lazada")
+        tap("Tìm hàng tăng lượt bán")
+        page.locator("#finder-message").get_by_text("Cần danh mục",exact=False).wait_for()
+        assert len(calls)==3
+        mode("Shopee")
+        tap("Tìm hàng")
+        status.get_by_text("1 sản phẩm mới phù hợp").wait_for()
+        assert len(calls)==4 and calls[-1]=={"keyword":"tai nghe"}
+        for width in (320,360,430):
+            page.set_viewport_size({"width":width,"height":795})
+            assert page.evaluate("document.documentElement.scrollWidth")<=width
+        page.set_viewport_size({"width":360,"height":795})
+        mode("Tổng hợp")
+        query.fill("tai nghe Shopee hoa hồng từ 10%")
         calls.clear()
         tap("Tìm hàng")
         page.get_by_text("1 sản phẩm mới phù hợp").wait_for()
