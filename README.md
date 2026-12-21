@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.21.0
+# Smart AI Commerce 8.22.0
+
+## Tìm theo danh mục của sàn đã chọn
+
+1. Vào [Nguồn sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san) để lưu tệp hoặc URL danh mục được phép dùng. Tệp là bản chụp tại thời điểm nhập. URL được tải lại khi quét danh mục.
+2. Trong [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), chọn **Shopee**, **Lazada** hoặc **Cả hai**. Khi đã có danh mục phù hợp, để trống rồi chạm **Tìm hàng** để quét danh mục. Thử “tai nghe lượt bán tăng, hoa hồng từ 5%” để chỉ lấy sản phẩm đủ số liệu. Nếu chỉ có một danh mục khi chọn cả hai, ứng dụng báo rõ sàn còn thiếu.
+3. Với tên hàng thông thường, ứng dụng thử trang công khai trước. Nếu không đọc được trang nào, ứng dụng tự chuyển sang danh mục đã nối của sàn đã chọn và giữ giới hạn giá. Khi một trang trả kết quả, ứng dụng giữ kết quả công khai riêng. Khi dán liên kết sản phẩm, ứng dụng luôn đối chiếu đúng mã.
+
+Kiểm thử bằng `python tests/quick_catalog.py` với URL danh mục mô phỏng và máy chủ cổng 4173.
 
 ## Dán liên kết ở ô tìm hàng trên iPhone
 
@@ -14,13 +22,13 @@ Trong [Nguồn sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san),
 
 Ứng dụng khớp mã shop và mã hàng Shopee hoặc mã hàng kèm phân loại Lazada trong liên kết. Chỉ dùng kỳ mới nhất đã kết thúc trong 7 ngày qua theo giờ Việt Nam. Nếu số liệu cùng kỳ mâu thuẫn, ứng dụng bỏ qua và cảnh báo. Ngưỡng tăng yêu cầu tuần trước từ 10 lượt, tuần sau tăng ít nhất 5 lượt và 10%. Mặt hàng dưới 4,5 sao kèm số đánh giá vẫn xếp cuối.
 
-Tìm công khai không tải lại URL đối tác và không lấy giá hay hoa hồng từ tệp. Nếu chưa có tệp hoặc mốc phù hợp, vẫn xem được sản phẩm mà trang cho phép đọc. Chạy thử bằng `python tests/public_evidence.py` với dữ liệu giả lập trên cổng 4173.
+Khi đọc thành công, tìm công khai không tải lại URL đối tác và không lấy giá hay hoa hồng từ tệp. Nếu chưa có tệp hoặc mốc phù hợp, vẫn xem được sản phẩm mà trang cho phép đọc. Chạy thử bằng `python tests/public_evidence.py` với dữ liệu giả lập trên cổng 4173.
 
 ## Tìm hàng nhanh trên điện thoại
 
 1. Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), chọn **Shopee**, **Lazada** hoặc **Cả hai**. Trình duyệt nhớ lựa chọn nếu cho phép lưu cục bộ. **Tổng hợp** là mặc định và giữ luồng sử dụng các nguồn đã cấu hình.
 2. Nhập “tai nghe dưới 200k” hoặc để trống rồi chạm **Tìm hàng**. Với từ khóa cụ thể, chỉ tên mặt hàng được gửi tới sàn đã chọn. Ngân sách được lọc trên thiết bị.
-3. Khi chưa có từ khóa, ứng dụng thử đọc lượt xem 40 chủ đề hàng hóa trên Wikipedia tiếng Việt. Chỉ xét chủ đề có đủ 14 ngày dữ liệu, tuần trước từ 30 lượt đọc, tuần sau tăng tối thiểu 10 lượt và 10%. Ứng dụng chọn chủ đề có tỷ lệ tăng cao nhất để thử tìm trên sàn. Mức quan tâm này chưa chứng minh doanh số. Nếu thiếu dữ liệu, hãy nhập tên mặt hàng.
+3. Khi chưa có từ khóa và chưa có danh mục phù hợp, ứng dụng thử đọc lượt xem 40 chủ đề hàng hóa trên Wikipedia tiếng Việt. Chỉ xét chủ đề có đủ 14 ngày dữ liệu, tuần trước từ 30 lượt đọc, tuần sau tăng tối thiểu 10 lượt và 10%. Ứng dụng chọn chủ đề có tỷ lệ tăng cao nhất để thử tìm trên sàn. Mức quan tâm này chưa chứng minh doanh số. Nếu thiếu dữ liệu, hãy nhập tên mặt hàng.
 4. Nếu nguồn công khai không đọc được, mở liên kết kết quả trên sàn hoặc chọn **Dùng bản lưu Safari hoặc dán sản phẩm**. Khi có dữ liệu, chạm **Nghiên cứu** để xem lý do và giao việc. Dùng **Tổng hợp** với nguồn có số liệu theo tuần hoặc hoa hồng để lọc theo các tiêu chí đó.
 
 Truy cập trực tiếp còn phụ thuộc chính sách của trang nguồn và trình duyệt. Kiểm thử mô phỏng bằng `python tests/quick_hunt.py` trên cổng 4173.

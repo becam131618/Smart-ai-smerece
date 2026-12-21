@@ -1,7 +1,11 @@
 import { test, expect } from "vitest";
 import { parseRequest } from "./discovery";
-import { pickTopic, targetMarkets } from "./quickHunt";
+import { pickTopic, planQuick } from "./quickHunt";
 
+const targetMarkets = (
+  mode: Parameters<typeof planQuick>[0],
+  q: ReturnType<typeof parseRequest>,
+) => planQuick(mode, q, []).markets;
 test("Giới hạn yêu cầu theo sàn đã chọn", () => {
   expect(targetMarkets("Cả hai", parseRequest(""))).toEqual([
     "Shopee",
@@ -32,4 +36,27 @@ test("Chọn chủ đề trong danh sách đã yêu cầu, không bịa khi thi�
   };
   expect(pickTopic(q, [{ ...signal, title: "Khác" }, signal])).toBe(signal);
   expect(() => pickTopic(q, [])).toThrow();
+});
+
+test("Tìm không từ khóa và tiêu chí số liệu chỉ dùng đúng danh mục đã nối", () => {
+  const feeds = (["Lazada", "Shopee", "TikTok Shop"] as const).map(
+    (market) => ({ market, items: [], at: 1, count: 0 }),
+  );
+  expect(planQuick("Cả hai", parseRequest(""), feeds)).toEqual({
+    markets: ["Shopee", "Lazada"],
+    selected: feeds.slice(0, 2),
+    direct: true,
+  });
+  expect(
+    planQuick("Cả hai", parseRequest("Shopee tai nghe hoa hồng từ 5%"), feeds),
+  ).toEqual({ markets: ["Shopee"], selected: [feeds[1]], direct: true });
+  expect(
+    planQuick("Lazada", parseRequest("tai nghe lượt bán tăng"), feeds).direct,
+  ).toBe(true);
+  expect(
+    planQuick("Lazada", parseRequest("tai nghe dưới 200k"), feeds).direct,
+  ).toBe(false);
+  expect(() =>
+    planQuick("Shopee", parseRequest("lượt bán tăng"), [feeds[0]]),
+  ).toThrow();
 });

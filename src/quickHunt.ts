@@ -1,3 +1,4 @@
+import type { Feed } from "./marketFeeds";
 import type { RequestFilters, Signal } from "./discovery";
 import { normalize } from "./model";
 import type { PublicMarket } from "./publicMarket";
@@ -23,23 +24,26 @@ export function rememberMode(mode: HuntMode) {
     return false;
   }
 }
-export function targetMarkets(
-  mode: HuntMode,
-  q: RequestFilters,
-): PublicMarket[] {
-  if (mode === "Tổng hợp") return [];
-  if (q.salesOnly || q.minimum != null)
-    throw Error(
-      "Trang công khai không đủ số bán hai tuần hoặc hoa hồng. Chọn Tổng hợp để tìm trong nguồn đã kết nối.",
-    );
+export function planQuick(mode: HuntMode, q: RequestFilters, feeds: Feed[]) {
   const choices: PublicMarket[] =
-    mode === "Cả hai" ? ["Shopee", "Lazada"] : [mode];
-  const matches = choices.filter((m) => !q.market || normalize(m) === q.market);
-  if (!matches.length)
+    mode === "Tổng hợp"
+      ? []
+      : mode === "Cả hai"
+        ? ["Shopee", "Lazada"]
+        : [mode];
+  const markets = choices.filter((m) => !q.market || normalize(m) === q.market);
+  if (choices.length && !markets.length)
     throw Error(
       "Tên sàn trong yêu cầu khác lựa chọn. Chọn lại sàn hoặc sửa yêu cầu.",
     );
-  return matches;
+  const selected = feeds.filter((f) => markets.some((m) => m === f.market));
+  const needsFeed = q.salesOnly || q.minimum != null;
+  if (markets.length && needsFeed && !selected.length)
+    throw Error(
+      "Cần danh mục có số bán hai tuần hoặc hoa hồng. Hãy thêm nguồn của sàn đã chọn.",
+    );
+  const direct = selected.length > 0 && (!q.term || needsFeed);
+  return { markets, selected, direct };
 }
 export function pickTopic(q: RequestFilters, signals: Signal[]) {
   const best = signals.find((s) => q.titles.includes(s.title));

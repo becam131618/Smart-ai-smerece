@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.22.0 — Quét nguồn đã nối từ nút Tìm hàng
+
+Đã hỗ trợ chuyển sang danh mục của đúng sàn khi không đọc được trang tìm kiếm. Cần kiểm chứng với URL đối tác được cấp phép và thử trên Safari thật để xác nhận dữ liệu, khả năng tải ảnh và thời gian phản hồi.
+
 ## V8.21.0 — Đọc trang chi tiết từ ô tìm hàng
 
 Đã rút ngắn thao tác với liên kết và bản lưu. Tiếp theo cần xác minh bằng trang thực trên iPhone, kiểm tra tỷ lệ đọc đúng mã, ảnh, giá rồi đánh giá nguồn dữ liệu chính thức cho tìm hàng tự động.

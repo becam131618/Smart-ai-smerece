@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.22.0 — Tìm từ danh mục của sàn đã chọn
+
+- Nút Tìm hàng tự quét danh mục khi để trống, yêu cầu lọc lượt bán hoặc hoa hồng, hoặc khi tất cả trang tìm kiếm công khai đều lỗi.
+- Giữ bộ lọc ngân sách, nêu nguồn dữ liệu và cảnh báo sàn còn thiếu danh mục.
+
 ## 8.21.0 — Đọc liên kết ngay trong Săn hàng
 
 - Nhận diện sàn từ nội dung chia sẻ, bỏ tham số theo dõi và hỗ trợ đối chiếu bản lưu Safari ngay dưới ô tìm kiếm.

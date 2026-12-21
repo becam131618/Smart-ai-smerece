@@ -3,7 +3,7 @@ import {
   huntModes,
   savedHuntMode,
   rememberMode,
-  targetMarkets,
+  planQuick,
   pickTopic,
 } from "./quickHunt";
 import { searchAddress, type PublicMarket } from "./publicMarket";
@@ -141,10 +141,14 @@ export function Finder({
 }) {
   const requested = feedMarkets.find((m) => sourceTarget === "source:" + m);
   const [feeds, updateFeeds] = useState<Feed[]>();
+  const [feedReadFailed, setFeedReadFailed] = useState(false);
   useEffect(() => {
     loadFeeds()
       .then(updateFeeds)
-      .catch(() => notice("Không đọc được nguồn đã lưu."));
+      .catch(() => {
+        setFeedReadFailed(true);
+        notice("Không đọc được nguồn đã lưu.");
+      });
     const openHub = () => {
       if (location.hash === "#nguon-san")
         requestAnimationFrame(() => jump("nguon-san"));
@@ -227,8 +231,12 @@ export function Finder({
         trial?.keyword ??
           (onlyTopics ? "Shopee" : action === "saved" ? "" : text),
       );
-      if (quick) {
-        const markets = targetMarkets(huntMode, q);
+      const plan = quick ? planQuick(huntMode, q, feeds ?? []) : undefined;
+      if (plan?.markets.length === 1) market = plan.markets[0];
+      let useCatalog = plan?.direct;
+      let publicError = "";
+      if (plan && !useCatalog) {
+        const { markets } = plan;
         let topic: Signal | undefined;
         if (!q.term) {
           let signals: Signal[];
@@ -279,11 +287,20 @@ export function Finder({
           [primary, ...partners].filter((u) => u.startsWith("https://")),
         ),
       ];
-      const batch = trial
-        ? await (
-            await import("./publicMarket")
-          ).readTrial({ ...trial, keyword: q.term })
-        : undefined;
+      let batch;
+      if (trial) {
+        const { readTrial } = await import("./publicMarket");
+        try {
+          batch = await readTrial({ ...trial, keyword: q.term });
+        } catch (error) {
+          if (!plan?.selected.length || controller.signal.aborted) throw error;
+          publicError =
+            error instanceof Error
+              ? error.message
+              : "Không đọc được trang công khai.";
+          useCatalog = true;
+        }
+      }
       if (trial && controller.signal.aborted)
         throw Error("Đã hết thời gian đọc trang. Thử bản lưu Safari.");
       if (batch) {
@@ -297,12 +314,33 @@ export function Finder({
         controller.signal,
         !!files || mode === "saved" || mode === "feeds",
         mode && !onlyShopee ? undefined : access,
-        trial || files || onlyTopics || mode === "feeds" ? undefined : history,
-        !files && (!mode || mode === "feeds" || onlyShopee) ? feeds : [],
+        trial || useCatalog || files || onlyTopics || mode === "feeds"
+          ? undefined
+          : history,
+        useCatalog
+          ? plan?.selected
+          : !files && (!mode || mode === "feeds" || onlyShopee)
+            ? feeds
+            : [],
         onlyShopee,
         batch,
       );
       if (current.current === controller) {
+        if (useCatalog && plan) {
+          if (publicError) result.issues.unshift(publicError);
+          const missing = plan.markets.filter(
+            (m) => !plan.selected.some((f) => f.market === m),
+          );
+          result.issues.unshift(
+            (publicError
+              ? "Đã chuyển sang danh mục đã kết nối. "
+              : "Đã chọn danh mục theo yêu cầu. ") +
+              (missing.length
+                ? "Chưa có danh mục " + missing.join(", ") + ". "
+                : "") +
+              "Giá và hoa hồng do nguồn cung cấp, cần kiểm tra lại trên sàn.",
+          );
+        }
         if (trial) setText(trial.keyword);
         show(result);
         if (result.shopeeStatus)
@@ -444,11 +482,14 @@ export function Finder({
         </div>
         {huntMode !== "Tổng hợp" && (
           <small>
-            Thử trang công khai{" "}
-            {huntMode === "Cả hai" ? "Shopee và Lazada" : huntMode}. Khi để
-            trống, ứng dụng chọn một chủ đề tăng lượt đọc trên Wikipedia tiếng
-            Việt. Lượt đọc không xác nhận doanh số. Ứng dụng đối chiếu mã sản
-            phẩm với số bán theo tuần đã lưu trên thiết bị.
+            {feeds?.some(
+              (f) =>
+                f.market === huntMode ||
+                (huntMode === "Cả hai" &&
+                  (f.market === "Shopee" || f.market === "Lazada")),
+            )
+              ? "Để trống hoặc lọc lượt bán, hoa hồng để quét danh mục đã nối của sàn đã chọn. Với tên hàng, thử trang công khai trước. Nếu không đọc được trang nào, tự chuyển sang danh mục. URL danh mục sẽ được tải lại."
+              : "Để trống để chọn chủ đề tăng lượt đọc trên Wikipedia rồi thử tìm trên sàn. Lượt đọc không xác nhận doanh số."}
           </small>
         )}
         <input
@@ -578,7 +619,9 @@ export function Finder({
               className="primary w-full"
               type={localBatch ? "button" : "submit"}
               onClick={localBatch ? () => void search() : undefined}
-              disabled={busy}
+              disabled={
+                busy || (!feeds && !feedReadFailed && huntMode !== "Tổng hợp")
+              }
             >
               <Radar className={busy ? "animate-spin" : ""} />
               {busy ? "Đang tìm…" : "Tìm hàng"}
