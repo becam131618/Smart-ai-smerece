@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.26.0 — Theo dõi giá trước khi có Affiliate
+
+Đã có danh sách theo dõi trên điện thoại và đối chiếu theo mã từ các trang công khai. Cần thử nghiệm trực tiếp trên Safari với trang sàn cho phép đọc và xem xét mở rộng nguồn giá từ đối tác được cấp quyền.
+
 ## V8.25.0 — Máy chủ Shopee độc lập
 
 Đã có dịch vụ đọc riêng và giao diện ghép nối. Bước nghiệm thu thực tế cần máy chủ HTTPS do người dùng quản lý, quyền Open API và kiểm tra từ Safari trên iPhone.

@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.25.0
+# Smart AI Commerce 8.26.0
+
+## Theo dõi giá công khai trên iPhone
+
+1. Vào [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang). Tìm trên Shopee hoặc Lazada, dán liên kết đầy đủ hoặc đọc bản lưu Safari. Chọn **Theo dõi giá** trên sản phẩm ngoài kho.
+2. Mở **Giá đang theo dõi** ở đầu ô tìm kiếm. Chạm **Kiểm tra lại giá cả danh sách** để đọc tối đa 5 trang công khai, không dùng API Affiliate. Mỗi mã có kết quả riêng, gồm chênh lệch so với giá lúc lưu, hết hàng nếu nguồn công bố hoặc chưa đọc được.
+3. Nếu trình duyệt chặn trang, mở liên kết trong danh sách rồi dùng **Đọc nhiều sản phẩm từ Safari**. Khi khớp mã, thẻ sản phẩm và báo cáo nghiên cứu ghi chênh lệch so với mốc. Kiểm tra phân loại và ngày của trang đã lưu trước khi quyết định.
+
+Mốc giữ nguyên đến khi chọn **Bỏ theo dõi**. Muốn đổi mốc, bỏ rồi lưu lại với giá đã kiểm tra. Không tự quét nền. Giá, mã, tên, nhóm hàng, URL sản phẩm, địa chỉ ảnh và thời điểm lưu được giữ trong IndexedDB riêng của trình duyệt. Danh sách không nằm trong sao lưu kho. Ảnh vẫn cần mạng để tải từ nguồn. Có thể thử bằng `python tests/price_pins.py` với phản hồi mô phỏng trên cổng 4173.
 
 ## Kết nối Shopee trên điện thoại qua HTTPS
 

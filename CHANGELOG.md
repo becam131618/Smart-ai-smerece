@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.26.0 — Theo dõi giá trước khi nhập kho
+
+- Lưu tối đa 5 mốc giá công khai trên thiết bị. Kiểm tra cả danh sách hoặc đọc bản lưu Safari để đối chiếu theo mã sản phẩm.
+- Giữ kết quả từng trang khi sàn khác lỗi. Bổ sung chênh lệch giá vào báo cáo nghiên cứu. Dùng vùng lưu riêng, không đổi cấu trúc kho và bản sao lưu hiện có.
+
 ## 8.25.0 — Dịch vụ đọc Shopee qua HTTPS
 
 - Ghép nối từ giao diện HTTPS theo phiên, hỗ trợ kiểm tra quyền và tìm ưu đãi.

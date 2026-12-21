@@ -26,7 +26,7 @@ export function publicRating(input: unknown) {
 }
 
 export function researchNote(
-  { p, rating, reviews, sold, source, salesSource }: Offer,
+  { p, rating, reviews, sold, source, salesSource, change }: Offer,
   at = Date.now(),
 ) {
   const sales = salesSignal(p.weeklySales, at);
@@ -78,6 +78,7 @@ export function researchNote(
           .filter(Boolean)
           .join(" · ")
       : "Chưa đủ số bán hai tuần để kết luận xu hướng.",
+    ...(change ? [change] : []),
     "Chưa xác minh hoa hồng.",
     "Đối chiếu phân loại, giá sau phí, uy tín shop và điều kiện tiếp thị trước khi duyệt.",
   ];

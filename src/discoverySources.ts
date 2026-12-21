@@ -485,7 +485,9 @@ export async function discover(
     issues,
     at,
     unavailable: trial?.batches.flatMap((batch) => batch.unavailable) ?? [],
-    publicMarket: trial?.batches.map((b) => b.market).join(" và "),
+    publicMarket: trial
+      ? [...new Set(trial.batches.map((b) => b.market))].join(" và ")
+      : undefined,
     catalog:
       !!trial || marketFeeds.length > 0 || catalogs.length > 0 || !!useHistory,
     loadedProducts,

@@ -1,3 +1,5 @@
+import { comparePrice } from "./pricePins";
+import { PricePinsPanel, usePricePins } from "./PricePinsPanel";
 import { LocalPagesInput } from "./LocalPagesInput";
 import { sharedListing } from "./shopeePage";
 import {
@@ -142,6 +144,7 @@ export function Finder({
   campaign: (code: string) => void;
 }) {
   const requested = feedMarkets.find((m) => sourceTarget === "source:" + m);
+  const pricePins = usePricePins();
   const [feeds, updateFeeds] = useState<Feed[]>();
   const [feedReadFailed, setFeedReadFailed] = useState(false);
   useEffect(() => {
@@ -320,7 +323,21 @@ export function Finder({
       if (batch) {
         const { publicEvidence } = await import("./publicEvidence");
         const match = publicEvidence(feeds ?? [], history, Date.now());
-        for (const group of batch.batches) group.rows = group.rows.map(match);
+        for (const group of batch.batches)
+          group.rows = group.rows.map((item) => {
+            const row = match(item);
+            const pin = pricePins.pins.find((v) => v.p.code === row.p.code);
+            if (!pin) return row;
+            const note =
+              "So với mốc lưu " +
+              new Date(pin.at).toLocaleString("vi-VN") +
+              " · " +
+              comparePrice(pin.p.price, row.p.price);
+            return {
+              ...row,
+              change: [row.change, note].filter(Boolean).join(" · "),
+            };
+          });
       }
       const result = await discover(
         q,
@@ -476,6 +493,12 @@ export function Finder({
           Để trống để dò xu hướng, nhập tên hàng hoặc dán liên kết sản phẩm
           Shopee, Lazada.
         </p>
+        <PricePinsPanel
+          state={pricePins}
+          busy={busy}
+          trial={readPublic}
+          notice={notice}
+        />
         <div
           role="group"
           aria-label="Nguồn tìm hàng"
@@ -1105,6 +1128,7 @@ export function Finder({
               openResearchTask={openResearchTask}
               {...resultProps}
               publicTrial={!!report.publicMarket}
+              pricePins={report.publicMarket ? pricePins : undefined}
             />
           )}
           {!report.localOnly && !report.shopeeOnly && !report.q.salesOnly && (

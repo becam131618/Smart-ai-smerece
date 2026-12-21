@@ -1,3 +1,4 @@
+import type { PinState } from "./PricePinsPanel";
 import { ResearchCard } from "./ResearchCard";
 import { rankPublic } from "./publicResearch";
 import { pricePicks } from "./publicMarket";
@@ -108,6 +109,7 @@ function Pair({
 export function MarketResults({
   openResearchTask,
   publicTrial,
+  pricePins,
   workspace,
   prepare,
   rows,
@@ -118,6 +120,7 @@ export function MarketResults({
 }: {
   openResearchTask?: (id: string) => void;
   publicTrial?: boolean;
+  pricePins?: PinState;
   workspace: Props;
   prepare: Prepare;
   rows: Candidate[];
@@ -362,6 +365,29 @@ export function MarketResults({
                 </div>
               </div>
               {source && <small>Nguồn {source}</small>}
+              {pricePins && (
+                <>
+                  <button
+                    type="button"
+                    className="accent min-h-11 w-full"
+                    disabled={
+                      pricePins.pending ||
+                      pricePins.pins.length >= 5 ||
+                      pricePins.pins.some((v) => v.p.code === originalCode)
+                    }
+                    onClick={() => void pricePins.change(p)}
+                  >
+                    {pricePins.pins.some((v) => v.p.code === originalCode)
+                      ? "Đang theo dõi giá"
+                      : pricePins.pins.length >= 5
+                        ? "Đã theo dõi đủ 5 sản phẩm"
+                        : "Theo dõi giá"}
+                  </button>
+                  {pricePins.error && (
+                    <small role="alert">{pricePins.error}</small>
+                  )}
+                </>
+              )}
               {publicTrial && openResearchTask ? (
                 <ResearchCard
                   {...workspace}
@@ -381,7 +407,7 @@ export function MarketResults({
                   Đã bán {sold.toLocaleString("vi-VN")} theo{" "}
                   {shopee
                     ? source?.startsWith("Trang Shopee")
-                      ? source.endsWith("Tìm công khai")
+                      ? source.includes("Tìm công khai")
                         ? "trang Shopee công khai"
                         : source.endsWith("Nội dung đã dán")
                           ? "nội dung Shopee đã dán"

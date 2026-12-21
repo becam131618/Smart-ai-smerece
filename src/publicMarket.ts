@@ -1,3 +1,4 @@
+import { checkPins, type PricePin } from "./pricePins";
 import type { LocalPages } from "./localPages";
 import { identify } from "./scout";
 import { platforms } from "./platforms";
@@ -49,6 +50,7 @@ export async function publicBatch(
     try {
       const response = await fetch(url, {
         credentials: "omit",
+        cache: "no-store",
         redirect: "error",
         referrerPolicy: "no-referrer",
         signal: AbortSignal.timeout(9000),
@@ -104,11 +106,16 @@ export type TrialRequest =
   | {
       market: "both";
       keyword: string;
+      pins?: PricePin[];
       localPages?: LocalPages;
       files?: Record<PublicMarket, File>;
     };
 
 export async function readTrial(request: TrialRequest) {
+  if (request.market === "both" && request.pins)
+    return checkPins(request.pins, (market, url) =>
+      publicBatch(market, "", undefined, undefined, url),
+    );
   if (request.market === "both" && request.localPages)
     return (await import("./localPages")).readLocalPages(request.localPages);
   const markets: PublicMarket[] =
