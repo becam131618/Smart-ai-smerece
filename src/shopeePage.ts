@@ -156,6 +156,7 @@ export function scanMarketHtml(
     string,
     NonNullable<ReturnType<typeof publicRating>>
   >();
+  let hasOffers = false;
   const scripts = source.pasted
     ? []
     : doc.querySelectorAll('script[type="application/ld+json"]');
@@ -189,6 +190,7 @@ export function scanMarketHtml(
           target.shopId !== link.shopId)
       )
         continue;
+      if (item.offers != null) hasOffers = true;
       const details = structuredListing(item, base);
       const rating = publicRating(item.aggregateRating);
       const code =
@@ -207,7 +209,7 @@ export function scanMarketHtml(
     }
   }
   // Use page-level metadata only on an identified product page, never on a search result.
-  if (detail && !nodes.length) {
+  if (detail && nodes.length <= 1) {
     const meta = (key: string) =>
       doc
         .querySelector('meta[property="' + key + '"],meta[name="' + key + '"]')
@@ -218,11 +220,21 @@ export function scanMarketHtml(
       meta("product:price:currency") ?? meta("og:price:currency"),
     );
     const photo = imageFrom(
-      meta("og:image:secure_url") ?? meta("og:image"),
+      [
+        meta("og:image:secure_url"),
+        meta("og:image"),
+        meta("og:image:url"),
+        meta("twitter:image"),
+      ],
       base,
     );
-    const name = meta("og:title");
-    if (name && name.length <= 500 && price && photo)
+    const name = meta("og:title") ?? meta("twitter:title");
+    const row = nodes[0];
+    if (row) {
+      row.productName ??= name;
+      row.imageUrl ??= photo;
+      if (!hasOffers) row.priceMin ??= price;
+    } else if (name && name.length <= 500 && price && photo)
       nodes.push({
         ...detail,
         productName: name,
@@ -312,4 +324,17 @@ export function scanDiagnostic(nodes: Entry[]) {
       ? details.join(", ") + ". Một mục có thể thiếu nhiều trường."
       : "Kiểm tra ảnh đúng nguồn và các mã trùng.")
   );
+}
+
+// Only the cleaned product URL leaves the input, never the accompanying share text.
+export function sharedListing(text: string) {
+  if (text.length > 4096 || text.match(/https?:\/\//gi)?.length !== 1) return;
+  const raw = text
+    .match(/(?:^|[\s(【（])(https:\/\/[^\s<>【】]+)/i)?.[1]
+    .replace(/[).,!！?）]+$/g, "");
+  if (!raw) return;
+  for (const market of ["Shopee", "Lazada"] as const) {
+    const listing = listingAddress(market, raw);
+    if (listing) return { ...listing, market };
+  }
 }

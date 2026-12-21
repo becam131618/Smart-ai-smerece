@@ -51,4 +51,35 @@ with sync_playwright() as pw:
     for width in (320,360,430):
         p.set_viewport_size({"width":width,"height":780})
         assert p.evaluate("document.documentElement.scrollWidth")<=width
+    query=p.get_by_label("Yêu cầu tìm hàng")
+    def paste(value):
+        query.evaluate("""(el, value) => {
+          const data=new DataTransfer()
+          data.setData("text/plain", value)
+          el.dispatchEvent(new ClipboardEvent("paste",{clipboardData:data,bubbles:true,cancelable:true}))
+        }""",value)
+    paste("Chia sẻ https://vn.shp.ee/rgvqk7an?tracking=xyz")
+    p.get_by_text("Liên kết rút gọn chưa có mã",exact=False).wait_for()
+    assert query.input_value()=="https://vn.shp.ee/rgvqk7an" and calls==[url]
+    paste("Xem trên Shopee "+url+"?tracking="+"a"*300)
+    assert query.input_value()==url
+    for theme in ("dark","light"):
+        if theme=="light":
+            p.get_by_title("Đổi giao diện").tap()
+        for width in (320,360,430):
+            p.set_viewport_size({"width":width,"height":780})
+            assert p.evaluate("document.documentElement.scrollWidth")<=width
+    p.get_by_text("Đọc sản phẩm Shopee",exact=True).tap()
+    rows.first.wait_for()
+    assert calls==[url,url]
+    paste(url)
+    file=p.get_by_label("Đối chiếu bản lưu Shopee",exact=True)
+    partial='<script type="application/ld+json">{"@type":"Product","name":"Đèn bàn mới","offers":{"price":170000,"priceCurrency":"VND"}}</script>'
+    upload(html+partial.replace("VND","USD"))
+    p.locator("#finder-message").wait_for()
+    assert rows.count()==0
+    upload(html+partial)
+    rows.get_by_text("Đèn bàn mới",exact=True).first.wait_for()
+    assert "170.000" in rows.inner_text() and rows.locator("img").first.get_attribute("src")==img
+    assert calls==[url,url]
     b.close()

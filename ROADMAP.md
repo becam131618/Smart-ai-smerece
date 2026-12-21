@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.21.0 — Đọc trang chi tiết từ ô tìm hàng
+
+Đã rút ngắn thao tác với liên kết và bản lưu. Tiếp theo cần xác minh bằng trang thực trên iPhone, kiểm tra tỷ lệ đọc đúng mã, ảnh, giá rồi đánh giá nguồn dữ liệu chính thức cho tìm hàng tự động.
+
 ## V8.20.0 — Từ kết quả công khai đến báo cáo
 
 Đã nối dữ liệu tuần trên thiết bị vào kết quả công khai. Tiếp theo cần kiểm chứng sản phẩm và ảnh trên iPhone với nguồn thực, sau đó đối chiếu với dữ liệu Shopee Affiliate khi có quyền truy cập.

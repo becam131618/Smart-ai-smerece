@@ -84,3 +84,28 @@ test("Nhận diện liên kết rút gọn và lọc tham số trước khi đ�
   ])
     expect(listingAddress("Shopee", link)).toBeUndefined();
 });
+
+test("Tách một liên kết từ nội dung chia sẻ, bỏ theo dõi và từ chối sàn lạ", async () => {
+  const { sharedListing } = await import("./shopeePage");
+  expect(
+    sharedListing("Giảm 50% tại Shopee!\nhttps://vn.shp.ee/rgvqk7an?ref=abc"),
+  ).toEqual({
+    market: "Shopee",
+    url: "https://vn.shp.ee/rgvqk7an",
+    short: true,
+  });
+  expect(sharedListing("Xem ngay (" + node.productLink + ")")?.url).toBe(
+    node.productLink.split("?")[0],
+  );
+  expect(
+    sharedListing("https://shopee.vn/product/1/2?x=" + "a".repeat(240))?.url,
+  ).toBe("https://shopee.vn/product/1/2");
+  for (const bad of [
+    "https://example.org/?url=https://vn.shp.ee/test",
+    "https://shopee.vn.example.org/product/1/2",
+    node.productLink + " https://vn.shp.ee/test",
+    "http://shopee.vn/product/1/2",
+    "https://name@shopee.vn/product/1/2",
+  ])
+    expect(sharedListing(bad)).toBeUndefined();
+});

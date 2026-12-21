@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.21.0 — Đọc liên kết ngay trong Săn hàng
+
+- Nhận diện sàn từ nội dung chia sẻ, bỏ tham số theo dõi và hỗ trợ đối chiếu bản lưu Safari ngay dưới ô tìm kiếm.
+- Bổ sung ảnh và tên còn thiếu từ thông tin chia sẻ của trang chi tiết. Không lấy giá thay thế nếu dữ liệu chào bán có nhiều mức giá hoặc sai tiền tệ.
+
 ## 8.20.0 — Đối chiếu số bán với sản phẩm công khai
 
 - Dùng tệp đã lưu và ba mốc Shopee để xếp hạng, lọc và lưu căn cứ vào báo cáo nghiên cứu.

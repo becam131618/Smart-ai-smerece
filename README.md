@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.20.0
+# Smart AI Commerce 8.21.0
+
+## Dán liên kết ở ô tìm hàng trên iPhone
+
+1. Sao chép nội dung chia sẻ chứa một liên kết sản phẩm Shopee hoặc Lazada. Dán vào ô **Yêu cầu tìm hàng** trong [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang). Kiểm tra tên sàn trên nút trước khi đọc.
+2. Với liên kết rút gọn như `vn.shp.ee`, mở trang bằng Safari và dán lại địa chỉ đầy đủ sau khi chuyển trang. Ứng dụng không tự theo chuyển hướng.
+3. Nhấn **Đọc sản phẩm Shopee** hoặc **Đọc sản phẩm Lazada**. Nếu trình duyệt chặn đọc, lưu trang chi tiết công khai trong Safari rồi chọn **Đối chiếu bản lưu**. Ứng dụng chỉ giữ mục khớp mã. Không cần chọn ảnh trong thư viện.
+
+Chỉ dùng đường dẫn gốc đã bỏ tham số để nghiên cứu. Liên kết này không dùng để ghi nhận hoa hồng. Kiểm thử giao diện bằng `python tests/public_link.py` trên cổng 4173 với trang mô phỏng.
 
 ## Đối chiếu lượt bán ngay khi tìm trên sàn
 
