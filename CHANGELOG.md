@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.19.0 — Chọn sàn ngay trong Săn hàng
+
+- Ghi nhớ nguồn cho nút Tìm hàng. Thử tìm công khai trên một hoặc hai sàn, giữ kết quả đọc được nếu một sàn lỗi.
+- Khi bỏ trống từ khóa, chọn chủ đề theo tăng trưởng lượt đọc Wikipedia và giải thích căn cứ. Không tự gán hoa hồng hoặc xu hướng bán.
+- Mở trang tìm kiếm của sàn và chuyển trực tiếp sang đọc bản lưu khi cần.
+
 ## 8.18.0 — Đọc và đối chiếu một sản phẩm theo liên kết
 
 - Nhận biết link ngắn để mở thủ công và chỉ thử đọc trực tiếp địa chỉ sản phẩm đầy đủ đúng sàn. Bỏ tham số truy vấn khi đọc.

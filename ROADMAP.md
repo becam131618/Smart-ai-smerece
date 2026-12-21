@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.19.0 — Tìm theo chủ đề tăng lượt đọc
+
+Luồng thử tìm từ Săn hàng đã nối tín hiệu Wikipedia với tìm kiếm công khai Shopee và Lazada. Cần kiểm chứng trên thiết bị thật. Để đánh giá mức tăng lượt bán, tiếp tục ưu tiên dữ liệu do đối tác cung cấp theo kỳ.
+
 ## V8.18.0 — Kiểm tra theo liên kết sản phẩm
 
 Đã bổ sung đường thử trực tiếp và đối chiếu bản lưu theo mã sàn. Vẫn cần kiểm chứng bằng trang thật khi môi trường có quyền truy cập. Việc đọc trên điện thoại phụ thuộc vào quyền đọc chéo trang và thông tin sàn công bố.

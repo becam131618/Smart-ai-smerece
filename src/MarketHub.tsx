@@ -13,6 +13,7 @@ import { shopping } from "./platforms";
 import { inspectFeed, storeFeeds, type Market, type Feed } from "./marketFeeds";
 
 export function MarketHub({
+  suggestedTerm,
   trial,
   initial,
   feeds,
@@ -22,6 +23,7 @@ export function MarketHub({
   search,
   growth,
 }: {
+  suggestedTerm?: string;
   trial: Trial;
   initial: Market;
   feeds: Feed[];
@@ -168,7 +170,12 @@ export function MarketHub({
           }}
         />
         {(market === "Shopee" || market === "Lazada") && (
-          <PublicTrial key={"trial-" + market} market={market} trial={trial} />
+          <PublicTrial
+            initialTerm={suggestedTerm}
+            key={"trial-" + market}
+            market={market}
+            trial={trial}
+          />
         )}
         <a href={platform.url} target="_blank" rel="noreferrer">
           Mở {market} để đăng nhập khi cần <ExternalLink />

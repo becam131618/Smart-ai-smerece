@@ -1,3 +1,12 @@
+import {
+  huntModes,
+  savedHuntMode,
+  rememberMode,
+  targetMarkets,
+  pickTopic,
+} from "./quickHunt";
+import { searchAddress, type PublicMarket } from "./publicMarket";
+import type { Signal } from "./discovery";
 import { PublicAlerts } from "./PublicAlerts";
 import type { Trial } from "./PublicTrial";
 import { clearPartnerCounters } from "./partnerTracking";
@@ -15,7 +24,7 @@ import { ArrowUpRight, Radar, Store, TrendingUp } from "lucide-react";
 import { normalize, type Product } from "./model";
 import { MarketResults } from "./MarketResults";
 import { parseRequest, shortlist } from "./discovery";
-import { discover } from "./discoverySources";
+import { discover, readInterest } from "./discoverySources";
 import { shopping } from "./platforms";
 
 type Report = Awaited<ReturnType<typeof discover>>;
@@ -148,10 +157,13 @@ export function Finder({
   const [apiState, setApiState] = useState("");
   const shopeeFeed = feeds?.find((f) => f.market === "Shopee");
   const [initial, init] = useState<Market>(requested ?? "Shopee");
-  function setupMarket(market: Market) {
+  function setupMarket(market: Market, openTrial = false) {
     init(market);
     resetHub((n) => n + 1);
-    requestAnimationFrame(() => jump("nguon-san"));
+    requestAnimationFrame(() => {
+      jump("nguon-san");
+      if (openTrial) jump("public-trial");
+    });
   }
   const [access, connect] = useState<ShopeeAccess>();
   const [history, setHistory] = useState<History>();
@@ -161,6 +173,12 @@ export function Finder({
       .then(setHistory)
       .catch(() => notice("Không đọc được mốc Shopee trên thiết bị."));
   }, []);
+  const [huntMode, setHuntMode] = useState(savedHuntMode);
+  const [quickInfo, inform] = useState<{
+    markets: PublicMarket[];
+    term: string;
+    topic?: Signal;
+  }>();
   const [text, setText] = useState("");
   const [report, show] = useState<Report>();
   const [message, notice] = useState("");
@@ -182,11 +200,19 @@ export function Finder({
     market?: Market,
     trial?: Parameters<Trial>[0],
   ) {
-    const mode = action === "growth" ? (market ? "feeds" : undefined) : action;
+    const quick = !files && !action && !trial && huntMode !== "Tổng hợp";
+    inform(undefined);
+    const mode = quick
+      ? "saved"
+      : action === "growth"
+        ? market
+          ? "feeds"
+          : undefined
+        : action;
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), quick ? 18000 : 12000);
     notice("");
     show(undefined);
     select(undefined);
@@ -197,14 +223,33 @@ export function Finder({
       const onlyTopics = mode === "topics";
       setTopicsOnly(onlyTopics);
       const q = parseRequest(
-        trial
-          ? trial.keyword
-          : onlyTopics
-            ? "Shopee"
-            : mode === "saved"
-              ? ""
-              : text,
+        trial?.keyword ??
+          (onlyTopics ? "Shopee" : action === "saved" ? "" : text),
       );
+      if (quick) {
+        const markets = targetMarkets(huntMode, q);
+        let topic: Signal | undefined;
+        if (!q.term) {
+          let signals: Signal[];
+          try {
+            signals = await readInterest(q.titles, AbortSignal.timeout(6500));
+          } catch {
+            throw Error(
+              "Chưa đọc được xu hướng Wikipedia. Nhập mặt hàng để tìm trực tiếp trên sàn.",
+            );
+          }
+          if (current.current !== controller || controller.signal.aborted)
+            return;
+          topic = pickTopic(q, signals);
+          q.term = topic.title;
+        }
+        inform({ markets, term: q.term, topic });
+        market = markets.length === 1 ? markets[0] : undefined;
+        trial = {
+          market: markets.length === 1 ? markets[0] : "both",
+          keyword: text,
+        };
+      }
       if (action === "growth") q.salesOnly = true;
       if (
         files &&
@@ -269,7 +314,7 @@ export function Finder({
       }
     } catch (err) {
       if (current.current === controller) {
-        if (trial) throw err;
+        if (trial && !quick) throw err;
         notice(err instanceof Error ? err.message : "Không thể tìm hàng.");
         requestAnimationFrame(() => jump("finder-message"));
       }
@@ -346,6 +391,39 @@ export function Finder({
           </div>
         </div>
         <p>Để trống để dò xu hướng hoặc nhập mặt hàng bạn muốn tìm.</p>
+        <div
+          role="group"
+          aria-label="Nguồn tìm hàng"
+          className="markets-filter"
+        >
+          {huntModes.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className="min-h-11 rounded-lg"
+              aria-pressed={huntMode === mode}
+              disabled={busy}
+              onClick={() => {
+                setHuntMode(mode);
+                inform(undefined);
+                show(undefined);
+                notice(
+                  rememberMode(mode) ? "" : "Chỉ nhớ lựa chọn trong phiên này.",
+                );
+              }}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
+        {huntMode !== "Tổng hợp" && (
+          <small>
+            Thử trang công khai{" "}
+            {huntMode === "Cả hai" ? "Shopee và Lazada" : huntMode}. Khi để
+            trống, ứng dụng chọn một chủ đề tăng lượt đọc trên Wikipedia tiếng
+            Việt. Lượt đọc không xác nhận doanh số.
+          </small>
+        )}
         <input
           type="search"
           aria-label="Yêu cầu tìm hàng"
@@ -355,6 +433,7 @@ export function Finder({
           maxLength={140}
           onChange={(e) => {
             setText(e.target.value);
+            inform(undefined);
             if (!localBatch) show(undefined);
             notice("");
           }}
@@ -363,6 +442,36 @@ export function Finder({
           <p role="alert" id="finder-message">
             {message}
           </p>
+        )}
+        {quickInfo && !busy && (
+          <div className="team-result grid gap-2" id="quick-hunt">
+            {quickInfo.topic && (
+              <small>
+                Wikipedia · {quickInfo.term} · {quickInfo.topic.before} →{" "}
+                {quickInfo.topic.now} lượt đọc (+{quickInfo.topic.growth}%) qua
+                hai tuần đến {quickInfo.topic.end}. Chưa xác minh tăng lượt bán.
+              </small>
+            )}
+            {quickInfo.markets.map((name) => (
+              <a
+                href={searchAddress(name, quickInfo.term)}
+                target="_blank"
+                rel="noreferrer"
+                key={name}
+              >
+                Mở “{quickInfo.term}” trên {name} ↗
+              </a>
+            ))}
+            {message && (
+              <button
+                type="button"
+                className="accent"
+                onClick={() => setupMarket(quickInfo.markets[0], true)}
+              >
+                Dùng bản lưu Safari hoặc dán sản phẩm
+              </button>
+            )}
+          </div>
         )}
         {localBatch && (
           <button className="accent w-full" type="submit">
@@ -389,12 +498,14 @@ export function Finder({
         <small>
           So sánh hai tuần từ nguồn đã nối. Có thể để trống ô tìm kiếm.
         </small>
-        <small>
-          Từ khóa có thể gửi tới Wikipedia tiếng Việt và Tiki. Ứng dụng cũng
-          quét danh mục đã nối và lưu mốc so sánh trên thiết bị.{" "}
-          {access && "Đã bật tìm qua Shopee Affiliate. "}
-          {history && "Có mốc Shopee đã lưu đến " + history.latest + "."}
-        </small>
+        {huntMode === "Tổng hợp" && (
+          <small>
+            Từ khóa có thể gửi tới Wikipedia tiếng Việt và Tiki. Ứng dụng cũng
+            quét danh mục đã nối và lưu mốc so sánh trên thiết bị.{" "}
+            {access && "Đã bật tìm qua Shopee Affiliate. "}
+            {history && "Có mốc Shopee đã lưu đến " + history.latest + "."}
+          </small>
+        )}
         <button
           type="button"
           className="accent w-full min-h-11"
@@ -480,6 +591,7 @@ export function Finder({
             request,
           )
         }
+        suggestedTerm={quickInfo?.term}
         key={hubKey}
         initial={initial}
         stock={products}
@@ -673,6 +785,13 @@ export function Finder({
               {new Date(report.at).toLocaleString("vi-VN")} ·{" "}
               {report.sources.join(" · ") || "Chưa đọc được nguồn nào"}
             </small>
+            {quickInfo?.topic && (
+              <small>
+                Đã chọn {quickInfo.term} theo lượt đọc Wikipedia tăng{" "}
+                {quickInfo.topic.growth}% trong 7 ngày so với 7 ngày trước. Đây
+                là tín hiệu quan tâm, chưa phải lượt bán.
+              </small>
+            )}
             {report.issues.map((m) => (
               <small key={m}>{m}</small>
             ))}

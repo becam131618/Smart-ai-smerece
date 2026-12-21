@@ -8,13 +8,15 @@ import {
 } from "./publicMarket";
 export type Trial = (request: TrialRequest) => Promise<void>;
 export function PublicTrial({
+  initialTerm,
   market,
   trial,
 }: {
+  initialTerm?: string;
   market: PublicMarket;
   trial: Trial;
 }) {
-  const [keyword, setKeyword] = useState("tai nghe");
+  const [keyword, setKeyword] = useState(initialTerm ?? "tai nghe");
   const [address, setAddress] = useState("");
   const listing = listingAddress(market, address);
   const [error, fail] = useState("");
@@ -36,7 +38,8 @@ export function PublicTrial({
   const [open, toggle] = useState(false);
   return (
     <details
-      className="team-result"
+      id="public-trial"
+      className="team-result scroll-mt-20"
       onToggle={(e) => {
         toggle(e.currentTarget.open);
         if (!e.currentTarget.open) setFiles({});

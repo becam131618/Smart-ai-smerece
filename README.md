@@ -1,4 +1,13 @@
-# Smart AI Commerce 8.18.0
+# Smart AI Commerce 8.19.0
+
+## Tìm hàng nhanh trên điện thoại
+
+1. Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), chọn **Shopee**, **Lazada** hoặc **Cả hai**. Trình duyệt nhớ lựa chọn nếu cho phép lưu cục bộ. **Tổng hợp** là mặc định và giữ luồng sử dụng các nguồn đã cấu hình.
+2. Nhập “tai nghe dưới 200k” hoặc để trống rồi chạm **Tìm hàng**. Với từ khóa cụ thể, chỉ tên mặt hàng được gửi tới sàn đã chọn. Ngân sách được lọc trên thiết bị.
+3. Khi chưa có từ khóa, ứng dụng thử đọc lượt xem 40 chủ đề hàng hóa trên Wikipedia tiếng Việt. Chỉ xét chủ đề có đủ 14 ngày dữ liệu, tuần trước từ 30 lượt đọc, tuần sau tăng tối thiểu 10 lượt và 10%. Ứng dụng chọn chủ đề có tỷ lệ tăng cao nhất để thử tìm trên sàn. Mức quan tâm này chưa chứng minh doanh số. Nếu thiếu dữ liệu, hãy nhập tên mặt hàng.
+4. Nếu nguồn công khai không đọc được, mở liên kết kết quả trên sàn hoặc chọn **Dùng bản lưu Safari hoặc dán sản phẩm**. Khi có dữ liệu, chạm **Nghiên cứu** để xem lý do và giao việc. Dùng **Tổng hợp** với nguồn có số liệu theo tuần hoặc hoa hồng để lọc theo các tiêu chí đó.
+
+Truy cập trực tiếp còn phụ thuộc chính sách của trang nguồn và trình duyệt. Kiểm thử mô phỏng bằng `python tests/quick_hunt.py` trên cổng 4173.
 
 ## Thử một sản phẩm trên điện thoại
 

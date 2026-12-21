@@ -37,7 +37,7 @@ const response = z.object({
     ),
   }),
 });
-async function readInterest(titles: string[], signal: AbortSignal) {
+export async function readInterest(titles: string[], signal: AbortSignal) {
   const url = new URL("https://vi.wikipedia.org/w/api.php");
   url.search = new URLSearchParams({
     action: "query",
