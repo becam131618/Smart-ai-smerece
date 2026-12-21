@@ -2,7 +2,7 @@ import { identify } from "./scout";
 import { platforms } from "./platforms";
 import type { Offer } from "./discovery";
 import { readArchive } from "./webarchive";
-import { scanMarketHtml } from "./shopeePage";
+import { listingAddress, scanMarketHtml } from "./shopeePage";
 
 export type PublicMarket = "Shopee" | "Lazada";
 export type PublicBatch = {
@@ -25,7 +25,12 @@ export async function publicBatch(
   keyword: string,
   file?: File,
   pasted?: string,
+  address?: string,
 ): Promise<PublicBatch> {
+  const target =
+    address === undefined ? undefined : listingAddress(market, address);
+  if (address !== undefined && (!target || target.short))
+    throw Error("Cần đường dẫn sản phẩm đầy đủ đúng sàn.");
   let page;
   if (pasted !== undefined) {
     if (!pasted.trim())
@@ -37,8 +42,9 @@ export async function publicBatch(
     page = { html: pasted, pasted: true };
   } else if (file) page = await readArchive(file);
   else {
-    if (!keyword.trim()) throw Error("Nhập từ khóa để tìm trên sàn.");
-    const url = searchAddress(market, keyword);
+    if (!target && !keyword.trim())
+      throw Error("Nhập từ khóa để tìm trên sàn.");
+    const url = target?.url ?? searchAddress(market, keyword);
     try {
       const response = await fetch(url, {
         credentials: "omit",
@@ -61,6 +67,16 @@ export async function publicBatch(
     }
   }
   const result = scanMarketHtml(page, market);
+  if (target) {
+    const code = identify(target.url).code;
+    if (
+      !result.rows.some((row) => row.p.code === code) &&
+      !result.unavailable.includes(code)
+    )
+      throw Error("Không có sản phẩm khớp mã trong bản lưu.");
+    result.rows = result.rows.filter((row) => row.p.code === code);
+    result.unavailable = result.unavailable.filter((id) => id === code);
+  }
   return {
     ...result,
     market,
@@ -77,7 +93,13 @@ export async function publicBatch(
 }
 
 export type TrialRequest =
-  | { market: PublicMarket; keyword: string; file?: File; pasted?: string }
+  | {
+      market: PublicMarket;
+      keyword: string;
+      file?: File;
+      pasted?: string;
+      address?: string;
+    }
   | { market: "both"; keyword: string; files?: Record<PublicMarket, File> };
 
 export async function readTrial(request: TrialRequest) {
@@ -90,6 +112,7 @@ export async function readTrial(request: TrialRequest) {
         request.keyword,
         request.market === "both" ? request.files?.[market] : request.file,
         request.market === "both" ? undefined : request.pasted,
+        request.market === "both" ? undefined : request.address,
       ),
     ),
   );

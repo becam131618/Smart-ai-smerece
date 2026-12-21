@@ -1,4 +1,11 @@
-# Smart AI Commerce 8.17.0
+# Smart AI Commerce 8.18.0
+
+## Thử một sản phẩm trên điện thoại
+
+1. Mở [Trung tâm nguồn hàng](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), chọn Shopee hoặc Lazada, mở **Thử … không cần Affiliate** → **Thử một liên kết**.
+2. Dán đường dẫn HTTPS. Với link ngắn, chọn **Mở sản phẩm** và dùng Safari để sao chép địa chỉ đầy đủ sau khi chuyển trang. Dán lại địa chỉ chứa mã sản phẩm.
+3. Chọn **Đọc đúng sản phẩm này**. Ứng dụng thử đọc trang gốc, không kèm thông tin đăng nhập hay tham số tiếp thị. Nếu trình duyệt không cho phép, chọn **Đối chiếu bản lưu với liên kết** rồi chọn tệp HTML hoặc WebArchive đã lưu. Không dùng trang tài khoản.
+4. Kiểm tra lại giá và phân loại tại sàn. Chỉ kết quả có mã khớp mới được chuyển sang nghiên cứu. Sàn có thể yêu cầu đăng nhập hoặc không cung cấp đủ thông tin. Kiểm thử với phản hồi mô phỏng bằng `python tests/public_link.py` trên cổng 4173.
 
 ## Dán nhiều sản phẩm từ trang công khai
 

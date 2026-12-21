@@ -63,3 +63,24 @@ test("Báo đúng trường còn thiếu từ mục có mã", async () => {
     scanDiagnostic([{ productName: "Đèn" }, { imageUrl: "a", priceMin: 100 }]),
   ).toContain("1 thiếu tên, 1 thiếu ảnh, 1 giá không rõ");
 });
+
+test("Nhận diện liên kết rút gọn và lọc tham số trước khi đọc đúng sàn", async () => {
+  const { listingAddress } = await import("./shopeePage");
+  expect(listingAddress("Shopee", "https://vn.shp.ee/rgvqk7an")).toEqual({
+    short: true,
+    url: "https://vn.shp.ee/rgvqk7an",
+  });
+  expect(
+    listingAddress("Shopee", "https://shopee.vn/product/1/2?ref=abc#x"),
+  ).toEqual({ short: false, url: "https://shopee.vn/product/1/2" });
+  expect(listingAddress("Lazada", node.productLink)?.short).toBe(false);
+  for (const link of [
+    node.productLink,
+    "https://user@shopee.vn/product/1/2",
+    "https://shopee.vn.example.com/product/1/2",
+    "http://vn.shp.ee/abc",
+    "https://shopee.vn/search",
+    "https://vn.shp.ee/",
+  ])
+    expect(listingAddress("Shopee", link)).toBeUndefined();
+});

@@ -4,7 +4,7 @@ import { lazadaLink, parseLazada } from "./lazadaPage";
 import type { PublicMarket } from "./publicMarket";
 import { readArchive } from "./webarchive";
 import { parseShopee } from "./shopee";
-import { structuredListing } from "./pageInfo";
+import { dong, imageFrom, structuredListing } from "./pageInfo";
 
 // Each card must supply its own identity, image and price. Do not borrow fields
 // from neighboring products, or inspect scripts other than JSON-LD.
@@ -30,6 +30,27 @@ function shopeeLink(raw: unknown, base: string) {
       shopId: match[1] ?? match[3],
       itemId: match[2] ?? match[4],
     };
+  } catch {
+    return;
+  }
+}
+
+export function listingAddress(market: PublicMarket, raw: string) {
+  try {
+    const u = new URL(raw.trim());
+    if (u.protocol !== "https:" || u.username || u.password || u.port) return;
+    const shortHosts =
+      market === "Shopee"
+        ? ["vn.shp.ee", "s.shopee.vn", "shope.ee"]
+        : ["s.lazada.vn", "s.lzd.co"];
+    const url = u.origin + u.pathname;
+    if (
+      shortHosts.includes(u.hostname) &&
+      /^\/[a-zA-Z0-9_.-]+\/?$/.test(u.pathname)
+    )
+      return { url, short: true };
+    const parse = market === "Shopee" ? shopeeLink : lazadaLink;
+    if (parse(url, url)) return { url, short: false };
   } catch {
     return;
   }
@@ -113,6 +134,22 @@ export function scanMarketHtml(
       : /^https:\/\/(?:www\.)?lazada\.vn\//i;
   if (!base || (!source.pasted && !host.test(base)))
     throw Error("Cần trang công khai đúng sàn " + market + " Việt Nam.");
+  const detail = linkOf(base, base);
+  const matches = (link: ReturnType<typeof linkOf>) =>
+    !!link &&
+    (!detail ||
+      (detail.itemId === link.itemId && detail.shopId === link.shopId));
+  if (detail) {
+    for (const el of doc.querySelectorAll(
+      'link[rel="canonical"],meta[property="og:url"]',
+    )) {
+      const raw = el.getAttribute("href") ?? el.getAttribute("content");
+      if (raw && !matches(linkOf(raw, base)))
+        throw Error(
+          "Mã sản phẩm trên trang không khớp với đường dẫn. Kiểm tra lại nguồn.",
+        );
+    }
+  }
   const nodes: Entry[] = [];
   const unavailable = new Set<string>();
   const ratings = new Map<
@@ -143,7 +180,7 @@ export function scanMarketHtml(
             : undefined),
         base,
       );
-      if (!link) continue;
+      if (!link || !matches(link)) continue;
       const target = linkOf(offers[0]?.url, base);
       if (
         offers[0]?.url &&
@@ -169,6 +206,30 @@ export function scanMarketHtml(
       });
     }
   }
+  // Use page-level metadata only on an identified product page, never on a search result.
+  if (detail && !nodes.length) {
+    const meta = (key: string) =>
+      doc
+        .querySelector('meta[property="' + key + '"],meta[name="' + key + '"]')
+        ?.getAttribute("content")
+        ?.trim();
+    const price = dong(
+      meta("product:price:amount") ?? meta("og:price:amount"),
+      meta("product:price:currency") ?? meta("og:price:currency"),
+    );
+    const photo = imageFrom(
+      meta("og:image:secure_url") ?? meta("og:image"),
+      base,
+    );
+    const name = meta("og:title");
+    if (name && name.length <= 500 && price && photo)
+      nodes.push({
+        ...detail,
+        productName: name,
+        imageUrl: photo,
+        priceMin: price,
+      });
+  }
   const selector = '[data-qa-locator="product-item"]';
   for (const a of doc.querySelectorAll(
     market === "Lazada" ? selector + ",a[href]" : "a[href]",
@@ -183,7 +244,7 @@ export function scanMarketHtml(
         : [linkOf(a.getAttribute("href"), base)];
     const link = links[0];
     if (links.some((other) => other?.itemId !== link?.itemId)) continue;
-    if (!link) continue;
+    if (!link || !matches(link)) continue;
     const images = a.querySelectorAll("img[alt], img[title]");
     const img = images.length === 1 ? images[0] : undefined;
     const name =
@@ -208,7 +269,10 @@ export function scanMarketHtml(
     });
   }
   const result = market === "Shopee" ? parseShopee(nodes) : parseLazada(nodes);
-  const diagnostic = scanDiagnostic(nodes);
+  const diagnostic =
+    detail && !nodes.length
+      ? "Trang chi tiết chưa có đủ tên, ảnh và giá theo đúng mã sản phẩm."
+      : scanDiagnostic(nodes);
   if (!result.rows.length && !unavailable.size)
     throw Error(
       diagnostic +

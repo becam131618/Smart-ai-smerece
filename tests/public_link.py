@@ -1,0 +1,54 @@
+"""Kiểm tra lấy đúng sản phẩm bằng URL, phản hồi giả lập."""
+import shutil
+from playwright.sync_api import sync_playwright
+
+url="https://shopee.vn/product/12/34"
+img="https://down-vn.img.susercontent.com/file/test"
+html=f'''<link rel="canonical" href="https://shopee.vn/den-i.12.34">
+<meta property="og:title" content="Đèn đọc sách">
+<meta property="og:image" content="{img}">
+<meta property="product:price:currency" content="VND">
+<meta property="product:price:amount" content="215000">
+<a href="/product/12/39"><img alt="Đèn gợi ý" src="{img}">₫500.000</a>'''
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=shutil.which("chromium"))
+    p=b.new_page(viewport={"width":360,"height":780},is_mobile=True,has_touch=True,service_workers="block")
+    p.set_default_timeout(6000)
+    calls=[]
+    def respond(r):
+        if r.request.url==img:
+            return r.fulfill(path="public/icon-192.png")
+        calls.append(r.request.url)
+        r.fulfill(body=html,headers={"Access-Control-Allow-Origin":"*"})
+    p.route("https://*/**",respond)
+    p.goto("http://localhost:4173/#nguon-san")
+    hub=p.locator("#nguon-san")
+    def tap(t):
+        hub.get_by_text(t,exact=True).tap()
+    tap("Thử Shopee không cần Affiliate")
+    tap("Thử một liên kết Shopee")
+    field=hub.get_by_label("Liên kết sản phẩm Shopee",exact=True)
+    field.fill("https://vn.shp.ee/rgvqk7an")
+    hub.get_by_text("Đây là liên kết rút gọn",exact=False).wait_for()
+    assert hub.get_by_text("Đọc đúng sản phẩm này").count()==0 and not calls
+    field.fill(url+"?ref=123")
+    tap("Đọc đúng sản phẩm này")
+    rows=p.locator(".offer")
+    rows.get_by_text("Đèn đọc sách",exact=True).first.wait_for()
+    assert rows.count()==1 and "215.000" in rows.inner_text()
+    assert calls==[url]
+    file=hub.get_by_label("Đối chiếu bản lưu với liên kết")
+    def upload(body):
+        file.set_input_files({"name":"page.html","mimeType":"text/html","buffer":body.encode()})
+    upload(html.replace("12.34","12.35"))
+    hub.get_by_text("Không có sản phẩm khớp mã",exact=False).wait_for()
+    upload(html+'<meta property="og:url" content="/product/10/30">')
+    hub.get_by_text("Mã sản phẩm trên trang không khớp",exact=False).wait_for()
+    upload(html)
+    rows.get_by_text("Đèn đọc sách",exact=True).first.wait_for()
+    assert rows.count()==1 and calls==[url]
+    p.get_by_title("Đổi giao diện").tap()
+    for width in (320,360,430):
+        p.set_viewport_size({"width":width,"height":780})
+        assert p.evaluate("document.documentElement.scrollWidth")<=width
+    b.close()

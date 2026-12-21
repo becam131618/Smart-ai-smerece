@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.18.0 — Đọc và đối chiếu một sản phẩm theo liên kết
+
+- Nhận biết link ngắn để mở thủ công và chỉ thử đọc trực tiếp địa chỉ sản phẩm đầy đủ đúng sàn. Bỏ tham số truy vấn khi đọc.
+- Đối chiếu mã trên trang chi tiết, bỏ sản phẩm gợi ý khác mã và hỗ trợ thông tin Open Graph có giá VND, tên và ảnh gốc.
+- Thử mã sai, liên kết rút gọn, ảnh và giá từ trang mô phỏng, giao diện điện thoại.
+
 ## 8.17.0 — Dán danh sách từ trang công khai
 
 - Đọc thẻ sản phẩm từ nội dung sao chép có định dạng, yêu cầu địa chỉ đầy đủ đúng sàn. Bỏ mã trùng, ảnh ngoài nguồn và mục không rõ giá.

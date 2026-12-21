@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.18.0 — Kiểm tra theo liên kết sản phẩm
+
+Đã bổ sung đường thử trực tiếp và đối chiếu bản lưu theo mã sàn. Vẫn cần kiểm chứng bằng trang thật khi môi trường có quyền truy cập. Việc đọc trên điện thoại phụ thuộc vào quyền đọc chéo trang và thông tin sàn công bố.
+
 ## V8.17.0 — Thử đọc danh sách đã sao chép
 
 Đã kiểm thử với sự kiện dán mô phỏng. Cần kiểm chứng dữ liệu thực tế từ Safari trên iPhone và thử lại truy cập công khai sau khi xuất bản cấu hình mạng. Quyền truy cập của môi trường phát triển độc lập với quyền đọc chéo trang trên điện thoại.

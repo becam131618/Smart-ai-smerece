@@ -1,3 +1,4 @@
+import { listingAddress } from "./shopeePage";
 import { parseRequest } from "./discovery";
 import { useState } from "react";
 import {
@@ -14,6 +15,8 @@ export function PublicTrial({
   trial: Trial;
 }) {
   const [keyword, setKeyword] = useState("tai nghe");
+  const [address, setAddress] = useState("");
+  const listing = listingAddress(market, address);
   const [error, fail] = useState("");
   const [files, setFiles] = useState<Partial<Record<PublicMarket, File>>>({});
   async function read(request: TrialRequest) {
@@ -72,6 +75,81 @@ export function PublicTrial({
             cả hai sàn. Giá được lọc trên máy. Kết quả tạm thời không thay danh
             mục đã lưu.
           </small>
+          <details>
+            <summary>Thử một liên kết {market}</summary>
+            <div className="grid gap-2 min-w-0 mt-2">
+              <label>
+                Liên kết sản phẩm {market}
+                <input
+                  type="url"
+                  maxLength={4096}
+                  autoComplete="off"
+                  placeholder="https://…"
+                  value={address}
+                  onChange={(e) => {
+                    setAddress(e.target.value);
+                    fail("");
+                  }}
+                />
+              </label>
+              {address.trim() && !listing && (
+                <small>Hãy dán một liên kết HTTPS của sản phẩm đúng sàn.</small>
+              )}
+              {listing && (
+                <>
+                  <a href={listing.url} target="_blank" rel="noreferrer">
+                    Mở sản phẩm trên {market} ↗
+                  </a>
+                  {listing.short ? (
+                    <small>
+                      Đây là liên kết rút gọn. Mở trong Safari, sao chép địa chỉ
+                      đầy đủ sau khi chuyển trang và dán lại vào ô trên. Nếu chỉ
+                      mở được ứng dụng, hãy thử bản lưu trang công khai trong
+                      Safari.
+                    </small>
+                  ) : (
+                    <>
+                      <button
+                        className="primary"
+                        type="button"
+                        onClick={() =>
+                          void read({
+                            market,
+                            keyword: "",
+                            address: listing.url,
+                          })
+                        }
+                      >
+                        Đọc đúng sản phẩm này
+                      </button>
+                      <small>
+                        Chỉ gửi địa chỉ trang gốc, bỏ tham số theo dõi. Nếu sàn
+                        chặn đọc, chọn bản lưu của sản phẩm bên dưới.
+                      </small>
+                      <label>
+                        Đối chiếu bản lưu với liên kết
+                        <input
+                          type="file"
+                          accept=".webarchive,.html,.htm"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (file)
+                              void read({
+                                market,
+                                keyword: "",
+                                address: listing.url,
+                                file,
+                              });
+                          }}
+                        />
+                      </label>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          </details>
           {error && <p role="alert">{error}</p>}
           {term &&
             (["Shopee", "Lazada"] as const).map((name) => (
