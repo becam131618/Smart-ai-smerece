@@ -1,4 +1,13 @@
-# Smart AI Commerce 8.22.0
+# Smart AI Commerce 8.23.0
+
+## Đọc nhiều trang Shopee và Lazada trên iPhone
+
+1. Mở trang tìm kiếm công khai trên Safari, cuộn để tải ảnh và giá. Chọn **Chia sẻ → Tùy chọn → Lưu trữ web → Lưu vào Tệp** nếu trình duyệt hỗ trợ.
+2. Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang). Chọn **Cả hai** hoặc một sàn, nhập tiêu chí như “tai nghe dưới 200k” hoặc để trống.
+3. Chạm **Đọc nhiều sản phẩm từ Safari**. Chọn 1–5 tệp WebArchive hoặc HTML, tổng tối đa 30 MB. Cũng có thể dán vùng đã sao chép chứa ảnh, tên, giá và liên kết đầy đủ nếu trình duyệt giữ định dạng HTML.
+4. Xem cảnh báo theo thứ tự tệp, lọc lại hoặc giao nghiên cứu trong Văn phòng AI. Giữa các trang cùng đợt, ứng dụng gộp sản phẩm cùng mã và giá, loại mã có giá mâu thuẫn hoặc được báo hết hàng.
+
+Trang được đọc tạm trên thiết bị. Ảnh hiển thị từ địa chỉ nguồn, cần mạng để tải. Bản lưu có thể thiếu sản phẩm chưa tải hoặc chứa giá cũ. Không suy ra hoa hồng từ trang công khai. Kiểm thử với trang giả lập bằng `python tests/local_pages.py` trên cổng 4173.
 
 ## Tìm theo danh mục của sàn đã chọn
 

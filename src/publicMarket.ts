@@ -1,3 +1,4 @@
+import type { LocalPages } from "./localPages";
 import { identify } from "./scout";
 import { platforms } from "./platforms";
 import type { Offer } from "./discovery";
@@ -100,9 +101,16 @@ export type TrialRequest =
       pasted?: string;
       address?: string;
     }
-  | { market: "both"; keyword: string; files?: Record<PublicMarket, File> };
+  | {
+      market: "both";
+      keyword: string;
+      localPages?: LocalPages;
+      files?: Record<PublicMarket, File>;
+    };
 
 export async function readTrial(request: TrialRequest) {
+  if (request.market === "both" && request.localPages)
+    return (await import("./localPages")).readLocalPages(request.localPages);
   const markets: PublicMarket[] =
     request.market === "both" ? ["Shopee", "Lazada"] : [request.market];
   const results = await Promise.allSettled(

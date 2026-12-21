@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.23.0 — Phân tích nhiều trang trên điện thoại
+
+Đã hỗ trợ đọc danh sách từ nhiều bản lưu và vùng sao chép. Cần thử trang thực trên Safari iPhone, đối chiếu mã, giá và ảnh. Tự động tìm hàng mới vẫn cần trang cho phép truy cập hoặc nguồn đối tác hợp lệ.
+
 ## V8.22.0 — Quét nguồn đã nối từ nút Tìm hàng
 
 Đã hỗ trợ chuyển sang danh mục của đúng sàn khi không đọc được trang tìm kiếm. Cần kiểm chứng với URL đối tác được cấp phép và thử trên Safari thật để xác nhận dữ liệu, khả năng tải ảnh và thời gian phản hồi.

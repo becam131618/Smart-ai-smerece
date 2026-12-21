@@ -114,6 +114,8 @@ export function cardSales(text: string) {
 export async function scanShopeePage(file: File) {
   return scanMarketHtml(await readArchive(file), "Shopee");
 }
+export class WrongMarketPage extends Error {}
+
 export function scanMarketHtml(
   source: { html: string; url?: string; pasted?: boolean },
   market: PublicMarket,
@@ -133,7 +135,9 @@ export function scanMarketHtml(
       ? /^https:\/\/(?:www\.)?shopee\.vn\//i
       : /^https:\/\/(?:www\.)?lazada\.vn\//i;
   if (!base || (!source.pasted && !host.test(base)))
-    throw Error("Cần trang công khai đúng sàn " + market + " Việt Nam.");
+    throw new WrongMarketPage(
+      "Cần trang công khai đúng sàn " + market + " Việt Nam.",
+    );
   const detail = linkOf(base, base);
   const matches = (link: ReturnType<typeof linkOf>) =>
     !!link &&

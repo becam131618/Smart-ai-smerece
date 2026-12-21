@@ -1,3 +1,4 @@
+import { LocalPagesInput } from "./LocalPagesInput";
 import { sharedListing } from "./shopeePage";
 import {
   huntModes,
@@ -231,6 +232,18 @@ export function Finder({
         trial?.keyword ??
           (onlyTopics ? "Shopee" : action === "saved" ? "" : text),
       );
+      if (trial?.market === "both" && trial.localPages) {
+        const markets = trial.localPages.markets.filter(
+          (m) => !q.market || normalize(m) === q.market,
+        );
+        if (!markets.length)
+          throw Error("Tên sàn trong yêu cầu khác lựa chọn.");
+        if (q.minimum != null)
+          throw Error(
+            "Trang công khai không xác minh được hoa hồng. Bỏ điều kiện hoa hồng để đọc trang.",
+          );
+        trial = { ...trial, localPages: { ...trial.localPages, markets } };
+      }
       const plan = quick ? planQuick(huntMode, q, feeds ?? []) : undefined;
       if (plan?.markets.length === 1) market = plan.markets[0];
       let useCatalog = plan?.direct;
@@ -367,6 +380,13 @@ export function Finder({
       if (current.current === controller) run(false);
     }
   }
+  const readPublic: Trial = (request) =>
+    search(
+      undefined,
+      "saved",
+      request.market === "both" ? undefined : request.market,
+      request,
+    );
   const shared = sharedListing(text);
   async function readShared(file?: File) {
     if (!shared || shared.short || busy) return;
@@ -610,6 +630,12 @@ export function Finder({
                 )}
               </div>
             )}
+            <LocalPagesInput
+              mode={huntMode}
+              keyword={text}
+              busy={busy}
+              trial={readPublic}
+            />
             {localBatch && (
               <button className="accent w-full" type="submit">
                 Lọc lại trên danh sách {report.publicMarket || "Shopee"} vừa đọc
@@ -726,14 +752,7 @@ export function Finder({
         )}
       </form>
       <MarketHub
-        trial={(request) =>
-          search(
-            undefined,
-            "saved",
-            request.market === "both" ? undefined : request.market,
-            request,
-          )
-        }
+        trial={readPublic}
         suggestedTerm={quickInfo?.term}
         key={hubKey}
         initial={initial}

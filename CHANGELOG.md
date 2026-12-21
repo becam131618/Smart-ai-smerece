@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.23.0 — Đọc nhiều trang Safari ngay trong Săn hàng
+
+- Nhận diện Shopee và Lazada, đọc lần lượt tối đa 5 trang hoặc nhận vùng sản phẩm đã sao chép có định dạng HTML.
+- Giữ trang hợp lệ nếu một tệp lỗi. Đối chiếu giá và tình trạng hết hàng giữa các trang trước khi lọc, xếp hạng và giao nghiên cứu.
+
 ## 8.22.0 — Tìm từ danh mục của sàn đã chọn
 
 - Nút Tìm hàng tự quét danh mục khi để trống, yêu cầu lọc lượt bán hoặc hoa hồng, hoặc khi tất cả trang tìm kiếm công khai đều lỗi.
