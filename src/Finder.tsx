@@ -1,3 +1,4 @@
+import { ContentAssignment } from "./ContentAssignment";
 import { clearPrices } from "./liveHistory";
 import { comparePrice } from "./pricePins";
 import { PricePinsPanel, usePricePins } from "./PricePinsPanel";
@@ -961,6 +962,7 @@ export function Finder({
 
       {saved && (
         <div id="approved-offer">
+          <ContentAssignment key={saved.code} {...beginner} p={saved} />
           {eligibleShopee(saved) && (
             <button
               className="accent w-full"

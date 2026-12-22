@@ -1,3 +1,4 @@
+import { assignedDraft } from "./contentAssignment";
 import { pendingHandoffs, stockedProduct } from "./proposalCampaign";
 import { StockHandoff } from "./StockHandoff";
 import { PublicStockReview } from "./PublicStockReview";
@@ -113,6 +114,7 @@ export function Office({
     set(undefined);
     type("");
   }
+  const linked = edit && assignedDraft(data, edit);
   const taskMarket = feedMarkets.find((m) =>
     edit?.id.startsWith("source:" + m + ":"),
   );
@@ -326,7 +328,23 @@ export function Office({
                 </div>
               </div>
             )}
-            {edit.proposal ? (
+            {linked === null ? (
+              <small>Bản nháp đã bị xóa.</small>
+            ) : linked ? (
+              <button
+                type="button"
+                className="primary w-full"
+                onClick={() => {
+                  if (
+                    tasks.find((t) => t.id === edit.id) === edit ||
+                    confirm("Rời nhiệm vụ và bỏ các thay đổi chưa lưu?")
+                  )
+                    go(4, linked.id);
+                }}
+              >
+                Mở bản nháp · {linked.approved ? "Đã duyệt" : "Chờ duyệt"}
+              </button>
+            ) : edit.proposal ? (
               <>
                 <small>
                   Phân tích tự động theo quy tắc · Chỉ lưu kho khi bạn duyệt

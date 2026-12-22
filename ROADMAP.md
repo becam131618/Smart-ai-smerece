@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.45.0 — Từ sản phẩm đến nhiệm vụ nội dung
+
+Đã nối Săn hàng, Kho, Văn phòng AI và Xưởng nội dung bằng bản nháp theo mẫu cục bộ. Vẫn cần xác minh API Shopee với tài khoản được cấp quyền.
+
 ## V8.44.0 — Sàng lọc sản phẩm tiếp thị
 
 Đã kết hợp số bán theo tuần, giá, điểm và tỷ lệ hoa hồng từ dữ liệu có sẵn. Bước 4 vẫn cần xác minh API Shopee với tài khoản được cấp quyền.

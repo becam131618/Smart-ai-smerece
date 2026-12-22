@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 8.45.0 — Giao viết nội dung sau khi duyệt sản phẩm
+
+Giao soạn bài từ Săn hàng và Kho, xem lại bản nháp từ nhiệm vụ, tránh tạo trùng bản chưa duyệt. Sắp xếp nút sửa và xóa theo chiều dọc trên điện thoại.
+
 ## 8.44.0 — Gợi ý tiếp thị theo lượt bán
 
 Thêm danh sách tối đa ba sản phẩm tăng lượt bán, nêu dữ liệu còn thiếu, hỗ trợ so sánh nhanh hai mục đầu và chuyển đến thẻ sản phẩm.

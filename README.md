@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.44.0
+# Smart AI Commerce 8.45.0
+
+## Giao viết nội dung từ điện thoại
+
+Sau khi duyệt vào kho trong **Săn hàng**, mở **Giao viết nội dung** và chọn bài Facebook hoặc kịch bản TikTok. Bạn cũng có thể giao từ **Kho** với sản phẩm có liên kết và không phải mẫu. Ứng dụng dùng mẫu cục bộ, lưu nhiệm vụ và lịch sử nhân viên, rồi mở bản nháp trong Xưởng nội dung. Nếu đã có bản nháp chưa duyệt cùng định dạng và khớp thông tin sản phẩm, ứng dụng mở lại để giữ các chỉnh sửa.
+
+Trong **Văn phòng AI**, mở nhiệm vụ soạn bài để xem lại bản nháp. Hoàn thành nhiệm vụ chỉ có nghĩa là đã soạn xong. Cần kiểm tra giá, nguồn và duyệt riêng trong Xưởng nội dung. Không tự đăng, không tự tạo liên kết tiếp thị.
 
 ## Chọn sản phẩm tăng lượt bán
 

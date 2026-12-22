@@ -298,7 +298,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.44.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.45.0</span>
         </footer>
       </aside>
       <header>
@@ -453,6 +453,7 @@ function App({ initial }: { initial: Data }) {
           />
         ) : page === 3 ? (
           <Products
+            openDraft={(id) => go(4, id)}
             {...props}
             team={(code) => go(1, undefined, code)}
             composeFor={(code) => go(4, undefined, code)}

@@ -1,3 +1,4 @@
+import { ContentAssignment } from "./ContentAssignment";
 import { auditLink } from "./linkAudit";
 import { purchase } from "./model";
 import { Photo, ProductSource, photoReady } from "./Photo";
@@ -27,14 +28,17 @@ export function Link({ p }: { p: Product }) {
   );
 }
 export function Products({
-  data: { products },
+  data,
+  openDraft,
   save,
   composeFor,
   team,
 }: Props & {
+  openDraft: (id: string) => void;
   team: (code: string) => void;
   composeFor: (code: string) => void;
 }) {
+  const { products } = data;
   const [q, search] = useState(""),
     [cat, filter] = useState(""),
     [edit, select] = useState<Product>();
@@ -166,7 +170,7 @@ export function Products({
       {list.map((p) => (
         <div key={p.code} className="item">
           <Photo p={p} />
-          <div className="grow">
+          <div className="grow min-w-0 break-words">
             <b>{p.name}</b>
             <small>
               {p.code} · {p.category} · {money(p)}
@@ -182,6 +186,12 @@ export function Products({
               </small>
             )}
             <Link p={p} />
+            <ContentAssignment
+              data={data}
+              save={save}
+              p={p}
+              openDraft={openDraft}
+            />
             <button className="accent block" onClick={() => team(p.code)}>
               Văn phòng AI
             </button>
@@ -189,27 +199,31 @@ export function Products({
               Soạn nội dung
             </button>
           </div>
-          <button
-            title="Sửa"
-            onClick={() => {
-              select(p);
-              window.scrollTo(0, 0);
-            }}
-          >
-            <Pencil />
-          </button>
-          <button
-            title="Xóa"
-            onClick={() => {
-              if (confirm("Xóa " + p.code + "?")) {
-                save({ products: products.filter((x) => x !== p) });
-                select(undefined);
-                filter("");
-              }
-            }}
-          >
-            <Trash2 />
-          </button>
+          <div className="flex flex-col sm:flex-row">
+            <button
+              className="min-h-11"
+              title="Sửa"
+              onClick={() => {
+                select(p);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <Pencil />
+            </button>
+            <button
+              className="min-h-11"
+              title="Xóa"
+              onClick={() => {
+                if (confirm("Xóa " + p.code + "?")) {
+                  save({ products: products.filter((x) => x !== p) });
+                  select(undefined);
+                  filter("");
+                }
+              }}
+            >
+              <Trash2 />
+            </button>
+          </div>
         </div>
       ))}
     </section>
