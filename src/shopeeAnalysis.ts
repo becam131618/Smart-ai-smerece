@@ -61,7 +61,7 @@ export function evidence(item: Offer, checked: number): Product["shopeeInfo"] {
     source:
       item.source === "Trang Shopee · Nội dung đã dán"
         ? "Nội dung đã dán"
-        : item.source === "Trang Shopee · Tìm công khai"
+        : item.source?.startsWith("Trang Shopee · Tìm công khai")
           ? "Trang công khai"
           : item.source?.startsWith("Trang Shopee")
             ? "Trang đã lưu"

@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.41.0
+# Smart AI Commerce 8.42.0
+
+## Lịch sử giá tự động trên điện thoại
+
+Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), chọn sàn và bấm **Tìm hàng**. Khi đọc được sản phẩm hợp lệ trực tuyến, mở **Lịch sử giá** trên thẻ kết quả để xem giá và số đã bán nếu nguồn có cung cấp. Tìm lại cùng sản phẩm từ cùng nguồn vào những ngày sau để so sánh. Ứng dụng không chạy khi đóng trang.
+
+Nguồn hỗ trợ gồm trang công khai Shopee và Lazada nếu trình duyệt đọc được, API Shopee đã kết nối và danh mục URL đã kết nối của Shopee, Lazada hoặc TikTok Shop. Tệp nhập, nội dung dán và bản lưu Safari không tạo mốc trực tuyến. Lượt bán hiển thị không tự động được coi là doanh số ngày.
+
+Mỗi ngày giữ lần đọc cuối theo giờ Việt Nam. Danh mục có thời điểm cập nhật thì dùng thời điểm đó và bỏ qua mốc tương lai hoặc cũ hơn 24 giờ. Khi ghi, ứng dụng giữ tối đa 21 ngày và 5.500 chuỗi trên trình duyệt hiện tại. Lịch sử này không nằm trong bản sao lưu kho. Chọn **Xóa mốc tự động** dưới kết quả để xóa lịch sử giá và bộ đếm của các sàn, giữ nguyên kho và các mốc nhập từ tệp.
 
 ## Đối chiếu giá và lượt bán Shopee trên điện thoại
 

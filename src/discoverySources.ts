@@ -1,3 +1,4 @@
+import { savePrices, type Reading } from "./liveHistory";
 import { trackPartners } from "./partnerTracking";
 import { identify } from "./scout";
 import { trackLive } from "./shopeeTracking";
@@ -351,6 +352,7 @@ export async function discover(
     localOnly || shopeeOnly || q.salesOnly ? null : publicSources(),
     fromShopee(),
   ]);
+  const readings: Reading[] = shopee.map((offer) => ({ offer, source: "api" }));
   const supplied: Offer[] = [];
   for (const feed of [...marketFeeds, ...feeds]) {
     if (feed.items) {
@@ -363,6 +365,12 @@ export async function discover(
     for (const warning of feed.warnings)
       issues.push(feed.source + " · " + warning);
   }
+  for (const feed of feeds)
+    if (feed.live && feed.items) {
+      for (const offer of feed.items)
+        if (!code || identify(offer.p.url).code === code)
+          readings.push({ offer, source: feed.savedAt });
+    }
   if (signal.aborted) issues.push("Đã hết thời gian chờ. Bạn có thể tìm lại.");
   if (trial) issues.push(...trial.warnings);
   for (const batch of trial?.batches ?? []) {
@@ -378,7 +386,11 @@ export async function discover(
           batch.unavailable.length,
       );
     supplied.push(
-      ...batch.rows.map((row) => ({ ...row, source: batch.source })),
+      ...batch.rows.map((row) => {
+        const offer = { ...row, source: batch.source };
+        if (batch.live) readings.push({ offer, source: "public" });
+        return offer;
+      }),
     );
     if (batch.invalid)
       issues.push(
@@ -414,6 +426,14 @@ export async function discover(
       issues.push("Không thể lưu mốc so sánh trên thiết bị này.");
     }
   }
+  let priceCount = 0;
+  if (!signal.aborted && readings.length) {
+    try {
+      priceCount = await savePrices(readings, at);
+    } catch {
+      issues.push("Không lưu được lịch sử giá trên thiết bị.");
+    }
+  }
   let partnerTracking;
   if (!signal.aborted) {
     try {
@@ -435,7 +455,7 @@ export async function discover(
   ) {
     try {
       tracking = await trackLive(
-        results,
+        readings.filter((r) => r.source !== "public").map((r) => r.offer),
         at,
         connected.find((f) => f.market === "Shopee" && "url" in f)?.at,
       );
@@ -515,6 +535,7 @@ export async function discover(
     q,
     shopeeOnly,
     exactCode: code,
+    priceCount,
     scans: localOnly && connected.length ? feeds : undefined,
     tracking,
     partnerTracking,

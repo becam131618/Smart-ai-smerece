@@ -142,3 +142,9 @@ test("Tìm tăng trưởng gọi API đã nối, không lấy lượt đọc tha
     vi.restoreAllMocks();
   }
 });
+test("Bộ đếm giảm rồi tăng lại trong ngày vẫn chặn ước tính tuần", () => {
+  const low = captureCounters(series().days, [item(12)], now);
+  const recovered = captureCounters(low.days, [item(200)], now + 60000);
+  expect(recovered.resets).toBe(1);
+  expect(recovered.updates.size).toBe(0);
+});

@@ -1,3 +1,4 @@
+import { clearPrices } from "./liveHistory";
 import { clearPartnerCounters } from "./partnerTracking";
 import { clearCounters } from "./shopeeTracking";
 import { del, update } from "idb-keyval";
@@ -73,6 +74,7 @@ export async function record(offers: Offer[], at: number) {
 export function clearObservations() {
   return Promise.all([
     del(storageKey),
+    clearPrices(),
     clearCounters(),
     clearPartnerCounters(),
   ]);

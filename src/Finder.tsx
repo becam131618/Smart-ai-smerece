@@ -1,3 +1,4 @@
+import { clearPrices } from "./liveHistory";
 import { comparePrice } from "./pricePins";
 import { PricePinsPanel, usePricePins } from "./PricePinsPanel";
 import { LocalPagesInput } from "./LocalPagesInput";
@@ -1078,7 +1079,8 @@ export function Finder({
                   Chọn nguồn để tìm theo lượt bán →
                 </button>
               )}
-            {(report.shopeeOnly ||
+            {(report.priceCount > 0 ||
+              report.shopeeOnly ||
               report.tracking ||
               report.partnerTracking) && (
               <div className="shopee-receipt">
@@ -1087,6 +1089,12 @@ export function Finder({
                     {report.offers.length} mục từ nguồn · {rows.length} mục mới
                     sau khi lọc và loại trùng kho.
                   </p>
+                )}
+                {report.priceCount > 0 && (
+                  <small>
+                    Đã ghi nhận giá trực tuyến cho {report.priceCount} mục. Mở
+                    Lịch sử giá trên thẻ sản phẩm để xem.
+                  </small>
                 )}
                 {report.tracking && (
                   <small>
@@ -1112,18 +1120,21 @@ export function Finder({
                     không chứng minh xu hướng.
                   </small>
                 )}
-                {(report.tracking || report.partnerTracking) && (
+                {(report.priceCount > 0 ||
+                  report.tracking ||
+                  report.partnerTracking) && (
                   <button
                     className="accent w-full"
                     onClick={async () => {
                       if (
                         !confirm(
-                          "Xóa các mốc bộ đếm tự động của Shopee, Lazada và TikTok Shop trên thiết bị? Kho và mốc từ tệp vẫn được giữ.",
+                          "Xóa lịch sử giá và các mốc bộ đếm tự động của Shopee, Lazada và TikTok Shop trên thiết bị? Kho và mốc từ tệp vẫn được giữ.",
                         )
                       )
                         return;
                       try {
                         await Promise.all([
+                          clearPrices(),
                           clearCounters(),
                           clearPartnerCounters(),
                         ]);

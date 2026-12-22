@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.42.0 — Lịch sử giá trực tuyến
+
+- Tự lưu mốc giá và số đã bán nếu có khi tìm hàng, phân biệt nguồn và mã sản phẩm. Xem từng ngày trên thẻ sản phẩm.
+- Giữ dấu hiệu bộ đếm Shopee giảm khi quét lại trong ngày. Sửa nhãn nguồn Shopee công khai khi dò nhiều chủ đề.
+- Dùng khóa IndexedDB riêng cho lịch sử mới, giữ dữ liệu cũ và cấu trúc sao lưu hiện có.
+
 ## 8.41.0 — Đối chiếu giá Shopee qua ba mốc
 
 - Lưu thêm giá thấp nhất theo ngày và mã Shopee trong lịch sử cục bộ. Tương thích các mốc cũ thiếu giá.

@@ -9,6 +9,7 @@ import { listingAddress, scanMarketHtml } from "./shopeePage";
 
 export type PublicMarket = "Shopee" | "Lazada";
 export type PublicBatch = {
+  live?: boolean;
   market: PublicMarket;
   rows: Offer[];
   unavailable: string[];
@@ -91,6 +92,7 @@ export async function publicBatch(
   }
   return {
     ...result,
+    live: !file && pasted === undefined,
     market,
     source:
       "Trang " +

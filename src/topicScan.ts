@@ -51,7 +51,7 @@ export async function scanTopics(
     batches.push({
       ...batch,
       rows: rows.map((row) => ({ ...row, topic: title })),
-      source: market + " · " + title + " · Trang công khai",
+      source: "Trang " + market + " · Tìm công khai · " + title,
     });
   });
   if (!batches.length) throw Error(warnings.join(" "));

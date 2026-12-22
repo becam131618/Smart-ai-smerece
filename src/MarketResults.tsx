@@ -1,3 +1,4 @@
+import { PriceTimeline } from "./PriceTimeline";
 import { ResearchPicks } from "./ResearchPicks";
 import type { PinState } from "./PricePinsPanel";
 import { ResearchCard } from "./ResearchCard";
@@ -405,6 +406,9 @@ export function MarketResults({
                 {seller(p)} · Hoa hồng {shopee ? "tối đa " : ""}
                 {commission(p)}
               </small>
+              {list[index].timeline && (
+                <PriceTimeline points={list[index].timeline!} />
+              )}
               {change && <p className="sales-evidence">{change}</p>}
               {sold != null && (
                 <small>

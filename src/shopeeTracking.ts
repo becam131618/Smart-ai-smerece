@@ -42,7 +42,18 @@ export function captureCounters(
       continue;
     const id = source + ":" + p.code;
     if (samples[id]?.at > at) continue;
-    samples[id] = { at, sold };
+    const prior =
+      samples[id] ??
+      Object.keys(days)
+        .sort()
+        .reverse()
+        .map((d) => days[d][id])
+        .find(Boolean);
+    samples[id] = {
+      at,
+      sold,
+      reset: !!samples[id]?.reset || (!!prior && prior.sold > sold),
+    };
     count++;
     if (p.weeklySales) continue;
     const period = counterWeeks(days, id, day);
