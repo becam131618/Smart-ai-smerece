@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.29.0 — Kiểm tra nguồn trước khi duyệt bài
+
+- Dùng chung bước đối chiếu nguồn ở Xưởng nội dung và bảng điều phối.
+- Đọc tình trạng hàng và hạn giá từ dữ liệu JSON-LD công khai khi nguồn cung cấp. So sánh giá với kho và kiểm tra hạn theo giờ dự kiến của từng kênh.
+- Cho phép xác nhận thủ công khi sàn chặn đọc trực tiếp. Không coi thiếu thông tin là còn hàng.
+
 ## 8.28.0 — Bàn giao từ kho trong Văn phòng AI
 
 - Tiếp tục từ báo cáo đã nhập kho sau khi tải lại, giữ nguyên thứ tự kho và giá hiện tại.

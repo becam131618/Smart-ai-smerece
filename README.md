@@ -1,4 +1,11 @@
-# Smart AI Commerce 8.28.0
+# Smart AI Commerce 8.29.0
+
+## Kiểm tra nguồn trước khi duyệt nội dung
+
+1. Mở nháp trong [Xưởng nội dung](https://becam131618.github.io/Smart-ai-smerece/#noi-dung) hoặc xem bài tại bảng điều phối đội AI.
+2. Với sản phẩm Shopee hoặc Lazada có đường dẫn đầy đủ, bấm **Đọc lại trang sản phẩm** hoặc chọn bản lưu Safari mới. Ứng dụng chỉ đọc trang công khai. Bản lưu phản ánh thời điểm lưu, có thể đã cũ.
+3. Nếu nguồn báo hết hàng, giá khác kho hoặc hết hạn, kiểm tra lại đúng phân loại, cập nhật kho và tạo lại bài khi cần. Hạn giá trên trang và hạn ưu đãi đã lưu được kiểm tra riêng với giờ đăng dự kiến.
+4. Mở trang gốc để đối chiếu và đánh dấu xác nhận trước khi duyệt. Nếu không đọc được trang, bạn có thể tự kiểm tra. Xác nhận có hiệu lực 5 phút. Kết quả đọc chỉ giữ khi đang mở bản nháp. Không tự cập nhật kho hay đăng bài.
 
 ## Giao việc sau khi nhập kho
 

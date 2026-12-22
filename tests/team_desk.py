@@ -52,6 +52,9 @@ with sync_playwright() as pw:
     copy=page.locator("#team-copy")
     assert "sinh viên ở trọ" in copy.inner_text()
     assert "Vỏ màu trắng" in copy.inner_text()
+    approve=copy.get_by_text("Duyệt riêng bài này",exact=True).first
+    assert approve.is_disabled()
+    copy.get_by_label("Tôi đã kiểm tra trên sàn",exact=False).first.check()
     tap("Duyệt riêng bài này")
     assert copy.get_by_text("Chờ duyệt nội dung",exact=True).count()==1
     page.get_by_title("Đổi giao diện").tap()

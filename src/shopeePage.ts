@@ -1,3 +1,4 @@
+import { priceDeadline } from "./priceDeadline";
 import { unavailableStatus } from "./publicAlerts";
 import { publicRating } from "./publicResearch";
 import { lazadaLink, parseLazada } from "./lazadaPage";
@@ -156,6 +157,7 @@ export function scanMarketHtml(
   }
   const nodes: Entry[] = [];
   const unavailable = new Set<string>();
+  const terms = new Map<string, { inStock: boolean; validUntil?: number }>();
   const ratings = new Map<
     string,
     NonNullable<ReturnType<typeof publicRating>>
@@ -203,6 +205,23 @@ export function scanMarketHtml(
           : link.itemId;
       if (offers.length === 1 && unavailableStatus(offers[0].availability))
         unavailable.add(code);
+      if (offers.length === 1 && details?.price) {
+        const offer = offers[0];
+        const inStock =
+          typeof offer.availability === "string" &&
+          /^(?:https?:\/\/schema\.org\/)?InStock$/.test(
+            offer.availability.trim(),
+          );
+        const validUntil = priceDeadline(offer.priceValidUntil);
+        const previous = terms.get(code);
+        terms.set(code, {
+          inStock: inStock && previous?.inStock !== false,
+          validUntil:
+            previous?.validUntil === undefined
+              ? validUntil
+              : Math.min(previous.validUntil, validUntil ?? Infinity),
+        });
+      }
       if (rating && !ratings.has(code)) ratings.set(code, rating);
       nodes.push({
         ...link,
@@ -301,7 +320,11 @@ export function scanMarketHtml(
     unavailable: [...unavailable],
     rows: result.rows
       .filter((row) => !unavailable.has(row.p.code))
-      .map((row) => ({ ...row, ...ratings.get(row.p.code) })),
+      .map((row) => ({
+        ...row,
+        ...ratings.get(row.p.code),
+        publicTerms: terms.get(row.p.code),
+      })),
   };
 }
 

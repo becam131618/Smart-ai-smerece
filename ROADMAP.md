@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.29.0 — Kiểm tra trước khi duyệt
+
+Đã đối chiếu nguồn công khai trên từng bản nháp. Bước tiếp theo là kiểm tra lại các bài đã duyệt trong lịch đăng và cảnh báo khi nguồn thay đổi.
+
 ## V8.28.0 — Bàn giao sau khi lưu kho
 
 Đã nối báo cáo đã nhập kho với Nội dung và Marketing. Tiếp theo cần đối chiếu lại giá, tồn kho và hiệu lực ưu đãi từ nguồn trước khi duyệt nội dung.

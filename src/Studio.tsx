@@ -1,3 +1,4 @@
+import { DraftApproval } from "./DraftApproval";
 import { contentPack } from "./contentPack";
 import { PackReview } from "./PackReview";
 import { DraftActions, type Visit } from "./DraftActions";
@@ -7,8 +8,8 @@ import { editPrompt } from "./assist";
 import { buffer, recover, recentDraft, rememberDraft } from "./workspace";
 import { LocalEditor } from "./LocalEditor";
 import { useState, useEffect } from "react";
-import { Clipboard, FilePenLine, Trash2, Check, PenLine } from "lucide-react";
-import { type Props, type Draft, formats } from "./model";
+import { Clipboard, FilePenLine, Trash2, PenLine } from "lucide-react";
+import { type Props, type Product, type Draft, formats } from "./model";
 import { compose, current, renderDraft, isPrompt } from "./content";
 import { money } from "./services";
 export function Studio({
@@ -185,6 +186,7 @@ export function Studio({
       </section>
       {draft && (
         <Editor
+          product={products.find((x) => x.code === draft.code)}
           key={draft.id + draft.updated + String(draft.approved)}
           packReview={
             draft.packId
@@ -255,6 +257,7 @@ export function Studio({
   );
 }
 function Editor({
+  product,
   actions,
   packReview,
   d,
@@ -264,6 +267,7 @@ function Editor({
   tell,
   message,
 }: {
+  product?: Product;
   actions: React.ReactNode;
   packReview?: (dirty: boolean) => React.ReactNode;
   d: Draft;
@@ -355,10 +359,14 @@ function Editor({
         ) : (
           valid &&
           (!d.approved ? (
-            <button className="primary" onClick={() => commit(true)}>
-              <Check />
-              Duyệt nội dung
-            </button>
+            product && (
+              <DraftApproval
+                p={product}
+                d={d}
+                label="Duyệt nội dung"
+                approve={() => commit(true)}
+              />
+            )
           ) : (
             <>
               <button onClick={() => commit(false)}>Hủy duyệt</button>

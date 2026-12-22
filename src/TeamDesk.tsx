@@ -1,3 +1,4 @@
+import { DraftApproval } from "./DraftApproval";
 import { useState } from "react";
 import {
   roles,
@@ -242,6 +243,7 @@ export function InlineReview({
   team,
   draft,
 }: { team: Team; draft: Draft } & Props) {
+  const product = data.products.find((p) => p.code === draft.code);
   const [error, tell] = useState("");
   return (
     <details className="py-2">
@@ -249,10 +251,12 @@ export function InlineReview({
       <p className="whitespace-pre-wrap break-words my-3">
         {renderDraft(draft)}
       </p>
-      {!draft.approved && (
-        <button
-          className="primary w-full"
-          onClick={() => {
+      {!draft.approved && product && (
+        <DraftApproval
+          p={product}
+          d={draft}
+          label="Duyệt riêng bài này"
+          approve={() => {
             if (recover(draft) !== draft.body)
               return tell(
                 "Có chỉnh sửa chưa lưu. Mở bài trong Xưởng nội dung để kiểm tra.",
@@ -264,9 +268,7 @@ export function InlineReview({
               tell((e as Error).message);
             }
           }}
-        >
-          Duyệt riêng bài này
-        </button>
+        />
       )}
       {error && <p role="alert">{error}</p>}
     </details>

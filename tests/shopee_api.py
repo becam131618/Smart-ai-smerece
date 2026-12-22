@@ -193,6 +193,37 @@ globalThis.fetch=async(url,opts)=>{
         page.locator(".dock button").nth(3).tap()
         page.locator("select").first.select_option("SH-12-34")
         tap("Tạo bản nháp")
+        approve=page.get_by_text("Duyệt nội dung",exact=True)
+        assert approve.is_disabled()
+        tap("Đọc lại trang sản phẩm")
+        page.get_by_text("Không đọc được đúng sản phẩm",exact=False).wait_for()
+        source=page.get_by_label("Hoặc chọn bản lưu Safari mới")
+        def check_source(price,stock,until,direct=False):
+            item={"@type":"Product","name":"Tai nghe thử","url":offer["productLink"],"image":offer["imageUrl"],
+                  "offers":{"price":price,"priceCurrency":"VND","availability":"https://schema.org/"+stock,"priceValidUntil":until}}
+            html='<link rel="canonical" href="'+offer["productLink"]+'"><script type="application/ld+json">'+json.dumps(item)+'</script>'
+            if direct:
+                page.route(offer["productLink"],lambda r:r.fulfill(body=html,headers={"Access-Control-Allow-Origin":"*"}))
+                tap("Đọc lại trang sản phẩm")
+                return
+            source.set_input_files({"name":"page.html","mimeType":"text/html","buffer":html.encode()})
+        check_source(150000,"OutOfStock","2099-12-01")
+        page.get_by_text("Nguồn báo hết hàng hoặc ngừng bán.",exact=True).wait_for()
+        assert approve.is_disabled()
+        check_source(155000,"InStock","2099-12-01")
+        page.get_by_text("khác giá kho",exact=False).wait_for()
+        assert approve.is_disabled()
+        check_source(150000,"InStock","2020-01-01")
+        page.get_by_text("Giá nguồn hết hiệu lực",exact=False).wait_for()
+        assert approve.is_disabled()
+        check_source(150000,"InStock","2099-12-01",direct=True)
+        page.get_by_text("Trang Shopee · Tìm công khai",exact=False).wait_for()
+        page.get_by_title("Đổi giao diện").tap()
+        page.get_by_label("Tôi đã kiểm tra trên sàn",exact=False).check()
+        assert "Nguồn ghi còn hàng" in page.locator("#preview").inner_text()
+        for width in (320,360,430):
+            page.set_viewport_size({"width":width,"height":795})
+            assert page.evaluate("document.documentElement.scrollWidth")<=width
         tap("Duyệt nội dung")
         tap("Thử tư vấn từ bài này")
         context=page.locator(".article-context")
