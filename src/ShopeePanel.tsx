@@ -8,7 +8,12 @@ import { ShoppingBag } from "lucide-react";
 import { ShopeeFirst } from "./ShopeeFirst";
 import { Platform, useStage } from "./AffiliateStart";
 import { platforms } from "./platforms";
-import { privateHost, type ShopeeAccess } from "./shopee";
+import {
+  privateHost,
+  listingIds,
+  type ListingIds,
+  type ShopeeAccess,
+} from "./shopee";
 
 function ShopeeSearch({ query }: { query: string }) {
   try {
@@ -34,6 +39,7 @@ function ShopeeSearch({ query }: { query: string }) {
   }
 }
 export function ShopeePanel({
+  lookup,
   feed,
   hunt,
   setup,
@@ -50,6 +56,7 @@ export function ShopeePanel({
   files,
   share,
 }: {
+  lookup: (ids: ListingIds, file?: File) => void;
   feed?: Feed;
   reportCheck: (s: string) => void;
   hunt: () => void;
@@ -67,6 +74,17 @@ export function ShopeePanel({
   files: () => void;
   share: () => void;
 }) {
+  const [address, change] = useState("");
+  const [problem, tell] = useState("");
+  function find(file?: File) {
+    try {
+      const ids = listingIds(address);
+      tell("");
+      lookup(ids, file);
+    } catch (e) {
+      tell((e as Error).message);
+    }
+  }
   const stage = useStage("Shopee");
   const [code, enter] = useState("");
   const host = privateHost(location.origin);
@@ -93,6 +111,59 @@ export function ShopeePanel({
       <summary>
         <ShoppingBag /> Shopee Affiliate
       </summary>
+      <div
+        className="team-result grid gap-2 min-w-0 my-2"
+        role="region"
+        aria-label="Tra đúng sản phẩm Shopee"
+      >
+        <b>Tra đúng sản phẩm Shopee</b>
+        <label className="min-w-0">
+          Mã hoặc liên kết Shopee
+          <input
+            value={address}
+            onChange={(e) => {
+              change(e.target.value);
+              tell("");
+            }}
+            placeholder="SH-12-34 hoặc https://shopee.vn/…"
+            autoComplete="off"
+            autoCapitalize="none"
+            disabled={busy}
+          />
+        </label>
+        <small>
+          Dùng địa chỉ đầy đủ sau khi mở link rút gọn. Đối chiếu cửa hàng và sản
+          phẩm. Kiểm tra lại phân loại trước khi lưu.
+        </small>
+        {(access || feed) && (
+          <button
+            className="primary min-h-11"
+            disabled={busy || !address.trim()}
+            onClick={() => find()}
+          >
+            {access ? "Tra mã qua API Shopee" : "Tra mã trong danh mục Shopee"}
+          </button>
+        )}
+        <small>
+          {access
+            ? "Chỉ gửi hai mã qua máy chủ riêng. Không tự chuyển sang danh mục nếu API lỗi."
+            : "Chưa bật API. Có thể đối chiếu với tệp hoặc danh mục đã kết nối mà không cần đăng nhập."}
+        </small>
+        <label className="min-w-0">
+          Tra mã trong tệp Shopee
+          <input
+            type="file"
+            accept=".csv,.json,.html,.htm,.webarchive"
+            disabled={busy || !address.trim()}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) find(file);
+            }}
+          />
+        </label>
+        {problem && <p role="alert">{problem}</p>}
+      </div>
       <ShopeeCheck
         key={JSON.stringify([feed?.at, !!access, busy])}
         feed={feed}

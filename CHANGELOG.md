@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.39.0 — Tra cứu chính xác Shopee
+
+- Tra theo mã cửa hàng và sản phẩm qua máy chủ riêng hoặc tệp và danh mục trên điện thoại.
+- Loại kết quả khác mã và không trộn nguồn khi API lỗi. Liên kết rút gọn cần mở rộng trước khi tra.
+
 ## 8.38.0 — Điều hành và duyệt lịch trên điện thoại
 
 - Gom việc hôm nay và các bước chờ bàn giao của bảy vai trò trên trang Tổng quan.

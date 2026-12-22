@@ -1,4 +1,11 @@
-# Smart AI Commerce 8.38.0
+# Smart AI Commerce 8.39.0
+
+## Tra đúng sản phẩm Shopee trên điện thoại
+
+Mở [Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) → **Tra đúng sản phẩm Shopee**. Nhập mã dạng `SH-12-34` (ví dụ định dạng) hoặc URL đầy đủ. Nếu chỉ có link rút gọn, mở trên Shopee và sao chép địa chỉ dài.
+
+- Chưa kết nối API thì chọn **Tra mã trong tệp Shopee** hoặc dùng danh mục Shopee đã kết nối. Ứng dụng đối chiếu dữ liệu có trong nguồn đã chọn.
+- Đã có quyền Open API thì cập nhật [máy chủ riêng](SHOPEE.md), ghép nối, kiểm tra quyền đọc và chọn **Tra mã qua API Shopee**. Kiểm tra phân loại, giá và điều kiện tiếp thị trước khi duyệt vào kho.
 
 ## Bảng điều hành trên điện thoại
 

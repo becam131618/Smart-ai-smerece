@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { parseShopee, privateHost, readShopeeFile } from "./shopee";
+import { listingIds, parseShopee, privateHost, readShopeeFile } from "./shopee";
 import { parseRequest, shortlist } from "./discovery";
 
 const offer = {
@@ -113,4 +113,21 @@ test("Chỉ ghép nối tên miền HTTPS và mã riêng đúng định dạng",
     expect(gatewayOrigin(url)).toBeUndefined();
   expect(validPairToken("a".repeat(43))).toBe(true);
   expect(validPairToken("a".repeat(42))).toBe(false);
+});
+test("Tra chính xác Shopee chỉ giữ mã cửa hàng và sản phẩm", () => {
+  for (const raw of [
+    "SH-12-34",
+    offer.productLink,
+    "https://www.shopee.vn/Tai-nghe-i.12.34?ref=123#test",
+  ])
+    expect(listingIds(raw)).toEqual({ shopId: "12", itemId: "34" });
+  for (const raw of [
+    "https://vn.shp.ee/abc",
+    "https://shopee.vn.example.org/product/12/34",
+    "https://shopee.vn/a-i.45.33-i.12.34",
+    "SH-0-34",
+    "SH-12-9223372036854775808",
+    "http://shopee.vn/product/12/34",
+  ])
+    expect(() => listingIds(raw)).toThrow();
 });

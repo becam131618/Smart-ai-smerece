@@ -206,7 +206,33 @@ export function privateHost(origin: string) {
   )
     return "phone";
 }
+export type ListingIds = { shopId: string; itemId: string };
+export function listingIds(raw: string): ListingIds {
+  const text = raw.trim();
+  const message =
+    "Dùng mã SH-12-34 hoặc liên kết HTTPS đầy đủ trên shopee.vn. Với link rút gọn, mở sản phẩm rồi sao chép địa chỉ đầy đủ.";
+  let match = /^SH-([1-9]\d{0,18})-([1-9]\d{0,18})$/i.exec(text);
+  if (!match) {
+    const safe = https.safeParse(text);
+    if (!safe.success) throw Error(message);
+    const url = new URL(safe.data);
+    match =
+      /^\/(?:product\/|[^/]+-i\.)([1-9]\d{0,18})[./]([1-9]\d{0,18})\/?$/i.exec(
+        url.pathname,
+      );
+    if (!match || productCode(url) !== "SH-" + match[1] + "-" + match[2])
+      throw Error(message);
+  }
+  const [, shopId, itemId] = match;
+  if (
+    [shopId, itemId].some((v) => v.length === 19 && v > "9223372036854775807")
+  )
+    throw Error(message);
+  return { shopId, itemId };
+}
+
 const errors: Record<string, string> = {
+  mismatch: "Shopee trả mã khác yêu cầu. Đã bỏ kết quả.",
   not_configured: "Máy chủ chưa cấu hình App ID và khóa Shopee.",
   denied: "Shopee từ chối truy cập. Kiểm tra quyền Open API.",
   limited: "Shopee đang giới hạn lượt tìm. Hãy thử lại sau.",
@@ -215,7 +241,7 @@ const errors: Record<string, string> = {
   unavailable: "Chưa đọc được phản hồi Shopee. Kiểm tra mạng hoặc máy chủ.",
 };
 export async function loadShopee(
-  keyword: string,
+  keyword: string | ListingIds,
   access: ShopeeAccess,
   signal: AbortSignal,
   check = false,
@@ -245,7 +271,13 @@ export async function loadShopee(
         ? { authorization: "Bearer " + access.token }
         : {}),
     },
-    body: JSON.stringify(check ? { check: true } : { keyword }),
+    body: JSON.stringify(
+      check
+        ? { check: true }
+        : typeof keyword === "string"
+          ? { keyword }
+          : keyword,
+    ),
   }).catch(() => undefined);
   if (!res) throw Error(errors.unavailable);
   if (res.status === 403)
@@ -253,5 +285,14 @@ export async function loadShopee(
   const json = await res.json().catch(() => null);
   if (!res.ok || !Array.isArray(json?.nodes))
     throw Error(errors[json?.error] ?? errors.unavailable);
-  return parseShopee(json.nodes);
+  const parsed = parseShopee(json.nodes);
+  if (
+    typeof keyword !== "string" &&
+    (json.nodes.length > 1 ||
+      parsed.rows.some(
+        (r) => r.p.code !== "SH-" + keyword.shopId + "-" + keyword.itemId,
+      ))
+  )
+    throw Error(errors.mismatch);
+  return parsed;
 }

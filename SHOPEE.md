@@ -1,5 +1,13 @@
 # Săn hàng với Shopee Affiliate Việt Nam
 
+## Tra theo cửa hàng và sản phẩm
+
+Từ V8.39.0, cập nhật cả ứng dụng và máy chủ riêng trước khi dùng **Tra mã qua API Shopee**. GitHub Pages chỉ chạy giao diện. Máy chủ nhận hai chuỗi số `shopId`, `itemId` qua POST tại `/api/shopee/offers`, ký truy vấn productOfferV2 giới hạn một kết quả. Không gửi URL hay từ khóa trong lượt tra này. Phản hồi khác mã bị loại. Tên, ảnh, giá và kỳ ưu đãi vẫn phải vượt qua các bước kiểm tra dữ liệu. Truy vấn tính vào hạn mức nếu sàn áp dụng.
+
+Nếu không có quyền hoặc API lỗi, ứng dụng không tự thay bằng danh mục cũ. Có thể chủ động tra tệp CSV, JSON, HTML hoặc bản lưu Safari. Đây là dữ liệu của tệp tại lúc lưu. Khi tra đúng mã, bộ lọc từ khóa cũ và dữ liệu lịch sử không được trộn vào kết quả. Kho đã có sản phẩm thì danh sách sản phẩm mới loại trùng.
+
+Đã thử với máy chủ mô phỏng. Cần thử bằng tài khoản được Shopee cấp quyền để xác nhận bộ lọc và dữ liệu thực. Không nhập khóa Shopee vào giao diện, tệp sản phẩm hoặc cuộc trò chuyện.
+
 Có thể dùng [máy chủ HTTPS riêng](GATEWAY.md) để kết nối từ giao diện GitHub Pages khi đã có quyền Open API. Không cần mở laptop nếu dịch vụ chạy trên máy khác.
 
 ## Kiểm tra trước khi săn

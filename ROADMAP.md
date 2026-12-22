@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.39.0 — Bước 4 đang thực hiện
+
+Đã bổ sung tra mã sản phẩm qua bộ kết nối Shopee và kiểm thử bằng phản hồi mô phỏng. Còn xác minh trên máy chủ được cấu hình tài khoản Open API hợp lệ, đối chiếu một sản phẩm thật và điều kiện hoa hồng. Chưa đánh dấu hoàn thành bước 4.
+
 ## V8.38.0 — Giai đoạn 1 của kế hoạch 18 bước
 
 Đã tích hợp bảng việc hằng ngày, duyệt lịch đa kênh và bàn giao giữa bảy vai trò theo quy tắc cục bộ. Tiếp theo là bước 4, rà soát kết nối Shopee Affiliate và kiểm tra với tài khoản được sàn cấp quyền khi có. Phân biệt dữ liệu công khai, mẫu thử và dữ liệu từ API được xác thực.

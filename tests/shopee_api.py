@@ -32,6 +32,15 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     assert not page.locator("input[type=password]").count()
     assert not page.get_by_text("Bật tìm qua Shopee",exact=True).count()
     panel.screenshot(path="/tmp/shopee-portal.png")
+    exact=panel.get_by_role("region",name="Tra đúng sản phẩm Shopee")
+    exact.get_by_label("Mã hoặc liên kết Shopee").fill("SH-12-34")
+    extra=dict(offer,shopId=99,productName="Sai cửa hàng",productLink="https://shopee.vn/product/99/34")
+    exact.get_by_label("Tra mã trong tệp Shopee").set_input_files({
+        "name":"test.json","mimeType":"application/json","buffer":json.dumps({"nodes":[offer,extra]}).encode()})
+    page.locator("#offer-status").get_by_text("Tra đúng mã SH-12-34",exact=False).wait_for()
+    assert page.locator(".offer").count()==1
+    assert "Sai cửa hàng" not in page.locator(".offer").inner_text()
+    page.reload()
     panel.get_by_text("Chọn tệp sản phẩm",exact=True).tap()
     page.locator("#supplier-files input").set_input_files({
         "name":"offer.json", "mimeType":"application/json", "buffer":json.dumps(result).encode()})
@@ -140,6 +149,21 @@ globalThis.fetch=async(url,opts)=>{
         tap("Kiểm tra quyền đọc Shopee")
         page.locator(".shopee-panel section").get_by_text("Đã đọc API Shopee",exact=False).wait_for()
         assert calls==[{"check":True}]
+        assert not page.locator(".offer").count()
+        calls.clear()
+        lookup=page.get_by_label("Mã hoặc liên kết Shopee")
+        lookup.fill("https://vn.shp.ee/test")
+        tap("Tra mã qua API Shopee")
+        page.get_by_text("Với link rút gọn",exact=False).first.wait_for()
+        assert not calls
+        lookup.fill("https://shopee.vn/product/12/34?tracking=private")
+        tap("Tra mã qua API Shopee")
+        status.get_by_text("Tra đúng mã SH-12-34",exact=False).wait_for()
+        assert calls==[{"shopId":"12","itemId":"34"}]
+        assert page.locator(".offer").count()==1
+        lookup.fill("SH-99-34")
+        tap("Tra mã qua API Shopee")
+        status.get_by_text("Shopee trả mã khác",exact=False).first.wait_for()
         assert not page.locator(".offer").count()
         calls.clear()
         query=page.get_by_label("Yêu cầu tìm hàng")

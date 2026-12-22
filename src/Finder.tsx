@@ -23,7 +23,7 @@ import { feedMarkets, loadFeeds, type Feed, type Market } from "./marketFeeds";
 import type { Prepare } from "./offerDraft";
 import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
-import { privateHost, type ShopeeAccess } from "./shopee";
+import { privateHost, type ListingIds, type ShopeeAccess } from "./shopee";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Radar, Store, TrendingUp } from "lucide-react";
 import { normalize, type Product } from "./model";
@@ -209,6 +209,7 @@ export function Finder({
     action?: "topics" | "saved" | "feeds" | "shopee" | "growth",
     market?: Market,
     trial?: Parameters<Trial>[0],
+    exact?: ListingIds,
   ) {
     const growth = action === "growth";
     const mainSearch = !files && !trial && !market && (!action || growth);
@@ -233,8 +234,10 @@ export function Finder({
       const onlyTopics = mode === "topics";
       setTopicsOnly(onlyTopics);
       const q = parseRequest(
-        trial?.keyword ??
-          (onlyTopics ? "Shopee" : action === "saved" ? "" : text),
+        exact
+          ? ""
+          : (trial?.keyword ??
+              (onlyTopics ? "Shopee" : action === "saved" ? "" : text)),
       );
       if (trial?.market === "both" && trial.localPages) {
         const markets = trial.localPages.markets.filter(
@@ -341,10 +344,10 @@ export function Finder({
       }
       const result = await discover(
         q,
-        mode ? [] : (files ?? urls),
+        exact ? (files ?? []) : mode ? [] : (files ?? urls),
         controller.signal,
         !!files || mode === "saved" || mode === "feeds",
-        mode && !onlyShopee ? undefined : access,
+        files || (mode && !onlyShopee) ? undefined : access,
         trial || useCatalog || files || onlyTopics || mode === "feeds"
           ? undefined
           : history,
@@ -355,6 +358,7 @@ export function Finder({
             : [],
         onlyShopee,
         batch,
+        exact,
       );
       if (current.current === controller) {
         if (useCatalog && plan) {
@@ -797,6 +801,15 @@ export function Finder({
         search={(market) => void search(undefined, "feeds", market)}
       />
       <ShopeePanel
+        lookup={(ids, file) =>
+          void search(
+            file ? [file] : undefined,
+            "shopee",
+            undefined,
+            undefined,
+            ids,
+          )
+        }
         feed={shopeeFeed}
         setup={() => setupMarket("Shopee")}
         hunt={() => void search(undefined, "shopee")}
@@ -956,7 +969,7 @@ export function Finder({
             </h2>
             <small>
               {[
-                report.q.term || "Tự động",
+                report.exactCode || report.q.term || "Tự động",
                 report.q.market,
                 report.q.salesOnly ? "Lượt bán tăng" : "",
                 report.q.max != null

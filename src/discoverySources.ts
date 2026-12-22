@@ -3,7 +3,12 @@ import { identify } from "./scout";
 import { trackLive } from "./shopeeTracking";
 import { scanFeeds, type Feed } from "./marketFeeds";
 import { weeklyOffers, type History } from "./shopeeHistory";
-import { loadShopee, readShopeeFile, type ShopeeAccess } from "./shopee";
+import {
+  loadShopee,
+  readShopeeFile,
+  type ListingIds,
+  type ShopeeAccess,
+} from "./shopee";
 import { record } from "./observations";
 import { parseCatalog } from "./catalog";
 import { z } from "zod";
@@ -167,12 +172,20 @@ export async function discover(
   connected: Feed[] = [],
   shopeeOnly = false,
   trial?: Awaited<ReturnType<typeof import("./publicMarket").readTrial>>,
+  exact?: ListingIds,
 ) {
+  const code = exact ? "SH-" + exact.shopId + "-" + exact.itemId : undefined;
+  if (exact) {
+    shopeeOnly = true;
+
+    if (access || catalogs.length) connected = [];
+    if (access) catalogs = [];
+  }
   if (shopeeOnly) {
     if (q.market && q.market !== "shopee")
       throw Error("Hãy bỏ tên sàn khác khi săn riêng Shopee.");
     q = { ...q, market: "shopee" };
-    catalogs = [];
+    if (!exact) catalogs = [];
   }
   const issues: string[] = [];
   const sources: string[] = [];
@@ -186,7 +199,11 @@ export async function discover(
   async function fromShopee() {
     if (!access || localOnly || (q.market && q.market !== "shopee")) return;
     try {
-      const { rows, invalid } = await loadShopee(q.term, access, signal);
+      const { rows, invalid } = await loadShopee(
+        exact ?? q.term,
+        access,
+        signal,
+      );
       loadedProducts = true;
       shopeeStatus = "Đã đọc API Shopee · " + rows.length + " mục hợp lệ";
       sources.push(shopeeStatus);
@@ -338,7 +355,9 @@ export async function discover(
   for (const feed of [...marketFeeds, ...feeds]) {
     if (feed.items) {
       loadedProducts = true;
-      supplied.push(...feed.items);
+      supplied.push(
+        ...feed.items.filter((o) => !code || identify(o.p.url).code === code),
+      );
       sources.push(feed.source);
     }
     for (const warning of feed.warnings)
@@ -370,6 +389,22 @@ export async function discover(
       );
   }
   const results = [...shopee, ...supplied, ...offers];
+  if (code) {
+    sources.unshift(
+      "Tra đúng mã " +
+        code +
+        " · " +
+        (access
+          ? "API Shopee"
+          : catalogs.length
+            ? "Tệp trên thiết bị"
+            : "Danh mục Shopee"),
+    );
+    if (loadedProducts && !results.length)
+      issues.push(
+        "Không có sản phẩm hợp lệ khớp cả mã cửa hàng và mã sản phẩm trong nguồn này.",
+      );
+  }
   const at = Date.now();
   if (!localOnly && results.length && !signal.aborted) {
     try {
@@ -420,7 +455,7 @@ export async function discover(
     const id = identify(row.p.url);
     if (id.market === "Shopee" && id.code) live.set(id.key, row);
   }
-  const useHistory = history && (!q.market || q.market === "shopee");
+  const useHistory = !exact && history && (!q.market || q.market === "shopee");
   if (useHistory) {
     const saved = weeklyOffers(history, at);
     if (saved.stale) issues.push("Mốc Shopee đã cũ. Hãy cập nhật để tìm lại.");
@@ -460,7 +495,8 @@ export async function discover(
     shopeeOnly &&
     !access &&
     !connected.some((f) => f.market === "Shopee") &&
-    !history
+    !history &&
+    !exact
   )
     issues.push(
       "Chưa có nguồn Shopee. Chọn tệp hoặc URL danh mục được cấp quyền để bắt đầu.",
@@ -474,6 +510,7 @@ export async function discover(
   return {
     q,
     shopeeOnly,
+    exactCode: code,
     scans: localOnly && connected.length ? feeds : undefined,
     tracking,
     partnerTracking,

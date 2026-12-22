@@ -2,6 +2,11 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 const endpoint = "https://open-api.affiliate.shopee.vn/graphql";
+const listingId = z
+  .string()
+  .regex(/^[1-9]\d{0,18}$/)
+  .refine((v) => v.length < 19 || v <= "9223372036854775807");
+const listing = z.object({ shopId: listingId, itemId: listingId }).strict();
 export const searchRequest = z
   .object({
     keyword: z
@@ -10,12 +15,18 @@ export const searchRequest = z
       .max(140)
       .refine((value) => !/[\p{Cc}@]|https?:/iu.test(value)),
   })
-  .strict();
+  .strict()
+  .or(listing.transform((ids) => ({ keyword: ids })));
 
 export function signedRequest(keyword, appId, secret, now, check = false) {
   const timestamp = Math.floor(now / 1000);
-  const search = keyword ? ", keyword: " + JSON.stringify(keyword) : "";
-  const query = `query { productOfferV2(page: 1, limit: ${check ? 1 : 50}, sortType: 2${search}) {
+  const ids = typeof keyword === "object" ? listing.parse(keyword) : undefined;
+  const search = ids
+    ? ", shopId: " + ids.shopId + ", itemId: " + ids.itemId
+    : keyword
+      ? ", keyword: " + JSON.stringify(keyword)
+      : "";
+  const query = `query { productOfferV2(page: 1, limit: ${check || typeof keyword === "object" ? 1 : 50}, sortType: 2${search}) {
     nodes { shopId itemId shopName productName priceMin priceMax sales ratingStar commissionRate productLink offerLink imageUrl periodStartTime periodEndTime }
   } }`;
   const body = JSON.stringify({ query });
@@ -82,8 +93,18 @@ export async function shopeeOffers(
     }
     const nodes = z
       .array(fields)
-      .max(check ? 1 : 50)
+      .max(check || typeof keyword === "object" ? 1 : 50)
       .parse(json.data.productOfferV2.nodes);
+    if (
+      !check &&
+      typeof keyword === "object" &&
+      nodes.some(
+        (n) =>
+          String(n.shopId) !== keyword.shopId ||
+          String(n.itemId) !== keyword.itemId,
+      )
+    )
+      return { error: "mismatch" };
     return { nodes };
   } catch {
     return { error: "unavailable" };

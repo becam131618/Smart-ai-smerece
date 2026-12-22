@@ -346,3 +346,29 @@ test("Máy chủ Shopee riêng chỉ cho phép đúng giao diện, mã và thao 
     assert.equal((await read({ check: true })).status, 200);
   assert.equal((await read({ check: true })).status, 429);
 });
+
+test("Đọc đúng một sản phẩm theo hai mã số, bỏ kết quả khác cửa hàng", async () => {
+  const { searchRequest } = await import("./shopee.mjs");
+  const ids = { shopId: "12", itemId: "34" };
+  for (const bad of [
+    { ...ids, keyword: "a" },
+    { ...ids, shopId: "0" },
+    { ...ids, itemId: "9223372036854775808" },
+    { ...ids, itemId: "1, limit: 99" },
+  ])
+    assert.equal(searchRequest.safeParse(bad).success, false);
+  const request = searchRequest.parse(ids).keyword;
+  const env = { SHOPEE_APP_ID: "123", SHOPEE_APP_SECRET: "test-only" };
+  const call = (shopId) =>
+    shopeeOffers(request, env, async (_, init) => {
+      const { query } = JSON.parse(init.body);
+      assert.match(query, /limit: 1,/);
+      assert.match(query, /shopId: 12, itemId: 34/);
+      assert.ok(!query.includes("keyword"));
+      return Response.json({
+        data: { productOfferV2: { nodes: [{ shopId, itemId: 34 }] } },
+      });
+    });
+  assert.deepEqual(await call(12), { nodes: [{ shopId: 12, itemId: 34 }] });
+  assert.deepEqual(await call(99), { error: "mismatch" });
+});
