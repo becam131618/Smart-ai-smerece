@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.48.0 — Hỗ trợ ra quyết định đầu ngày
+
+Đã tổng hợp báo cáo khi mở kế hoạch ngày bằng quy tắc cục bộ. Chưa chạy nền hay dùng mô hình tạo sinh để quyết định. Bước 4 vẫn cần xác minh Shopee Affiliate với tài khoản được cấp quyền.
+
 ## V8.47.0 — Điều hành theo chiến dịch
 
 Đã gom nhiệm vụ, tiến độ duyệt bài, dấu hiệu tăng lượt bán và lịch mô phỏng theo chiến dịch trên điện thoại. Bước 4 vẫn cần đối chiếu Shopee Affiliate với tài khoản được cấp quyền.

@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.47.0
+# Smart AI Commerce 8.48.0
+
+## Báo cáo đầu ngày trên điện thoại
+
+Mở [Báo cáo đầu ngày](https://becam131618.github.io/Smart-ai-smerece/#dieu-hanh) hoặc vào **Tổng quan → Bắt đầu ngày làm việc**. Báo cáo tự tổng hợp theo quy tắc trên thiết bị khi trang mở. Ba mục đầu được hiển thị trước. Chạm vào từng mục để xem và quyết định. Có thể mở rộng để xem các mục còn lại.
+
+Báo cáo ưu tiên hẹn khách, cảnh báo nguồn hàng, lịch mô phỏng và vấn đề chiến dịch. Với chiến dịch ngoài dữ liệu mẫu, ứng dụng nhắc bài chưa đặt lịch nếu đã qua giờ dự kiến hoặc còn tối đa 24 giờ. Một lịch cần kiểm tra nguồn và duyệt chỉ xuất hiện một lần trong báo cáo. Mục đối soát có thể gồm nhiều đơn. Báo cáo không tự duyệt, không gửi tin và không thông báo khi đóng trang.
 
 ## Theo dõi chiến dịch trên điện thoại
 

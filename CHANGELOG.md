@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 8.48.0 — Báo cáo đầu ngày
+
+Tổng hợp các quyết định theo mức ưu tiên. Mở trực tiếp đơn, lịch, nhiệm vụ và bài sắp đến giờ. Gộp cảnh báo cùng mục và nêu lý do chưa thể bàn giao.
+
 ## 8.47.0 — Theo dõi chiến dịch trên Tổng quan
 
 Bổ sung bộ lọc và lối mở đúng nhiệm vụ, bản nháp, lịch mô phỏng và chiến dịch. Cảnh báo khi thay đổi thông tin kho, thiếu bản nháp hoặc ưu đãi hết hạn trước giờ dự kiến.

@@ -1,3 +1,4 @@
+import { MorningBrief } from "./MorningBrief";
 import { businessAlerts } from "./businessAlerts";
 import { BusinessAlerts } from "./BusinessAlerts";
 import { SourceBrief } from "./SourceBrief";
@@ -102,16 +103,6 @@ export function ControlDesk({
         : undefined;
     go(row.page, row.id, source?.code);
   }
-  function visit(row: (typeof list)[number]) {
-    if (row.page === 1 && reviewInfo(data, row.id)) inspect(row.id);
-    else openItem(row);
-  }
-  const urgent = list.find((row) => row.rank < 3);
-  const focus =
-    urgent ??
-    (warnings.length && warnings[0].group !== "Công việc"
-      ? undefined
-      : list[0]);
   const active = data.agents.filter((a) => a.active).length;
   const shown = all ? list : list.slice(0, 3);
   return (
@@ -166,6 +157,16 @@ export function ControlDesk({
           </button>
         )}
       </div>
+      {started && tab === 0 && (
+        <MorningBrief
+          data={data}
+          now={now}
+          list={list}
+          warnings={warnings}
+          go={go}
+          inspect={inspect}
+        />
+      )}
       {!readingSources && (
         <SourceBrief
           data={data}
@@ -174,21 +175,6 @@ export function ControlDesk({
           watch={dailyWatch}
           go={go}
         />
-      )}
-      {started && tab === 0 && (focus || warnings.length > 0) && (
-        <div className="desk-next">
-          <small>Việc tiếp theo · {active}/7 nhân viên sẵn sàng</small>
-          <button
-            className="desk-task"
-            onClick={() => (focus ? visit(focus) : switchTab(3))}
-          >
-            <span className="grow min-w-0">
-              <b>{focus?.label ?? warnings[0]?.label}</b>
-              <small>{focus?.detail ?? warnings[0]?.detail}</small>
-            </span>
-            <ChevronRight />
-          </button>
-        </div>
       )}
       <div className="desk-tabs">
         {["Ưu tiên", "Nhân viên", "Xu hướng", "Cảnh báo"].map((label, i) => (

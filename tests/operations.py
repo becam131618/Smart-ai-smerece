@@ -20,12 +20,16 @@ with sync_playwright() as pw:
     desk=p.locator(".control-desk")
     tap("Bắt đầu ngày làm việc")
     desk.locator(".desk-next").filter(has_text="thiếu chi phí").wait_for()
-    desk.locator(".desk-next button").tap()
-    p.locator(".desk-alerts button").filter(has_text="UNIT60").tap()
+    report=desk.get_by_role("region",name="Báo cáo đầu ngày")
+    for w in (320,360,430):
+        p.set_viewport_size({"width":w,"height":800})
+        assert p.evaluate("document.documentElement.scrollWidth")<=w
+    report.get_by_role("button").filter(has_text="UNIT60").tap()
     assert p.locator(".modal [name=ref]").input_value()=="UNIT60"
     p.locator(".modal [name=cost]").fill("0")
     tap("Lưu đơn")
     p.locator(".dock button").first.tap()
+    assert "thiếu chi phí" not in report.inner_text()
     tab("Cảnh báo")
     assert "thiếu chi phí" not in desk.inner_text()
     p.locator(".desk-alerts button").filter(has_text="Đối chiếu kho").tap()
