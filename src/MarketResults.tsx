@@ -1,3 +1,4 @@
+import { ResearchPicks } from "./ResearchPicks";
 import type { PinState } from "./PricePinsPanel";
 import { ResearchCard } from "./ResearchCard";
 import { rankPublic } from "./publicResearch";
@@ -213,6 +214,9 @@ export function MarketResults({
           team={team}
         />
       )}
+      {publicTrial && openResearchTask && (
+        <ResearchPicks {...workspace} rows={list} open={openResearchTask} />
+      )}
       {cheapest.length > 0 && (
         <div className="team-result grid gap-2">
           <b>Giá thấp nhất trong kết quả từng sàn</b>
@@ -257,9 +261,9 @@ export function MarketResults({
         <div className="shopee-analysis">
           <b>Nghiên cứu thị trường · {base.length} sản phẩm</b>
           <small>
-            Phân tích theo quy tắc. Ưu tiên xem sản phẩm từ 4,5/5 với ít nhất 20
-            đánh giá, sau đó xét dữ liệu đánh giá và số đã bán. Điểm dưới 4,5
-            xếp cuối. Mở mục Nghiên cứu trên từng sản phẩm để giao việc.
+            Ưu tiên lượt bán tăng đủ ngưỡng, sau đó xét điểm từ 4,5/5 với ít
+            nhất 20 đánh giá. Loại khỏi đề xuất nếu lượt bán giảm hoặc điểm dưới
+            4,5. Vẫn có thể giao nghiên cứu từng sản phẩm.
           </small>
           {focusButton}
         </div>

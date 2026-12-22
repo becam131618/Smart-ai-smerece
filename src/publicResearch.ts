@@ -25,23 +25,33 @@ export function publicRating(input: unknown) {
   return { rating, reviews };
 }
 
-export function researchNote(
-  { p, rating, reviews, sold, source, salesSource, change }: Offer,
-  at = Date.now(),
+export function researchPriority(
+  { p, rating, reviews, sold }: Offer,
+  at: number,
 ) {
   const sales = salesSignal(p.weeklySales, at);
   const rated = rating != null && !!reviews;
   const concern = rated && rating < 4.5;
   const supported = rated && reviews >= 20;
+  const declining = sales?.fresh && sales.delta < 0;
   const level = concern
     ? 0
     : sales?.qualified
       ? 4
-      : supported
+      : supported && !declining
         ? 3
         : sold || rated || sales?.fresh
           ? 2
           : 1;
+  return { sales, rated, concern, supported, declining, level };
+}
+export function researchNote(item: Offer, at = Date.now()) {
+  const { p, rating, reviews, sold, source, salesSource, change } = item;
+  const { sales, concern, supported, declining, level } = researchPriority(
+    item,
+    at,
+  );
+  const rated = rating != null && !!reviews;
   const label = [
     "Kiểm tra phản hồi xấu",
     "Thiếu dữ liệu sức mua",
@@ -49,9 +59,24 @@ export function researchNote(
     "Ưu tiên xem phản hồi",
     "Lượt bán tăng",
   ][level];
+  const reasons = [
+    sales?.qualified
+      ? "Lượt bán " + salesText(sales) + " · Kỳ kết thúc " + sales.end
+      : "",
+    supported && rated
+      ? rating.toLocaleString("vi-VN") +
+        "/5 từ " +
+        reviews.toLocaleString("vi-VN") +
+        " đánh giá"
+      : "",
+  ].filter(Boolean);
+  const priority = level >= 3 ? reasons.join(" · ") : "";
   const lines = [
     label + " · " + (source || identify(p.url).market),
     p.name + " · " + p.price.toLocaleString("vi-VN") + " ₫",
+    ...(declining
+      ? ["Lượt bán giảm so với tuần trước. Chưa ưu tiên nghiên cứu."]
+      : []),
     rated
       ? rating +
         "/5 từ " +
@@ -82,14 +107,22 @@ export function researchNote(
     "Chưa xác minh hoa hồng.",
     "Đối chiếu phân loại, giá sau phí, uy tín shop và điều kiện tiếp thị trước khi duyệt.",
   ];
-  return { label, level, result: lines.join("\n") };
+  return { label, level, priority, result: lines.join("\n") };
 }
-export function rankPublic<T extends Offer>(rows: T[]) {
+export function rankPublic<T extends Offer>(rows: T[], at = Date.now()) {
   return rows
-    .map((item) => ({ item, level: researchNote(item).level }))
+    .map((item) => {
+      const { sales, level } = researchPriority(item, at);
+      return {
+        item,
+        level,
+        gain: sales?.qualified ? sales.delta : 0,
+      };
+    })
     .sort(
       (a, b) =>
         b.level - a.level ||
+        b.gain - a.gain ||
         (b.item.reviews ?? 0) - (a.item.reviews ?? 0) ||
         (b.item.sold ?? 0) - (a.item.sold ?? 0),
     )
@@ -97,12 +130,12 @@ export function rankPublic<T extends Offer>(rows: T[]) {
 }
 export function openResearch(data: Data, item: Offer) {
   const key = identify(item.p.url).key;
-  return data.tasks.find(
-    (t) =>
-      t.publicListing &&
-      identify(t.publicListing.url).key === key &&
-      t.stage !== "Hoàn thành",
-  );
+  return data.tasks.find((t) => {
+    const source = t.publicListing ?? t.proposal;
+    return (
+      t.stage !== "Hoàn thành" && source && identify(source.url).key === key
+    );
+  });
 }
 export function assignResearch(data: Data, item: Offer, now: number) {
   const { p } = item;

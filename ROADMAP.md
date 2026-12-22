@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.27.0 — Từ kết quả công khai đến nhân viên nghiên cứu
+
+Đã có lựa chọn theo nhóm và giao báo cáo dựa trên quy tắc. Cần đối chiếu đề xuất với dữ liệu thật của sàn, rồi đánh giá riêng hiệu quả tiếp thị từ hoa hồng được xác nhận.
+
 ## V8.26.0 — Theo dõi giá trước khi có Affiliate
 
 Đã có danh sách theo dõi trên điện thoại và đối chiếu theo mã từ các trang công khai. Cần thử nghiệm trực tiếp trên Safari với trang sàn cho phép đọc và xem xét mở rộng nguồn giá từ đối tác được cấp quyền.

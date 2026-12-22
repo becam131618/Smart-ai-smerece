@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.26.0
+# Smart AI Commerce 8.27.0
+
+## Từ kết quả công khai đến Văn phòng AI
+
+1. Trong [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), tìm trên trang công khai Shopee hoặc Lazada, dán sản phẩm hoặc đọc bản lưu Safari.
+2. Xem **Ưu tiên nghiên cứu**. Ứng dụng chọn tối đa 3 sản phẩm ngoài kho từ kết quả đang lọc. Đầu tiên xét lượt bán tăng đủ ngưỡng, xếp mức tăng tuyệt đối lớn hơn trước. Tiếp theo xét điểm từ 4,5/5 kèm ít nhất 20 đánh giá. Sản phẩm có điểm thấp hơn hoặc lượt bán giảm trong kỳ gần đây không vào nhóm này. Chỉ có giá thấp hoặc tổng đã bán cao chưa đủ để đề xuất.
+3. Các mục mới được chọn sẵn. Bỏ chọn mục không cần rồi chạm **Giao nghiên cứu**. Mỗi mục tạo một báo cáo chờ duyệt cho nhân viên nghiên cứu thị trường. Chạm **Mở nhiệm vụ đã giao** để xem nguồn và báo cáo. Thao tác này rời danh sách kết quả tạm.
+
+Ứng dụng áp dụng quy tắc trên thiết bị, không tự xác minh hoa hồng, nhập kho hay đăng bài. Nhiệm vụ đang mở được giữ nguyên. Kiểm thử với trang giả lập bằng `python tests/research_picks.py` trên cổng 4173.
 
 ## Theo dõi giá công khai trên iPhone
 

@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.27.0 — Đề xuất và giao nghiên cứu theo nhóm
+
+- Hiện tối đa 3 sản phẩm có căn cứ từ kết quả công khai và cho phép bỏ chọn trước khi giao.
+- Tạo từng báo cáo chờ duyệt trong cùng lần lưu, giữ lịch sử nhân viên và tránh giao lại nhiệm vụ đang mở. Không thay đổi định dạng sao lưu.
+
 ## 8.26.0 — Theo dõi giá trước khi nhập kho
 
 - Lưu tối đa 5 mốc giá công khai trên thiết bị. Kiểm tra cả danh sách hoặc đọc bản lưu Safari để đối chiếu theo mã sản phẩm.
