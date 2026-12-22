@@ -1,5 +1,7 @@
 """Sửa nguồn trong cảnh báo trên điện thoại, không gọi sàn thật."""
 import json
+import sys
+overdue = "--overdue" in sys.argv
 import shutil
 import time
 from playwright.sync_api import sync_playwright
@@ -36,7 +38,7 @@ with sync_playwright() as pw:
     data["products"].append(product)
     data["drafts"].append(draft)
     data["scheduleFailures"]=[dict(code="A",url=old,at=123,reason="missing")]
-    data["posts"]=[dict(id="1",channel="Facebook",source=draft,approved=True,at=int(time.time()*1000)+90000)]
+    data["posts"]=[dict(id="1",channel="Facebook",source=draft,approved=True,at=int(time.time()*1000)+(-90000 if overdue else 90000))]
     p.once("dialog",lambda d:d.accept())
     p.get_by_label("Nhập sao lưu JSON").set_input_files(dict(name="test.json",mimeType="application/json",buffer=json.dumps(data).encode()))
     p.get_by_text("Đã lưu trên thiết bị",exact=True).first.wait_for()
@@ -76,7 +78,19 @@ with sync_playwright() as pw:
     p.get_by_text("Duyệt lại bài sau khi đổi nguồn",exact=True).tap()
     p.locator("#preview").get_by_role("checkbox").check()
     p.get_by_text("Duyệt nội dung",exact=True).tap()
-    p.get_by_text("Cập nhật lịch cũ và xem lại",exact=True).tap()
+    if overdue:
+        field=p.get_by_label("Giờ đăng mới")
+        assert field.input_value()
+        for width in (320,360,430):
+            p.set_viewport_size({"width":width,"height":780})
+            assert p.evaluate("document.documentElement.scrollWidth")<=width
+        field.fill("2020-01-01T01:00")
+        p.get_by_text("Lưu giờ mới và xem lại",exact=True).tap()
+        p.get_by_text("Chọn giờ mới sau thời điểm hiện tại.",exact=True).wait_for()
+        p.get_by_text("Gợi ý giờ trống",exact=True).tap()
+        p.get_by_text("Lưu giờ mới và xem lại",exact=True).tap()
+    else:
+        p.get_by_text("Cập nhật lịch cũ và xem lại",exact=True).tap()
     focused=p.locator("#focus-post")
     focused.get_by_text("Duyệt lịch",exact=True).tap()
     focused.get_by_text("Đã lên lịch",exact=True).wait_for()
@@ -85,4 +99,8 @@ with sync_playwright() as pw:
     final=backup()
     assert len(final["posts"])==1 and final["posts"][0]["approved"]
     assert final["posts"][0]["source"]["link"]==new and final["posts"][0]["id"]=="1"
+    if overdue:
+        assert final["posts"][0]["at"]>time.time()*1000
+    else:
+        assert final["posts"][0]["at"]==data["posts"][0]["at"]
     browser.close()

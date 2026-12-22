@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.37.0 — Đổi giờ ngay dưới bài đã duyệt
+
+- Gợi ý giờ mới cho lịch đến hạn sau khi sửa nguồn. Cho phép chọn giờ khác cho từng kênh.
+- Kiểm tra trùng phút, thời điểm hiện tại, giá và hạn ưu đãi khi lưu. Giữ mã lịch và yêu cầu duyệt lại.
+
 ## 8.36.0 — Nối bản nháp với lịch sau khi đổi nguồn
 
 - Mở bản nháp từ cảnh báo dựa trên mã bài và sản phẩm. Gộp các lịch cùng bài vào một yêu cầu duyệt nội dung.

@@ -1,10 +1,16 @@
-# Smart AI Commerce 8.36.0
+# Smart AI Commerce 8.37.0
+
+## Đổi giờ khi duyệt lại bài trên điện thoại
+
+Sau khi sửa liên kết nguồn và duyệt lại bài, lịch đã đến hạn hiển thị ô **Giờ đăng mới**. Với lịch chưa đến hạn, chọn **Đổi giờ đăng** nếu cần. Nhập giờ theo thiết bị hoặc bấm **Gợi ý giờ trống**. Chọn **Lưu giờ mới và xem lại**, kiểm tra nội dung rồi **Duyệt lịch**.
+
+Ứng dụng tìm phút trống trên cùng kênh sau ít nhất 15 phút. Nếu vượt hạn ưu đãi hoặc giá đã lưu, ứng dụng thử phút trống sớm nhất kể từ phút tiếp theo. Đây là gợi ý theo lịch cục bộ, chưa dự báo hiệu quả kinh doanh. Lịch chỉ chạy mô phỏng.
 
 ## Tiếp tục lịch sau khi đổi liên kết
 
 Trong **Cảnh báo kinh doanh → Nguồn hàng**, chạm **Duyệt lại bài sau khi đổi nguồn**. Kiểm tra nội dung và đối chiếu sản phẩm trên sàn trước khi duyệt. Dưới bài đã duyệt, tìm đúng kênh và giờ, bấm **Cập nhật lịch cũ và xem lại**. Kiểm tra lần cuối rồi chọn **Duyệt lịch**. Mỗi lịch mô phỏng cần duyệt riêng. Không đăng bài thật.
 
-Nếu đóng trang giữa chừng, mở lại cảnh báo để tiếp tục. Khi thông tin nguồn có vấn đề, kiểm tra lại trước khi khôi phục. Với lịch đã đến giờ, dùng **Sửa** để chọn thời gian mới.
+Nếu đóng trang giữa chừng, mở lại cảnh báo để tiếp tục. Khi thông tin nguồn có vấn đề, kiểm tra lại trước khi khôi phục.
 
 ## Sửa liên kết nguồn trên điện thoại
 

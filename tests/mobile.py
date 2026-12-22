@@ -20,6 +20,7 @@ with sync_playwright() as pw:
  click("Xem 4 đề xuất ngành hàng")
  p.locator("input[name=brand]").nth(1).fill("Nhà thử")
  p.get_by_text("Chọn thử",exact=True).nth(1).click()
+ p.get_by_text("Đã lưu trên thiết bị",exact=True).first.wait_for()
  p.reload()
  nav(5)
  p.get_by_text("Nhà thử · Gia dụng").wait_for()

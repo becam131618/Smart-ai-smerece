@@ -1,5 +1,9 @@
-import { changedSourceDraft, resumePost } from "./resumePost";
-import { scheduleIssue } from "./scheduleCheck";
+import {
+  changedSourceDraft,
+  resumePost,
+  resumeIssue,
+  suggestTime,
+} from "./resumePost";
 import { linkedCustomers } from "./care";
 import { useState } from "react";
 import { CalendarDays, MessagesSquare, ChevronRight } from "lucide-react";
@@ -28,7 +32,6 @@ export function DraftActions({
 }: Props & { draft: Draft; go: Visit }) {
   const [open, toggle] = useState(false);
   const posts = relatedPosts(data, draft);
-  const [problem, report] = useState("");
   const canPlan = available(data, draft);
   const canChat = !!consultation(data, draft.id);
   if (!canPlan && !canChat && !posts.length) return null;
@@ -39,53 +42,16 @@ export function DraftActions({
       {canPlan &&
         posts
           .filter((p) => changedSourceDraft(data, p) === draft)
-          .map((p) => {
-            const issue = scheduleIssue(data, p, now);
-            const failed = data.scheduleFailures.some(
-              (f) =>
-                f.code === draft.code &&
-                data.products.some((x) => x.code === f.code && x.url === f.url),
-            );
-            const blocked = issue || failed || p.at <= now;
-            return (
-              <div className="team-result grid min-w-0 gap-2 mb-3" key={p.id}>
-                <b>
-                  {p.channel} · {new Date(p.at).toLocaleString("vi-VN")}
-                </b>
-                <small>
-                  {issue ||
-                    (failed
-                      ? "Nguồn đang lỗi. Kiểm tra lại trước khi duyệt."
-                      : p.at <= now
-                        ? "Đã đến giờ đăng. Chọn giờ mới trong lịch."
-                        : "Thay nội dung trên lịch mô phỏng cũ, giữ kênh và giờ. Bạn cần duyệt lịch riêng.")}
-                </small>
-                <button
-                  className="primary min-h-11"
-                  onClick={() => {
-                    if (blocked)
-                      return go(
-                        6,
-                        p.id,
-                        issue || failed ? draft.code : undefined,
-                        draft.id,
-                      );
-                    try {
-                      save({ posts: resumePost(data, p, Date.now()) });
-                      go(6, p.id, undefined, draft.id);
-                    } catch (e) {
-                      report((e as Error).message);
-                    }
-                  }}
-                >
-                  {blocked
-                    ? "Mở lịch để kiểm tra"
-                    : "Cập nhật lịch cũ và xem lại"}
-                </button>
-              </div>
-            );
-          })}
-      {problem && <p role="alert">{problem}</p>}
+          .map((post) => (
+            <ResumeSchedule
+              key={post.id}
+              post={post}
+              data={data}
+              save={save}
+              go={go}
+              now={now}
+            />
+          ))}
       {canPlan && (
         <button
           className="accent"
@@ -217,5 +183,110 @@ export function ScheduleForm({
       {error && <p role="alert">{error}</p>}
       <button className="primary w-full">Tạo lịch chờ duyệt</button>
     </form>
+  );
+}
+
+function ResumeSchedule({
+  post,
+  data,
+  save,
+  go,
+  now,
+}: Props & { post: Post; go: Visit; now: number }) {
+  const [chosen, choose] = useState<string>();
+  const [problem, report] = useState("");
+  const overdue = post.at <= now;
+  const [suggestion] = useState(() =>
+    overdue ? suggestTime(data, post, now) : undefined,
+  );
+  const change = overdue || chosen !== undefined;
+  const value = chosen ?? (suggestion ? localTime(suggestion) : "");
+  const at = change ? new Date(value).getTime() : post.at;
+  const issue = resumeIssue(
+    data,
+    post,
+    now,
+    change
+      ? Math.floor(now / 60000) * 60000 + 60000
+      : Math.min(post.at, Math.floor(now / 60000) * 60000 + 60000),
+  );
+  function suggest() {
+    const next = suggestTime(data, post, Date.now());
+
+    choose(next ? localTime(next) : "");
+    report(next ? "" : "Không còn giờ trống trước khi ưu đãi hết hạn.");
+  }
+  return (
+    <div className="team-result grid min-w-0 gap-2 mb-3">
+      <b>
+        {post.channel} · {new Date(post.at).toLocaleString("vi-VN")}
+      </b>
+      {issue ? (
+        <>
+          <small>{issue}</small>
+          <button
+            className="primary"
+            onClick={() => go(6, post.id, post.source.code, post.source.id)}
+          >
+            Mở lịch để kiểm tra
+          </button>
+        </>
+      ) : (
+        <>
+          {change ? (
+            <>
+              <small>
+                {overdue ? "Lịch cũ đã đến hạn. " : ""}Chọn giờ trên thiết bị.
+                Gợi ý ưu tiên giờ trống sau ít nhất 15 phút, sớm hơn nếu ưu đãi
+                sắp hết.
+              </small>
+              <label className="min-w-0">
+                Giờ đăng mới
+                <input
+                  type="datetime-local"
+                  value={value}
+                  onChange={(e) => {
+                    choose(e.target.value);
+                    report("");
+                  }}
+                />
+              </label>
+              <button className="accent" onClick={suggest}>
+                Gợi ý giờ trống
+              </button>
+            </>
+          ) : (
+            <button
+              className="accent"
+              onClick={() => {
+                choose(localTime(post.at));
+                report("");
+              }}
+            >
+              Đổi giờ đăng
+            </button>
+          )}
+          <small>
+            Thay nội dung trên lịch mô phỏng cũ. Bạn cần duyệt lịch riêng.
+          </small>
+          {problem && <p role="alert">{problem}</p>}
+          <button
+            className="primary"
+            onClick={() => {
+              try {
+                if (change && (!Number.isFinite(at) || localTime(at) !== value))
+                  throw Error("Chọn ngày và giờ hợp lệ.");
+                save({ posts: resumePost(data, post, Date.now(), at) });
+                go(6, post.id, undefined, post.source.id);
+              } catch (e) {
+                report((e as Error).message);
+              }
+            }}
+          >
+            {change ? "Lưu giờ mới và xem lại" : "Cập nhật lịch cũ và xem lại"}
+          </button>
+        </>
+      )}
+    </div>
   );
 }

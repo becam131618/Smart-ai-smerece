@@ -1,4 +1,4 @@
-import { resumePost } from "./resumePost";
+import { resumePost, suggestTime } from "./resumePost";
 import { businessAlerts } from "./businessAlerts";
 import { expect, test } from "vitest";
 import { inspectReplacement, repairSource, replacement } from "./sourceRepair";
@@ -212,4 +212,49 @@ test("Một yêu cầu duyệt cho hai kênh, chỉ đổi lịch đã chọn", 
   expect(requests()).toHaveLength(1);
   data.posts = resumePost(data, original, 104);
   expect(requests()).toHaveLength(0);
+});
+
+function overdueSchedule() {
+  const data = setup();
+  Object.assign(
+    data,
+    repairSource(data, inspectReplacement(p, url, batch, 100, false), 101),
+  );
+  data.drafts[0].approved = true;
+  return data;
+}
+test("Gợi ý bỏ qua phút bận cùng kênh và giữ nguyên lịch khác", () => {
+  const data = overdueSchedule();
+  const post = data.posts[0];
+  const minute = 60000;
+  const now = minute;
+  const busy = { ...post, id: "busy", at: 16 * minute + 3000 };
+  data.posts.push(busy, {
+    ...post,
+    id: "else",
+    channel: "TikTok",
+    at: 17 * minute,
+  });
+  expect(suggestTime(data, post, now)).toBe(17 * minute);
+  expect(() => resumePost(data, post, now, 16 * minute)).toThrow(/Kênh/);
+  const posts = resumePost(data, post, now, 17 * minute);
+  expect(posts[0]).toMatchObject({
+    at: 17 * minute,
+    id: post.id,
+    channel: post.channel,
+    approved: false,
+    source: data.drafts[0],
+  });
+  expect(posts[2]).toBe(busy);
+  expect(data.posts[0].at).toBe(3000);
+});
+test("Đề xuất giờ sớm khi sắp hết giá và kiểm tra lại lúc lưu", () => {
+  const data = overdueSchedule();
+  const post = data.posts[0];
+  data.scheduleChecks[0].until = 120000;
+  expect(suggestTime(data, post, 3001)).toBe(60000);
+  expect(() => resumePost(data, post, 3001, 120000)).toThrow(/hết hiệu lực/);
+  expect(() => resumePost(data, post, 60000, 60000)).toThrow();
+  expect(() => resumePost(data, post, 3001, NaN)).toThrow();
+  expect(suggestTime(data, post, 60000)).toBeUndefined();
 });

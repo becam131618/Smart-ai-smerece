@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.37.0 — Đổi giờ sau khi sửa nguồn
+
+Đã hỗ trợ chọn giờ trống ngay dưới nội dung đã duyệt. Bước tiếp theo là tổng hợp các lịch chờ duyệt theo kênh và ngày trên điện thoại.
+
 ## V8.36.0 — Tiếp tục lịch sau khi sửa nguồn
 
 Đã nối cảnh báo với bản nháp và lịch mô phỏng. Bước tiếp theo là hỗ trợ chọn giờ mới cho lịch quá hạn ngay khi duyệt lại nội dung.

@@ -19,7 +19,43 @@ export function changedSourceDraft(data: Data, post: Post) {
     return draft;
 }
 
-export function resumePost(data: Data, post: Post, now: number) {
+export function resumeIssue(data: Data, post: Post, now: number, at: number) {
+  const product = data.products.find((p) => p.code === post.source.code);
+  if (
+    product &&
+    data.scheduleFailures.some(
+      (f) => f.code === product.code && f.url === product.url,
+    )
+  )
+    return "Nguồn đang lỗi. Kiểm tra lại trước khi duyệt.";
+  return scheduleIssue(data, { ...post, at }, now);
+}
+
+export function suggestTime(data: Data, post: Post, now: number) {
+  const minute = 60000;
+  const busy = new Set(
+    data.posts
+      .filter(
+        (p) =>
+          p.id !== post.id &&
+          p.completed === undefined &&
+          p.channel === post.channel,
+      )
+      .map((p) => Math.floor(p.at / minute)),
+  );
+  // Prefer a review buffer. If the offer ends sooner, try the earliest free minute.
+  for (const start of [
+    Math.ceil(now / minute) + 15,
+    Math.floor(now / minute) + 1,
+  ]) {
+    let slot = start;
+    while (busy.has(slot)) slot++;
+    const at = slot * minute;
+    if (!resumeIssue(data, post, now, at)) return at;
+  }
+}
+
+export function resumePost(data: Data, post: Post, now: number, at = post.at) {
   const draft = changedSourceDraft(data, post);
   if (
     !data.posts.includes(post) ||
@@ -28,17 +64,10 @@ export function resumePost(data: Data, post: Post, now: number) {
     currentPost(data, post)
   )
     throw Error("Lịch hoặc bài đã đổi. Kiểm tra lại bản đã duyệt.");
-  if (post.at <= now) throw Error("Đã đến giờ đăng. Mở lịch để chọn giờ mới.");
-  if (
-    data.scheduleFailures.some(
-      (f) =>
-        f.code === draft.code &&
-        data.products.some((p) => p.code === draft.code && p.url === f.url),
-    )
-  )
-    throw Error("Cần kiểm tra lại nguồn đang lỗi.");
-  const issue = scheduleIssue(data, post, now);
+  if (!Number.isFinite(at) || at <= now)
+    throw Error("Chọn giờ mới sau thời điểm hiện tại.");
+  const issue = resumeIssue(data, post, now, at);
   if (issue) throw Error(issue);
-  const [updated] = plan(data, draft, [post.channel], post.at, post.id);
+  const [updated] = plan(data, draft, [post.channel], at, post.id);
   return data.posts.map((x) => (x === post ? { ...updated, id: post.id } : x));
 }
