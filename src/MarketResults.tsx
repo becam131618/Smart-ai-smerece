@@ -1,3 +1,4 @@
+import { priceDrops } from "./priceDrops";
 import { PriceTimeline } from "./PriceTimeline";
 import { ResearchPicks } from "./ResearchPicks";
 import type { PinState } from "./PricePinsPanel";
@@ -192,6 +193,7 @@ export function MarketResults({
         {onlyShopee ? "Xem mọi nguồn" : "Xếp hạng riêng Shopee"}
       </button>
     );
+  const drops = priceDrops(list);
   const cheapest = publicTrial ? pricePicks(list) : [];
   const pair = rows.filter((row) => picked.includes(row.p.url));
   return (
@@ -214,6 +216,63 @@ export function MarketResults({
           close={() => preview(undefined)}
           team={team}
         />
+      )}
+      {drops.length > 0 && (
+        <section className="team-result grid gap-2">
+          <b>Giá giảm đáng xem hôm nay</b>
+          <small>
+            Giá thấp hơn mọi mốc đã lưu trong 7 ngày trước và thấp hơn trung vị
+            ít nhất 5%. Ưu tiên lượt bán tăng theo tuần, sau đó xét mức giảm.
+            Kiểm tra lại phân loại và hoa hồng.
+          </small>
+          {drops.map(({ index, median, count, drop, growing }) => {
+            const { p } = list[index];
+            return (
+              <div className="with-photo" key={p.url}>
+                <Photo p={p} compact />
+                <div className="min-w-0 break-words">
+                  <b>
+                    {p.name} · {money(p)}
+                  </b>
+                  <small>
+                    {identify(p.url).market} · Giảm{" "}
+                    {(100 * drop).toLocaleString("vi-VN", {
+                      maximumFractionDigits: 1,
+                    })}
+                    % so với trung vị {median.toLocaleString("vi-VN")} ₫ của{" "}
+                    {count} ngày có dữ liệu.
+                  </small>
+                  <small>
+                    {growing
+                      ? "Lượt bán tăng theo tuần"
+                      : "Chưa xác nhận sức mua tăng"}
+                  </small>
+                  <button
+                    className="accent min-h-11"
+                    onClick={() => {
+                      more(Math.max(limit, index + 1));
+                      requestAnimationFrame(() => {
+                        const panel =
+                          document.querySelector<HTMLDetailsElement>(
+                            "#market-row-" + index + " .price-history",
+                          );
+                        if (panel) {
+                          panel.open = true;
+                          panel
+                            .querySelector("summary")
+                            ?.focus({ preventScroll: true });
+                          panel.scrollIntoView({ block: "center" });
+                        }
+                      });
+                    }}
+                  >
+                    Đối chiếu giá
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </section>
       )}
       {publicTrial && openResearchTask && (
         <ResearchPicks {...workspace} rows={list} open={openResearchTask} />
@@ -355,7 +414,7 @@ export function MarketResults({
             },
             index,
           ) => (
-            <div className="offer" key={p.url}>
+            <div className="offer" id={"market-row-" + index} key={p.url}>
               <div className="with-photo">
                 <Photo p={p} />
                 <div>

@@ -35,6 +35,19 @@ with sync_playwright() as pw:
         assert p.evaluate("document.documentElement.scrollWidth")<=width
         if width==360:
             table.locator("..").screenshot(path="/tmp/live842.png")
+    for date,price,count in [("2026-05-01T17:01:00Z",130000,3),("2026-05-02T17:01:00Z",104000,4)]:
+        p.reload()
+        p.clock.set_fixed_time(date)
+        search(count)
+        assert p.get_by_text("Giá giảm đáng xem hôm nay",exact=True).count()==int(count==4)
+    p.get_by_text("Lịch sử giá · 4 ngày có dữ liệu",exact=True).tap()
+    assert not table.is_visible()
+    p.get_by_role("button",name="Đối chiếu giá",exact=True).tap()
+    table.wait_for()
+    assert "Giảm 20% so với trung vị 130.000 ₫" in p.locator("body").inner_text()
+    for width in (320,360,430):
+        p.set_viewport_size({"width":width,"height":780})
+        assert p.evaluate("document.documentElement.scrollWidth")<=width
     p.once("dialog",lambda d:d.accept())
     p.get_by_text("Xóa mốc tự động",exact=True).tap()
     p.get_by_text("Đã xóa mốc bộ đếm tự động.",exact=True).wait_for()

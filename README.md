@@ -1,4 +1,8 @@
-# Smart AI Commerce 8.42.0
+# Smart AI Commerce 8.43.0
+
+## Giá giảm đáng xem hôm nay
+
+Trong **Săn hàng**, tìm lại cùng sản phẩm từ cùng nguồn vào các ngày khác nhau. Khi có giá hôm nay và ít nhất 3 ngày trong 7 ngày trước, ứng dụng chọn tối đa 3 sản phẩm có giá thấp hơn mọi mốc trong tuần trước đó và giảm ít nhất 5% so với trung vị các ngày đã ghi. Ưu tiên lượt bán tăng theo tuần rồi xét mức giảm. Bỏ qua điểm dưới 4,5, số bán theo tuần mới nhất giảm hoặc ưu đãi đã hết hạn. Bấm **Đối chiếu giá** để mở lịch sử. Kiểm tra phân loại, phí và hoa hồng trên sàn trước khi quảng bá.
 
 ## Lịch sử giá tự động trên điện thoại
 

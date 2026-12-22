@@ -6,7 +6,7 @@ export function PriceTimeline({ points }: { points: Point[] }) {
   const delta = last.price - points[0].price;
   const number = (n: number) => n.toLocaleString("vi-VN");
   return (
-    <details className="my-2 rounded-xl bg-teal-500/10 p-3">
+    <details className="price-history my-2 rounded-xl bg-teal-500/10 p-3">
       <summary className="min-h-11 cursor-pointer font-semibold">
         Lịch sử giá · {points.length} ngày có dữ liệu
       </summary>

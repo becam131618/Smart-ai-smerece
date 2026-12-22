@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.43.0 — Chọn sản phẩm từ lịch sử giá
+
+Đã kết hợp mức giảm giá và tín hiệu bán theo tuần trong Săn hàng. Vẫn cần xác minh nguồn Shopee Affiliate bằng tài khoản được cấp quyền.
+
 ## V8.42.0 — Theo dõi theo ngày khi tìm hàng
 
 Đã tự ghi nhận lịch sử giá cho các nguồn trực tuyến hỗ trợ khi người dùng quét. Chưa chạy lịch lấy dữ liệu nền. Bước 4 còn cần xác minh API Shopee bằng tài khoản được cấp quyền.
