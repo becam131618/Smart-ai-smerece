@@ -12,6 +12,7 @@ with sync_playwright() as pw:
     p=b.new_page(viewport={"width":360,"height":780},is_mobile=True,has_touch=True,service_workers="block")
     p.set_default_timeout(6000)
     calls=[]
+    titles=["Tai nghe"]
     def respond(r):
         url=r.request.url
         if url==img:
@@ -19,9 +20,12 @@ with sync_playwright() as pw:
         calls.append(url)
         headers={"Access-Control-Allow-Origin":"*"}
         if url.startswith("https://vi.wikipedia.org/"):
-            return r.fulfill(json={"query":{"pages":[{"title":"Tai nghe","pageviews":views}]}},headers=headers)
+            return r.fulfill(json={"query":{"pages":[{"title":title,"pageviews":views} for title in titles]}},headers=headers)
         if url.startswith("https://shopee.vn/search?"):
-            return r.fulfill(body=html,headers=headers)
+            body=html
+            if "keyword=Loa" in url:
+                body=html.replace("Tai nghe xanh","Loa mini").replace("12/34","12/35")
+            return r.fulfill(body=body,headers=headers)
         r.abort()
     p.route("https://*/**",respond)
     p.goto("http://localhost:4173/#tim-hang")
@@ -62,4 +66,20 @@ with sync_playwright() as pw:
     for width in (320,360,430):
         p.set_viewport_size({"width":width,"height":780})
         assert p.evaluate("document.documentElement.scrollWidth")<=width
+    mode("Cả hai")
+    query.fill("")
+    calls.clear()
+    titles.extend(["Loa","Xe đạp","Quạt điện"])
+    hunt()
+    status.get_by_text("2 sản phẩm mới phù hợp",exact=True).wait_for()
+    assert len(calls)==7,calls
+    assert p.locator("#quick-hunt a").count()==6
+    filters=p.get_by_role("group",name="Lọc chủ đề")
+    filters.get_by_text("Loa (1)",exact=True).tap()
+    assert p.locator(".offer").count()==1 and "Loa mini" in p.locator(".offer").inner_text()
+    for width in (320,360,430):
+        p.set_viewport_size({"width":width,"height":780})
+        assert p.evaluate("document.documentElement.scrollWidth")<=width
+    filters.get_by_text("Tất cả (2)",exact=True).tap()
+    assert p.locator(".offer").count()==2 and len(calls)==7
     b.close()

@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.40.0 — Tìm nhiều chủ đề công khai
+
+- Thử tối đa ba chủ đề trên mỗi sàn Shopee và Lazada, tách thông tin lượt đọc khỏi tín hiệu bán hàng.
+- Giữ kết quả khi một nguồn lỗi, loại sản phẩm trùng mã và các mã được báo hết hàng. Lọc theo chủ đề ngay trên điện thoại.
+
 ## 8.39.0 — Tra cứu chính xác Shopee
 
 - Tra theo mã cửa hàng và sản phẩm qua máy chủ riêng hoặc tệp và danh mục trên điện thoại.

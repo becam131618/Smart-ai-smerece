@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.40.0 — Tìm hàng công khai trong khi chờ quyền API
+
+Đã mở rộng tìm kiếm không đăng nhập sang nhiều chủ đề. Bước 4 vẫn cần thử tài khoản Open API được cấp quyền. Kết quả công khai phụ thuộc dữ liệu và quyền đọc của trình duyệt. Chưa xác nhận doanh số hay hoa hồng từ lượt đọc.
+
 ## V8.39.0 — Bước 4 đang thực hiện
 
 Đã bổ sung tra mã sản phẩm qua bộ kết nối Shopee và kiểm thử bằng phản hồi mô phỏng. Còn xác minh trên máy chủ được cấu hình tài khoản Open API hợp lệ, đối chiếu một sản phẩm thật và điều kiện hoa hồng. Chưa đánh dấu hoàn thành bước 4.

@@ -181,6 +181,7 @@ export function interest(
 }
 
 export type Offer = {
+  topic?: string;
   publicTerms?: { inStock: boolean; validUntil?: number };
   p: Product;
   source?: string;

@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.39.0
+# Smart AI Commerce 8.40.0
+
+## Tìm theo ba chủ đề công khai trên điện thoại
+
+Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), chọn **Shopee**, **Lazada** hoặc **Cả hai**. Khi chưa nối danh mục của sàn đã chọn và chưa bật API riêng, để trống yêu cầu rồi chạm **Tìm hàng**. Có thể chỉ nhập ngân sách, ví dụ “dưới 500k”. Nếu đã biết tên hàng, nhập trực tiếp để tìm theo tên.
+
+Ứng dụng chọn tối đa ba chủ đề có mức tăng lượt đọc Wikipedia tiếng Việt cao nhất trong danh sách theo dõi đủ dữ liệu, rồi thử đọc tối đa ba trang tìm kiếm mỗi sàn. Chạm tên chủ đề để lọc kết quả trên thiết bị. Số trong ngoặc đếm sản phẩm mới sau khi lọc và bỏ trùng. Sản phẩm trùng chỉ tính vào chủ đề phù hợp đầu tiên. Lượt đọc phản ánh mức quan tâm đến chủ đề, chưa chứng minh sản phẩm bán chạy hay có hoa hồng.
+
+Nếu một trang bị chặn, kết quả từ các trang đọc được vẫn hiển thị. Khi đã có chủ đề, bạn có thể mở liên kết tìm kiếm tương ứng trên sàn, dùng bản lưu Safari hoặc dán sản phẩm. Nếu không đọc được Wikipedia, nhập tên hàng để bỏ qua bước dò chủ đề.
 
 ## Tra đúng sản phẩm Shopee trên điện thoại
 

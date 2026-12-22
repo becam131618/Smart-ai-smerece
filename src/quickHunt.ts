@@ -54,10 +54,17 @@ export function planQuick(mode: HuntMode, q: RequestFilters, feeds: Feed[]) {
   return { markets, selected, direct };
 }
 export function pickTopic(q: RequestFilters, signals: Signal[]) {
-  const best = signals.find((s) => q.titles.includes(s.title));
-  if (!best)
+  return leadingTopics(q, signals)[0];
+}
+export function leadingTopics(q: RequestFilters, signals: Signal[]) {
+  const ranked = signals
+    .filter((s) => q.titles.includes(s.title))
+    .sort((a, b) => b.growth - a.growth || b.now - a.now);
+  if (!ranked.length)
     throw Error(
       "Chưa thấy chủ đề có đủ dữ liệu tăng lượt đọc. Hãy nhập tên mặt hàng để tìm trực tiếp.",
     );
-  return best;
+  return ranked
+    .filter((s, i) => ranked.findIndex((x) => x.title === s.title) === i)
+    .slice(0, 3);
 }

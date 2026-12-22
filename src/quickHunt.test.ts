@@ -1,3 +1,5 @@
+import { scanTopics } from "./topicScan";
+import { leadingTopics } from "./quickHunt";
 import { test, expect } from "vitest";
 import { parseRequest } from "./discovery";
 import { pickTopic, planQuick, primaryRoute } from "./quickHunt";
@@ -70,4 +72,66 @@ test("Chỉ chọn riêng Shopee mới tự chuyển sang tìm qua máy chủ đ
     expect(primaryRoute("Lazada", true, growth)).toBe("saved");
     expect(primaryRoute("Cả hai", true, growth)).toBe("saved");
   }
+});
+
+test("Chọn tối đa ba chủ đề khác nhau theo mức tăng rồi lượt đọc", () => {
+  const q = parseRequest("");
+  const signals = ["Loa", "Tai nghe", "Loa", "Xe đạp", "Quạt điện", "Khác"].map(
+    (title, i) => ({
+      title,
+      before: 100,
+      now: 110 + i,
+      growth: 10 + i,
+      end: "2026-01-01",
+    }),
+  );
+  expect(leadingTopics(q, signals).map((s) => s.title)).toEqual([
+    "Quạt điện",
+    "Xe đạp",
+    "Loa",
+  ]);
+});
+test("Bỏ mục trùng, sai tên, hết hàng và giữ kết quả khi một sàn lỗi", async () => {
+  const topics = ["Loa", "Tai nghe"].map((title) => ({
+    title,
+    before: 100,
+    now: 150,
+    growth: 50,
+    end: "2026-01-01",
+  }));
+  const item = {
+    p: {
+      code: "SH-1-1",
+      name: "Loa và tai nghe",
+      category: "Công nghệ",
+      url: "https://shopee.vn/product/1/1",
+      price: 10000,
+    },
+  };
+  const { batches, warnings } = await scanTopics(
+    ["Shopee", "Lazada"],
+    topics,
+    async (market, title) => {
+      if (market === "Lazada") throw Error("Lỗi nguồn");
+      return {
+        market,
+        source: "test",
+        rows: [
+          item,
+          { p: { ...item.p, code: "SH-1-2", name: "Bàn" } },
+          { p: { ...item.p, code: "SH-1-3" } },
+        ],
+        invalid: 0,
+        unavailable: title === "Tai nghe" ? ["SH-1-3"] : [],
+        diagnostic: "",
+      };
+    },
+  );
+  expect(warnings).toHaveLength(2);
+  expect(batches.flatMap((b) => b.rows)).toEqual([{ ...item, topic: "Loa" }]);
+  await expect(
+    scanTopics(["Shopee"], topics, async () => {
+      throw Error("Lỗi nguồn");
+    }),
+  ).rejects.toThrow("Lỗi nguồn");
 });
