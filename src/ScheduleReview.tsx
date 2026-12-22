@@ -1,3 +1,4 @@
+import { mergeReadings } from "./scheduleBatch";
 import { ScheduleBatchPanel } from "./ScheduleBatchPanel";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Props } from "./model";
@@ -48,6 +49,16 @@ export function ScheduleReview({
       refresh((v) => v + 1);
       latest.save(reviewSchedule(latest.data, p, batch, Date.now(), !!file));
     } catch (e) {
+      const latest = live.current;
+      if (!file && latest) {
+        const at = Date.now();
+        const { patch } = mergeReadings(
+          latest.data,
+          [{ p, failedAt: at, error: (e as Error).message }],
+          at,
+        );
+        if (patch) latest.save(patch);
+      }
       tell((e as Error).message + " Giữ nguyên kết quả trước đó.");
     } finally {
       run(false);

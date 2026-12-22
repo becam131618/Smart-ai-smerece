@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.33.0 — Kiểm tra lại nguồn lỗi
+
+Đã nối lỗi truy cập từ Lịch đăng bài với Trung tâm cảnh báo. Bước tiếp theo là phân biệt nguyên nhân không đọc được nguồn và hướng dẫn xử lý theo từng trường hợp trên điện thoại.
+
 ## V8.32.0 — Rà soát nguồn hàng loạt
 
 Đã kiểm tra nhiều sản phẩm trong lịch bằng trang công khai hoặc bản lưu Safari. Bước tiếp theo là cho phép thử lại riêng các nguồn đọc lỗi từ màn hình cảnh báo.

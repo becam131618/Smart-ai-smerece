@@ -260,6 +260,9 @@ export const schema = z
       .default([]),
     expenses: z.array(expense).default([]),
     orders: z.array(order).default([]),
+    scheduleFailures: z
+      .array(z.object({ code: required, url: publicHttps, at: timestamp }))
+      .default([]),
     scheduleChecks: z.array(scheduleCheck).default([]),
     posts: z.array(post).default([]),
     drafts: z.array(draft).default([]),

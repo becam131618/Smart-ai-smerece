@@ -22,7 +22,17 @@ export function scheduleTargets(data: Data) {
     .sort((a, b) => first.get(a.code)! - first.get(b.code)!);
 }
 
-export type Reading = { p: Product; check?: ScheduleCheck; error?: string };
+export function retryTargets(data: Data) {
+  if (!data.scheduleFailures.length) return [];
+  const failed = new Map(data.scheduleFailures.map((f) => [f.code, f.url]));
+  return scheduleTargets(data).filter((p) => failed.get(p.code) === p.url);
+}
+export type Reading = {
+  p: Product;
+  failedAt?: number;
+  check?: ScheduleCheck;
+  error?: string;
+};
 export async function readTargets(
   targets: Product[],
   signal: AbortSignal,
@@ -55,6 +65,7 @@ export async function readTargets(
     } catch (e) {
       readings.push({
         p,
+        failedAt: files ? undefined : Date.now(),
         error: e instanceof Error ? e.message : "Không đọc được nguồn.",
       });
     }
@@ -75,13 +86,23 @@ export function mergeReadings(data: Data, readings: Reading[], now: number) {
       ? row
       : {
           p: row.p,
+          failedAt: undefined,
           error: "Lịch hoặc sản phẩm đã thay đổi.",
           check: undefined,
         },
   );
   const checks = results.flatMap((row) => (row.check ? [row.check] : []));
-  return {
-    results,
-    patch: checks.length ? applyScheduleChecks(data, checks, now) : undefined,
-  };
+  const failures = results.flatMap(({ p, failedAt }) =>
+    failedAt === undefined ? [] : [{ code: p.code, url: p.url, at: failedAt }],
+  );
+  if (!checks.length && !failures.length) return { results, patch: undefined };
+  const patch = applyScheduleChecks(data, checks, now);
+  const latest = new Map(
+    [...patch.scheduleFailures, ...failures].map((f) => [f.code, f]),
+  );
+  patch.scheduleFailures = scheduleTargets(data).flatMap((p) => {
+    const f = latest.get(p.code);
+    return f?.url === p.url ? [f] : [];
+  });
+  return { results, patch };
 }

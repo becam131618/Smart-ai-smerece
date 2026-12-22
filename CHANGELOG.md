@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.33.0 — Thử lại nguồn lỗi từ Cảnh báo kinh doanh
+
+- Lưu mã sản phẩm, URL và thời điểm đọc lỗi trong `scheduleFailures`. Bản sao lưu cũ mặc định dùng danh sách trống.
+- Hỗ trợ thử lại một hoặc tất cả nguồn lỗi, giữ kết quả hợp lệ của các sản phẩm khác và bỏ qua liên kết đã đổi hoặc lịch đã chạy.
+- Xóa lỗi khi đối chiếu thành công qua trang công khai hoặc bản lưu Safari. Giữ quy tắc hủy duyệt khi sản phẩm có vấn đề.
+
 ## 8.32.0 — Kiểm tra nhiều sản phẩm Shopee và Lazada
 
 - Kiểm tra các sản phẩm có lịch chưa chạy bằng một lần chạm, có tiến độ và tùy chọn dừng. Lỗi ở một nguồn không làm mất kết quả của nguồn khác.

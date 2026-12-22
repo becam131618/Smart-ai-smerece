@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.32.0
+# Smart AI Commerce 8.33.0
+
+## Thử lại nguồn lỗi trên điện thoại
+
+1. Khi kiểm tra nguồn công khai trong Lịch đăng bài bị lỗi, mở [Cảnh báo kinh doanh](https://becam131618.github.io/Smart-ai-smerece/#canh-bao) và chọn **Nguồn hàng**.
+2. Trong **Thử lại nguồn lỗi**, giữ lựa chọn tất cả hoặc chọn một sản phẩm rồi bấm **Thử lại**. Giữ trang mở đến khi có kết quả. Nếu sàn vẫn chặn, có thể chọn tối đa 5 bản lưu Safari mới.
+3. Chạm kết quả để xem lịch của sản phẩm. Đọc được đúng mã sẽ xóa lỗi truy cập. Nếu giá khác kho, hết hàng hoặc hết hạn, cảnh báo tương ứng vẫn còn và các lịch bị ảnh hưởng cần duyệt lại.
+
+Danh sách chỉ gồm liên kết Shopee và Lazada đầy đủ từng đọc lỗi trực tiếp từ lịch chưa chạy trên thiết bị này. Tệp thiếu sản phẩm không tạo lỗi truy cập. Ứng dụng giữ kết quả cũ nếu đọc thất bại và không tự thử lại trong nền.
 
 ## Kiểm tra nhiều sản phẩm trong lịch
 

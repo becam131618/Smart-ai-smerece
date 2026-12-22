@@ -23,6 +23,8 @@ with sync_playwright() as pw:
         calls.append(route.request.url)
         if route.request.url==shop:
             return route.fulfill(body=html(shop,150000,"OutOfStock"),headers={"Access-Control-Allow-Origin":"*"})
+        if route.request.url==laz and calls.count(laz)>=3:
+            return route.fulfill(body=html(laz,150000,"InStock"),headers={"Access-Control-Allow-Origin":"*"})
         route.abort()
     p.route("https://*/**",respond)
     base="http://localhost:4173/"
@@ -39,7 +41,7 @@ with sync_playwright() as pw:
         data["drafts"].append(draft)
     p.once("dialog",lambda d:d.accept())
     p.get_by_label("Nhập sao lưu JSON").set_input_files(dict(name="test.json",mimeType="application/json",buffer=json.dumps(data).encode()))
-    p.get_by_text("Đã lưu trên thiết bị").first.wait_for()
+    p.get_by_text("Đã lưu trên thiết bị",exact=True).first.wait_for()
     p.goto(base+"#lich-dang")
     batch=p.get_by_role("region",name="Kiểm tra hàng loạt")
     batch.get_by_text("Kiểm tra 2 sản phẩm",exact=True).tap()
@@ -52,12 +54,32 @@ with sync_playwright() as pw:
         p.set_viewport_size({"width":width,"height":780})
         p.get_by_title("Đổi giao diện").tap()
         assert p.evaluate("document.documentElement.scrollWidth")<=width
+    p.goto(base+"#canh-bao")
+    p.reload()
+    retry=p.get_by_role("region",name="Thử lại nguồn lỗi")
+    retry.get_by_text("Thử lại 1 nguồn lỗi",exact=True).tap()
+    retry.get_by_text("Đã đọc 0/1",exact=False).wait_for()
+    assert calls==[shop,laz,laz],calls
+    for width in (320,360,430):
+        p.set_viewport_size({"width":width,"height":780})
+        p.get_by_title("Đổi giao diện").tap()
+        assert p.evaluate("document.documentElement.scrollWidth")<=width
+    retry.get_by_label("Nguồn chưa đọc được").select_option("B")
+    retry.get_by_text("Thử lại 1 nguồn lỗi",exact=True).tap()
+    retry.get_by_text("Đã đọc 1/1",exact=False).wait_for()
+    assert calls==[shop,laz,laz,laz],calls
+    assert not retry.get_by_label("Nguồn chưa đọc được").count()
+    p.get_by_text("Đã lưu trên thiết bị",exact=True).first.wait_for(state="hidden")
+    p.reload()
+    p.get_by_role("region",name="Cảnh báo kinh doanh").wait_for()
+    assert not retry.count()
+    p.goto(base+"#lich-dang")
     batch.locator("input").set_input_files([
         dict(name=str(i)+".html",mimeType="text/html",buffer=html(url,price,"InStock").encode())
         for i,(url,price) in enumerate([(shop,150000),(laz,160000)])])
     batch.get_by_text("Đã đọc 2/2",exact=False).wait_for()
     assert "khác giá kho" in batch.inner_text()
-    p.get_by_text("Đã lưu trên thiết bị").first.wait_for(state="hidden")
+    p.get_by_text("Đã lưu trên thiết bị",exact=True).first.wait_for(state="hidden")
     p.reload()
     p.locator("article").get_by_text("Chờ duyệt",exact=True).first.wait_for()
     assert p.locator("article").get_by_text("Chờ duyệt",exact=True).count()==2

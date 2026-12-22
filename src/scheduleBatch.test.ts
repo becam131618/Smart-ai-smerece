@@ -1,8 +1,15 @@
+import { reviewSchedule } from "./scheduleCheck";
+import { businessAlerts } from "./businessAlerts";
 import { test, expect, vi } from "vitest";
 import { seed } from "./seed";
 import { compose } from "./content";
 import { schema } from "./model";
-import { scheduleTargets, readTargets, mergeReadings } from "./scheduleBatch";
+import {
+  retryTargets,
+  scheduleTargets,
+  readTargets,
+  mergeReadings,
+} from "./scheduleBatch";
 import { combinePages } from "./localPages";
 import type { PublicBatch } from "./publicMarket";
 
@@ -140,4 +147,100 @@ test("Tệp trùng lấy hạn sớm hơn, không suy diễn tồn kho, bỏ gi�
     expect(rows[1].error).toBeTruthy();
   }
   expect(read).not.toHaveBeenCalled();
+});
+
+test("Lưu riêng lỗi truy cập, giữ giá cũ và không thử lại hàng đã ngừng bán", async () => {
+  const data = setup();
+  const old = {
+    code: a.code,
+    url: a.url,
+    stock: "in" as const,
+    price: a.price,
+    checked: 90,
+    archive: false,
+  };
+  data.scheduleChecks = [old];
+  expect(
+    schema.parse({ ...data, scheduleFailures: undefined }).scheduleFailures,
+  ).toEqual([]);
+  const attempts = await readTargets(
+    [a, b],
+    new AbortController().signal,
+    vi.fn(),
+    undefined,
+    vi
+      .fn()
+      .mockRejectedValueOnce(Error("Bị chặn"))
+      .mockResolvedValueOnce({
+        ...batch,
+        market: "Lazada",
+        rows: [],
+        unavailable: ["LZ-456-700"],
+      }),
+  );
+  const saved = schema.parse(
+    JSON.parse(
+      JSON.stringify({ ...data, ...mergeReadings(data, attempts, 100).patch }),
+    ),
+  );
+  expect(retryTargets(saved)).toEqual([a]);
+  expect(saved.scheduleChecks).toContainEqual(old);
+  expect(saved.posts.map((p) => p.approved)).toEqual([false, true, true]);
+  expect(
+    businessAlerts(saved, [], 100).find((row) => row.code === a.code)?.detail,
+  ).toContain("Chưa đọc được nguồn");
+  const read = vi.fn().mockResolvedValue(batch);
+  const retry = await readTargets(
+    retryTargets(saved),
+    new AbortController().signal,
+    vi.fn(),
+    undefined,
+    read,
+  );
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(read.mock.calls[0][4]).toBe(a.url);
+  const fixed = { ...saved, ...mergeReadings(saved, retry, 200).patch };
+  expect(retryTargets(fixed)).toEqual([]);
+  expect(fixed.scheduleChecks.find((c) => c.code === "B")?.stock).toBe("out");
+  expect(fixed.posts[0].approved).toBe(false);
+});
+test("Không nhân đôi lỗi, bỏ liên kết đổi và lịch đã xong, xóa lỗi khi đọc bản lưu đúng mã", () => {
+  let data = setup();
+  for (const at of [100, 200]) {
+    data = {
+      ...data,
+      ...mergeReadings(
+        data,
+        [
+          { p: a, failedAt: at },
+          { p: b, failedAt: at },
+        ],
+        at,
+      ).patch,
+    };
+  }
+  expect(data.scheduleFailures.map((f) => f.at)).toEqual([200, 200]);
+  const fromFile = { ...data, ...reviewSchedule(data, a, batch, 300, true) };
+  expect(retryTargets(fromFile)).toEqual([b]);
+  expect(
+    retryTargets({
+      ...fromFile,
+      products: [a, { ...b, url: "https://shopee.vn/product/55/66" }],
+    }),
+  ).toEqual([]);
+  fromFile.posts[0].completed = 400;
+  expect(retryTargets(fromFile)).toEqual([]);
+});
+test("Tệp thiếu mã không tạo lỗi mạng, quét dở không xóa lỗi chưa thử", async () => {
+  const data = setup();
+  data.scheduleFailures = [{ code: b.code, url: b.url, at: 100 }];
+  const [missing] = await readTargets(
+    [a],
+    new AbortController().signal,
+    vi.fn(),
+    [{ ...batch, rows: [] }],
+  );
+  expect(mergeReadings(data, [missing], 200).patch).toBeUndefined();
+  const partial = mergeReadings(data, [{ p: a, failedAt: 200 }], 200);
+  expect(retryTargets({ ...data, ...partial.patch })).toEqual([a, b]);
 });

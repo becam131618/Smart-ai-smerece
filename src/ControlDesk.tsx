@@ -218,6 +218,9 @@ export function ControlDesk({
       )}
       {tab === 3 ? (
         <BusinessAlerts
+          data={data}
+          save={save}
+          now={now}
           rows={warnings}
           go={go}
           active={data.agents[6].active}

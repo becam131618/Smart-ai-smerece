@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { readLocalPages } from "./localPages";
 import {
   scheduleTargets,
+  retryTargets,
   readTargets,
   mergeReadings,
   type Reading,
@@ -17,11 +18,13 @@ export function ScheduleBatchPanel({
   run,
   select,
   now,
+  retry = false,
 }: Props & {
   busy: boolean;
   run: (v: boolean) => void;
   select: (code: string) => void;
   now: number;
+  retry?: boolean;
 }) {
   const [results, show] = useState<Reading[]>([]);
   const [status, tell] = useState("");
@@ -35,8 +38,16 @@ export function ScheduleBatchPanel({
     };
   }, [data, save]);
   useLayoutEffect(() => () => stop.current?.abort(), []);
-  const targets = scheduleTargets(data);
-  if (targets.length < 2) return null;
+  const [choice, choose] = useState("");
+  const options = retry ? retryTargets(data) : scheduleTargets(data);
+  const selected = options.find((p) => p.code === choice);
+  const targets = selected ? [selected] : options;
+  const lastFailure =
+    retry && targets.length === 1
+      ? data.scheduleFailures.find((f) => f.code === targets[0].code)
+      : undefined;
+  if (retry ? !options.length && !status : targets.length < 2) return null;
+  const title = retry ? "Thử lại nguồn lỗi" : "Kiểm tra hàng loạt";
   async function scan(files?: File[]) {
     if (busy) return;
     const controller = new AbortController();
@@ -63,6 +74,7 @@ export function ScheduleBatchPanel({
         Date.now(),
       );
       if (patch) latest.save(patch);
+      if (selected && results[0]?.check) choose("");
       show(results);
       const successes = results.filter((r) => r.check).length;
       tell(
@@ -86,50 +98,85 @@ export function ScheduleBatchPanel({
   return (
     <div
       role="region"
-      aria-label="Kiểm tra hàng loạt"
+      aria-label={title}
       className="grid gap-2 min-w-0 rounded-xl bg-teal-500/10 p-3"
     >
-      <b>Kiểm tra hàng loạt</b>
-      <small>
-        Ưu tiên lịch gần nhất trên Shopee và Lazada có liên kết đầy đủ. Giá khác
-        kho, hết hàng hoặc hết hạn sẽ hủy duyệt lịch liên quan.
-      </small>
-      <button
-        type="button"
-        className="primary min-h-11"
-        disabled={busy}
-        onClick={() => scan()}
-      >
-        <ListChecks />
-        Kiểm tra {targets.length} sản phẩm
-      </button>
-      {progress !== undefined ? (
+      <b>{title}</b>
+      {targets.length > 0 && (
         <>
-          <small role="status">
-            Đã xử lý {progress}/{targets.length} · Giữ trang này mở
+          {retry && (
+            <label className="min-w-0">
+              Nguồn chưa đọc được
+              <select
+                disabled={busy}
+                value={selected?.code ?? ""}
+                onChange={(e) => {
+                  choose(e.target.value);
+                  show([]);
+                  tell("");
+                }}
+              >
+                <option value="">Tất cả nguồn lỗi ({options.length})</option>
+                {options.map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.code} · {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {lastFailure && (
+            <small className="break-words">
+              {targets[0].name} · Lần đọc lỗi{" "}
+              {new Date(lastFailure.at).toLocaleString("vi-VN")}
+            </small>
+          )}
+          <small>
+            {retry
+              ? "Chỉ đọc lại nguồn gặp lỗi."
+              : "Ưu tiên lịch gần nhất trên Shopee và Lazada có liên kết đầy đủ."}{" "}
+            Giá khác kho, hết hàng hoặc hết hạn sẽ hủy duyệt lịch liên quan.
           </small>
           <button
-            className="accent min-h-11"
-            onClick={() => stop.current?.abort()}
-          >
-            Dừng sau trang hiện tại
-          </button>
-        </>
-      ) : (
-        <label className="min-w-0">
-          Chọn tối đa 5 bản lưu Safari
-          <input
-            type="file"
-            multiple
+            type="button"
+            className="primary min-h-11"
             disabled={busy}
-            accept=".html,.htm,.webarchive"
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? []);
-              e.target.value = "";
-              if (files.length) void scan(files);
-            }}
-          />
-        </label>
+            onClick={() => scan()}
+          >
+            <ListChecks />
+            {retry
+              ? "Thử lại " + targets.length + " nguồn lỗi"
+              : "Kiểm tra " + targets.length + " sản phẩm"}
+          </button>
+          {progress !== undefined ? (
+            <>
+              <small role="status">
+                Đã xử lý {progress}/{targets.length} · Giữ trang này mở
+              </small>
+              <button
+                className="accent min-h-11"
+                onClick={() => stop.current?.abort()}
+              >
+                Dừng sau trang hiện tại
+              </button>
+            </>
+          ) : (
+            <label className="min-w-0">
+              Chọn tối đa 5 bản lưu Safari
+              <input
+                type="file"
+                multiple
+                disabled={busy}
+                accept=".html,.htm,.webarchive"
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  if (files.length) void scan(files);
+                }}
+              />
+            </label>
+          )}
+        </>
       )}
       {status && (
         <p role="status" className="break-words">
@@ -157,11 +204,12 @@ export function ScheduleBatchPanel({
             className="desk-task"
             onClick={() => {
               select(p.code);
-              requestAnimationFrame(() =>
-                document
-                  .getElementById("schedule-detail")
-                  ?.scrollIntoView({ block: "center" }),
-              );
+              if (!retry)
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("schedule-detail")
+                    ?.scrollIntoView({ block: "center" }),
+                );
             }}
           >
             <span className="grow min-w-0 break-words">

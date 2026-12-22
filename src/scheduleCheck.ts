@@ -50,5 +50,9 @@ export function applyScheduleChecks(
       ? { ...post, approved: false }
       : post,
   );
-  return { scheduleChecks, posts };
+  return {
+    scheduleChecks,
+    posts,
+    scheduleFailures: data.scheduleFailures.filter((f) => !codes.has(f.code)),
+  };
 }

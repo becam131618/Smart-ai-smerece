@@ -1,16 +1,23 @@
+import { ScheduleBatchPanel } from "./ScheduleBatchPanel";
+import type { Props } from "./model";
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { BusinessAlert } from "./businessAlerts";
 
 export function BusinessAlerts({
+  data,
+  save,
+  now,
   rows,
   go,
   active,
-}: {
+}: Props & {
+  now: number;
   rows: BusinessAlert[];
   go: (page: number, id?: string, code?: string) => void;
   active: boolean;
 }) {
+  const [busy, run] = useState(false);
   const [filter, choose] = useState("Tất cả");
   const [more, expand] = useState(false);
   const groups = ["Tất cả", "Nguồn hàng", "Lịch đăng", "Công việc", "Đối soát"];
@@ -44,6 +51,22 @@ export function BusinessAlerts({
             )
           </button>
         ))}
+      </div>
+      <div hidden={filter !== "Tất cả" && filter !== "Nguồn hàng"}>
+        <ScheduleBatchPanel
+          retry
+          data={data}
+          save={save}
+          busy={busy}
+          run={run}
+          now={now}
+          select={(code) => {
+            const post = data.posts.find(
+              (p) => p.source.code === code && p.completed === undefined,
+            );
+            if (post) go(6, post.id, code);
+          }}
+        />
       </div>
       {!filtered.length && (
         <p className="py-2">Chưa có cảnh báo trong mục này.</p>

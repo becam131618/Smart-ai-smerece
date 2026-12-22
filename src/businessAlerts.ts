@@ -1,3 +1,4 @@
+import { retryTargets } from "./scheduleBatch";
 import { today } from "./business";
 import { draftMarket } from "./draftCheck";
 import type { Data } from "./model";
@@ -30,6 +31,7 @@ export function businessAlerts(
 ) {
   const rows: BusinessAlert[] = [];
   const sources = new Map<string, { row: BusinessAlert; count: number }>();
+  const failed = new Set(retryTargets(data).map((p) => p.code));
   const upcoming = now + 86400000;
   const stock = new Map(data.products.map((p) => [p.code, p]));
   for (const post of data.posts
@@ -50,13 +52,14 @@ export function businessAlerts(
         label: "Cần lập lại lịch",
         rank: 2,
       });
-      continue;
+      if (!p || !failed.has(p.code)) continue;
     }
     if (p && draftMarket(p)) {
       const check = lastCheck(data, p);
       const issue = scheduleIssue(data, post, now);
       const reason =
         issue ||
+        (failed.has(p.code) ? "Chưa đọc được nguồn. Có thể thử lại." : "") ||
         (post.at <= upcoming &&
           (!check
             ? "Chưa kiểm tra nguồn"
@@ -84,7 +87,7 @@ export function businessAlerts(
           });
         } else previous.count++;
       }
-      if (issue) continue;
+      if (issue || status === "Cần lập lại") continue;
     }
     if (status === "Cần kiểm tra nguồn") {
       rows.push({ ...base, group: "Lịch đăng", label: status, rank: 0 });
