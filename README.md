@@ -1,4 +1,8 @@
-# Smart AI Commerce 8.46.0
+# Smart AI Commerce 8.47.0
+
+## Theo dõi chiến dịch trên điện thoại
+
+Mở [Tổng quan → Chiến dịch](https://becam131618.github.io/Smart-ai-smerece/#chien-dich). Bảng nhóm bản nháp theo mã chiến dịch, ưu tiên vấn đề nguồn hàng, lịch mô phỏng và việc chờ duyệt. Lọc theo nhân viên để tìm các chiến dịch có nhiệm vụ mở của người đó. Chạm vào nhiệm vụ, bài hoặc lịch để xem chi tiết. Bộ lọc **Lượt bán tăng** dùng số liệu hai tuần từ sản phẩm trong kho, không tính sản phẩm mẫu. Đây là thông tin do nguồn cung cấp, chưa đo được số đơn do chiến dịch mang lại. Bảng chỉ hiển thị chiến dịch còn ít nhất một bản nháp trên trình duyệt hiện tại.
 
 ## Từ bài đã duyệt đến chiến dịch
 

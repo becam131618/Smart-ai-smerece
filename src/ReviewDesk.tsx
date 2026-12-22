@@ -1,5 +1,8 @@
+import { CampaignPanel } from "./CampaignPanel";
+import { campaignDesk } from "./campaignDesk";
 import { useEffect, useState } from "react";
 import {
+  Megaphone,
   CalendarCheck,
   ClipboardList,
   UsersRound,
@@ -50,15 +53,18 @@ export function ReviewDesk({
       (!channel || r.post.channel === channel) &&
       (!status || status === r.status),
   );
-  const icons = [ClipboardList, CalendarCheck, UsersRound];
+  const campaigns = new Set(
+    data.drafts.flatMap((d) => (d.campaign ? [d.campaign.id] : [])),
+  );
+  const icons = [ClipboardList, CalendarCheck, UsersRound, Megaphone];
   return (
     <section className="review-desk" aria-label="Bảng điều hành">
       <div className="row">
         <h2>Bảng điều hành</h2>
         <small>{new Date(now).toLocaleDateString("vi-VN")}</small>
       </div>
-      <div className="grid grid-cols-3 gap-1 mt-2">
-        {["Hôm nay", "Duyệt lịch", "Bàn giao"].map((label, i) => {
+      <div className="grid grid-cols-2 min-[400px]:grid-cols-4 gap-1 mt-2">
+        {["Hôm nay", "Duyệt lịch", "Bàn giao", "Chiến dịch"].map((label, i) => {
           const Icon = icons[i];
           return (
             <button
@@ -73,13 +79,18 @@ export function ReviewDesk({
             >
               <span className="flex items-center justify-center gap-1">
                 <Icon size={17} />
-                <b>{[work.length, queue.length, teams.length][i]}</b>
+                <b>
+                  {[work.length, queue.length, teams.length, campaigns.size][i]}
+                </b>
               </span>
               {label}
             </button>
           );
         })}
       </div>
+      {tab === 3 && (
+        <CampaignPanel data={data} rows={campaignDesk(data, now)} go={go} />
+      )}
       {tab === 0 && (
         <>
           <small className="mt-3">

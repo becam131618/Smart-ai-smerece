@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.47.0 — Điều hành theo chiến dịch
+
+Đã gom nhiệm vụ, tiến độ duyệt bài, dấu hiệu tăng lượt bán và lịch mô phỏng theo chiến dịch trên điện thoại. Bước 4 vẫn cần đối chiếu Shopee Affiliate với tài khoản được cấp quyền.
+
 ## V8.46.0 — Phối hợp ba bộ phận
 
 Đã nối bài được duyệt với nhiệm vụ Nội dung, Marketing và Bán hàng. Tư vấn vẫn chạy mô phỏng. Bước 4 cần xác minh Shopee Affiliate bằng tài khoản được cấp quyền.

@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 8.47.0 — Theo dõi chiến dịch trên Tổng quan
+
+Bổ sung bộ lọc và lối mở đúng nhiệm vụ, bản nháp, lịch mô phỏng và chiến dịch. Cảnh báo khi thay đổi thông tin kho, thiếu bản nháp hoặc ưu đãi hết hạn trước giờ dự kiến.
+
 ## 8.46.0 — Chiến dịch từ bài đã duyệt
 
 Giữ nguyên bài nguồn, tạo ba bản nháp bổ sung và giao ba nhiệm vụ. Mở nhiệm vụ ngay trong chiến dịch và chuyển từ nhiệm vụ bán hàng đến kịch bản tư vấn.
