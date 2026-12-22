@@ -1,0 +1,87 @@
+import { draftMarket, sourceFacts } from "./draftCheck";
+import { identify } from "./marketIdentity";
+import type { Data, Product, ScheduleCheck } from "./model";
+import { publicBatch, type PublicBatch } from "./publicMarket";
+import { listingAddress } from "./shopeePage";
+import { applyScheduleChecks } from "./scheduleCheck";
+
+export function scheduleTargets(data: Data) {
+  const first = new Map<string, number>();
+  for (const post of data.posts) {
+    if (post.completed !== undefined) continue;
+    const code = post.source.code;
+    first.set(code, Math.min(first.get(code) ?? Infinity, post.at));
+  }
+  return data.products
+    .filter((p) => {
+      const market = draftMarket(p);
+      if (!market || !first.has(p.code)) return false;
+      const address = listingAddress(market, p.url);
+      return address && !address.short && identify(address.url).code;
+    })
+    .sort((a, b) => first.get(a.code)! - first.get(b.code)!);
+}
+
+export type Reading = { p: Product; check?: ScheduleCheck; error?: string };
+export async function readTargets(
+  targets: Product[],
+  signal: AbortSignal,
+  progress: (n: number) => void,
+  files?: PublicBatch[],
+  read = publicBatch,
+) {
+  const readings: Reading[] = [];
+  const cache = new Map<string, PublicBatch | null>();
+  for (const p of targets) {
+    if (signal.aborted) break;
+    const market = draftMarket(p)!;
+    const key = identify(p.url).key;
+    try {
+      let batch = files?.find((b) => b.market === market);
+      if (!files) {
+        if (!cache.has(key)) {
+          cache.set(key, null);
+          cache.set(key, await read(market, "", undefined, undefined, p.url));
+        }
+        batch = cache.get(key) ?? undefined;
+      }
+      if (!batch)
+        throw Error(
+          files
+            ? "Không tìm thấy sàn trong bản lưu."
+            : "Không đọc được trang công khai.",
+        );
+      readings.push({ p, check: sourceFacts(p, batch, Date.now(), !!files) });
+    } catch (e) {
+      readings.push({
+        p,
+        error: e instanceof Error ? e.message : "Không đọc được nguồn.",
+      });
+    }
+    progress(readings.length);
+  }
+  return readings;
+}
+
+export function mergeReadings(data: Data, readings: Reading[], now: number) {
+  const pending = new Set(
+    data.posts
+      .filter((post) => post.completed === undefined)
+      .map((post) => post.source.code),
+  );
+  const products = new Set(data.products);
+  const results = readings.map((row) =>
+    products.has(row.p) && pending.has(row.p.code)
+      ? row
+      : {
+          p: row.p,
+          error: "Lịch hoặc sản phẩm đã thay đổi.",
+          check: undefined,
+        },
+  );
+  const checks = results.flatMap((row) => (row.check ? [row.check] : []));
+  return {
+    results,
+    patch: checks.length ? applyScheduleChecks(data, checks, now) : undefined,
+  };
+}

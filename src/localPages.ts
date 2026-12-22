@@ -21,7 +21,23 @@ export function combinePages(pages: PublicBatch[], warnings: string[] = []) {
         const old = byCode.get(code);
         if (!old) byCode.set(code, row);
         else if (old.p.price !== row.p.price) conflicts.add(code);
-        else repeats++;
+        else {
+          repeats++;
+          // Một bản lưu không được kéo dài hạn giá của bản khác.
+          const a = old.publicTerms,
+            b = row.publicTerms;
+          if (a || b)
+            byCode.set(code, {
+              ...old,
+              publicTerms: {
+                inStock: !!a?.inStock && !!b?.inStock,
+                validUntil:
+                  a?.validUntil == null
+                    ? b?.validUntil
+                    : Math.min(a.validUntil, b?.validUntil ?? Infinity),
+              },
+            });
+        }
       }
     }
     for (const code of conflicts) byCode.delete(code);

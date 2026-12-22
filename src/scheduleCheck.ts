@@ -30,13 +30,21 @@ export function reviewSchedule(
   )
     throw Error("Lịch hoặc sản phẩm đã thay đổi. Hãy kiểm tra lại.");
   const check: ScheduleCheck = sourceFacts(p, batch, now, archive);
+  return applyScheduleChecks(data, [check], now);
+}
+export function applyScheduleChecks(
+  data: Data,
+  checks: ScheduleCheck[],
+  now: number,
+) {
+  const codes = new Set(checks.map((c) => c.code));
   const scheduleChecks = [
-    check,
-    ...data.scheduleChecks.filter((c) => c.code !== p.code),
+    ...checks,
+    ...data.scheduleChecks.filter((c) => !codes.has(c.code)),
   ];
   const next = { ...data, scheduleChecks };
   const posts = data.posts.map((post) =>
-    post.source.code === p.code &&
+    codes.has(post.source.code) &&
     post.approved &&
     scheduleIssue(next, post, now)
       ? { ...post, approved: false }

@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.32.0 — Kiểm tra nhiều sản phẩm Shopee và Lazada
+
+- Kiểm tra các sản phẩm có lịch chưa chạy bằng một lần chạm, có tiến độ và tùy chọn dừng. Lỗi ở một nguồn không làm mất kết quả của nguồn khác.
+- Đọc tối đa năm trang Safari, xử lý hạn giá và tồn kho thận trọng khi trùng sản phẩm. Lưu kết quả cùng thay đổi trạng thái duyệt trong một lần ghi.
+
 ## 8.31.0 — Cảnh báo kinh doanh trên Tổng quan
 
 - Thêm bộ lọc nguồn hàng, lịch đăng, công việc và đối soát, truy cập từ chuông hoặc `#canh-bao`.

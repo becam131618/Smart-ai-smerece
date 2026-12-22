@@ -1,3 +1,4 @@
+import { ScheduleBatchPanel } from "./ScheduleBatchPanel";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Props } from "./model";
 import { draftMarket } from "./draftCheck";
@@ -14,6 +15,8 @@ export function ScheduleReview({
   sourceCode,
 }: Props & { now: number; sourceCode?: string }) {
   const [code, pick] = useState(sourceCode ?? "");
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [revision, refresh] = useState(0);
   const [busy, run] = useState(false);
   const [error, tell] = useState("");
   const live = useRef<Props | null>(null);
@@ -42,6 +45,7 @@ export function ScheduleReview({
       const batch = await publicBatch(market, "", file, undefined, p.url);
       const latest = live.current;
       if (!latest) return;
+      refresh((v) => v + 1);
       latest.save(reviewSchedule(latest.data, p, batch, Date.now(), !!file));
     } catch (e) {
       tell((e as Error).message + " Giữ nguyên kết quả trước đó.");
@@ -56,10 +60,22 @@ export function ScheduleReview({
       className="grid gap-3 min-w-0"
     >
       <h2>Rà soát nguồn trước khi đăng</h2>
-      <label>
+      <ScheduleBatchPanel
+        key={revision}
+        data={data}
+        save={save}
+        now={now}
+        busy={busy || batchBusy}
+        run={(v) => {
+          setBatchBusy(v);
+          tell("");
+        }}
+        select={pick}
+      />
+      <label id="schedule-detail">
         Sản phẩm trong lịch
         <select
-          disabled={busy}
+          disabled={busy || batchBusy}
           value={p.code}
           onChange={(e) => {
             pick(e.target.value);
@@ -93,7 +109,7 @@ export function ScheduleReview({
         <>
           <button
             className="primary min-h-11"
-            disabled={busy}
+            disabled={busy || batchBusy}
             onClick={() => read()}
           >
             {busy ? "Đang đọc nguồn…" : "Kiểm tra lại các lịch"}
@@ -102,7 +118,7 @@ export function ScheduleReview({
             Hoặc chọn bản lưu Safari mới
             <input
               type="file"
-              disabled={busy}
+              disabled={busy || batchBusy}
               accept=".html,.htm,.webarchive"
               onChange={(e) => {
                 const file = e.target.files?.[0];

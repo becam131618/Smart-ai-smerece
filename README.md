@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.31.0
+# Smart AI Commerce 8.32.0
+
+## Kiểm tra nhiều sản phẩm trong lịch
+
+Mở [Lịch đăng bài](https://becam131618.github.io/Smart-ai-smerece/#lich-dang). Khi có ít nhất hai sản phẩm Shopee hoặc Lazada có liên kết đầy đủ trong các lịch chưa chạy, bấm nút ghi số sản phẩm trong mục **Kiểm tra hàng loạt**. Ứng dụng đọc lần lượt theo giờ đăng gần nhất và dùng chung kết quả cho các lịch trùng sản phẩm. Giữ trang mở đến khi có kết quả hoặc chọn **Dừng sau trang hiện tại** để lưu phần đã đọc.
+
+Nếu sàn chặn truy cập, chọn 1–5 bản lưu Safari mới, tổng tối đa 30 MB. Chạm từng kết quả để xem chi tiết. Mã thiếu, giá mâu thuẫn giữa các tệp hoặc lỗi truy cập sẽ giữ kết quả trước đó. Khi phát hiện giá khác kho, hết hàng hoặc hết hạn, ứng dụng hủy duyệt lịch liên quan. Kiểm tra lại phân loại và duyệt lại thủ công. Không tự sửa kho hoặc đăng bài.
 
 ## Cảnh báo kinh doanh trên điện thoại
 

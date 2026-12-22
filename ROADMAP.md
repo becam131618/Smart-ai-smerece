@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.32.0 — Rà soát nguồn hàng loạt
+
+Đã kiểm tra nhiều sản phẩm trong lịch bằng trang công khai hoặc bản lưu Safari. Bước tiếp theo là cho phép thử lại riêng các nguồn đọc lỗi từ màn hình cảnh báo.
+
 ## V8.31.0 — Cảnh báo kinh doanh hằng ngày
 
 Đã gom các cảnh báo theo sản phẩm và liên kết đến lịch, việc cần xử lý và đối soát. Tiếp theo ưu tiên kiểm tra nhiều sản phẩm Shopee và Lazada trong một lần thao tác.
