@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.45.0
+# Smart AI Commerce 8.46.0
+
+## Từ bài đã duyệt đến chiến dịch
+
+Mở **Xưởng nội dung**, chọn bài Facebook hoặc kịch bản TikTok đã duyệt có liên kết và chọn **Tạo chiến dịch từ bài đã duyệt**. Dùng bài độc lập, chưa có lịch, ngoài bộ nội dung và quy trình nhóm. Chọn giờ Facebook theo đồng hồ thiết bị rồi bấm **Tạo và giao 3 nhiệm vụ**. TikTok và YouTube Shorts dự kiến cùng giờ vào hai ngày kế tiếp.
+
+Ứng dụng giữ nguyên bài đã duyệt. Ba bản mới dùng mẫu theo thông tin sản phẩm trong kho. Bạn cần chỉnh và duyệt từng bản. Trong **Marketing → Nhiệm vụ trong chiến dịch**, mở nhiệm vụ bán hàng, chọn **Xem nháp · Tư vấn khách hàng**, duyệt rồi **Thử tư vấn từ bài này**. Các nhiệm vụ dùng chung mã chiến dịch. Thao tác này không tạo lịch, chi tiền, gửi tin hay đăng bài.
 
 ## Giao viết nội dung từ điện thoại
 

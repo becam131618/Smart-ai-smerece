@@ -11,6 +11,7 @@ import { Link } from "./Products";
 import Papa from "papaparse";
 import { Link2 } from "lucide-react";
 export function Affiliate({
+  openTask,
   target,
   data,
   save,
@@ -18,6 +19,7 @@ export function Affiliate({
   report,
   productCode,
 }: Props & {
+  openTask: (id: string) => void;
   report: (code: string) => void;
   productCode?: string;
   editDraft: (id: string) => void;
@@ -101,6 +103,7 @@ export function Affiliate({
         }}
       />
       <Campaign
+        openTask={openTask}
         target={target}
         productCode={productCode}
         data={data}

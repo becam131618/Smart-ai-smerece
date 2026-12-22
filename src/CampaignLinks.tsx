@@ -24,17 +24,19 @@ export function CampaignLinks({
       >
         Mở chiến dịch · {first.code}
       </button>
-      {task.agent === 3 &&
-        drafts.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            className="accent min-h-11"
-            onClick={() => go(4, d.id)}
-          >
-            Xem nháp · {d.format}
-          </button>
-        ))}
+      {[3, 5].includes(task.agent) &&
+        drafts
+          .filter((d) => task.agent === 3 || d.format === "Tư vấn khách hàng")
+          .map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              className="accent min-h-11"
+              onClick={() => go(4, d.id)}
+            >
+              Xem nháp · {d.format}
+            </button>
+          ))}
     </div>
   );
 }

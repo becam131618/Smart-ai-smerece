@@ -298,7 +298,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.45.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.46.0</span>
         </footer>
       </aside>
       <header>
@@ -462,6 +462,7 @@ function App({ initial }: { initial: Data }) {
           <Studio {...props} go={go} productCode={productCode} />
         ) : page === 5 ? (
           <Affiliate
+            openTask={(id) => go(1, id)}
             report={(code) => go(10, undefined, code)}
             {...props}
             productCode={productCode}

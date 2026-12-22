@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.46.0 — Phối hợp ba bộ phận
+
+Đã nối bài được duyệt với nhiệm vụ Nội dung, Marketing và Bán hàng. Tư vấn vẫn chạy mô phỏng. Bước 4 cần xác minh Shopee Affiliate bằng tài khoản được cấp quyền.
+
 ## V8.45.0 — Từ sản phẩm đến nhiệm vụ nội dung
 
 Đã nối Săn hàng, Kho, Văn phòng AI và Xưởng nội dung bằng bản nháp theo mẫu cục bộ. Vẫn cần xác minh API Shopee với tài khoản được cấp quyền.

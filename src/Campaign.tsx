@@ -6,12 +6,17 @@ import { available, localTime, plan, state } from "./schedule";
 import { current } from "./content";
 import type { Props, Draft } from "./model";
 export function Campaign({
+  openTask,
   data,
   save,
   editDraft,
   productCode,
   target,
-}: Props & { productCode?: string; editDraft: (id: string) => void }) {
+}: Props & {
+  openTask: (id: string) => void;
+  productCode?: string;
+  editDraft: (id: string) => void;
+}) {
   const [sku, choose] = useState(productCode ?? data.products[0]?.code);
   const groups = new Map<string, Draft[]>();
   for (const d of data.drafts)
@@ -154,10 +159,27 @@ export function Campaign({
               duyệt
             </summary>
             {data.tasks.some((t) => t.campaignId === id) && (
-              <small>
-                Đã bàn giao cho Nội dung và Marketing. Kiểm tra liên kết tiếp
-                thị và duyệt từng bản nháp trước khi lập lịch mô phỏng.
-              </small>
+              <details className="my-2">
+                <summary className="min-h-11 cursor-pointer">
+                  Nhiệm vụ trong chiến dịch
+                </summary>
+                <small>
+                  Duyệt riêng từng bản nháp trước khi lập lịch mô phỏng hoặc thử
+                  tư vấn.
+                </small>
+                {data.tasks
+                  .filter((t) => t.campaignId === id)
+                  .map((t) => (
+                    <button
+                      key={t.id}
+                      className="accent min-h-11 block text-left"
+                      onClick={() => openTask(t.id)}
+                    >
+                      {data.agents[t.agent].name} · {t.title} ·{" "}
+                      {t.review ?? t.stage}
+                    </button>
+                  ))}
+              </details>
             )}
             {tracking && (
               <small>

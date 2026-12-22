@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 8.46.0 — Chiến dịch từ bài đã duyệt
+
+Giữ nguyên bài nguồn, tạo ba bản nháp bổ sung và giao ba nhiệm vụ. Mở nhiệm vụ ngay trong chiến dịch và chuyển từ nhiệm vụ bán hàng đến kịch bản tư vấn.
+
 ## 8.45.0 — Giao viết nội dung sau khi duyệt sản phẩm
 
 Giao soạn bài từ Săn hàng và Kho, xem lại bản nháp từ nhiệm vụ, tránh tạo trùng bản chưa duyệt. Sắp xếp nút sửa và xóa theo chiều dọc trên điện thoại.

@@ -1,3 +1,4 @@
+import { DraftCampaign } from "./DraftCampaign";
 import {
   changedSourceDraft,
   resumePost,
@@ -34,11 +35,12 @@ export function DraftActions({
   const posts = relatedPosts(data, draft);
   const canPlan = available(data, draft);
   const canChat = !!consultation(data, draft.id);
-  if (!canPlan && !canChat && !posts.length) return null;
+  if (!draft.campaign && !canPlan && !canChat && !posts.length) return null;
   const now = Date.now();
   const clients = canChat ? linkedCustomers(data.customers, draft) : [];
   return (
     <div className="draft-actions">
+      <DraftCampaign data={data} draft={draft} save={save} go={go} />
       {canPlan &&
         posts
           .filter((p) => changedSourceDraft(data, p) === draft)
