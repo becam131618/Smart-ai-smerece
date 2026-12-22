@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.35.0 — Sửa nguồn từ cảnh báo
+
+Đã hỗ trợ thay liên kết Shopee và Lazada bị lỗi sau khi đối chiếu mã. Bước tiếp theo là mở đúng bản nháp và lịch cần xử lý ngay sau khi sửa nguồn.
+
 ## V8.34.0 — Hướng dẫn xử lý lỗi nguồn
 
 Đã hiển thị nguyên nhân quan sát được và cách xử lý trong cảnh báo và lịch đăng. Bước tiếp theo là hỗ trợ đối chiếu và sửa đường dẫn sản phẩm bị lỗi ngay từ cảnh báo.

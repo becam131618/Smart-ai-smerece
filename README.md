@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.34.0
+# Smart AI Commerce 8.35.0
+
+## Sửa liên kết nguồn trên điện thoại
+
+Mở [Cảnh báo kinh doanh](https://becam131618.github.io/Smart-ai-smerece/#canh-bao) → **Nguồn hàng** → **Thử lại nguồn lỗi**. Chạm mã sản phẩm bị lỗi rồi chọn **Sửa liên kết nguồn**. Dán đường dẫn HTTPS đầy đủ của cùng sản phẩm Shopee hoặc Lazada và bấm **Kiểm tra liên kết mới**. Nếu sàn hạn chế truy cập, có thể chọn bản lưu trang Safari mới để đối chiếu mã. Bản lưu không xác nhận được liên kết đang hoạt động.
+
+Kiểm tra tên, ảnh, giá, nhà bán và phân loại trước khi bấm **Xác nhận đổi liên kết**. Ứng dụng giữ giá kho và liên kết tiếp thị. Nếu bản nháp đổi đường dẫn mua hàng, hãy duyệt lại và sửa lịch chưa chạy. Nếu giá nguồn khác giá kho, kiểm tra lại giá trước khi tiếp tục.
 
 ## Hiểu lỗi nguồn Shopee và Lazada
 

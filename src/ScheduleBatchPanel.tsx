@@ -1,3 +1,4 @@
+import { RepairSource } from "./RepairSource";
 import { failureHelp } from "./sourceFailure";
 import { listingAddress } from "./shopeePage";
 import { draftMarket } from "./draftCheck";
@@ -41,12 +42,30 @@ export function ScheduleBatchPanel({
     };
   }, [data, save]);
   useLayoutEffect(() => () => stop.current?.abort(), []);
+  const [editing, edit] = useState<string>();
   const [choice, choose] = useState("");
   const options = retry ? retryTargets(data) : scheduleTargets(data);
   const selected = options.find((p) => p.code === choice);
   const targets = selected ? [selected] : options;
   const failures = new Map(data.scheduleFailures.map((f) => [f.code, f]));
   if (retry ? !options.length && !status : targets.length < 2) return null;
+  const repair = options.find((p) => p.code === editing);
+  if (retry && repair)
+    return (
+      <RepairSource
+        data={data}
+        save={save}
+        p={repair}
+        close={(message) => {
+          edit(undefined);
+          if (message) {
+            choose("");
+            show([]);
+            tell(message);
+          }
+        }}
+      />
+    );
   const title = retry ? "Thử lại nguồn lỗi" : "Kiểm tra hàng loạt";
   async function scan(files?: File[]) {
     if (busy) return;
@@ -156,6 +175,14 @@ export function ScheduleBatchPanel({
                         Mở sản phẩm trên {market} ↗
                       </a>
                     )}
+                    <button
+                      type="button"
+                      className="accent w-full min-h-11"
+                      disabled={busy}
+                      onClick={() => edit(p.code)}
+                    >
+                      Sửa liên kết nguồn
+                    </button>
                   </details>
                 );
               })}

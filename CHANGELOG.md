@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.35.0 — Sửa liên kết nguồn ngay từ cảnh báo
+
+- Đối chiếu sàn và mã sản phẩm, xem trước thông tin từ trang công khai hoặc bản lưu Safari.
+- Giữ giá kho và liên kết tiếp thị, yêu cầu duyệt lại bản nháp đổi đường dẫn. Giữ lịch sử đã chạy.
+
 ## 8.34.0 — Giải thích lỗi nguồn hàng
 
 - Phân biệt lỗi kết nối, thời gian chờ, kích thước, phản hồi HTTP và dữ liệu trang. Hiển thị hướng xử lý trên điện thoại.
