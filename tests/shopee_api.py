@@ -252,6 +252,16 @@ globalThis.fetch=async(url,opts)=>{
         page.reload()
         panel.get_by_text("1 lịch tạm dừng",exact=False).wait_for()
         assert not page.get_by_text("Duyệt lịch",exact=True).count()
+        page.get_by_title("Thông báo").tap()
+        tap("Cảnh báo kinh doanh →")
+        center=page.get_by_role("region",name="Cảnh báo kinh doanh")
+        center.get_by_text("Nguồn hàng (1)",exact=True).tap()
+        assert "hết hàng" in center.inner_text()
+        for width in (320,360,430):
+            page.set_viewport_size({"width":width,"height":795})
+            assert page.evaluate("document.documentElement.scrollWidth")<=width
+        center.locator(".desk-task").filter(has_text="SH-12-34").tap()
+        assert panel.get_by_label("Sản phẩm trong lịch").input_value()=="SH-12-34"
         page.get_by_title("Đổi giao diện").tap()
         for width in (320,360,430):
             page.set_viewport_size({"width":width,"height":795})
@@ -262,6 +272,10 @@ globalThis.fetch=async(url,opts)=>{
         page.get_by_text("Chờ duyệt",exact=True).first.wait_for()
         tap("Duyệt lịch")
         panel.get_by_text("1 lịch chưa chạy trên mọi kênh · 1 đã duyệt").wait_for()
+        page.goto("https://pc.test.ts.net/#canh-bao")
+        center.get_by_text("Lịch đăng (1)",exact=True).tap()
+        center.locator(".desk-task").first.tap()
+        page.locator("#focus-post").get_by_text("Đã lên lịch",exact=True).wait_for()
         print("SHOPEE API MOCK PASS")
     finally:
         proc.terminate()

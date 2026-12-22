@@ -1,4 +1,14 @@
-# Smart AI Commerce 8.30.0
+# Smart AI Commerce 8.31.0
+
+## Cảnh báo kinh doanh trên điện thoại
+
+Mở [Cảnh báo kinh doanh](https://becam131618.github.io/Smart-ai-smerece/#canh-bao) hoặc chạm biểu tượng chuông rồi chọn **Cảnh báo kinh doanh**.
+
+- **Nguồn hàng** gom các lịch theo sản phẩm Shopee và Lazada. Chạm một mục để mở đúng sản phẩm và đọc lại nguồn. Cảnh báo hết hàng, lệch giá hoặc hết hạn được ưu tiên. Lời nhắc đọc lại bản lưu, kiểm tra tồn kho chưa rõ hoặc nguồn chưa đọc hôm nay không tự hủy duyệt.
+- **Lịch đăng** mở đúng bài quá hạn hoặc đến giờ trong 24 giờ tới, cùng những lịch cần lập lại. Lịch bị chặn do nguồn được xử lý trong mục Nguồn hàng.
+- **Công việc** mở hẹn khách, kết quả cần xử lý và kế hoạch đến hạn. **Đối soát** mở đơn hoặc báo cáo liên quan.
+
+Cảnh báo dựa trên dữ liệu đã lưu và giờ thiết bị. Ứng dụng không tự quét sàn hay gửi thông báo ngoài trình duyệt.
 
 ## Rà soát lịch đăng trên điện thoại
 

@@ -15,6 +15,7 @@ import { channels, type Props, type Post } from "./model";
 import { available, localTime, plan, simulate, state } from "./schedule";
 import { renderDraft } from "./content";
 type Options = Props & {
+  sourceCode?: string;
   now: number;
   go: Visit;
   auto: boolean;
@@ -25,7 +26,7 @@ const display = (ts: number) =>
     dateStyle: "short",
     timeStyle: "short",
   });
-export function Planner({ data, save, now, go, target }: Options) {
+export function Planner({ sourceCode, data, save, now, go, target }: Options) {
   const [editing, select] = useState<Post>(),
     [day, filter] = useState(""),
     [channel, limit] = useState(""),
@@ -144,7 +145,12 @@ export function Planner({ data, save, now, go, target }: Options) {
           </button>
         )}
       </section>
-      <ScheduleReview data={data} save={save} now={now} />
+      <ScheduleReview
+        sourceCode={sourceCode}
+        data={data}
+        save={save}
+        now={now}
+      />
       <section>
         <div className="row">
           <button title="Tuần trước" onClick={() => shift(week - 1)}>

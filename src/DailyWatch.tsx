@@ -30,8 +30,12 @@ export function DailyWatch({
   go,
   started,
   start,
+  alertsOpen,
+  setAlerts,
   groups: dailyGroups,
 }: Props & {
+  alertsOpen: boolean;
+  setAlerts: (open: boolean) => void;
   started: boolean;
   start: (b: boolean) => void;
   groups: Groups;
@@ -155,6 +159,8 @@ export function DailyWatch({
   return (
     <>
       <ControlDesk
+        alertsOpen={alertsOpen}
+        setAlerts={setAlerts}
         dailyWatch={watch}
         readingSources={loading || busy}
         started={started}

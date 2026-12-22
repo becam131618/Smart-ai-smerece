@@ -7,8 +7,13 @@ import { publicBatch } from "./publicMarket";
 import { deadline } from "./stockReview";
 import { money } from "./services";
 
-export function ScheduleReview({ data, save, now }: Props & { now: number }) {
-  const [code, pick] = useState("");
+export function ScheduleReview({
+  data,
+  save,
+  now,
+  sourceCode,
+}: Props & { now: number; sourceCode?: string }) {
+  const [code, pick] = useState(sourceCode ?? "");
   const [busy, run] = useState(false);
   const [error, tell] = useState("");
   const live = useRef<Props | null>(null);
@@ -45,7 +50,11 @@ export function ScheduleReview({ data, save, now }: Props & { now: number }) {
     }
   }
   return (
-    <section aria-label="Rà soát nguồn" className="grid gap-3 min-w-0">
+    <section
+      id="schedule-source"
+      aria-label="Rà soát nguồn"
+      className="grid gap-3 min-w-0"
+    >
       <h2>Rà soát nguồn trước khi đăng</h2>
       <label>
         Sản phẩm trong lịch

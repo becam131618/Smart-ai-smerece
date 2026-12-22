@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.31.0 — Cảnh báo kinh doanh hằng ngày
+
+Đã gom các cảnh báo theo sản phẩm và liên kết đến lịch, việc cần xử lý và đối soát. Tiếp theo ưu tiên kiểm tra nhiều sản phẩm Shopee và Lazada trong một lần thao tác.
+
 ## V8.30.0 — Rà soát lịch đã duyệt
 
 Đã nối kiểm tra nguồn với lịch đăng và mô phỏng. Bước tiếp theo là tổng hợp những sản phẩm cần kiểm tra theo ngày, ưu tiên lịch sắp đến hạn.

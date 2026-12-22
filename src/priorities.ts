@@ -35,13 +35,15 @@ export function priorities(data: Data, groups: Groups, now: number) {
     result.push({
       ...row,
       label:
-        status === "Đến hạn"
-          ? "Đến giờ chạy thử"
-          : status === "Cần lập lại"
-            ? "Kiểm tra lịch cũ"
-            : "Duyệt lịch",
+        status === "Cần kiểm tra nguồn"
+          ? "Kiểm tra nguồn trước khi đăng"
+          : status === "Đến hạn"
+            ? "Đến giờ chạy thử"
+            : status === "Cần lập lại"
+              ? "Kiểm tra lịch cũ"
+              : "Duyệt lịch",
       detail: row.title + " · " + row.detail,
-      rank: status === "Đến hạn" ? 1 : 4,
+      rank: status === "Cần kiểm tra nguồn" ? 0 : status === "Đến hạn" ? 1 : 4,
     });
   }
   const work = new Map(data.tasks.map((t) => [t.id, t]));

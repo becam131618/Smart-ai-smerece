@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.31.0 — Cảnh báo kinh doanh trên Tổng quan
+
+- Thêm bộ lọc nguồn hàng, lịch đăng, công việc và đối soát, truy cập từ chuông hoặc `#canh-bao`.
+- Gom nhiều lịch theo mã sản phẩm, phân biệt nguồn cần đọc lại với lịch đã bị chặn. Sửa nhãn yêu cầu duyệt nhầm cho lịch bị chặn.
+- Mở thẳng sản phẩm cần rà soát hoặc bài cần xử lý.
+
 ## 8.30.0 — Rà soát nguồn trong lịch đăng
 
 - Kiểm tra nhiều lịch theo sản phẩm và lưu kết quả gần nhất trên thiết bị. Bản sao lưu cũ dùng danh sách `scheduleChecks` rỗng.

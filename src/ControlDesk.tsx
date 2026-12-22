@@ -1,10 +1,12 @@
+import { businessAlerts } from "./businessAlerts";
+import { BusinessAlerts } from "./BusinessAlerts";
 import { SourceBrief } from "./SourceBrief";
 import { sourceHealth } from "./sourceFreshness";
 import { DayPlan } from "./DayPlan";
 import { Portrait } from "./Overview";
 import { DeskReview } from "./DeskReview";
 import { AgentEditor } from "./AgentEditor";
-import { alerts, reviewInfo } from "./operations";
+import { reviewInfo } from "./operations";
 import type { Props } from "./model";
 import { useState } from "react";
 import {
@@ -24,6 +26,8 @@ import { money } from "./services";
 import type { Data } from "./model";
 
 export function ControlDesk({
+  alertsOpen,
+  setAlerts,
   dailyWatch,
   readingSources,
   data,
@@ -39,6 +43,8 @@ export function ControlDesk({
   start,
   status,
 }: {
+  alertsOpen: boolean;
+  setAlerts: (open: boolean) => void;
   dailyWatch?: Watch;
   readingSources: boolean;
   data: Data;
@@ -59,9 +65,10 @@ export function ControlDesk({
   const [review, inspect] = useState<string>();
 
   const [activeTab, select] = useState(0);
-  const tab = started ? 0 : activeTab;
+  const tab = alertsOpen ? 3 : started ? 0 : activeTab;
   function switchTab(index: number) {
-    select(index);
+    setAlerts(index === 3);
+    select(index === 3 ? 0 : index);
     start(false);
     requestAnimationFrame(() =>
       document.querySelector(".control-desk")?.scrollIntoView(),
@@ -81,19 +88,30 @@ export function ControlDesk({
     if (row.stock) go(1, undefined, row.p.code);
     else view(row.p.url);
   }
-  const warnings = alerts(data, now);
+  const warnings = businessAlerts(data, list, now);
   const ready = list.filter(
     (row) =>
       row.page === 1 &&
       row.label === "Duyệt kết quả" &&
       reviewInfo(data, row.id),
   );
+  function openItem(row: (typeof list)[number]) {
+    const source =
+      row.page === 6
+        ? warnings.find((w) => w.code && w.target === row.id)
+        : undefined;
+    go(row.page, row.id, source?.code);
+  }
   function visit(row: (typeof list)[number]) {
     if (row.page === 1 && reviewInfo(data, row.id)) inspect(row.id);
-    else go(row.page, row.id);
+    else openItem(row);
   }
   const urgent = list.find((row) => row.rank < 3);
-  const focus = urgent ?? (warnings.length ? undefined : list[0]);
+  const focus =
+    urgent ??
+    (warnings.length && warnings[0].group !== "Công việc"
+      ? undefined
+      : list[0]);
   const active = data.agents.filter((a) => a.active).length;
   const shown = all ? list : list.slice(0, 3);
   return (
@@ -134,6 +152,7 @@ export function ControlDesk({
             requestAnimationFrame(() =>
               document.querySelector(".control-desk")?.scrollIntoView(),
             );
+            setAlerts(false);
             select(0);
             start(!started);
           }}
@@ -198,34 +217,11 @@ export function ControlDesk({
         </button>
       )}
       {tab === 3 ? (
-        <div className="desk-alerts">
-          {!warnings.length && (
-            <p className="py-2">
-              {data.orders.length
-                ? "Chưa có cảnh báo cần xử lý."
-                : "Chưa có đơn để đối soát."}
-            </p>
-          )}
-          {!data.agents[6].active && (
-            <small>Nhân viên phân tích đang tạm dừng gợi ý.</small>
-          )}
-          {warnings.map((w) => (
-            <button
-              key={w.target}
-              className="desk-task"
-              onClick={() => go(10, w.target)}
-            >
-              <span className="grow min-w-0">
-                <b>{w.label}</b>
-                <small>{w.detail}</small>
-              </span>
-              <ChevronRight />
-            </button>
-          ))}
-          <button className="accent w-full" onClick={() => go(10)}>
-            Xem toàn bộ báo cáo →
-          </button>
-        </div>
+        <BusinessAlerts
+          rows={warnings}
+          go={go}
+          active={data.agents[6].active}
+        />
       ) : tab === 1 ? (
         <>
           <small className="mb-2">
@@ -298,7 +294,7 @@ export function ControlDesk({
               <button
                 className="desk-task"
                 key={row.page + "-" + row.id}
-                onClick={() => go(row.page, row.id)}
+                onClick={() => openItem(row)}
               >
                 <Icon />
                 <span className="min-w-0 grow">

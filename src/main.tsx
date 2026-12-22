@@ -82,6 +82,7 @@ type Place = { page: number; id?: string; code?: string };
 const shortcutsByHash = new Map([
   ["#san-moi", 0],
   ["#dieu-hanh", 0],
+  ["#canh-bao", 0],
   ["#van-phong", 1],
   ["#tim-hang", 2],
   ["#nguon-san", 2],
@@ -105,6 +106,7 @@ function App({ initial }: { initial: Data }) {
     [toast, tell] = useState(""),
     [error, fail] = useState("");
   const timer = useRef(0);
+  const [alertsOpen, setAlerts] = useState(location.hash === "#canh-bao");
   const [brief, startBrief] = useState(location.hash === "#dieu-hanh");
   const [dock, setDock] = useState(loadDock);
   const [selected, choose] = useState(-1);
@@ -112,6 +114,15 @@ function App({ initial }: { initial: Data }) {
   const [trail, setTrail] = useState<Place[]>([]);
   const from = trail.at(-1);
   const [productCode, selectProduct] = useState<string>();
+  function changeAlerts(open: boolean) {
+    setAlerts(open);
+    if (open || location.hash === "#canh-bao")
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search + (open ? "#canh-bao" : ""),
+      );
+  }
   function closeShare() {
     setShared("");
     if (shopeePrefill(location.hash))
@@ -129,6 +140,7 @@ function App({ initial }: { initial: Data }) {
       const destination = url ? 2 : shortcutsByHash.get(location.hash);
       if (destination !== undefined) {
         setNow(Date.now());
+        setAlerts(location.hash === "#canh-bao");
         if (destination === 0) startBrief(location.hash === "#dieu-hanh");
         route(destination);
         setTrail([]);
@@ -150,6 +162,8 @@ function App({ initial }: { initial: Data }) {
     returning = false,
   ) {
     if (shared) closeShare();
+    if (i === 0 && !returning) changeAlerts(false);
+    if (i === 0 && returning && alertsOpen) changeAlerts(true);
     if (
       shortcutsByHash.has(location.hash) &&
       shortcutsByHash.get(location.hash) !== i
@@ -241,9 +255,17 @@ function App({ initial }: { initial: Data }) {
       document.getElementById("performance")?.scrollIntoView();
     if (target && (page === 4 || page === 6))
       document
-        .getElementById(page === 4 ? "preview" : "focus-post")
+        .getElementById(
+          page === 4
+            ? "preview"
+            : productCode
+              ? "schedule-source"
+              : "focus-post",
+        )
         ?.scrollIntoView({ block: "start" });
-  }, [target, page]);
+    if (page === 0 && alertsOpen)
+      document.querySelector(".control-desk")?.scrollIntoView();
+  }, [target, page, alertsOpen, productCode]);
   const groups = page === 0 ? daily(data, now) : [];
   const props = { data, save, target };
   const scheduling = { ...props, go, now, auto, toggleAuto };
@@ -270,7 +292,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.30.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.31.0</span>
         </footer>
       </aside>
       <header>
@@ -312,6 +334,19 @@ function App({ initial }: { initial: Data }) {
               {data.products.filter((p) => !p.url && !p.affiliate).length} sản
               phẩm thiếu liên kết.
             </p>
+            <button
+              className="accent min-h-11"
+              onClick={() => {
+                go(0);
+                startBrief(false);
+                changeAlerts(true);
+                requestAnimationFrame(() =>
+                  document.querySelector(".control-desk")?.scrollIntoView(),
+                );
+              }}
+            >
+              Cảnh báo kinh doanh →
+            </button>
             <button className="accent" onClick={() => go(6)}>
               {
                 data.posts.filter((p) => state(data, p, now) === "Đến hạn")
@@ -334,6 +369,8 @@ function App({ initial }: { initial: Data }) {
         {page === 0 && !brief && <ResumeTeam data={data} now={now} go={go} />}
         {page === 0 && (
           <DailyWatch
+            alertsOpen={alertsOpen}
+            setAlerts={changeAlerts}
             started={brief}
             start={startBrief}
             groups={groups}
@@ -414,7 +451,7 @@ function App({ initial }: { initial: Data }) {
             editDraft={(id) => go(4, id)}
           />
         ) : page === 6 ? (
-          <Planner {...scheduling} />
+          <Planner sourceCode={productCode} {...scheduling} />
         ) : page === 9 ? (
           <Automation {...scheduling} />
         ) : page === 7 ? (
