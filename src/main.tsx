@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { ReviewDesk } from "./ReviewDesk";
 import { ResumeTeam } from "./ResumeTeam";
 import { DailyWatch } from "./DailyWatch";
 import { TeamBoard, TeamList } from "./TeamBoard";
@@ -80,6 +81,7 @@ const icons = [
 ];
 type Place = { page: number; id?: string; code?: string };
 const shortcutsByHash = new Map([
+  ["#duyet-lich", 0],
   ["#san-moi", 0],
   ["#dieu-hanh", 0],
   ["#canh-bao", 0],
@@ -110,6 +112,9 @@ function App({ initial }: { initial: Data }) {
   const [brief, startBrief] = useState(location.hash === "#dieu-hanh");
   const [dock, setDock] = useState(loadDock);
   const [selected, choose] = useState(-1);
+  const [deskTab, setDeskTab] = useState(
+    location.hash === "#duyet-lich" ? 1 : -1,
+  );
   const [target, focus] = useState<string>();
   const [trail, setTrail] = useState<Place[]>([]);
   const from = trail.at(-1);
@@ -140,6 +145,7 @@ function App({ initial }: { initial: Data }) {
       const destination = url ? 2 : shortcutsByHash.get(location.hash);
       if (destination !== undefined) {
         setNow(Date.now());
+        setDeskTab(location.hash === "#duyet-lich" ? 1 : -1);
         setAlerts(location.hash === "#canh-bao");
         if (destination === 0) startBrief(location.hash === "#dieu-hanh");
         route(destination);
@@ -292,7 +298,7 @@ function App({ initial }: { initial: Data }) {
           ))}
         </nav>
         <footer>
-          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.37.0</span>
+          <Database /> Dữ liệu cục bộ <span className="ml-auto">v8.38.0</span>
         </footer>
       </aside>
       <header>
@@ -366,6 +372,16 @@ function App({ initial }: { initial: Data }) {
         )}
       </header>
       <main key={page}>
+        {page === 0 && (
+          <ReviewDesk
+            {...props}
+            go={go}
+            groups={groups}
+            now={now}
+            tab={deskTab}
+            choose={setDeskTab}
+          />
+        )}
         {page === 0 && !brief && <ResumeTeam data={data} now={now} go={go} />}
         {page === 0 && (
           <DailyWatch

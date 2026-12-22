@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.38.0 — Giai đoạn 1 của kế hoạch 18 bước
+
+Đã tích hợp bảng việc hằng ngày, duyệt lịch đa kênh và bàn giao giữa bảy vai trò theo quy tắc cục bộ. Tiếp theo là bước 4, rà soát kết nối Shopee Affiliate và kiểm tra với tài khoản được sàn cấp quyền khi có. Phân biệt dữ liệu công khai, mẫu thử và dữ liệu từ API được xác thực.
+
 ## V8.37.0 — Đổi giờ sau khi sửa nguồn
 
 Đã hỗ trợ chọn giờ trống ngay dưới nội dung đã duyệt. Bước tiếp theo là tổng hợp các lịch chờ duyệt theo kênh và ngày trên điện thoại.

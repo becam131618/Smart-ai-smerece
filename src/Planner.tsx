@@ -50,6 +50,12 @@ export function Planner({ sourceCode, data, save, now, go, target }: Options) {
   }
   return (
     <div className="space-y-4">
+      <a
+        href="#duyet-lich"
+        className="accent flex items-center justify-center min-h-11"
+      >
+        Trung tâm duyệt lịch →
+      </a>
       <section>
         <div className="row">
           <h2 className="flex gap-2 items-center">

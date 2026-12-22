@@ -1583,3 +1583,21 @@ button.product-image,
   color: var(--muted);
 }
 .source-card svg { color: var(--accent); }
+
+.review-desk button, .review-desk summary {
+  min-height: 44px;
+  white-space: normal;
+  min-width: 0;
+}
+.review-desk button[aria-expanded] {
+  display: grid;
+  justify-items: center;
+  padding: 8px 2px;
+  font-size: 12px;
+  gap: 2px;
+}
+.review-desk button[aria-expanded] b {font-size: 16px;}
+.review-desk label, .review-desk select, .review-desk input {min-width: 0; width: 100%;}
+.review-desk summary {padding-block: 10px; color: var(--accent); font-weight: 600; cursor: pointer;}
+.review-desk .row {flex-wrap:wrap;}
+.review-desk label { margin: 3px 0; }

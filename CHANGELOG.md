@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.38.0 — Điều hành và duyệt lịch trên điện thoại
+
+- Gom việc hôm nay và các bước chờ bàn giao của bảy vai trò trên trang Tổng quan.
+- Thêm trung tâm duyệt lịch mô phỏng theo ngày, kênh và trạng thái. Kiểm tra lại điều kiện khi bấm duyệt.
+- Giữ cấu trúc dữ liệu và lịch sử hiện có. Thử trên Chromium với màn hình 320, 360 và 430 px.
+
 ## 8.37.0 — Đổi giờ ngay dưới bài đã duyệt
 
 - Gợi ý giờ mới cho lịch đến hạn sau khi sửa nguồn. Cho phép chọn giờ khác cho từng kênh.

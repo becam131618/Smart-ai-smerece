@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.37.0
+# Smart AI Commerce 8.38.0
+
+## Bảng điều hành trên điện thoại
+
+- **Tổng quan → Hôm nay** gom hẹn khách, lịch chưa chạy đến hết ngày trên thiết bị, nhiệm vụ mở và bản nháp chưa duyệt. Chạm một mục để xử lý.
+- **[Duyệt lịch](https://becam131618.github.io/Smart-ai-smerece/#duyet-lich)** lọc theo ngày, kênh và trạng thái. Mở **Xem bài và duyệt**, kiểm tra nội dung và liên kết trước khi duyệt từng lịch mô phỏng. Khi nguồn có lỗi, bài đã đổi hoặc lịch đến hạn, mở mục liên quan để kiểm tra và sửa. Có thể vào từ **Lịch đăng bài**.
+- **Bàn giao** hiển thị các quy trình sản phẩm chưa hoàn tất. Mở sản phẩm để đọc kết quả của nhân viên hiện tại, duyệt chuyển sang bước kế tiếp hoặc mở quy trình để phản hồi. Khi nhân viên tạm dừng hoặc sản phẩm thay đổi, kiểm tra lại trước khi tiếp tục.
+
+Các bước dùng dữ liệu trên thiết bị và quy tắc cục bộ. Không có nhân viên chạy nền trên máy chủ và không đăng bài thật.
 
 ## Đổi giờ khi duyệt lại bài trên điện thoại
 
