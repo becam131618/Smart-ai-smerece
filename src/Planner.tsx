@@ -1,3 +1,5 @@
+import { ScheduleReview } from "./ScheduleReview";
+import { scheduleIssue } from "./scheduleCheck";
 import { currentPost } from "./schedule";
 import type { Visit } from "./DraftActions";
 import { Photo } from "./Photo";
@@ -142,6 +144,7 @@ export function Planner({ data, save, now, go, target }: Options) {
           </button>
         )}
       </section>
+      <ScheduleReview data={data} save={save} now={now} />
       <section>
         <div className="row">
           <button title="Tuần trước" onClick={() => shift(week - 1)}>
@@ -210,6 +213,7 @@ export function Planner({ data, save, now, go, target }: Options) {
         {!list.length && <p>Chưa có bài trong danh sách này.</p>}
         {list.map((p) => {
           const status = state(data, p, now);
+          const warning = scheduleIssue(data, p, now);
           const done = p.completed !== undefined;
           return (
             <article
@@ -238,6 +242,7 @@ export function Planner({ data, save, now, go, target }: Options) {
               <p>
                 {p.source.name} · {p.source.code} · {p.source.format}
               </p>
+              {warning && <p role="alert">{warning}</p>}
               <details className="my-3">
                 <summary>Xem nội dung đã chọn</summary>
                 <div className="whitespace-pre-wrap">
@@ -267,7 +272,7 @@ export function Planner({ data, save, now, go, target }: Options) {
                     <Play /> Chạy thử riêng bài này
                   </button>
                 )}
-                {p.approved && currentPost(data, p) && (
+                {!warning && p.approved && currentPost(data, p) && (
                   <button
                     className="accent"
                     onClick={() => go(7, p.source.id, undefined, p.id)}
@@ -283,20 +288,22 @@ export function Planner({ data, save, now, go, target }: Options) {
                 </p>
               )}
               <div className="row">
-                {!done && status !== "Cần lập lại" && (
-                  <button
-                    className="accent"
-                    onClick={() =>
-                      save({
-                        posts: data.posts.map((x) =>
-                          x.id === p.id ? { ...p, approved: !p.approved } : x,
-                        ),
-                      })
-                    }
-                  >
-                    {p.approved ? "Hủy duyệt lịch" : "Duyệt lịch"}
-                  </button>
-                )}
+                {!done &&
+                  status !== "Cần lập lại" &&
+                  (!warning || p.approved) && (
+                    <button
+                      className="accent"
+                      onClick={() =>
+                        save({
+                          posts: data.posts.map((x) =>
+                            x.id === p.id ? { ...p, approved: !p.approved } : x,
+                          ),
+                        })
+                      }
+                    >
+                      {p.approved ? "Hủy duyệt lịch" : "Duyệt lịch"}
+                    </button>
+                  )}
                 {!done && valid.length > 0 && (
                   <button
                     onClick={() => {
@@ -346,7 +353,13 @@ export function Automation({ data, save, now, auto, toggleAuto, go }: Options) {
           này.
         </p>
         <div className="rounded-xl bg-teal-500/10 p-4 my-4">
-          {["Chờ duyệt", "Đã lên lịch", "Đến hạn", "Cần lập lại"].map((s) => (
+          {[
+            "Chờ duyệt",
+            "Đã lên lịch",
+            "Đến hạn",
+            "Cần lập lại",
+            "Cần kiểm tra nguồn",
+          ].map((s) => (
             <div key={s} className="row py-1">
               <span>{s}</span>
               <b>{count(s)}</b>

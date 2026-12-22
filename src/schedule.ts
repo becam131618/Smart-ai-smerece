@@ -1,3 +1,4 @@
+import { scheduleIssue } from "./scheduleCheck";
 import type { Data, Draft, Post } from "./model";
 import { current, isPrompt, renderDraft } from "./content";
 
@@ -31,6 +32,7 @@ export function currentPost(data: Data, post: Post) {
 export function state(data: Data, post: Post, now: number) {
   if (post.completed !== undefined) return "Đã mô phỏng";
   if (!currentPost(data, post)) return "Cần lập lại";
+  if (scheduleIssue(data, post, now)) return "Cần kiểm tra nguồn";
   if (!post.approved) return "Chờ duyệt";
   return post.at <= now ? "Đến hạn" : "Đã lên lịch";
 }

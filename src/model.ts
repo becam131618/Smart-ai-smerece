@@ -164,6 +164,18 @@ export const channels = [
   "YouTube Shorts",
 ] as const;
 const timestamp = z.number().int().min(0).max(253402300799999);
+const scheduleCheck = z
+  .object({
+    code: required,
+    url: publicHttps,
+    checked: timestamp,
+    archive: z.boolean(),
+    stock: z.enum(["out", "in", "unknown"]),
+    price: z.number().int().positive().optional(),
+    until: timestamp.optional(),
+  })
+  .refine((v) => v.stock === "out" || v.price !== undefined);
+export type ScheduleCheck = z.infer<typeof scheduleCheck>;
 const post = z.object({
   id: required,
   channel: z.enum(channels),
@@ -248,6 +260,7 @@ export const schema = z
       .default([]),
     expenses: z.array(expense).default([]),
     orders: z.array(order).default([]),
+    scheduleChecks: z.array(scheduleCheck).default([]),
     posts: z.array(post).default([]),
     drafts: z.array(draft).default([]),
     agents: z.array(agent).length(7),

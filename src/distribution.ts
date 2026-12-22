@@ -1,3 +1,4 @@
+import { scheduleIssue } from "./scheduleCheck";
 import { current, isPrompt, renderDraft } from "./content";
 import type { Data, Draft, Post } from "./model";
 import { available, currentPost, plan } from "./schedule";
@@ -16,7 +17,10 @@ export function consultation(data: Data, id: string, post?: Post) {
   if (!product || !current(draft, product)) return;
   if (
     post &&
-    (!post.approved || post.source.id !== id || !currentPost(data, post))
+    (scheduleIssue(data, post, Date.now()) ||
+      !post.approved ||
+      post.source.id !== id ||
+      !currentPost(data, post))
   )
     return;
   return { draft, product };

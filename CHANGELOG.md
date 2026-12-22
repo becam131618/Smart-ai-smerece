@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.30.0 — Rà soát nguồn trong lịch đăng
+
+- Kiểm tra nhiều lịch theo sản phẩm và lưu kết quả gần nhất trên thiết bị. Bản sao lưu cũ dùng danh sách `scheduleChecks` rỗng.
+- Chặn chạy thử thủ công và tự động khi có cảnh báo. Giữ nguyên lịch đã chạy và dữ liệu kho.
+- Thêm đường dẫn trực tiếp `#lich-dang`.
+
 ## 8.29.0 — Kiểm tra nguồn trước khi duyệt bài
 
 - Dùng chung bước đối chiếu nguồn ở Xưởng nội dung và bảng điều phối.

@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.30.0 — Rà soát lịch đã duyệt
+
+Đã nối kiểm tra nguồn với lịch đăng và mô phỏng. Bước tiếp theo là tổng hợp những sản phẩm cần kiểm tra theo ngày, ưu tiên lịch sắp đến hạn.
+
 ## V8.29.0 — Kiểm tra trước khi duyệt
 
 Đã đối chiếu nguồn công khai trên từng bản nháp. Bước tiếp theo là kiểm tra lại các bài đã duyệt trong lịch đăng và cảnh báo khi nguồn thay đổi.

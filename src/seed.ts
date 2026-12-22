@@ -10,6 +10,7 @@ export function seed(): Data {
     brand: null,
     drafts: [],
     posts: [],
+    scheduleChecks: [],
     commands: [],
     teams: [],
     customers: [],

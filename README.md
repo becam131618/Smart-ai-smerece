@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.29.0
+# Smart AI Commerce 8.30.0
+
+## Rà soát lịch đăng trên điện thoại
+
+1. Mở [Lịch đăng bài](https://becam131618.github.io/Smart-ai-smerece/#lich-dang). Nếu có lịch chưa chạy của sản phẩm có URL Shopee hoặc Lazada, chọn sản phẩm trong **Rà soát nguồn trước khi đăng**.
+2. Bấm **Kiểm tra lại các lịch** hoặc chọn bản lưu Safari mới. Kết quả dùng cho mọi lịch chưa chạy của sản phẩm, kể cả kênh hoặc ngày đang ẩn. Nếu đọc thất bại, kết quả cũ được giữ nguyên.
+3. Khi đọc thấy giá khác kho, hết hàng hoặc hết hạn, ứng dụng hủy duyệt lịch bị ảnh hưởng. Đối chiếu phân loại, cập nhật kho và bài gốc nếu cần. Đọc lại nguồn rồi duyệt lại lịch.
+
+Ứng dụng so hạn đã biết với giờ đăng đã chọn và thời điểm chạy mô phỏng. Chỉ đọc nguồn khi bạn yêu cầu. Thời gian đọc bản lưu khác với thời điểm lưu trang. Không tự đăng lên mạng xã hội.
 
 ## Kiểm tra nguồn trước khi duyệt nội dung
 

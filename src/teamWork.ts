@@ -47,6 +47,9 @@ export function teamWork(data: Data, team: Team, now: number) {
     (post) => currentPost(data, post) && post.approved,
   );
   const pending = posts.filter((post) => post.completed === undefined);
+  const blocked = pending.find(
+    (post) => state(data, post, now) === "Cần kiểm tra nguồn",
+  );
   const ready = pending.find((post) => state(data, post, now) === "Đến hạn");
   const unreviewed = slots.find((s) => s.draft && !s.draft.approved);
   const missing = slots.find((s) => !s.draft);
@@ -64,6 +67,13 @@ export function teamWork(data: Data, team: Team, now: number) {
         label: "Tiếp tục tư vấn",
         detail: appointments.length + " khách đến hẹn",
         id: appointments[0].id,
+      } as const;
+    if (blocked)
+      return {
+        type: "post",
+        label: "Kiểm tra nguồn trước khi đăng",
+        detail: blocked.channel,
+        id: blocked.id,
       } as const;
     if (ready)
       return {
