@@ -52,8 +52,9 @@ with sync_playwright() as pw:
     def add(age, sales):
         day=today-timedelta(days=age)
         weeks.locator("input[type=date]").fill(str(day))
-        csv="Shop ID,Item ID,Product Name,Price,Image URL,Product Link,Sales,Commission Rate\n" + (
-            f"12,34,Tai nghe thử,{250000 if age==8 else 200000},{photo},https://shopee.vn/product/12/34,{sales},12%")
+        csv="Shop ID,Item ID,Product Name,Price,Image URL,Product Link,Sales,Commission Rate,Rating Star\n" + (
+            f"12,34,Tai nghe thử,{250000 if age==8 else 200000},{photo},https://shopee.vn/product/12/34,{sales},12%,4.8\n"
+            f"12,35,Loa thử,100000,{photo},https://shopee.vn/product/12/35,{sales},5%,")
         with page.expect_file_chooser() as fc:
             tap("Chọn tệp ngày " + day.strftime("%d/%m/%Y"))
         fc.value.set_files({"name":"shopee.csv","mimeType":"text/csv","buffer":csv.encode()})
@@ -61,27 +62,41 @@ with sync_playwright() as pw:
         weeks.get_by_text("Đã lưu mốc "+day.strftime("%d/%m/%Y")+".").wait_for()
     for age,sales in [(1,160),(15,100),(8,120)]:
         add(age,sales)
-    weeks.get_by_text("1 sản phẩm tăng lượt bán").wait_for()
+    weeks.get_by_text("2 sản phẩm tăng lượt bán").wait_for()
     fits()
     tap("Đối chiếu giá và lượt bán")
     weeks.get_by_text("Giá giảm ít nhất một lần",exact=True).wait_for()
     assert "250.000" in weeks.inner_text()
     select=weeks.get_by_label("Lọc biến động giá")
     select.select_option("steady")
-    weeks.get_by_text("Chưa có sản phẩm trong nhóm này.").wait_for()
+    assert "Loa thử" in weeks.locator("article").inner_text()
     select.select_option("down")
-    assert weeks.locator("article a").get_attribute("href")=="https://shopee.vn/product/12/34"
+    assert weeks.locator("article a").first.get_attribute("href")=="https://shopee.vn/product/12/34"
     for width in (320,360,430):
         page.set_viewport_size({"width":width,"height":790})
         assert page.evaluate("document.documentElement.scrollWidth")<=width
     page.set_viewport_size({"width":360,"height":790})
-    weeks.locator("article").screenshot(path="/tmp/compare841.png")
+    weeks.locator("article").first.screenshot(path="/tmp/compare841.png")
     weeks.screenshot(path="/tmp/shopee-weeks.png")
     page.reload()
     page.get_by_title("Đổi giao diện").tap()
     tap("Theo dõi lượt bán theo tuần")
     tap("Xem sản phẩm từ mốc đã lưu")
-    box.get_by_text("1 sản phẩm mới phù hợp").wait_for()
+    box.get_by_text("2 sản phẩm mới phù hợp").wait_for()
+    picks=box.get_by_role("region",name="Sản phẩm tăng lượt bán")
+    picks.get_by_text("Tăng lượt bán · 1 gợi ý tiếp thị").wait_for()
+    assert "24.000" in picks.inner_text() and "Thiếu điểm đánh giá" in picks.inner_text()
+    for width in (320,360,430):
+        page.set_viewport_size({"width":width,"height":790})
+        assert page.evaluate("document.documentElement.scrollWidth")<=width
+    page.set_viewport_size({"width":360,"height":790})
+    tap("So sánh hai sản phẩm tăng lượt bán")
+    pair=box.locator(".market-pair")
+    pair.wait_for()
+    assert "Tai nghe thử" in pair.inner_text() and "Loa thử" in pair.inner_text()
+    pair.get_by_text("Bỏ chọn").tap()
+    tap("Xem sản phẩm đề xuất")
+    page.wait_for_function("document.activeElement.classList.contains('offer')")
     assert not calls
     assert "20 → 40 (+100%)" in box.inner_text()
     assert "100 → 120 → 160" in box.inner_text()

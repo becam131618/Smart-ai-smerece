@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 8.44.0 — Gợi ý tiếp thị theo lượt bán
+
+Thêm danh sách tối đa ba sản phẩm tăng lượt bán, nêu dữ liệu còn thiếu, hỗ trợ so sánh nhanh hai mục đầu và chuyển đến thẻ sản phẩm.
+
 ## 8.43.0 — Gợi ý giá giảm
 
 Tự chọn tối đa ba sản phẩm từ lịch sử giá trong kết quả đang lọc. Mở thẳng bảng giá từng ngày bằng nút Đối chiếu giá.

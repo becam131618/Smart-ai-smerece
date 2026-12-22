@@ -1,4 +1,8 @@
-# Smart AI Commerce 8.43.0
+# Smart AI Commerce 8.44.0
+
+## Chọn sản phẩm tăng lượt bán
+
+Trong **Săn hàng**, bấm **Tìm hàng**. Khi nguồn có dữ liệu bán hai tuần liên tiếp và kỳ cuối kết thúc trong 7 ngày qua, ứng dụng chọn tối đa ba sản phẩm từ kết quả đã lọc. Tuần đầu cần ít nhất 10 lượt, tuần sau tăng ít nhất 5 lượt và 10%. Sản phẩm cần đạt từ 4,5/5 và có hoa hồng dương để được đề xuất. Nếu thiếu điểm hoặc tỷ lệ, sản phẩm chỉ vào nhóm cần kiểm tra. Trong mỗi nhóm, ưu tiên số lượt tăng thêm, rồi hoa hồng ước tính theo giá niêm yết và điểm đánh giá. Bấm **So sánh hai sản phẩm tăng lượt bán** để xem hai mục đầu tiên cạnh nhau. Kiểm tra lại kỳ bán, phân loại, quyền nhận hoa hồng và liên kết trước khi tiếp thị.
 
 ## Giá giảm đáng xem hôm nay
 

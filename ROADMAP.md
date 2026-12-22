@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.44.0 — Sàng lọc sản phẩm tiếp thị
+
+Đã kết hợp số bán theo tuần, giá, điểm và tỷ lệ hoa hồng từ dữ liệu có sẵn. Bước 4 vẫn cần xác minh API Shopee với tài khoản được cấp quyền.
+
 ## V8.43.0 — Chọn sản phẩm từ lịch sử giá
 
 Đã kết hợp mức giảm giá và tín hiệu bán theo tuần trong Săn hàng. Vẫn cần xác minh nguồn Shopee Affiliate bằng tài khoản được cấp quyền.

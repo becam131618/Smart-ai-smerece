@@ -1,3 +1,4 @@
+import { affiliatePicks } from "./affiliatePicks";
 import { priceDrops } from "./priceDrops";
 import { PriceTimeline } from "./PriceTimeline";
 import { ResearchPicks } from "./ResearchPicks";
@@ -193,6 +194,8 @@ export function MarketResults({
         {onlyShopee ? "Xem mọi nguồn" : "Xếp hạng riêng Shopee"}
       </button>
     );
+  const picks = affiliatePicks(list);
+  const readyCount = picks.filter((x) => x.ready).length;
   const drops = priceDrops(list);
   const cheapest = publicTrial ? pricePicks(list) : [];
   const pair = rows.filter((row) => picked.includes(row.p.url));
@@ -216,6 +219,92 @@ export function MarketResults({
           close={() => preview(undefined)}
           team={team}
         />
+      )}
+      {picks.length > 0 && (
+        <section
+          className="team-result grid gap-2"
+          aria-label="Sản phẩm tăng lượt bán"
+        >
+          <b>
+            Tăng lượt bán ·{" "}
+            {readyCount
+              ? readyCount + " gợi ý tiếp thị"
+              : "Cần bổ sung dữ liệu"}
+          </b>
+          <details>
+            <summary className="min-h-11 cursor-pointer">
+              Vì sao chọn những sản phẩm này?
+            </summary>
+            <small>
+              So sánh hai tuần liên tiếp, kỳ mới nhất kết thúc trong 7 ngày qua.
+              Tuần trước có ít nhất 10 lượt bán, tuần sau tăng ít nhất 5 lượt và
+              10%. Ưu tiên điểm từ 4,5/5 và hoa hồng dương. Trong từng nhóm, xét
+              số lượt tăng thêm, hoa hồng ước tính mỗi sản phẩm rồi điểm đánh
+              giá. Kiểm tra phân loại và quyền nhận hoa hồng trước khi quảng bá.
+            </small>
+          </details>
+          {picks.map(({ index, sales, ready, rating, rate }) => {
+            const row = list[index];
+            const { p } = row;
+            return (
+              <div key={p.url} className="with-photo">
+                <Photo p={p} compact />
+                <div className="min-w-0 break-words">
+                  <b>{p.name}</b>
+                  <small>
+                    {identify(p.url).market} · {priceLabel(row)}
+                  </small>
+                  <strong className="accent">
+                    {salesText(sales)} lượt bán
+                  </strong>
+                  <small>
+                    Kỳ đến {sales.end} ·{" "}
+                    {row.salesSource || row.source || "Số liệu từ nguồn hàng"}
+                  </small>
+                  <small>
+                    {rating == null
+                      ? "Thiếu điểm đánh giá"
+                      : rating.toLocaleString("vi-VN") + "/5"}{" "}
+                    ·{" "}
+                    {rate == null
+                      ? "Thiếu hoa hồng"
+                      : (row.shopee ? "Hoa hồng tối đa " : "Hoa hồng ") +
+                        commission(p)}
+                  </small>
+                  <button
+                    className="accent min-h-11"
+                    onClick={() => {
+                      more(Math.max(limit, index + 1));
+                      requestAnimationFrame(() => {
+                        const card = document.getElementById(
+                          "market-row-" + index,
+                        );
+                        card?.focus({ preventScroll: true });
+                        card?.scrollIntoView({ block: "start" });
+                      });
+                    }}
+                  >
+                    {ready ? "Xem sản phẩm đề xuất" : "Cần kiểm tra thêm"}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {picks.length >= 2 && (
+            <button
+              className="primary"
+              onClick={() => {
+                select(picks.slice(0, 2).map(({ index }) => list[index].p.url));
+                requestAnimationFrame(() =>
+                  document.getElementById("comparison")?.scrollIntoView(),
+                );
+              }}
+            >
+              So sánh hai sản phẩm tăng lượt bán
+            </button>
+          )}
+          <small>Số liệu chưa đối soát. Hoa hồng chỉ là ước tính.</small>
+        </section>
       )}
       {drops.length > 0 && (
         <section className="team-result grid gap-2">
@@ -414,7 +503,12 @@ export function MarketResults({
             },
             index,
           ) => (
-            <div className="offer" id={"market-row-" + index} key={p.url}>
+            <div
+              className="offer scroll-mt-20"
+              tabIndex={-1}
+              id={"market-row-" + index}
+              key={p.url}
+            >
               <div className="with-photo">
                 <Photo p={p} />
                 <div>

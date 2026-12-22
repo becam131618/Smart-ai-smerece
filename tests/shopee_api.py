@@ -300,6 +300,8 @@ globalThis.fetch=async(url,opts)=>{
         center.get_by_text("Lịch đăng (1)",exact=True).tap()
         center.locator(".desk-task").first.tap()
         page.locator("#focus-post").get_by_text("Đã lên lịch",exact=True).wait_for()
+        page.unroute_all(behavior="wait")
+        browser.close()
         print("SHOPEE API MOCK PASS")
     finally:
         proc.terminate()
