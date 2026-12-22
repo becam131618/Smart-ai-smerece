@@ -1,4 +1,15 @@
-# Smart AI Commerce 8.33.0
+# Smart AI Commerce 8.34.0
+
+## Hiểu lỗi nguồn Shopee và Lazada
+
+Mở [Cảnh báo kinh doanh](https://becam131618.github.io/Smart-ai-smerece/#canh-bao) → **Nguồn hàng** → **Thử lại nguồn lỗi**. Chạm mã sản phẩm để xem thời điểm lỗi, hướng xử lý và liên kết đến sàn. Nếu chỉ có một nguồn lỗi, hướng dẫn tự mở.
+
+- **Giới hạn lượt đọc** — Chờ rồi thử lại riêng sản phẩm đó.
+- **Không tìm thấy trang** hoặc **mã không khớp** — Mở trang gốc, đối chiếu mã, cửa hàng và phân loại với kho.
+- **Thiếu dữ liệu** — Đợi trang công khai hiện đủ tên, ảnh và giá. Mở **Cách lưu trang trên iPhone** để dùng bản lưu Safari.
+- **Không đọc được trang trực tiếp** — Trình duyệt có thể ẩn mã HTTP. Kiểm tra kết nối và mở sản phẩm gốc. Lỗi này chưa đủ để xác định sàn từ chối truy cập.
+
+Chỉ mã phân loại lỗi được bổ sung vào bản sao lưu. Lỗi truy cập không xác nhận sản phẩm hết hàng.
 
 ## Thử lại nguồn lỗi trên điện thoại
 

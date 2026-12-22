@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.34.0 — Giải thích lỗi nguồn hàng
+
+- Phân biệt lỗi kết nối, thời gian chờ, kích thước, phản hồi HTTP và dữ liệu trang. Hiển thị hướng xử lý trên điện thoại.
+- Thêm trường tùy chọn `reason` trong `scheduleFailures`. Bản sao lưu cũ vẫn đọc được và hiện “Chưa rõ nguyên nhân”.
+- Giữ cùng lý do lỗi khi nhiều mã kho dùng chung một trang. Không lưu nội dung phản hồi lỗi của sàn.
+
 ## 8.33.0 — Thử lại nguồn lỗi từ Cảnh báo kinh doanh
 
 - Lưu mã sản phẩm, URL và thời điểm đọc lỗi trong `scheduleFailures`. Bản sao lưu cũ mặc định dùng danh sách trống.

@@ -1,3 +1,6 @@
+import { failureHelp } from "./sourceFailure";
+import { listingAddress } from "./shopeePage";
+import { draftMarket } from "./draftCheck";
 import { useLayoutEffect, useRef, useState } from "react";
 import { readLocalPages } from "./localPages";
 import {
@@ -42,10 +45,7 @@ export function ScheduleBatchPanel({
   const options = retry ? retryTargets(data) : scheduleTargets(data);
   const selected = options.find((p) => p.code === choice);
   const targets = selected ? [selected] : options;
-  const lastFailure =
-    retry && targets.length === 1
-      ? data.scheduleFailures.find((f) => f.code === targets[0].code)
-      : undefined;
+  const failures = new Map(data.scheduleFailures.map((f) => [f.code, f]));
   if (retry ? !options.length && !status : targets.length < 2) return null;
   const title = retry ? "Thử lại nguồn lỗi" : "Kiểm tra hàng loạt";
   async function scan(files?: File[]) {
@@ -125,11 +125,51 @@ export function ScheduleBatchPanel({
               </select>
             </label>
           )}
-          {lastFailure && (
-            <small className="break-words">
-              {targets[0].name} · Lần đọc lỗi{" "}
-              {new Date(lastFailure.at).toLocaleString("vi-VN")}
-            </small>
+          {retry && (
+            <>
+              {targets.map((p) => {
+                const failure = failures.get(p.code);
+                if (!failure) return null;
+                const help = failureHelp(failure.reason);
+                const market = draftMarket(p);
+                const link = market && listingAddress(market, p.url);
+                return (
+                  <details
+                    key={p.code + "-" + targets.length}
+                    open={targets.length === 1}
+                    className="break-words"
+                  >
+                    <summary className="min-h-11">
+                      {p.code} · {help.title}
+                    </summary>
+                    <small>
+                      {p.name} · {new Date(failure.at).toLocaleString("vi-VN")}
+                    </small>
+                    <p className="my-2">{help.action}</p>
+                    {link && (
+                      <a
+                        className="inline-flex items-center min-h-11"
+                        href={link.url}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        Mở sản phẩm trên {market} ↗
+                      </a>
+                    )}
+                  </details>
+                );
+              })}
+              <details>
+                <summary className="min-h-11">
+                  Cách lưu trang trên iPhone
+                </summary>
+                <p>
+                  Mở trang sản phẩm công khai trong Safari. Chờ ảnh và giá hiện
+                  đủ, chọn Chia sẻ → Tùy chọn → Kho lưu trữ web (nếu có) → Lưu
+                  vào Tệp. Chọn bản lưu bên dưới để đối chiếu.
+                </p>
+              </details>
+            </>
           )}
           <small>
             {retry

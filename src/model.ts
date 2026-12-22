@@ -1,3 +1,4 @@
+import { failureKinds } from "./sourceFailure";
 import { identify as identifyListing } from "./marketIdentity";
 import { adProfiles } from "./adProfiles";
 import { auditLink } from "./linkAudit";
@@ -261,7 +262,14 @@ export const schema = z
     expenses: z.array(expense).default([]),
     orders: z.array(order).default([]),
     scheduleFailures: z
-      .array(z.object({ code: required, url: publicHttps, at: timestamp }))
+      .array(
+        z.object({
+          code: required,
+          url: publicHttps,
+          at: timestamp,
+          reason: z.enum(failureKinds).optional(),
+        }),
+      )
       .default([]),
     scheduleChecks: z.array(scheduleCheck).default([]),
     posts: z.array(post).default([]),

@@ -1,3 +1,4 @@
+import { SourceReadError } from "./sourceFailure";
 import { useState } from "react";
 import type { Draft, Product } from "./model";
 import { draftCheck, draftMarket } from "./draftCheck";
@@ -41,9 +42,13 @@ function Review({ p, d, label, approve }: Props) {
     confirm(undefined);
     try {
       set(await publicBatch(market, "", file, undefined, p.url));
-    } catch {
+    } catch (e) {
       tell(
-        "Không đọc được đúng sản phẩm. Thử bản lưu Safari mới hoặc tự kiểm tra trên sàn. Kết quả đã đọc trước đó vẫn được giữ.",
+        "Không đọc được đúng sản phẩm. " +
+          (e instanceof SourceReadError
+            ? e.message
+            : "Thử bản lưu Safari mới hoặc tự kiểm tra trên sàn.") +
+          " Kết quả đã đọc trước đó vẫn được giữ.",
       );
     } finally {
       run(false);

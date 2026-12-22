@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.34.0 — Hướng dẫn xử lý lỗi nguồn
+
+Đã hiển thị nguyên nhân quan sát được và cách xử lý trong cảnh báo và lịch đăng. Bước tiếp theo là hỗ trợ đối chiếu và sửa đường dẫn sản phẩm bị lỗi ngay từ cảnh báo.
+
 ## V8.33.0 — Kiểm tra lại nguồn lỗi
 
 Đã nối lỗi truy cập từ Lịch đăng bài với Trung tâm cảnh báo. Bước tiếp theo là phân biệt nguyên nhân không đọc được nguồn và hướng dẫn xử lý theo từng trường hợp trên điện thoại.

@@ -1,3 +1,4 @@
+import { SourceReadError, responseFailure } from "./sourceFailure";
 import { checkPins, type PricePin } from "./pricePins";
 import type { LocalPages } from "./localPages";
 import { identify } from "./scout";
@@ -32,7 +33,10 @@ export async function publicBatch(
   const target =
     address === undefined ? undefined : listingAddress(market, address);
   if (address !== undefined && (!target || target.short))
-    throw Error("Cần đường dẫn sản phẩm đầy đủ đúng sàn.");
+    throw new SourceReadError(
+      "mismatch",
+      "Cần đường dẫn sản phẩm đầy đủ đúng sàn.",
+    );
   let page;
   if (pasted !== undefined) {
     if (!pasted.trim())
@@ -55,17 +59,19 @@ export async function publicBatch(
         referrerPolicy: "no-referrer",
         signal: AbortSignal.timeout(9000),
       });
-      if (
-        !response.ok ||
-        Number(response.headers.get("content-length")) > 6000000
-      )
-        throw Error();
+      if (!response.ok)
+        throw new SourceReadError(responseFailure(response.status));
+      if (Number(response.headers.get("content-length")) > 6000000)
+        throw new SourceReadError("large");
       const body = await response.blob();
-      if (body.size > 6000000) throw Error();
+      if (body.size > 6000000) throw new SourceReadError("large");
       page = { url, html: await body.text() };
-    } catch {
-      throw Error(
-        "Không đọc được trang trực tiếp. Hãy mở trang trên Safari và chọn bản lưu bên dưới.",
+    } catch (e) {
+      if (e instanceof SourceReadError) throw e;
+      if (e instanceof Error && e.name === "TimeoutError")
+        throw new SourceReadError("timeout");
+      throw new SourceReadError(
+        globalThis.navigator?.onLine === false ? "offline" : "network",
       );
     }
   }
@@ -76,7 +82,10 @@ export async function publicBatch(
       !result.rows.some((row) => row.p.code === code) &&
       !result.unavailable.includes(code)
     )
-      throw Error("Không có sản phẩm khớp mã trong bản lưu.");
+      throw new SourceReadError(
+        "mismatch",
+        "Không có sản phẩm khớp mã. Kiểm tra liên kết và phân loại trên sàn.",
+      );
     result.rows = result.rows.filter((row) => row.p.code === code);
     result.unavailable = result.unavailable.filter((id) => id === code);
   }

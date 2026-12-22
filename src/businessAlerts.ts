@@ -1,3 +1,4 @@
+import { failureHelp } from "./sourceFailure";
 import { retryTargets } from "./scheduleBatch";
 import { today } from "./business";
 import { draftMarket } from "./draftCheck";
@@ -32,6 +33,7 @@ export function businessAlerts(
   const rows: BusinessAlert[] = [];
   const sources = new Map<string, { row: BusinessAlert; count: number }>();
   const failed = new Set(retryTargets(data).map((p) => p.code));
+  const reasons = new Map(data.scheduleFailures.map((f) => [f.code, f.reason]));
   const upcoming = now + 86400000;
   const stock = new Map(data.products.map((p) => [p.code, p]));
   for (const post of data.posts
@@ -59,7 +61,9 @@ export function businessAlerts(
       const issue = scheduleIssue(data, post, now);
       const reason =
         issue ||
-        (failed.has(p.code) ? "Chưa đọc được nguồn. Có thể thử lại." : "") ||
+        (failed.has(p.code)
+          ? "Chưa đọc được nguồn · " + failureHelp(reasons.get(p.code)).title
+          : "") ||
         (post.at <= upcoming &&
           (!check
             ? "Chưa kiểm tra nguồn"

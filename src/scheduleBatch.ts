@@ -1,3 +1,4 @@
+import { failureKind, type FailureKind } from "./sourceFailure";
 import { draftMarket, sourceFacts } from "./draftCheck";
 import { identify } from "./marketIdentity";
 import type { Data, Product, ScheduleCheck } from "./model";
@@ -30,6 +31,7 @@ export function retryTargets(data: Data) {
 export type Reading = {
   p: Product;
   failedAt?: number;
+  reason?: FailureKind;
   check?: ScheduleCheck;
   error?: string;
 };
@@ -41,7 +43,7 @@ export async function readTargets(
   read = publicBatch,
 ) {
   const readings: Reading[] = [];
-  const cache = new Map<string, PublicBatch | null>();
+  const cache = new Map<string, Promise<PublicBatch>>();
   for (const p of targets) {
     if (signal.aborted) break;
     const market = draftMarket(p)!;
@@ -50,10 +52,9 @@ export async function readTargets(
       let batch = files?.find((b) => b.market === market);
       if (!files) {
         if (!cache.has(key)) {
-          cache.set(key, null);
-          cache.set(key, await read(market, "", undefined, undefined, p.url));
+          cache.set(key, read(market, "", undefined, undefined, p.url));
         }
-        batch = cache.get(key) ?? undefined;
+        batch = await cache.get(key);
       }
       if (!batch)
         throw Error(
@@ -66,6 +67,7 @@ export async function readTargets(
       readings.push({
         p,
         failedAt: files ? undefined : Date.now(),
+        reason: failureKind(e),
         error: e instanceof Error ? e.message : "Không đọc được nguồn.",
       });
     }
@@ -92,8 +94,10 @@ export function mergeReadings(data: Data, readings: Reading[], now: number) {
         },
   );
   const checks = results.flatMap((row) => (row.check ? [row.check] : []));
-  const failures = results.flatMap(({ p, failedAt }) =>
-    failedAt === undefined ? [] : [{ code: p.code, url: p.url, at: failedAt }],
+  const failures = results.flatMap(({ p, failedAt, reason }) =>
+    failedAt === undefined
+      ? []
+      : [{ code: p.code, url: p.url, at: failedAt, reason }],
   );
   if (!checks.length && !failures.length) return { results, patch: undefined };
   const patch = applyScheduleChecks(data, checks, now);

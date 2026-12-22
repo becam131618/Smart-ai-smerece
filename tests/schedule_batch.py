@@ -23,6 +23,8 @@ with sync_playwright() as pw:
         calls.append(route.request.url)
         if route.request.url==shop:
             return route.fulfill(body=html(shop,150000,"OutOfStock"),headers={"Access-Control-Allow-Origin":"*"})
+        if route.request.url==laz and calls.count(laz)==2:
+            return route.fulfill(status=429,body="private server message",headers={"Access-Control-Allow-Origin":"*"})
         if route.request.url==laz and calls.count(laz)>=3:
             return route.fulfill(body=html(laz,150000,"InStock"),headers={"Access-Control-Allow-Origin":"*"})
         route.abort()
@@ -57,9 +59,18 @@ with sync_playwright() as pw:
     p.goto(base+"#canh-bao")
     p.reload()
     retry=p.get_by_role("region",name="Thử lại nguồn lỗi")
+    retry.get_by_text("Trình duyệt không cho biết nguyên nhân",exact=False).first.wait_for()
+    assert retry.get_by_role("link").get_attribute("href")==laz
+    retry.get_by_text("Cách lưu trang trên iPhone").tap()
+    retry.get_by_text("Kho lưu trữ web",exact=False).wait_for()
     retry.get_by_text("Thử lại 1 nguồn lỗi",exact=True).tap()
     retry.get_by_text("Đã đọc 0/1",exact=False).wait_for()
     assert calls==[shop,laz,laz],calls
+    p.get_by_text("Đã lưu trên thiết bị",exact=True).first.wait_for(state="hidden")
+    p.reload()
+    retry.get_by_text("Máy chủ giới hạn lượt đọc",exact=False).first.wait_for()
+    assert "Chờ một thời gian" in retry.inner_text()
+    assert "private server message" not in retry.inner_text()
     for width in (320,360,430):
         p.set_viewport_size({"width":width,"height":780})
         p.get_by_title("Đổi giao diện").tap()

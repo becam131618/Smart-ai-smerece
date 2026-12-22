@@ -1,3 +1,4 @@
+import { failureKind, failureHelp } from "./sourceFailure";
 import { mergeReadings } from "./scheduleBatch";
 import { ScheduleBatchPanel } from "./ScheduleBatchPanel";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -36,6 +37,10 @@ export function ScheduleReview({
   if (!p) return null;
   const market = draftMarket(p);
   const check = lastCheck(data, p);
+  const failure = data.scheduleFailures.find(
+    (f) => f.code === p.code && f.url === p.url,
+  );
+  const guidance = failure && failureHelp(failure.reason);
   const related = pending.filter((x) => x.source.code === p.code);
   const blocked = related.filter((x) => scheduleIssue(data, x, now));
   async function read(file?: File) {
@@ -54,7 +59,14 @@ export function ScheduleReview({
         const at = Date.now();
         const { patch } = mergeReadings(
           latest.data,
-          [{ p, failedAt: at, error: (e as Error).message }],
+          [
+            {
+              p,
+              failedAt: at,
+              reason: failureKind(e),
+              error: (e as Error).message,
+            },
+          ],
           at,
         );
         if (patch) latest.save(patch);
@@ -109,6 +121,13 @@ export function ScheduleReview({
           {related.filter((x) => x.approved).length} đã duyệt
         </small>
       </div>
+      {failure && guidance && !error && (
+        <div className="team-result">
+          <small>Lần đọc lỗi · {deadline(failure.at)}</small>
+          <b>{guidance.title}</b>
+          <p>{guidance.action}</p>
+        </div>
+      )}
       <a href={p.url} rel="noreferrer" target="_blank">
         Mở sản phẩm gốc ↗
       </a>

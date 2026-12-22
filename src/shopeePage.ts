@@ -1,3 +1,4 @@
+import { SourceReadError } from "./sourceFailure";
 import { priceDeadline } from "./priceDeadline";
 import { unavailableStatus } from "./publicAlerts";
 import { publicRating } from "./publicResearch";
@@ -115,7 +116,11 @@ export function cardSales(text: string) {
 export async function scanShopeePage(file: File) {
   return scanMarketHtml(await readArchive(file), "Shopee");
 }
-export class WrongMarketPage extends Error {}
+export class WrongMarketPage extends SourceReadError {
+  constructor(message: string) {
+    super("mismatch", message);
+  }
+}
 
 export function scanMarketHtml(
   source: { html: string; url?: string; pasted?: boolean },
@@ -150,7 +155,8 @@ export function scanMarketHtml(
     )) {
       const raw = el.getAttribute("href") ?? el.getAttribute("content");
       if (raw && !matches(linkOf(raw, base)))
-        throw Error(
+        throw new SourceReadError(
+          "mismatch",
           "Mã sản phẩm trên trang không khớp với đường dẫn. Kiểm tra lại nguồn.",
         );
     }
@@ -309,7 +315,8 @@ export function scanMarketHtml(
       ? "Trang chi tiết chưa có đủ tên, ảnh và giá theo đúng mã sản phẩm."
       : scanDiagnostic(nodes);
   if (!result.rows.length && !unavailable.size)
-    throw Error(
+    throw new SourceReadError(
+      "incomplete",
       diagnostic +
         " Hãy mở đúng sàn, chờ tải đủ ảnh và giá rồi thử bản lưu Safari.",
     );
