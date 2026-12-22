@@ -5,6 +5,7 @@ import { readShopeeFile } from "./shopee";
 
 const key = "smart-shopee-weekly-v1";
 export type History = {
+  prices?: Record<string, Record<string, number>>;
   days: Record<string, Record<string, number>>;
   latest: string;
   items: Offer[];
@@ -58,8 +59,35 @@ export function addDay(
     ),
   );
   days[day] = counts;
-  if (old && days[old.latest] && old.latest > day) return { ...old, days };
-  return { days, latest: day, items: parsed.rows };
+  const prices = Object.fromEntries(
+    Object.entries(old?.prices ?? {}).filter(([d]) => days[d]),
+  );
+  prices[day] = Object.fromEntries(
+    parsed.rows.map(({ p }) => [p.code, p.price]),
+  );
+  if (old && days[old.latest] && old.latest > day)
+    return { ...old, days, prices };
+  return { days, prices, latest: day, items: parsed.rows };
+}
+
+export function pricePath(history: History, code: string) {
+  const values = checkpoints(history.latest).map(
+    (d) => history.prices?.[d]?.[code],
+  );
+  const [start, mid, last] = values;
+  if (start == null || mid == null || last == null) return;
+  const fell = mid < start || last < mid;
+  const label = fell
+    ? "Giá giảm ít nhất một lần"
+    : "Giá không giảm giữa các mốc";
+  const text =
+    "Giá thấp nhất theo tệp đến " +
+    history.latest +
+    " · " +
+    [start, mid, last].map((n) => n.toLocaleString("vi-VN")).join(" → ") +
+    " ₫ · " +
+    label;
+  return { fell, label, text, values: [start, mid, last] };
 }
 
 export function weeklyOffers(history: History, at = Date.now()) {
@@ -68,8 +96,7 @@ export function weeklyOffers(history: History, at = Date.now()) {
   const offers: Offer[] = [];
   let reset = 0,
     missing = 0,
-    expired = 0,
-    rising = 0;
+    expired = 0;
   const today = vietnamDay(at);
   const stale = latest >= today || latest < shift(today, -7);
   if (!stale)
@@ -90,11 +117,12 @@ export function weeklyOffers(history: History, at = Date.now()) {
         change = "Tổng đã bán bị giảm. Hãy kiểm tra lại các mốc.";
       } else {
         weeklySales = { previous: b - a, current: c - b, end: latest };
-        if (salesSignal(weeklySales, at)?.qualified) rising++;
         change =
           "Tổng đã bán · " +
           [a, b, c].map((n) => n.toLocaleString("vi-VN")).join(" → ");
       }
+      const price = weeklySales ? pricePath(history, code) : undefined;
+      if (weeklySales) change += " · " + (price?.text ?? "Chưa đủ ba mốc giá");
       offers.push({
         ...item,
         p: { ...item.p, weeklySales },
@@ -102,7 +130,23 @@ export function weeklyOffers(history: History, at = Date.now()) {
         source: "Tệp Shopee đã lưu · " + latest,
       });
     }
-  return { offers, reset, missing, expired, rising, stale };
+  const comparisons = offers
+    .flatMap((item) => {
+      const sales = salesSignal(item.p.weeklySales, at);
+      if (!sales?.qualified) return [];
+      const price = pricePath(history, item.p.code);
+      return [{ item, sales, price }];
+    })
+    .sort((a, b) => b.sales.delta - a.sales.delta);
+  return {
+    offers,
+    reset,
+    missing,
+    expired,
+    rising: comparisons.length,
+    stale,
+    comparisons,
+  };
 }
 
 export const getHistory = () => get<History>(key);

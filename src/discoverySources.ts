@@ -483,7 +483,11 @@ export async function discover(
           (fresh.sold == null || fresh.sold >= item.sold!)
         ) {
           fresh.p = { ...fresh.p, weeklySales: item.p.weeklySales };
-          fresh.change = [fresh.change, "Số bán theo tuần từ tệp Shopee đã lưu"]
+          fresh.change = [
+            fresh.change,
+            "Số bán theo tuần từ tệp Shopee đã lưu",
+            item.change,
+          ]
             .filter(Boolean)
             .join(" · ");
         }

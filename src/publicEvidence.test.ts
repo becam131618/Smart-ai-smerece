@@ -81,3 +81,12 @@ test("Ba mốc Shopee, xung đột cùng kỳ và ưu tiên kỳ mới hơn", ()
       .weeklySales?.current,
   ).toBe(35);
 });
+test("Ghi chú giá lịch sử không thay giá hay ảnh của trang đang đọc", () => {
+  const prices = Object.fromEntries(
+    Object.keys(history.days).map((d) => [d, { [p.code]: 120000 }]),
+  );
+  const item = publicEvidence([], { ...history, prices }, at)({ p });
+  expect(item.change).toContain("120.000 → 120.000 → 120.000");
+  expect(item.p.price).toBe(150000);
+  expect(item.p.photo).toBe(p.photo);
+});

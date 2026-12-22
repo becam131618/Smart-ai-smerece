@@ -13,9 +13,9 @@ export function publicEvidence(
 ) {
   const index = new Map<
     string,
-    { item: Offer; label: string; conflict: boolean }
+    { item: Offer; label: string; conflict: boolean; note?: string }
   >();
-  function add(item: Offer, market: string, label: string) {
+  function add(item: Offer, market: string, label: string, note?: string) {
     const { p, shopee } = item;
     const period = p.weeklySales;
     if (
@@ -38,7 +38,7 @@ export function publicEvidence(
         old.conflict = true;
       return;
     }
-    index.set(id.key, { item, label, conflict: false });
+    index.set(id.key, { item, label, conflict: false, note });
   }
   for (const f of feeds)
     if (
@@ -50,7 +50,7 @@ export function publicEvidence(
         add(item, f.market, "Tệp " + f.market + " đã lưu");
   if (history)
     for (const item of weeklyOffers(history, at).offers)
-      add(item, "Shopee", "Ba mốc tổng bán Shopee đã lưu");
+      add(item, "Shopee", "Ba mốc tổng bán Shopee đã lưu", item.change);
   return (row: Offer): Offer => {
     const { p } = row;
     const match = index.get(identify(p.url).key);
@@ -63,6 +63,11 @@ export function publicEvidence(
     const { seller, weeklySales } = match.item.p;
     if (seller && p.seller && normalize(seller) !== normalize(p.seller))
       return row;
-    return { ...row, p: { ...p, weeklySales }, salesSource: match.label };
+    return {
+      ...row,
+      p: { ...p, weeklySales },
+      salesSource: match.label,
+      change: [row.change, match.note].filter(Boolean).join(" · ") || undefined,
+    };
   };
 }

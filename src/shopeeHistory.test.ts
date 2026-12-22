@@ -113,3 +113,26 @@ test("Chỉ dùng dữ liệu đã lưu khi đúng sàn, không gọi mạng khi
   expect((await saved("Shopee")).offers[0].sold).toBe(150);
   expect((await saved("Lazada")).offers).toHaveLength(0);
 });
+test("Đối chiếu giá theo ngày dù nhập ngược, thay mốc chỉ cập nhật đúng ngày", () => {
+  const initial = weeklyOffers(full, at).comparisons[0];
+  expect(initial.price).toMatchObject({
+    fell: true,
+    values: [120000, 200000, 120000],
+  });
+  expect(initial.sales.delta).toBe(15);
+  const steady = addDay(full, b, source(120), at);
+  expect(weeklyOffers(steady, at).comparisons[0].price?.fell).toBe(false);
+  expect(weeklyOffers(full, at).comparisons[0].price?.fell).toBe(true);
+  expect(
+    weeklyOffers(addDay(full, c, source(119), at), at).comparisons,
+  ).toEqual([]);
+  expect(weeklyOffers(full, at + 7 * 86400000).comparisons).toEqual([]);
+});
+test("Mốc cũ không có giá vẫn tính lượt bán và không suy diễn giá", () => {
+  const legacy = { ...full, prices: undefined };
+  const partial = addDay(legacy, b, source(120), at);
+  const report = weeklyOffers(partial, at);
+  expect(report.rising).toBe(1);
+  expect(report.comparisons[0].price).toBeUndefined();
+  expect(report.offers[0].change).toContain("Chưa đủ ba mốc giá");
+});

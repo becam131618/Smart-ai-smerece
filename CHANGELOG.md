@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.41.0 — Đối chiếu giá Shopee qua ba mốc
+
+- Lưu thêm giá thấp nhất theo ngày và mã Shopee trong lịch sử cục bộ. Tương thích các mốc cũ thiếu giá.
+- Xếp sản phẩm tăng lượt bán theo mức tăng tuyệt đối. Lọc theo biến động giá, xem ảnh và mở trang gốc.
+
 ## 8.40.0 — Tìm nhiều chủ đề công khai
 
 - Thử tối đa ba chủ đề trên mỗi sàn Shopee và Lazada, tách thông tin lượt đọc khỏi tín hiệu bán hàng.

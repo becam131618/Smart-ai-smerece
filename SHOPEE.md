@@ -1,5 +1,11 @@
 # Săn hàng với Shopee Affiliate Việt Nam
 
+## So sánh giá khi lượt bán tăng
+
+Mục **Đối chiếu giá và lượt bán** hiện trong **Theo dõi lượt bán theo tuần** khi có sản phẩm đạt ngưỡng tăng. Các sản phẩm được xếp theo số lượt tăng tuyệt đối. Bộ lọc **Có giảm** nghĩa là giá thấp nhất giảm ít nhất một lần giữa hai mốc liền nhau, kể cả khi giá sau đó tăng trở lại. **Không giảm** chỉ mô tả ba thời điểm chốt. Không suy ra giá trong các ngày ở giữa.
+
+Các mốc trước V8.41.0 vẫn tính được lượt bán. Khi thiếu giá, ứng dụng hiển thị **Thiếu mốc giá**. Chỉ nhập lại tệp gốc đầy đủ đúng ngày nếu muốn bổ sung, vì thao tác này thay toàn bộ mốc ngày đó. Giá trong tệp được ghi chú riêng khi có dữ liệu bán phù hợp và không ghi đè giá trang công khai.
+
 ## Tra theo cửa hàng và sản phẩm
 
 Từ V8.39.0, cập nhật cả ứng dụng và máy chủ riêng trước khi dùng **Tra mã qua API Shopee**. GitHub Pages chỉ chạy giao diện. Máy chủ nhận hai chuỗi số `shopId`, `itemId` qua POST tại `/api/shopee/offers`, ký truy vấn productOfferV2 giới hạn một kết quả. Không gửi URL hay từ khóa trong lượt tra này. Phản hồi khác mã bị loại. Tên, ảnh, giá và kỳ ưu đãi vẫn phải vượt qua các bước kiểm tra dữ liệu. Truy vấn tính vào hạn mức nếu sàn áp dụng.
@@ -72,7 +78,7 @@ Chỉ dùng cách này nếu có nguồn cung cấp **tổng lượt bán tích 
 1. Mở **Theo dõi lượt bán theo tuần**. Chọn ngày chốt gần nhất đã kết thúc, chọn tệp CSV hoặc JSON có Sales rồi bấm **Lưu mốc bán hàng**. Mỗi mốc dùng một tệp hoàn chỉnh. Hãy kiểm tra ngày và tên tệp trước khi lưu. Việc thay cùng ngày cần xác nhận và thay toàn bộ mốc đó. Nếu một dòng sai, trùng, thiếu số bán hoặc nằm ngoài kỳ ưu đãi ngày chốt, ứng dụng từ chối cả mốc để giữ dữ liệu cũ.
 2. Chạm hai ngày còn thiếu rồi lần lượt lưu tệp tương ứng. Nếu chưa có lịch sử, lưu thêm sau 7 ngày và 14 ngày. Ứng dụng ghép theo mã shop và mã hàng. Trong ví dụ minh họa với ba tổng 100, 120 và 160, tuần trước bán 20 và tuần này bán 40, tăng 100%. Khi thiếu mốc hoặc tổng giảm, hệ thống bỏ qua kết luận tăng trưởng.
 3. Chọn **Xem sản phẩm từ mốc đã lưu** để xem riêng danh sách mới nhất, có thể tải ảnh từ nguồn. Hoặc bấm **Tìm hàng** để tự kết hợp với các nguồn khác và áp dụng yêu cầu như “tai nghe Shopee có lượt bán tăng”. Để được đánh dấu tăng, tuần trước phải đạt ít nhất 10 lượt, tuần sau tăng ít nhất 5 lượt và 10%. Kết quả loại hàng đã có trong kho, ưu đãi đã hết hạn và danh sách quá 7 ngày. Vẫn cần đối chiếu giá, biến thể và tài khoản tiếp thị trên Shopee trước khi duyệt.
-4. Khi lưu, IndexedDB giữ thông tin sản phẩm, ảnh dạng URL và liên kết tiếp thị nếu có của tệp mới nhất. Các mốc cũ chỉ giữ mã và tổng đã bán. Mốc quá 21 ngày được loại ở lần lưu tiếp theo. **Các mốc đã lưu → Xóa tất cả mốc Shopee** xóa lịch sử riêng trên trình duyệt này và giữ nguyên kho. Lịch sử không nằm trong bản sao lưu. **Chọn tệp sản phẩm** để phân tích một lần vẫn không lưu mốc.
+4. Khi lưu, IndexedDB giữ thông tin sản phẩm, ảnh dạng URL và liên kết tiếp thị nếu có của tệp mới nhất. Các mốc cũ giữ mã, tổng đã bán và giá thấp nhất nếu có. Mốc quá 21 ngày được loại ở lần lưu tiếp theo. **Các mốc đã lưu → Xóa tất cả mốc Shopee** xóa lịch sử riêng trên trình duyệt này và giữ nguyên kho. Lịch sử không nằm trong bản sao lưu. **Chọn tệp sản phẩm** để phân tích một lần vẫn không lưu mốc.
 
 ## Tìm trực tiếp qua laptop Windows 11 khi có quyền API
 

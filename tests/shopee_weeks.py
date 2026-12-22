@@ -53,7 +53,7 @@ with sync_playwright() as pw:
         day=today-timedelta(days=age)
         weeks.locator("input[type=date]").fill(str(day))
         csv="Shop ID,Item ID,Product Name,Price,Image URL,Product Link,Sales,Commission Rate\n" + (
-            f"12,34,Tai nghe thử,200000,{photo},https://shopee.vn/product/12/34,{sales},12%")
+            f"12,34,Tai nghe thử,{250000 if age==8 else 200000},{photo},https://shopee.vn/product/12/34,{sales},12%")
         with page.expect_file_chooser() as fc:
             tap("Chọn tệp ngày " + day.strftime("%d/%m/%Y"))
         fc.value.set_files({"name":"shopee.csv","mimeType":"text/csv","buffer":csv.encode()})
@@ -63,6 +63,19 @@ with sync_playwright() as pw:
         add(age,sales)
     weeks.get_by_text("1 sản phẩm tăng lượt bán").wait_for()
     fits()
+    tap("Đối chiếu giá và lượt bán")
+    weeks.get_by_text("Giá giảm ít nhất một lần",exact=True).wait_for()
+    assert "250.000" in weeks.inner_text()
+    select=weeks.get_by_label("Lọc biến động giá")
+    select.select_option("steady")
+    weeks.get_by_text("Chưa có sản phẩm trong nhóm này.").wait_for()
+    select.select_option("down")
+    assert weeks.locator("article a").get_attribute("href")=="https://shopee.vn/product/12/34"
+    for width in (320,360,430):
+        page.set_viewport_size({"width":width,"height":790})
+        assert page.evaluate("document.documentElement.scrollWidth")<=width
+    page.set_viewport_size({"width":360,"height":790})
+    weeks.locator("article").screenshot(path="/tmp/compare841.png")
     weeks.screenshot(path="/tmp/shopee-weeks.png")
     page.reload()
     page.get_by_title("Đổi giao diện").tap()
@@ -72,6 +85,7 @@ with sync_playwright() as pw:
     assert not calls
     assert "20 → 40 (+100%)" in box.inner_text()
     assert "100 → 120 → 160" in box.inner_text()
+    assert "200.000 → 250.000 → 200.000" in box.inner_text()
     fits()
     page.get_by_label("Yêu cầu tìm hàng").fill("Tai nghe Shopee có lượt bán tăng dưới 300k")
     tap("Tìm hàng")

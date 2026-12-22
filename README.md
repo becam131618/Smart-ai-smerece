@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.40.0
+# Smart AI Commerce 8.41.0
+
+## Đối chiếu giá và lượt bán Shopee trên điện thoại
+
+Mở [Shopee Affiliate](https://becam131618.github.io/Smart-ai-smerece/#shopee-affiliate) → **Theo dõi lượt bán theo tuần**. Lưu ba tệp CSV hoặc JSON có giá và tổng lượt bán tích lũy, mỗi tệp chốt cách nhau 7 ngày. Khi có sản phẩm đạt tiêu chí tăng, mở **Đối chiếu giá và lượt bán** để lọc theo biến động giá và xem trang sản phẩm gốc.
+
+Phân tích chạy trên điện thoại, chưa cần đăng nhập. Bạn cần có [tệp phù hợp](SHOPEE.md). Giá thấp nhất có thể thuộc các phân loại khác nhau. Ba lần quan sát chưa đủ để xác định nguyên nhân tăng lượt bán.
 
 ## Tìm theo ba chủ đề công khai trên điện thoại
 

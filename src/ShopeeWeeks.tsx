@@ -1,3 +1,5 @@
+import { Photo } from "./Photo";
+import { salesText } from "./marketEvidence";
 import { clearCounters } from "./shopeeTracking";
 import { useRef, useState } from "react";
 import { CalendarDays } from "lucide-react";
@@ -143,7 +145,7 @@ export function ShopeeWeeks({ history, refresh, view, busy }: WeeksProps) {
       <small>
         Ứng dụng dùng lại danh sách mới nhất khi bạn bấm Tìm hàng. Lưu thông tin
         sản phẩm và cả liên kết tiếp thị nếu có trên thiết bị. Các ngày cũ chỉ
-        giữ mã và số bán. Không kèm trong sao lưu.
+        giữ mã, số bán và giá thấp nhất. Không kèm trong sao lưu.
       </small>
       <button
         className="primary w-full mt-2"
@@ -171,6 +173,13 @@ export function ShopeeWeeks({ history, refresh, view, busy }: WeeksProps) {
                 {report.missing} thiếu mốc · {report.reset} có tổng giảm ·{" "}
                 {report.expired} hết hạn
               </small>
+              {report.comparisons.length > 0 && (
+                <WeekComparison
+                  key={history.latest}
+                  rows={report.comparisons}
+                  dates={dates}
+                />
+              )}
               <button
                 className="accent w-full"
                 disabled={blocked || !report.offers.length}
@@ -201,6 +210,98 @@ export function ShopeeWeeks({ history, refresh, view, busy }: WeeksProps) {
             </button>
           </details>
         </>
+      )}
+    </details>
+  );
+}
+
+function WeekComparison({
+  rows,
+  dates,
+}: {
+  rows: ReturnType<typeof weeklyOffers>["comparisons"];
+  dates: string[];
+}) {
+  const [expanded, toggle] = useState(false);
+  const [mode, filter] = useState("");
+  const [limit, more] = useState(5);
+  const group = (row: (typeof rows)[number]) =>
+    !row.price ? "unknown" : row.price.fell ? "down" : "steady";
+  const selected = rows.filter((row) => !mode || group(row) === mode);
+  return (
+    <details className="my-3" onToggle={(e) => toggle(e.currentTarget.open)}>
+      <summary>Đối chiếu giá và lượt bán</summary>
+      <small>
+        Xếp theo số lượt bán tăng thêm giữa hai tuần. Giá thấp nhất tại ba ngày
+        chốt có thể thuộc các phân loại khác nhau. Chưa thể kết luận nguyên nhân
+        tăng.
+      </small>
+      <label>
+        Lọc biến động giá
+        <select
+          className="w-full"
+          value={mode}
+          onChange={(e) => {
+            filter(e.target.value);
+            more(5);
+          }}
+        >
+          <option value="">Tất cả ({rows.length})</option>
+          {[
+            ["steady", "Không giảm"],
+            ["down", "Có giảm"],
+            ["unknown", "Thiếu mốc giá"],
+          ].map(([value, title]) => (
+            <option key={value} value={value}>
+              {title} ({rows.filter((row) => group(row) === value).length})
+            </option>
+          ))}
+        </select>
+      </label>
+      {!selected.length && <p>Chưa có sản phẩm trong nhóm này.</p>}
+      {expanded &&
+        selected.slice(0, limit).map(({ item, sales, price }) => (
+          <article className="team-result my-2 min-w-0" key={item.p.code}>
+            <div className="flex gap-2 items-center min-w-0">
+              <Photo p={item.p} compact />
+              <div className="min-w-0">
+                <b>{item.p.name}</b>
+                <small>{item.p.code}</small>
+              </div>
+            </div>
+            <p className="mt-2">Lượt bán · {salesText(sales)}</p>
+            <b>{price?.label ?? "Chưa đủ ba mốc giá"}</b>
+            {price ? (
+              <div className="my-2">
+                {dates.map((d, i) => (
+                  <div key={d} className="row flex-wrap">
+                    <small>{label(d)}</small>
+                    {price.values[i].toLocaleString("vi-VN")} ₫
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <small>Nhập lại tệp gốc có giá cho ngày còn thiếu nếu có.</small>
+            )}
+            <small>
+              {price?.fell
+                ? "Kiểm tra giá sau ưu đãi và hoa hồng trước khi chọn."
+                : "Đối chiếu phân loại, phản hồi và điều kiện tiếp thị."}
+            </small>
+            <a
+              className="inline-flex items-center min-h-11"
+              href={item.p.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Mở sản phẩm trên Shopee ↗
+            </a>
+          </article>
+        ))}
+      {selected.length > limit && (
+        <button className="accent w-full" onClick={() => more(limit + 5)}>
+          Xem thêm sản phẩm
+        </button>
       )}
     </details>
   );

@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.41.0 — Đánh giá nguồn hàng qua giá và số bán
+
+Đã bổ sung so sánh ba mốc giá từ tệp Shopee, hỗ trợ phân tích trước khi đăng nhập. Bước 4 vẫn cần đối chiếu với tài khoản Open API được cấp quyền.
+
 ## V8.40.0 — Tìm hàng công khai trong khi chờ quyền API
 
 Đã mở rộng tìm kiếm không đăng nhập sang nhiều chủ đề. Bước 4 vẫn cần thử tài khoản Open API được cấp quyền. Kết quả công khai phụ thuộc dữ liệu và quyền đọc của trình duyệt. Chưa xác nhận doanh số hay hoa hồng từ lượt đọc.
