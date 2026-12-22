@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.28.0 — Bàn giao sau khi lưu kho
+
+Đã nối báo cáo đã nhập kho với Nội dung và Marketing. Tiếp theo cần đối chiếu lại giá, tồn kho và hiệu lực ưu đãi từ nguồn trước khi duyệt nội dung.
+
 ## V8.27.0 — Từ kết quả công khai đến nhân viên nghiên cứu
 
 Đã có lựa chọn theo nhóm và giao báo cáo dựa trên quy tắc. Cần đối chiếu đề xuất với dữ liệu thật của sàn, rồi đánh giá riêng hiệu quả tiếp thị từ hoa hồng được xác nhận.

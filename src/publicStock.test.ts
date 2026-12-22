@@ -1,3 +1,4 @@
+import { pendingHandoffs, resumeCampaign } from "./proposalCampaign";
 import { test, expect } from "vitest";
 import { schema } from "./model";
 import { seed } from "./seed";
@@ -88,4 +89,66 @@ test("Chặn giá lỗi, thiếu xác nhận, trùng kho, tạm dừng và báo 
   expect(publicStock(data, task, input, now).products[0].price).toBe(135000);
   data.agents[2].active = false;
   expect(() => publicStock(data, task, input, now)).toThrow();
+});
+
+test("Bàn giao sau khi tải lại dùng đúng phân loại và giá mới, chỉ một lần", () => {
+  const data = setup();
+  const saved = schema.parse({
+    ...data,
+    ...publicStock(data, data.tasks[0], input, now),
+  });
+  const product = saved.products.shift()!;
+  product.price = 139000;
+  saved.products.push(product);
+  const task = saved.tasks[0];
+  const start = plannedStart(now);
+  expect(pendingHandoffs(saved)).toHaveLength(1);
+  const patch = resumeCampaign(saved, task, now, start);
+  expect(patch.products).toEqual(saved.products);
+  expect(patch.drafts.slice(0, 4).every((d) => d.code === p.code)).toBe(true);
+  expect(
+    patch.tasks.slice(0, 3).every((t) => t.campaignId === patch.drafts[0].id),
+  ).toBe(true);
+  const next = schema.parse({ ...saved, ...patch });
+  expect(next.posts).toEqual(data.posts);
+  expect(pendingHandoffs(next)).toEqual([]);
+  expect(() => resumeCampaign(next, next.tasks[2], now, start)).toThrow();
+  expect(() =>
+    resumeCampaign({ ...saved, drafts: patch.drafts }, task, now, start),
+  ).toThrow();
+  expect(() => resumeCampaign(saved, { ...task }, now, start)).toThrow();
+  delete task.approvedStock;
+  expect(pendingHandoffs(schema.parse(saved))).toHaveLength(1);
+  task.result = "Đã xem";
+  expect(pendingHandoffs(saved)).toEqual([]);
+});
+test("Chặn đổi nguồn, nhà bán, phân loại, giờ sai, hết hạn và tạm dừng", () => {
+  const data = setup();
+  const saved = schema.parse({
+    ...data,
+    ...publicStock(data, data.tasks[0], input, now),
+  });
+  const task = saved.tasks[0],
+    start = plannedStart(now);
+  for (const change of [
+    { url: "https://shopee.vn/product/1/3" },
+    { name: p.name },
+    { seller: "Shop B" },
+    { shopeeInfo: { checked: now, source: "API Shopee" as const, ends: now } },
+  ]) {
+    expect(() =>
+      resumeCampaign(
+        { ...saved, products: [{ ...saved.products[0], ...change }] },
+        task,
+        now,
+        start,
+      ),
+    ).toThrow();
+  }
+  expect(() => resumeCampaign(saved, task, now, now)).toThrow();
+  for (const i of [0, 2, 3, 4]) {
+    saved.agents[i].active = false;
+    expect(() => resumeCampaign(saved, task, now, start)).toThrow();
+    saved.agents[i].active = true;
+  }
 });

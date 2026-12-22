@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.28.0 — Bàn giao từ kho trong Văn phòng AI
+
+- Tiếp tục từ báo cáo đã nhập kho sau khi tải lại, giữ nguyên thứ tự kho và giá hiện tại.
+- Lưu tùy chọn `approvedStock` trên nhiệm vụ mới. Bản sao lưu cũ vẫn đọc được, dùng dòng duyệt kho trong kết quả cũ nếu còn nguyên.
+- Kiểm tra nguồn, phân loại, chiến dịch đã có và tình trạng nhân viên trước khi giao.
+
 ## 8.27.0 — Đề xuất và giao nghiên cứu theo nhóm
 
 - Hiện tối đa 3 sản phẩm có căn cứ từ kết quả công khai và cho phép bỏ chọn trước khi giao.

@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.27.0
+# Smart AI Commerce 8.28.0
+
+## Giao việc sau khi nhập kho
+
+Nếu chỉ chọn lưu kho khi duyệt báo cáo, mở [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong) trên cùng trình duyệt. Trong **Đã nhập kho**, chạm vào sản phẩm, đối chiếu giá và phân loại trên sàn, chọn giờ dự kiến rồi bấm **Tạo 4 bản nháp và giao việc**. Nếu giá sai, cập nhật kho trước khi giao.
+
+Hai nhiệm vụ Nội dung và Marketing cùng liên kết về chiến dịch. Bản nháp theo mẫu cần duyệt riêng. Không tự đăng bài hay xác nhận hoa hồng.
 
 ## Từ kết quả công khai đến Văn phòng AI
 

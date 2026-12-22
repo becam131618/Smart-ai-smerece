@@ -153,6 +153,7 @@ export function stockDecision(
     "%";
   const done: Task = {
     ...task,
+    approvedStock: { code: p.code, name: p.name, seller: p.seller },
     stage: "Hoàn thành",
     review: "Đã duyệt",
     time,

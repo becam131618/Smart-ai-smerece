@@ -1,3 +1,4 @@
+import { pendingHandoffs, resumeCampaign } from "./proposalCampaign";
 import { plannedStart, proposalCampaign } from "./proposalCampaign";
 import { backupFile } from "./backup";
 import { test, expect } from "vitest";
@@ -185,4 +186,16 @@ test("Không ghi dở dang khi nhân viên dừng, giờ sai hoặc ưu đãi s�
   ).toThrow("hết hạn");
   expect(data.tasks[0].review).toBe("Chờ duyệt");
   expect(data.drafts).toHaveLength(0);
+});
+
+test("Bàn giao sau khi duyệt đề xuất danh mục", () => {
+  const saved = schema.parse({
+    ...data,
+    ...stockDecision(data, task, check, now, p.price, ""),
+  });
+  expect(pendingHandoffs(saved)).toHaveLength(1);
+  expect(
+    resumeCampaign(saved, saved.tasks[0], now, plannedStart(now)).drafts[0]
+      .code,
+  ).toBe(p.code);
 });

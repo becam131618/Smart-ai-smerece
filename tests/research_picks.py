@@ -44,4 +44,28 @@ with sync_playwright() as pw:
     opened.first.tap()
     report=p.locator(".modal").get_by_role("textbox",name="Kết quả").input_value()
     assert "Tai nghe 2" in report and "50 đánh giá" in report and "Chưa xác minh hoa hồng" in report
+    modal=p.locator(".modal")
+    modal.get_by_text("Duyệt báo cáo và nhập kho",exact=True).tap()
+    modal.get_by_label("Phân loại đã kiểm tra",exact=False).fill("Trắng")
+    modal.get_by_label("Giá vừa kiểm tra",exact=False).fill("145000")
+    modal.get_by_label("Tôi đã kiểm tra đúng sản phẩm",exact=False).check()
+    modal.get_by_text("Duyệt và lưu vào kho",exact=True).tap()
+    queue=p.get_by_role("region",name="Chờ bàn giao")
+    queue.wait_for()
+    p.get_by_text("Đã lưu trên thiết bị").first.wait_for(state="hidden")
+    p.goto("http://localhost:4173/#van-phong")
+    p.reload()
+    queue.get_by_role("button",name="Tai nghe 2").tap()
+    handoff=modal.get_by_role("region",name="Bàn giao từ kho")
+    assert "145.000" in handoff.inner_text()
+    for width in (320,360,430):
+        p.set_viewport_size({"width":width,"height":780})
+        assert modal.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    handoff.get_by_text("Tạo 4 bản nháp và giao việc").tap()
+    campaign=p.locator("#selected-campaign")
+    campaign.get_by_text("0/4 đã duyệt",exact=False).wait_for()
+    assert campaign.get_by_text("Mở nháp",exact=False).count()==4
+    p.goto("http://localhost:4173/#van-phong")
+    p.get_by_text("Giao việc cho đội ngũ AI").wait_for()
+    assert queue.count()==0
     b.close()

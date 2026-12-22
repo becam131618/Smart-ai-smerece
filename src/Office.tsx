@@ -1,3 +1,5 @@
+import { pendingHandoffs, stockedProduct } from "./proposalCampaign";
+import { StockHandoff } from "./StockHandoff";
 import { PublicStockReview } from "./PublicStockReview";
 import { Photo } from "./Photo";
 import { CampaignLinks } from "./CampaignLinks";
@@ -45,6 +47,7 @@ export function Office({
 } & Props) {
   const analyze = useRef<HTMLButtonElement>(null);
   const { agents, tasks } = data;
+  const pending = home ? [] : pendingHandoffs(data);
   const [edit, set] = useState<Task | undefined>(() =>
       tasks.find((t) => t.id === target),
     ),
@@ -148,6 +151,28 @@ export function Office({
           </button>
         </form>
       </section>
+      {pending.length > 0 && (
+        <section className="my-4" aria-label="Chờ bàn giao">
+          <h2>Đã nhập kho · {pending.length} chờ bàn giao</h2>
+          <small>Chọn sản phẩm để giao cho Nội dung và Marketing.</small>
+          {pending.map(({ task, product }) => (
+            <button
+              key={task.id}
+              className="flex w-full items-center gap-3 py-3 text-left"
+              onClick={() => set(task)}
+            >
+              <Photo p={product} compact />
+              <span className="min-w-0 flex-1 break-words">
+                {product.name}
+                <small>
+                  {product.code} · {product.price.toLocaleString("vi-VN")} ₫
+                </small>
+              </span>
+              <ChevronRight className="shrink-0" />
+            </button>
+          ))}
+        </section>
+      )}
       <Director
         analyzeRef={analyze}
         data={data}
@@ -279,7 +304,14 @@ export function Office({
             }}
           >
             <h2>{edit.id ? "Chi tiết nhiệm vụ" : "Giao nhiệm vụ"}</h2>
-            {edit.publicListing && (
+            <StockHandoff
+              key={edit.id}
+              task={edit}
+              data={data}
+              save={save}
+              go={go}
+            />
+            {edit.publicListing && !stockedProduct(data, edit) && (
               <div className="with-photo">
                 <Photo p={edit.publicListing} compact />
                 <div className="min-w-0 break-words">

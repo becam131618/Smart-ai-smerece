@@ -84,6 +84,7 @@ export function publicStock(
     (seller ? " · " + seller : "");
   const done: Task = {
     ...task,
+    approvedStock: { code: p.code, name: p.name, seller: p.seller },
     review: "Đã duyệt",
     stage: "Hoàn thành",
     time,

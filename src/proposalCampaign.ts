@@ -1,3 +1,4 @@
+import { identify } from "./marketIdentity";
 import { bundle, slot } from "./campaign";
 import { campaignIssue } from "./campaignStart";
 import type { Data, Task } from "./model";
@@ -30,8 +31,8 @@ export function campaignAfterStock(
   approved: ReturnType<typeof stockDecision>,
   now: number,
   start: number,
+  product = approved.products[0],
 ) {
-  const product = approved.products[0];
   const issue = campaignIssue(product, now);
   if (issue) throw Error(issue);
   if (!data.agents[3].active || !data.agents[4].active)
@@ -98,4 +99,70 @@ export function campaignAfterStock(
     return note ? { ...a, history: [time + " · " + note, ...a.history] } : a;
   });
   return { ...approved, agents, tasks, drafts: [...drafts, ...data.drafts] };
+}
+
+// Older reports record the approved variant in the stock decision line.
+export function stockedProduct(data: Data, task: Task) {
+  const source = task.publicListing ?? task.proposal;
+  if (
+    !source ||
+    task.agent !== 1 ||
+    task.stage !== "Hoàn thành" ||
+    task.review !== "Đã duyệt" ||
+    task.campaignId ||
+    !task.id.startsWith(task.publicListing ? "public:" : "source:")
+  )
+    return;
+  const p = data.products.find((p) => p.code === source.code);
+  if (
+    !p?.url ||
+    p.origin !== "Danh mục" ||
+    identify(p.url).key !== identify(source.url).key ||
+    !(p.name === source.name || p.name.startsWith(source.name + " · ")) ||
+    (task.approvedStock
+      ? task.approvedStock.code !== p.code ||
+        task.approvedStock.name !== p.name ||
+        task.approvedStock.seller !== p.seller
+      : !task.result.includes(
+          "\nĐã duyệt vào kho · " + p.code + " · " + p.name + " · ",
+        ))
+  )
+    return;
+  return p;
+}
+
+export function pendingHandoffs(data: Data) {
+  const used = new Set(
+    data.drafts.filter((d) => d.campaign).map((d) => d.code),
+  );
+  return data.tasks.flatMap((task) => {
+    const product = stockedProduct(data, task);
+    if (!product || used.has(product.code)) return [];
+    used.add(product.code);
+    return [{ task, product }];
+  });
+}
+
+export function resumeCampaign(
+  data: Data,
+  task: Task,
+  now: number,
+  start: number,
+) {
+  const entry = pendingHandoffs(data).find((entry) => entry.task === task);
+  if (!entry)
+    throw Error(
+      "Kiểm tra lại báo cáo, sản phẩm trong kho hoặc chiến dịch đã tạo.",
+    );
+  if (!data.agents[0].active || !data.agents[2].active)
+    throw Error("Giám đốc và quản lý sản phẩm cần sẵn sàng.");
+  const { products, tasks, agents } = data;
+  return campaignAfterStock(
+    data,
+    task,
+    { products, tasks, agents },
+    now,
+    start,
+    entry.product,
+  );
 }

@@ -106,6 +106,9 @@ const task = z.object({
     })
     .optional(),
   proposal: proposalSchema.optional(),
+  approvedStock: product
+    .pick({ code: true, name: true, seller: true })
+    .optional(),
   campaignId: required.optional(),
   id: required,
   title: required,
