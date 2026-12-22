@@ -1,3 +1,4 @@
+import { ShortSource } from "./ShortSource";
 import { ContentAssignment } from "./ContentAssignment";
 import { clearPrices } from "./liveHistory";
 import { comparePrice } from "./pricePins";
@@ -25,7 +26,12 @@ import { feedMarkets, loadFeeds, type Feed, type Market } from "./marketFeeds";
 import type { Prepare } from "./offerDraft";
 import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
-import { privateHost, type ListingIds, type ShopeeAccess } from "./shopee";
+import {
+  listingIds,
+  privateHost,
+  type ListingIds,
+  type ShopeeAccess,
+} from "./shopee";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Radar, Store, TrendingUp } from "lucide-react";
 import { normalize, type Product } from "./model";
@@ -600,10 +606,40 @@ export function Finder({
               Mở sản phẩm trên {shared.market} ↗
             </a>
             {shared.short ? (
-              <p>
-                Liên kết rút gọn chưa có mã sản phẩm. Mở trang trong Safari rồi
-                sao chép địa chỉ đầy đủ và dán lại vào ô tìm hàng.
-              </p>
+              <>
+                <p>
+                  Liên kết rút gọn chưa có mã sản phẩm. Mở trang trong Safari
+                  rồi sao chép địa chỉ đầy đủ và dán lại vào ô tìm hàng.
+                </p>
+                <ShortSource
+                  key={shared.url}
+                  market={shared.market}
+                  short={shared.url}
+                  feed={shopeeFeed}
+                  reset={() => {
+                    show(undefined);
+                    notice("");
+                  }}
+                  disabled={busy}
+                  archive={(file, p) =>
+                    readPublic({
+                      market: shared.market,
+                      keyword: "",
+                      file,
+                      address: p.url,
+                    })
+                  }
+                  catalog={(file, p) =>
+                    search(
+                      file ? [file] : undefined,
+                      file ? "shopee" : "feeds",
+                      "Shopee",
+                      undefined,
+                      listingIds(p.code),
+                    )
+                  }
+                />
+              </>
             ) : (
               <>
                 <button

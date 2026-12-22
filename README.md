@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.48.0
+# Smart AI Commerce 8.49.0
+
+## Đối chiếu liên kết rút gọn từ điện thoại
+
+Vào [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang) và dán một liên kết rút gọn Shopee hoặc Lazada. Với Shopee, ứng dụng tự tìm trong danh mục đã lưu từ tệp trên trình duyệt này. Bạn cũng có thể chọn tệp CSV hoặc JSON Shopee tối đa 5 MB. Cần đúng một mã có đường dẫn khớp trường Offer Link, Affiliate Link hoặc offerLink, phân biệt chữ hoa và chữ thường, bỏ tham số truy vấn.
+
+Nếu chưa có danh mục, mở trang sản phẩm bằng Safari. Chờ tải ảnh và giá, chọn **Chia sẻ → Tùy chọn → Bản lưu web → Lưu vào Tệp** nếu có. Quay lại ô tìm hàng và chọn tệp .webarchive hoặc .html của trang chi tiết. Tệp phải có mã, tên, giá và ảnh nguồn đọc được. Kiểm tra đúng sản phẩm rồi chọn **Đúng sản phẩm · Xem phân tích**. Bản lưu chỉ cho biết nội dung trang đã chọn. Bạn vẫn cần đối chiếu đích link và quyền nhận hoa hồng. Không tự gắn liên kết tiếp thị. Tệp được đọc tại chỗ, ảnh tải từ nguồn.
 
 ## Báo cáo đầu ngày trên điện thoại
 

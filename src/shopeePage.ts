@@ -323,6 +323,7 @@ export function scanMarketHtml(
 
   return {
     ...result,
+    detailAddress: detail && listingAddress(market, detail.productLink)?.url,
     diagnostic,
     unavailable: [...unavailable],
     rows: result.rows

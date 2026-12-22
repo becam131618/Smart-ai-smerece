@@ -82,4 +82,32 @@ with sync_playwright() as pw:
     rows.get_by_text("Đèn bàn mới",exact=True).first.wait_for()
     assert "170.000" in rows.inner_text() and rows.locator("img").first.get_attribute("src")==img
     assert calls==[url,url]
+    paste("https://vn.shp.ee/rgvqk7an")
+    # The primary search form and the market panel both support archives.
+    source=p.locator("#finder form").first.get_by_label("Chọn tệp nguồn Shopee")
+    def preview(name,body):
+        source.set_input_files({"name":name,"mimeType":"application/octet-stream","buffer":body})
+    import plistlib
+    def webarchive(link):
+        return plistlib.dumps({"WebMainResource":{"WebResourceURL":link,"WebResourceMIMEType":"text/html","WebResourceData":html.encode()}},fmt=plistlib.FMT_BINARY)
+    preview("page.webarchive",webarchive("https://shopee.vn/product/12/36"))
+    p.get_by_text("Mã sản phẩm trên trang không khớp",exact=False).first.wait_for()
+    preview("page.webarchive",webarchive(url+"?tracking=removed"))
+    confirm=p.get_by_text("Đúng sản phẩm · Xem phân tích",exact=True)
+    confirm.wait_for()
+    assert p.get_by_text("Xem trang gốc theo mã ↗").get_attribute("href")==url
+    for width in (320,360,430):
+        p.set_viewport_size({"width":width,"height":780})
+        assert p.evaluate("document.documentElement.scrollWidth")<=width
+    confirm.tap()
+    rows.get_by_text("Đèn đọc sách",exact=True).first.wait_for()
+    assert rows.count()==1
+    paste("https://vn.shp.ee/rgvqk7an")
+    csv="Shop ID,Item ID,Product Name,Price,Image URL,Product Link,Offer Link,Commission Rate\n"
+    csv+=f"12,34,Loa thử,200000,{img},{url},https://vn.shp.ee/rgvqk7an,10%"
+    preview("feed.csv",csv.encode())
+    confirm.tap()
+    rows.get_by_text("Loa thử",exact=True).first.wait_for()
+    assert rows.count()==1 and "200.000" in rows.inner_text()
+    assert calls==[url,url],calls
     b.close()

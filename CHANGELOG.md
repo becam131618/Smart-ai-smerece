@@ -1,5 +1,9 @@
 # Lịch sử cập nhật
 
+## 8.49.0 — Đối chiếu liên kết rút gọn
+
+Săn hàng tự đối chiếu liên kết với tệp danh mục Shopee đã lưu. Xem trước ảnh, giá và mã sản phẩm từ tệp Shopee hoặc trang chi tiết Shopee, Lazada lưu bằng Safari. Yêu cầu xác nhận trước khi phân tích.
+
 ## 8.48.0 — Báo cáo đầu ngày
 
 Tổng hợp các quyết định theo mức ưu tiên. Mở trực tiếp đơn, lịch, nhiệm vụ và bài sắp đến giờ. Gộp cảnh báo cùng mục và nêu lý do chưa thể bàn giao.

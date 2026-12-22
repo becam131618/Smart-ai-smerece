@@ -94,6 +94,13 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as folder:
     assert page.evaluate("document.documentElement.scrollWidth")<=360
     panel.get_by_text("Săn riêng Shopee ngay →",exact=True).tap()
     page.get_by_text("1 sản phẩm mới phù hợp").first.wait_for()
+    page.reload()
+    page.goto("http://localhost:4173/#tim-hang")
+    page.get_by_label("Yêu cầu tìm hàng").fill(offer["offerLink"]+"?tracking=ignored")
+    page.get_by_text("Khớp danh mục đã lưu ngày",exact=False).wait_for()
+    page.get_by_text("Đúng sản phẩm · Xem phân tích",exact=True).tap()
+    page.locator(".offer").get_by_text("Tai nghe thử",exact=True).first.wait_for()
+    assert page.locator(".offer").count()==1
     page.close()
 
     # Isolated transport for Node. Only a mock response can reach the test browser.

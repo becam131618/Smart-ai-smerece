@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.49.0 — Nguồn sản phẩm trên điện thoại
+
+Đã bổ sung đối chiếu liên kết với danh mục và bản lưu trang. Chưa tự xác nhận trang đích qua chuyển hướng. Bước 4 vẫn cần thử bằng tài khoản Shopee Open API được cấp quyền.
+
 ## V8.48.0 — Hỗ trợ ra quyết định đầu ngày
 
 Đã tổng hợp báo cáo khi mở kế hoạch ngày bằng quy tắc cục bộ. Chưa chạy nền hay dùng mô hình tạo sinh để quyết định. Bước 4 vẫn cần xác minh Shopee Affiliate với tài khoản được cấp quyền.

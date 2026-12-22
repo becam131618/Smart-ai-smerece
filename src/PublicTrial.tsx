@@ -1,3 +1,4 @@
+import { ShortSource } from "./ShortSource";
 import { listingAddress } from "./shopeePage";
 import { parseRequest } from "./discovery";
 import { useState } from "react";
@@ -104,12 +105,22 @@ export function PublicTrial({
                     Mở sản phẩm trên {market} ↗
                   </a>
                   {listing.short ? (
-                    <small>
-                      Đây là liên kết rút gọn. Mở trong Safari, sao chép địa chỉ
-                      đầy đủ sau khi chuyển trang và dán lại vào ô trên. Nếu chỉ
-                      mở được ứng dụng, hãy thử bản lưu trang công khai trong
-                      Safari.
-                    </small>
+                    <>
+                      <small>
+                        Đây là liên kết rút gọn. Mở trong Safari, sao chép địa
+                        chỉ đầy đủ sau khi chuyển trang và dán lại vào ô trên.
+                        Nếu chỉ mở được ứng dụng, hãy thử bản lưu trang công
+                        khai trong Safari.
+                      </small>
+                      <ShortSource
+                        key={listing.url}
+                        short={listing.url}
+                        market={market}
+                        archive={(file, p) =>
+                          read({ market, keyword: "", file, address: p.url })
+                        }
+                      />
+                    </>
                   ) : (
                     <>
                       <button
