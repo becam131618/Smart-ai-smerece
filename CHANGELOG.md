@@ -1,5 +1,10 @@
 # Lịch sử cập nhật
 
+## 8.36.0 — Nối bản nháp với lịch sau khi đổi nguồn
+
+- Mở bản nháp từ cảnh báo dựa trên mã bài và sản phẩm. Gộp các lịch cùng bài vào một yêu cầu duyệt nội dung.
+- Cập nhật từng lịch tương lai tại chỗ, giữ mã lịch, kênh và giờ. Yêu cầu duyệt lịch riêng, giữ lịch sử đã chạy.
+
 ## 8.35.0 — Sửa liên kết nguồn ngay từ cảnh báo
 
 - Đối chiếu sàn và mã sản phẩm, xem trước thông tin từ trang công khai hoặc bản lưu Safari.

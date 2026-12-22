@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.36.0 — Tiếp tục lịch sau khi sửa nguồn
+
+Đã nối cảnh báo với bản nháp và lịch mô phỏng. Bước tiếp theo là hỗ trợ chọn giờ mới cho lịch quá hạn ngay khi duyệt lại nội dung.
+
 ## V8.35.0 — Sửa nguồn từ cảnh báo
 
 Đã hỗ trợ thay liên kết Shopee và Lazada bị lỗi sau khi đối chiếu mã. Bước tiếp theo là mở đúng bản nháp và lịch cần xử lý ngay sau khi sửa nguồn.

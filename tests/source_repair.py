@@ -72,4 +72,17 @@ with sync_playwright() as pw:
     assert saved["drafts"][0]["link"]==new and not saved["drafts"][0]["approved"]
     assert not saved["posts"][0]["approved"] and not saved["scheduleFailures"]
     assert saved["scheduleChecks"][0]["archive"]
+    p.goto(base+"#canh-bao")
+    p.get_by_text("Duyệt lại bài sau khi đổi nguồn",exact=True).tap()
+    p.locator("#preview").get_by_role("checkbox").check()
+    p.get_by_text("Duyệt nội dung",exact=True).tap()
+    p.get_by_text("Cập nhật lịch cũ và xem lại",exact=True).tap()
+    focused=p.locator("#focus-post")
+    focused.get_by_text("Duyệt lịch",exact=True).tap()
+    focused.get_by_text("Đã lên lịch",exact=True).wait_for()
+    assert p.evaluate("document.documentElement.scrollWidth")<=430
+    p.goto(base+"#dong-bo")
+    final=backup()
+    assert len(final["posts"])==1 and final["posts"][0]["approved"]
+    assert final["posts"][0]["source"]["link"]==new and final["posts"][0]["id"]=="1"
     browser.close()

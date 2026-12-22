@@ -1,3 +1,5 @@
+import { resumePost } from "./resumePost";
+import { businessAlerts } from "./businessAlerts";
 import { expect, test } from "vitest";
 import { inspectReplacement, repairSource, replacement } from "./sourceRepair";
 import { seed } from "./seed";
@@ -139,4 +141,75 @@ test("Không thay link tiếp thị hoặc giá kho, chặn lịch khi giá ngu�
   );
   expect(updated.posts[0].approved).toBe(false);
   expect(updated.products.at(-1)).toEqual({ ...item, url });
+});
+test("Mở đúng bản nháp rồi cập nhật một lịch mà không tự duyệt", () => {
+  const data = setup();
+  Object.assign(
+    data,
+    repairSource(data, inspectReplacement(p, url, batch, 100, true), 101),
+  );
+  const post = data.posts[0];
+  expect(businessAlerts(data, [], 102)).toContainEqual(
+    expect.objectContaining({
+      page: 4,
+      target: post.source.id,
+      group: "Nguồn hàng",
+    }),
+  );
+  expect(() => resumePost(data, post, 102)).toThrow();
+  data.drafts[0].approved = true;
+  const posts = resumePost(data, post, 103);
+  expect(posts[0]).toEqual({
+    ...post,
+    source: data.drafts[0],
+    approved: false,
+  });
+  expect(posts[1]).toBe(data.posts[1]);
+  expect(
+    businessAlerts({ ...data, posts }, [], 104).some((r) => r.page === 4),
+  ).toBe(false);
+});
+test("Chặn lịch quá hạn, sai giá, nguồn lỗi và lịch đã thay đổi", () => {
+  const data = setup();
+  Object.assign(
+    data,
+    repairSource(data, inspectReplacement(p, url, batch, 100, false), 101),
+  );
+  data.drafts[0].approved = true;
+  const post = data.posts[0];
+  expect(() => resumePost(data, post, 3000)).toThrow();
+  expect(() => resumePost(data, { ...post }, 102)).toThrow();
+  expect(() => resumePost(data, data.posts[1], 102)).toThrow();
+  data.scheduleChecks[0].price = 10000;
+  expect(() => resumePost(data, post, 102)).toThrow();
+  expect(businessAlerts(data, [], 102)).toContainEqual(
+    expect.objectContaining({
+      page: 6,
+      target: post.id,
+      code: p.code,
+      group: "Nguồn hàng",
+    }),
+  );
+  data.scheduleChecks[0].price = p.price;
+  data.scheduleFailures = [{ code: p.code, url, at: 101 }];
+  expect(() => resumePost(data, post, 102)).toThrow();
+});
+test("Một yêu cầu duyệt cho hai kênh, chỉ đổi lịch đã chọn", () => {
+  const data = setup();
+  data.posts.push({ ...data.posts[0], id: "second", channel: "TikTok" });
+  Object.assign(
+    data,
+    repairSource(data, inspectReplacement(p, url, batch, 100, true), 101),
+  );
+  const requests = () =>
+    businessAlerts(data, [], 102).filter((r) => r.page === 4);
+  expect(requests()).toHaveLength(1);
+  data.drafts[0].approved = true;
+  const original = data.posts[0];
+  data.posts = resumePost(data, data.posts[2], 103);
+  expect(data.posts[0]).toBe(original);
+  expect(data.posts[2].source.link).toBe(url);
+  expect(requests()).toHaveLength(1);
+  data.posts = resumePost(data, original, 104);
+  expect(requests()).toHaveLength(0);
 });

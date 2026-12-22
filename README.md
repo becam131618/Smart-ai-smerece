@@ -1,4 +1,10 @@
-# Smart AI Commerce 8.35.0
+# Smart AI Commerce 8.36.0
+
+## Tiếp tục lịch sau khi đổi liên kết
+
+Trong **Cảnh báo kinh doanh → Nguồn hàng**, chạm **Duyệt lại bài sau khi đổi nguồn**. Kiểm tra nội dung và đối chiếu sản phẩm trên sàn trước khi duyệt. Dưới bài đã duyệt, tìm đúng kênh và giờ, bấm **Cập nhật lịch cũ và xem lại**. Kiểm tra lần cuối rồi chọn **Duyệt lịch**. Mỗi lịch mô phỏng cần duyệt riêng. Không đăng bài thật.
+
+Nếu đóng trang giữa chừng, mở lại cảnh báo để tiếp tục. Khi thông tin nguồn có vấn đề, kiểm tra lại trước khi khôi phục. Với lịch đã đến giờ, dùng **Sửa** để chọn thời gian mới.
 
 ## Sửa liên kết nguồn trên điện thoại
 

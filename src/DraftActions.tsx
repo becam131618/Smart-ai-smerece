@@ -1,3 +1,5 @@
+import { changedSourceDraft, resumePost } from "./resumePost";
+import { scheduleIssue } from "./scheduleCheck";
 import { linkedCustomers } from "./care";
 import { useState } from "react";
 import { CalendarDays, MessagesSquare, ChevronRight } from "lucide-react";
@@ -26,6 +28,7 @@ export function DraftActions({
 }: Props & { draft: Draft; go: Visit }) {
   const [open, toggle] = useState(false);
   const posts = relatedPosts(data, draft);
+  const [problem, report] = useState("");
   const canPlan = available(data, draft);
   const canChat = !!consultation(data, draft.id);
   if (!canPlan && !canChat && !posts.length) return null;
@@ -33,6 +36,56 @@ export function DraftActions({
   const clients = canChat ? linkedCustomers(data.customers, draft) : [];
   return (
     <div className="draft-actions">
+      {canPlan &&
+        posts
+          .filter((p) => changedSourceDraft(data, p) === draft)
+          .map((p) => {
+            const issue = scheduleIssue(data, p, now);
+            const failed = data.scheduleFailures.some(
+              (f) =>
+                f.code === draft.code &&
+                data.products.some((x) => x.code === f.code && x.url === f.url),
+            );
+            const blocked = issue || failed || p.at <= now;
+            return (
+              <div className="team-result grid min-w-0 gap-2 mb-3" key={p.id}>
+                <b>
+                  {p.channel} · {new Date(p.at).toLocaleString("vi-VN")}
+                </b>
+                <small>
+                  {issue ||
+                    (failed
+                      ? "Nguồn đang lỗi. Kiểm tra lại trước khi duyệt."
+                      : p.at <= now
+                        ? "Đã đến giờ đăng. Chọn giờ mới trong lịch."
+                        : "Thay nội dung trên lịch mô phỏng cũ, giữ kênh và giờ. Bạn cần duyệt lịch riêng.")}
+                </small>
+                <button
+                  className="primary min-h-11"
+                  onClick={() => {
+                    if (blocked)
+                      return go(
+                        6,
+                        p.id,
+                        issue || failed ? draft.code : undefined,
+                        draft.id,
+                      );
+                    try {
+                      save({ posts: resumePost(data, p, Date.now()) });
+                      go(6, p.id, undefined, draft.id);
+                    } catch (e) {
+                      report((e as Error).message);
+                    }
+                  }}
+                >
+                  {blocked
+                    ? "Mở lịch để kiểm tra"
+                    : "Cập nhật lịch cũ và xem lại"}
+                </button>
+              </div>
+            );
+          })}
+      {problem && <p role="alert">{problem}</p>}
       {canPlan && (
         <button
           className="accent"

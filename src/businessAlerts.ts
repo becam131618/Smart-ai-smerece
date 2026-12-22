@@ -1,3 +1,4 @@
+import { changedSourceDraft } from "./resumePost";
 import { failureHelp } from "./sourceFailure";
 import { retryTargets } from "./scheduleBatch";
 import { today } from "./business";
@@ -31,6 +32,7 @@ export function businessAlerts(
   now: number,
 ) {
   const rows: BusinessAlert[] = [];
+  const pending = new Set<string>();
   const sources = new Map<string, { row: BusinessAlert; count: number }>();
   const failed = new Set(retryTargets(data).map((p) => p.code));
   const reasons = new Map(data.scheduleFailures.map((f) => [f.code, f.reason]));
@@ -54,6 +56,35 @@ export function businessAlerts(
         label: "Cần lập lại lịch",
         rank: 2,
       });
+      if (p && !failed.has(p.code)) {
+        const draft = changedSourceDraft(data, post);
+        if (draft) {
+          const issue = scheduleIssue(data, post, now);
+          if (issue) {
+            rows.push({
+              ...base,
+              code: p.code,
+              group: "Nguồn hàng",
+              label: "Kiểm tra nguồn trước khi khôi phục",
+              detail: base.detail + " · " + issue,
+              rank: 0,
+            });
+          } else if (!pending.has(draft.id)) {
+            pending.add(draft.id);
+            rows.push({
+              page: 4,
+              target: draft.id,
+              group: "Nguồn hàng",
+              label: draft.approved
+                ? "Khôi phục lịch từ bài đã duyệt"
+                : "Duyệt lại bài sau khi đổi nguồn",
+              detail:
+                p.code + " · " + p.name + " · " + draft.format + " · " + detail,
+              rank: 1,
+            });
+          }
+        }
+      }
       if (!p || !failed.has(p.code)) continue;
     }
     if (p && draftMarket(p)) {
