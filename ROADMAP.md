@@ -1,5 +1,9 @@
 # Định hướng Smart AI Commerce
 
+## V8.50.0 — Đối chiếu tự động với danh mục Shopee
+
+Đã nối bước dán link với danh mục trực tuyến và phân tích từng sản phẩm. Bước tiếp theo là nghiệm thu bằng danh mục thực được phép đọc, kiểm tra độ mới của giá và ảnh, sau đó đối soát hoa hồng khi có quyền Shopee Affiliate.
+
 ## V8.49.0 — Nguồn sản phẩm trên điện thoại
 
 Đã bổ sung đối chiếu liên kết với danh mục và bản lưu trang. Chưa tự xác nhận trang đích qua chuyển hướng. Bước 4 vẫn cần thử bằng tài khoản Shopee Open API được cấp quyền.

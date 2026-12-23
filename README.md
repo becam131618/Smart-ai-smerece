@@ -1,4 +1,12 @@
-# Smart AI Commerce 8.49.0
+# Smart AI Commerce 8.50.0
+
+## Tra sản phẩm từ danh mục Shopee trực tuyến
+
+1. Vào [Nguồn sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), chọn Shopee và **URL công khai, đọc lại khi tìm**. Dán địa chỉ danh mục CSV hoặc JSON mà bạn được phép đọc, có hỗ trợ CORS. Bấm **Kiểm tra và lưu URL** một lần trên trình duyệt này.
+2. Vào [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang), dán liên kết Shopee. Ứng dụng tải danh mục rồi so khớp trên thiết bị theo mã shop và mã sản phẩm hoặc trường Offer Link với link ngắn. Nhà cung cấp danh mục không nhận truy vấn chứa link bạn dán. Ảnh tải từ nguồn ảnh.
+3. Kiểm tra tên, giá, ảnh, thời điểm cập nhật và hoa hồng nếu có. Bấm **Phân tích sản phẩm khớp** để dùng đúng bản vừa xem. Sau 5 phút hãy bấm **Đọc lại danh mục**. Nếu nguồn ghi thời điểm cập nhật quá 24 giờ, hãy chờ nguồn cập nhật.
+
+Đây là tra cứu theo danh mục đã kết nối. Ứng dụng chưa xác minh đích chuyển hướng hay quyền nhận hoa hồng tại Shopee. Không nhập khóa API hoặc địa chỉ chứa thông tin đăng nhập.
 
 ## Đối chiếu liên kết rút gọn từ điện thoại
 

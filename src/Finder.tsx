@@ -1,3 +1,4 @@
+import { LinkPreview } from "./LinkPreview";
 import { ShortSource } from "./ShortSource";
 import { ContentAssignment } from "./ContentAssignment";
 import { clearPrices } from "./liveHistory";
@@ -219,6 +220,7 @@ export function Finder({
     market?: Market,
     trial?: Parameters<Trial>[0],
     exact?: ListingIds,
+    lookup?: import("./linkLookup").LinkLookup,
   ) {
     const growth = action === "growth";
     const mainSearch = !files && !trial && !market && (!action || growth);
@@ -374,6 +376,7 @@ export function Finder({
         onlyShopee,
         batch,
         exact,
+        lookup,
       );
       if (current.current === controller) {
         if (useCatalog && plan) {
@@ -605,11 +608,36 @@ export function Finder({
             <a href={shared.url} target="_blank" rel="noreferrer">
               Mở sản phẩm trên {shared.market} ↗
             </a>
+            {shared.market === "Shopee" &&
+              shopeeFeed &&
+              "url" in shopeeFeed && (
+                <LinkPreview
+                  key={shared.url + ":" + shopeeFeed.at}
+                  link={shared.url}
+                  feed={shopeeFeed}
+                  disabled={busy}
+                  reset={() => {
+                    show(undefined);
+                    notice("");
+                  }}
+                  confirm={(lookup) =>
+                    void search(
+                      undefined,
+                      "feeds",
+                      "Shopee",
+                      undefined,
+                      lookup.ids,
+                      lookup,
+                    )
+                  }
+                />
+              )}
             {shared.short ? (
               <>
                 <p>
-                  Liên kết rút gọn chưa có mã sản phẩm. Mở trang trong Safari
-                  rồi sao chép địa chỉ đầy đủ và dán lại vào ô tìm hàng.
+                  Liên kết rút gọn chưa có mã sản phẩm. Nếu danh mục chưa khớp,
+                  mở trang trong Safari rồi sao chép địa chỉ đầy đủ và dán lại
+                  vào ô tìm hàng.
                 </p>
                 <ShortSource
                   key={shared.url}

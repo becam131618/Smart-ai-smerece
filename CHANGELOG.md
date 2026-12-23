@@ -1,5 +1,11 @@
 # Lịch sử cập nhật
 
+## 8.50.0 — Tra liên kết từ danh mục trực tuyến
+
+- Tự đối chiếu link Shopee đầy đủ hoặc rút gọn trên điện thoại khi đã lưu URL danh mục.
+- Dùng đúng dòng đã xem khi phân tích, chặn liên kết mơ hồ và yêu cầu đọc lại sau 5 phút.
+- Thêm kiểm thử với hai shop trùng mã sản phẩm, giá thay đổi và nguồn mất kết nối.
+
 ## 8.49.0 — Đối chiếu liên kết rút gọn
 
 Săn hàng tự đối chiếu liên kết với tệp danh mục Shopee đã lưu. Xem trước ảnh, giá và mã sản phẩm từ tệp Shopee hoặc trang chi tiết Shopee, Lazada lưu bằng Safari. Yêu cầu xác nhận trước khi phân tích.
