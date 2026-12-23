@@ -1,4 +1,33 @@
-# Kiểm tra Smart AI Commerce 5.0.1
+# Nghiệm thu nguồn hàng — bản 8.50.0, mã 8227f7c
+
+**Chưa đạt.** Chưa có sản phẩm thật nào được xác nhận trong đợt này. Giữ nguyên phiên bản ứng dụng. Không dùng kết quả kiểm thử giả lập làm bằng chứng nguồn hoạt động.
+
+## Kết quả đo
+
+- Cloud áp dụng mạng giới hạn, danh sách tên miền bổ sung đang rỗng. Yêu cầu HTTPS đến vn.shp.ee/rgvqk7an, tìm “tai nghe” trên shopee.vn và www.lazada.vn, danh mục tiki.vn và địa chỉ GraphQL open-api.affiliate.shopee.vn đều bị proxy từ chối CONNECT 403. Không nhận được HTTP của sàn. Phép thử GraphQL chỉ kiểm tra đường truyền, chưa ký truy vấn.
+- Chromium 360 px, hồ sơ mới, từng sàn riêng, “tai nghe”, không dùng tệp, dữ liệu giả lập hay service worker. Shopee và Lazada cùng báo ERR_TUNNEL_CONNECTION_FAILED. Chưa xác định CORS, chuyển hướng, nội dung HTML, ảnh hay khả năng hoạt động trên Safari thật. Giới hạn mạng Cloud không chứng minh điện thoại bị chặn.
+- ESLint, TypeScript, build, 376 kiểm thử ứng dụng và 12 kiểm thử máy chủ đạt. Vite cảnh báo gói trên 500 kB. Đây là kiểm tra mã, tách biệt với phép thử trực tuyến.
+
+## Đường đi của dữ liệu và rủi ro
+
+| Điểm kiểm tra | Kết luận từ mã |
+|---|---|
+| GitHub Pages và Finder.tsx | Trang tĩnh chạy trên trình duyệt. Nút Tổng hợp có thể đọc Tiki và Wikipedia. Chọn riêng Shopee hoặc Lazada để thử đúng sàn. |
+| quickHunt.ts, publicMarket.ts, shopeePage.ts | Khi chưa ghép nối và có từ khóa, trình duyệt đọc trang công khai, từ chối chuyển hướng và chỉ phân tích HTML nhận được. Sàn phải cho phép đọc chéo nguồn và trả dữ liệu dùng được. Mở trang bằng Safari thành công chưa đủ. |
+| marketFeeds.ts, linkLookup.ts | Danh mục URL do người dùng kết nối hoặc tệp đã lưu. Link ngắn được đối chiếu trong danh mục. Không tự giải mã link hay tìm toàn sàn. Khi trang lỗi có thể chuyển sang danh mục, nên dùng hồ sơ trống để nghiệm thu. |
+| server/gateway.mjs, server/shopee.mjs | Đã có cổng truy vấn productOfferV2 riêng. GitHub Pages không chạy dịch vụ này. Chưa thấy cấu hình khóa trong phiên thử. Không có bằng chứng gateway đã được triển khai và ghép nối. |
+| marketEvidence.ts, publicResearch.ts | Xếp hạng theo quy tắc. Lượt đọc Wikipedia không chứng minh doanh số. Tăng bán cần hai tuần liên tiếp, kỳ cuối kết thúc cách 1–7 ngày, tuần trước ít nhất 10, tăng ít nhất 5 và 10%. |
+| MarketResults.tsx, DailyWatch.tsx | Người dùng duyệt trước khi vào kho. Quét theo ngày phụ thuộc mở ứng dụng. IndexedDB theo thiết bị và nguồn trang. Chưa có căn cứ xác nhận hoạt động nền liên tục. |
+
+## Phép thử lặp lại và điều kiện dừng
+
+Dùng Node 24, npm ci, npm run build và npm run preview -- --port 4173 --strictPort. Với Python có Playwright và Chromium, chạy `python tests/live_market.py`. Kiểm tra riêng từng sàn, mã thoát khác 0 nếu chưa đủ cả hai. Một kết quả sơ bộ cần HTTP 200 từ sàn, tên, giá dương, URL sản phẩm đúng mẫu và ảnh HTTPS tải được. Kiểm tra này không ghi vào kho thật.
+
+1. Sau khi cấu hình mạng được áp dụng, kiểm tra lại kết nối rồi chạy phép thử trên. Nếu HTTP đọc được nhưng trình duyệt thất bại, phân biệt lỗi CORS, chuyển hướng, yêu cầu đăng nhập và HTML thiếu dữ liệu. Không lách kiểm soát của sàn.
+2. Ưu tiên nghiệm thu riêng Shopee. Đối chiếu trên iPhone ít nhất một sản phẩm với trang gốc, mã shop và mã hàng, ảnh, giá và phân loại cùng thời điểm. Xác nhận dữ liệu giữ nguyên sau khi duyệt vào kho và tạo nháp. Không đăng bài. Nếu nguồn công khai không dùng được, cần danh mục được phép đọc hoặc API chính thức.
+3. Chỉ xác nhận Affiliate khi có quyền, kiểm tra ưu đãi đúng mã và tài khoản hưởng hoa hồng. Chưa cần khóa để thử công khai. Dừng phát triển phụ cho tới khi có bằng chứng nguồn.
+
+## Phụ lục lịch sử — kiểm tra bản 5.0.1
 
 ## Dùng trên điện thoại hôm nay
 
