@@ -184,6 +184,7 @@ globalThis.fetch=async(url,opts)=>{
         status.get_by_text("0 sản phẩm mới phù hợp").wait_for()
         assert calls[-1]=={"keyword":"tai nghe"}
         query.fill("tai nghe hoa hồng từ 10%")
+        page.locator(".hunt-options summary").first.tap()
         tap("Tìm hàng tăng lượt bán")
         status.get_by_text("Tuần trước từ 10 lượt bán",exact=False).wait_for()
         assert calls==[{"keyword":""}]+[{"keyword":"tai nghe"}]*2

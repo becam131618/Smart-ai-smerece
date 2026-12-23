@@ -1,3 +1,4 @@
+import { automaticMode } from "./quickHunt";
 import { scanTopics } from "./topicScan";
 import { leadingTopics, namedPublicMarket } from "./quickHunt";
 import { test, expect } from "vitest";
@@ -154,4 +155,20 @@ test("Tổng hợp chỉ tìm công khai khi tên sàn rõ và chưa có nguồn
     "Lazada loa lượt bán tăng",
   ])
     expect(namedPublicMarket(parseRequest(text), [])).toBeUndefined();
+});
+
+test("Săn tự động tôn trọng nguồn đã chọn và danh mục riêng", () => {
+  expect(automaticMode("Tổng hợp", [], false)).toBe("Cả hai");
+  expect(automaticMode("Tổng hợp", [], true)).toBe("Tổng hợp");
+  expect(
+    automaticMode(
+      "Tổng hợp",
+      [{ market: "Droppii", items: [], count: 0, at: 1 }],
+      false,
+    ),
+  ).toBe("Tổng hợp");
+  for (const mode of ["TikTok Shop", "Droppii"] as const) {
+    expect(automaticMode(mode, [], false)).toBe(mode);
+    expect(primaryRoute(mode, true, false)).toBe("feeds");
+  }
 });

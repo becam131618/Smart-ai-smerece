@@ -7,6 +7,8 @@ import { PricePinsPanel, usePricePins } from "./PricePinsPanel";
 import { LocalPagesInput } from "./LocalPagesInput";
 import { sharedListing } from "./shopeePage";
 import {
+  automaticMode,
+  catalogOnly,
   huntModes,
   savedHuntMode,
   rememberMode,
@@ -35,7 +37,14 @@ import {
   type ShopeeAccess,
 } from "./shopee";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Radar, Store, TrendingUp } from "lucide-react";
+import {
+  ArrowUpRight,
+  Radar,
+  Store,
+  TrendingUp,
+  Search,
+  Settings2,
+} from "lucide-react";
 import { normalize, type Product } from "./model";
 import { MarketResults } from "./MarketResults";
 import { parseRequest, shortlist } from "./discovery";
@@ -215,16 +224,44 @@ export function Finder({
     },
     [],
   );
+  const otherSources = !!(primary || partners.length || access || history);
+  const feedsOnly = !!feeds?.length && !otherSources;
+  const autoMode = automaticMode(huntMode, feeds ?? [], otherSources);
+  const needsCatalog =
+    catalogOnly(huntMode) && !feeds?.some((f) => f.market === huntMode);
+  const hasCatalog = feeds?.some(
+    (f) =>
+      f.market === huntMode ||
+      (huntMode === "Cả hai" &&
+        (f.market === "Shopee" || f.market === "Lazada")),
+  );
+  const autoHint = needsCatalog
+    ? "Cần danh mục được phép đọc từ " + huntMode + "."
+    : huntMode === "Shopee" && access
+      ? "Đọc ưu đãi qua API Shopee đã bật và các nguồn Shopee đã lưu."
+      : autoMode === "Tổng hợp"
+        ? feedsOnly
+          ? "Quét danh mục đã nối của " +
+            feeds.length +
+            " sàn. Tệp trên máy giữ dữ liệu lần nhập cuối."
+          : "Dò chủ đề trên Wikipedia, tìm trên Tiki và đọc các nguồn đã thiết lập."
+        : hasCatalog
+          ? "Quét danh mục đã nối. Tệp trên máy giữ dữ liệu lần nhập cuối."
+          : "Dò chủ đề tăng lượt đọc trên Wikipedia rồi tìm trên " +
+            (autoMode === "Cả hai" ? "Shopee và Lazada" : autoMode) +
+            ". Sàn có thể chặn truy cập.";
   async function search(
     files?: File[],
-    action?: "topics" | "saved" | "feeds" | "shopee" | "growth",
+    action?: "auto" | "topics" | "saved" | "feeds" | "shopee" | "growth",
     market?: Market,
     trial?: Parameters<Trial>[0],
     exact?: ListingIds,
     lookup?: import("./linkLookup").LinkLookup,
   ) {
+    const automatic = action === "auto";
     const growth = action === "growth";
-    const mainSearch = !files && !trial && !market && (!action || growth);
+    const mainSearch =
+      !files && !trial && !market && (!action || growth || automatic);
     let quick = false;
     filterTopic("");
     inform(undefined);
@@ -241,7 +278,7 @@ export function Finder({
       const onlyTopics = action === "topics";
       setTopicsOnly(onlyTopics);
       const q = parseRequest(
-        exact
+        exact || automatic
           ? ""
           : (trial?.keyword ??
               (onlyTopics ? "Shopee" : action === "saved" ? "" : text)),
@@ -256,7 +293,12 @@ export function Finder({
         !(q.market === "shopee" && (access || history))
           ? namedPublicMarket(q, feeds)
           : undefined;
-      const targetMode = named ?? huntMode;
+      const targetMode = automatic ? autoMode : (named ?? huntMode);
+      if (mainSearch && catalogOnly(targetMode)) {
+        market = targetMode;
+        if (!feeds?.some((f) => f.market === market))
+          throw Error("Hãy kết nối danh mục " + market + " trước khi tìm.");
+      }
       const route = mainSearch
         ? primaryRoute(targetMode, !!access, growth)
         : undefined;
@@ -267,7 +309,15 @@ export function Finder({
       );
       const mode =
         route ??
-        (action === "growth" ? (market ? "feeds" : undefined) : action);
+        (automatic
+          ? feedsOnly
+            ? "feeds"
+            : undefined
+          : action === "growth"
+            ? market
+              ? "feeds"
+              : undefined
+            : action);
       const onlyShopee = mode === "shopee";
       if (trial?.market === "both" && trial.localPages) {
         const markets = trial.localPages.markets.filter(
@@ -307,7 +357,7 @@ export function Finder({
         market = markets.length === 1 ? markets[0] : undefined;
         trial = {
           market: markets.length === 1 ? markets[0] : "both",
-          keyword: text,
+          keyword: automatic ? "" : text,
         };
       }
       if (
@@ -529,23 +579,13 @@ export function Finder({
           </i>
           <div>
             <strong>THỊ TRƯỜNG VIỆT NAM</strong>
-            <h2>Tìm hàng ngoài kho</h2>
+            <h2>Chọn nguồn hàng</h2>
           </div>
         </div>
-        <p>
-          Để trống để dò xu hướng, nhập tên hàng hoặc dán liên kết sản phẩm
-          Shopee, Lazada.
-        </p>
-        <PricePinsPanel
-          state={pricePins}
-          busy={busy}
-          trial={readPublic}
-          notice={notice}
-        />
         <div
           role="group"
           aria-label="Nguồn tìm hàng"
-          className="markets-filter"
+          className="markets-filter hunt-sources"
         >
           {huntModes.map((mode) => (
             <button
@@ -564,31 +604,54 @@ export function Finder({
                 );
               }}
             >
-              {mode}
+              {mode === "Cả hai" ? "Shopee + Lazada" : mode}
             </button>
           ))}
         </div>
-        {huntMode !== "Tổng hợp" && (
-          <small>
-            {huntMode === "Shopee" && access
-              ? "Đã bật Shopee Affiliate cho phiên này. Tìm hàng sẽ đọc API qua máy chủ riêng, danh mục Shopee và mốc đã lưu. Để trống để lấy tối đa 50 ưu đãi từ API. Chỉ tên hàng được gửi qua API."
-              : feeds?.some(
-                    (f) =>
-                      f.market === huntMode ||
-                      (huntMode === "Cả hai" &&
-                        (f.market === "Shopee" || f.market === "Lazada")),
-                  )
-                ? "Để trống hoặc lọc lượt bán, hoa hồng để quét danh mục đã nối của sàn đã chọn. Với tên hàng, thử trang công khai trước. Nếu không đọc được trang nào, tự chuyển sang danh mục. URL danh mục sẽ được tải lại."
-                : "Để trống để tự tìm tối đa 3 chủ đề tăng lượt đọc trên Wikipedia trên mỗi sàn đã chọn. Lượt đọc không xác nhận doanh số."}
-            {access &&
-              huntMode === "Cả hai" &&
-              " Chọn riêng Shopee để dùng API Affiliate."}
-          </small>
+        {!shared && (
+          <>
+            <div className="grid gap-2">
+              {needsCatalog ? (
+                <button
+                  type="button"
+                  className="primary w-full"
+                  disabled={busy || !feeds}
+                  onClick={() => setupMarket(huntMode)}
+                >
+                  <Store /> Kết nối {huntMode}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="primary w-full"
+                  disabled={busy || (!feeds && !feedReadFailed)}
+                  onClick={() => {
+                    setText("");
+                    void search(undefined, "auto");
+                  }}
+                >
+                  <Radar /> Săn tự động
+                </button>
+              )}
+              <small>{autoHint}</small>
+              {!needsCatalog && (
+                <small>
+                  Xếp hạng theo quy tắc. Cần số bán hai tuần để xác nhận tăng
+                  trưởng.
+                </small>
+              )}
+            </div>
+            <div className="hunt-divider">Hoặc tìm theo yêu cầu</div>
+          </>
         )}
         <input
           type="search"
           aria-label="Yêu cầu tìm hàng"
-          placeholder="Ví dụ: tai nghe dưới 500k"
+          placeholder={
+            catalogOnly(huntMode)
+              ? "Nhập tên và mức giá"
+              : "Tên hàng, giá hoặc liên kết"
+          }
           value={text}
           disabled={busy}
           maxLength={140}
@@ -777,129 +840,145 @@ export function Finder({
                 )}
               </div>
             )}
-            <LocalPagesInput
-              mode={huntMode}
-              keyword={text}
-              busy={busy}
-              trial={readPublic}
-            />
             {localBatch && (
               <button className="accent w-full" type="submit">
                 Lọc lại trên danh sách {report.publicMarket || "Shopee"} vừa đọc
               </button>
             )}
             <button
-              className="primary w-full"
+              className="primary w-full hunt-manual"
               type={localBatch ? "button" : "submit"}
               onClick={localBatch ? () => void search() : undefined}
               disabled={
-                busy || (!feeds && !feedReadFailed && huntMode !== "Tổng hợp")
+                busy ||
+                needsCatalog ||
+                (!feeds && !feedReadFailed && huntMode !== "Tổng hợp")
               }
             >
-              <Radar className={busy ? "animate-spin" : ""} />
+              <Search className={busy ? "animate-spin" : ""} />
               {busy ? "Đang tìm…" : "Tìm hàng"}
             </button>
-            <button
-              type="button"
-              className="accent w-full min-h-11"
-              disabled={busy || !feeds}
-              onClick={() => void search(undefined, "growth")}
-            >
-              <TrendingUp /> Tìm hàng tăng lượt bán
-            </button>
-            <small>
-              So sánh hai tuần từ nguồn đã nối. Có thể để trống ô tìm kiếm.
-            </small>
-            {huntMode === "Tổng hợp" && (
+            {!catalogOnly(huntMode) && (
               <small>
-                Khi chưa có nguồn, nhập “Shopee tai nghe” hoặc “Lazada tai nghe”
-                để tìm trực tiếp trên sàn đó. Từ khóa tìm chung có thể gửi tới
-                Wikipedia tiếng Việt và Tiki. Ứng dụng cũng quét danh mục đã nối
-                và lưu mốc so sánh trên thiết bị.{" "}
-                {access && "Đã bật tìm qua Shopee Affiliate. "}
-                {history && "Có mốc Shopee đã lưu đến " + history.latest + "."}
+                {huntMode === "Tổng hợp"
+                  ? "Tìm chung có thể gửi từ khóa đến Wikipedia và Tiki. Ghi tên sàn để tìm trên Shopee hoặc Lazada khi chưa có nguồn."
+                  : huntMode === "Shopee" && access
+                    ? "Từ khóa gửi qua API Shopee."
+                    : "Tìm theo tên trên trang công khai. Khi bị chặn, thử danh mục đã nối."}
               </small>
             )}
-            <button
-              type="button"
-              className="accent w-full min-h-11"
-              disabled={busy || !feeds}
-              onClick={() =>
-                feeds?.length
-                  ? void search(undefined, "feeds")
-                  : setupMarket("Shopee")
-              }
-            >
-              {feeds?.length
-                ? "Quét danh mục đã lưu (" + feeds.length + " sàn)"
-                : "Thiết lập nguồn hàng 4 sàn"}{" "}
-              →
-            </button>
-            {!!feeds?.length && (
-              <button
-                type="button"
-                className="accent min-h-11 w-full"
-                disabled={busy}
-                onClick={() => jump("nguon-san")}
-              >
-                Trung tâm nguồn hàng →
-              </button>
+            {!catalogOnly(huntMode) && (
+              <LocalPagesInput
+                mode={huntMode}
+                keyword={text}
+                busy={busy}
+                trial={readPublic}
+              />
             )}
-            <div className="shopee-run">
-              <div className="row">
-                <b>Săn hàng Shopee</b>
+            <details className="hunt-options">
+              <summary>
+                <Settings2 /> Bộ lọc và nguồn nâng cao
+              </summary>
+              <div className="grid gap-2">
                 <button
-                  className="accent"
                   type="button"
-                  disabled={busy}
-                  onClick={() => jump("shopee-affiliate")}
+                  className="accent w-full min-h-11"
+                  disabled={busy || !feeds}
+                  onClick={() => void search(undefined, "growth")}
                 >
-                  Hồ sơ và API →
+                  <TrendingUp /> Tìm hàng tăng lượt bán
                 </button>
+                <small>
+                  So sánh hai tuần từ nguồn đã nối. Có thể để trống ô tìm kiếm.
+                </small>
+                <button
+                  type="button"
+                  className="accent w-full min-h-11"
+                  disabled={busy || !feeds}
+                  onClick={() =>
+                    feeds?.length
+                      ? void search(undefined, "feeds")
+                      : setupMarket("Shopee")
+                  }
+                >
+                  {feeds?.length
+                    ? "Quét danh mục đã lưu (" + feeds.length + " sàn)"
+                    : "Thiết lập nguồn hàng 4 sàn"}{" "}
+                  →
+                </button>
+                {!!feeds?.length && (
+                  <button
+                    type="button"
+                    className="accent min-h-11 w-full"
+                    disabled={busy}
+                    onClick={() => jump("nguon-san")}
+                  >
+                    Trung tâm nguồn hàng →
+                  </button>
+                )}
+                <div className="shopee-run">
+                  <div className="row">
+                    <b>Săn hàng Shopee</b>
+                    <button
+                      className="accent"
+                      type="button"
+                      disabled={busy}
+                      onClick={() => jump("shopee-affiliate")}
+                    >
+                      Hồ sơ và API →
+                    </button>
+                  </div>
+                  <small>
+                    {shopeeFeed
+                      ? "url" in shopeeFeed
+                        ? "URL đã lưu · " + new URL(shopeeFeed.url).hostname
+                        : "Tệp trên máy · " +
+                          shopeeFeed.count +
+                          " mục · " +
+                          new Date(shopeeFeed.at).toLocaleDateString("vi-VN")
+                      : "Chưa lưu danh mục Shopee"}
+                  </small>
+                  <small>
+                    {access
+                      ? apiState || "Đã bật API · Chưa kiểm tra quyền đọc"
+                      : privateHost(location.origin)
+                        ? "API chưa bật"
+                        : "API cần máy chủ riêng"}
+                  </small>
+                  <button
+                    className="primary w-full"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void search(undefined, "shopee")}
+                  >
+                    Săn riêng Shopee
+                  </button>
+                  <small>
+                    Chỉ quét API đã bật, danh mục Shopee và mốc đã lưu. Không
+                    gửi từ khóa đến Tiki hay Wikipedia.
+                  </small>
+                  <button
+                    type="button"
+                    className="accent w-full"
+                    disabled={busy || !feeds}
+                    onClick={() => setupMarket("Shopee")}
+                  >
+                    {shopeeFeed
+                      ? "Quản lý nguồn Shopee"
+                      : "Thêm tệp hoặc URL Shopee"}
+                  </button>
+                </div>
               </div>
-              <small>
-                {shopeeFeed
-                  ? "url" in shopeeFeed
-                    ? "URL đã lưu · " + new URL(shopeeFeed.url).hostname
-                    : "Tệp trên máy · " +
-                      shopeeFeed.count +
-                      " mục · " +
-                      new Date(shopeeFeed.at).toLocaleDateString("vi-VN")
-                  : "Chưa lưu danh mục Shopee"}
-              </small>
-              <small>
-                {access
-                  ? apiState || "Đã bật API · Chưa kiểm tra quyền đọc"
-                  : privateHost(location.origin)
-                    ? "API chưa bật"
-                    : "API cần máy chủ riêng"}
-              </small>
-              <button
-                className="primary w-full"
-                type="button"
-                disabled={busy}
-                onClick={() => void search(undefined, "shopee")}
-              >
-                Săn riêng Shopee
-              </button>
-              <small>
-                Chỉ quét API đã bật, danh mục Shopee và mốc đã lưu. Không gửi từ
-                khóa đến Tiki hay Wikipedia.
-              </small>
-              <button
-                type="button"
-                className="accent w-full"
-                disabled={busy || !feeds}
-                onClick={() => setupMarket("Shopee")}
-              >
-                {shopeeFeed
-                  ? "Quản lý nguồn Shopee"
-                  : "Thêm tệp hoặc URL Shopee"}
-              </button>
-            </div>
+            </details>
           </>
         )}
       </form>
+      <PricePinsPanel
+        state={pricePins}
+        busy={busy}
+        trial={readPublic}
+        notice={notice}
+      />
       <MarketHub
         trial={readPublic}
         suggestedTerm={quickInfo?.topics?.[0]?.title ?? quickInfo?.term}

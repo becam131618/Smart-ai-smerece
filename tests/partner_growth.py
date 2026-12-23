@@ -45,6 +45,7 @@ with sync_playwright() as pw:
         stamp=start+timedelta(days=day)
         p.clock.set_fixed_time(stamp)
         p.reload()
+        p.locator(".hunt-options summary").first.tap()
         p.set_viewport_size({"width":width,"height":800})
         if day==7:
             p.get_by_title("Đổi giao diện").tap()

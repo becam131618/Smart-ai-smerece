@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     assert "123.000" in offers.first.inner_text()
     assert calls[2:] == ["https://shopee.vn/search?keyword=tai%20nghe",url],calls
     p.get_by_title("Đổi giao diện").tap()
-    group.get_by_text("Cả hai",exact=True).tap()
+    group.get_by_text("Shopee + Lazada",exact=True).tap()
     hunt("tai nghe lượt bán tăng, hoa hồng từ 5%",1)
     assert "Chưa có danh mục Lazada" in status.inner_text()
     assert calls[4:] == [url] and "20 → 35" in offers.first.inner_text()

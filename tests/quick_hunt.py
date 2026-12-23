@@ -34,7 +34,15 @@ with sync_playwright() as pw:
         group.get_by_text(label,exact=True).tap()
     def hunt():
         p.get_by_text("Tìm hàng",exact=True).first.tap()
-    mode("Cả hai")
+    field=p.get_by_label("Yêu cầu tìm hàng")
+    field.fill("không gửi nội dung này")
+    p.get_by_text("Săn tự động",exact=True).tap()
+    assert field.input_value()==""
+    p.locator("#offer-status").get_by_text("1 sản phẩm mới phù hợp",exact=True).wait_for()
+    assert field.input_value()==""
+    assert len(calls)==3 and all("Tai%20nghe" in url for url in calls[1:])
+    mode("Shopee + Lazada")
+    calls.clear()
     hunt()
     status=p.locator("#offer-status")
     status.get_by_text("1 sản phẩm mới phù hợp",exact=True).wait_for()
@@ -42,7 +50,7 @@ with sync_playwright() as pw:
     assert "Lazada · Không đọc được" in status.inner_text()
     assert len(calls)==3 and all("Tai%20nghe" in url for url in calls[1:]),calls
     p.reload()
-    assert group.get_by_text("Cả hai",exact=True).get_attribute("aria-pressed")=="true"
+    assert group.get_by_text("Shopee + Lazada",exact=True).get_attribute("aria-pressed")=="true"
     mode("Lazada")
     query=p.get_by_label("Yêu cầu tìm hàng")
     query.fill("tai nghe dưới 200k")
@@ -66,7 +74,7 @@ with sync_playwright() as pw:
     for width in (320,360,430):
         p.set_viewport_size({"width":width,"height":780})
         assert p.evaluate("document.documentElement.scrollWidth")<=width
-    mode("Cả hai")
+    mode("Shopee + Lazada")
     query.fill("")
     calls.clear()
     titles.extend(["Loa","Xe đạp","Quạt điện"])
@@ -94,4 +102,9 @@ with sync_playwright() as pw:
     assert calls[1:] == ["https://www.lazada.vn/catalog/?q=tai%20nghe"], calls
     assert p.locator("#quick-hunt a").get_attribute("href")==calls[-1]
     assert p.locator(".offer").count()==0
+    calls.clear()
+    mode("Droppii")
+    p.get_by_text("Kết nối Droppii",exact=True).tap()
+    p.locator("#nguon-san").get_by_text("Droppii",exact=True).wait_for()
+    assert not calls
     b.close()

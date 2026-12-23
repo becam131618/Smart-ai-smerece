@@ -1601,3 +1601,37 @@ button.product-image,
 .review-desk summary {padding-block: 10px; color: var(--accent); font-weight: 600; cursor: pointer;}
 .review-desk .row {flex-wrap:wrap;}
 .review-desk label { margin: 3px 0; }
+
+.finder .hunt-sources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hunt-sources button {
+  line-height: 1.2;
+  font-weight: 600;
+}
+.hunt-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.hunt-divider::before, .hunt-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #789e9a52;
+}
+.hunt-options summary svg { display:inline; vertical-align:middle; margin-right:6px; }
+.hunt-options { min-width:0; }
+.finder form .hunt-manual {
+  color: var(--accent);
+  background: var(--bg);
+  border: 1px solid var(--accent);
+}
+.finder form > details.team-result:not([open]) {
+  padding: 0 10px;
+  margin: 0;
+}

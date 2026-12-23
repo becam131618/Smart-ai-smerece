@@ -1,5 +1,16 @@
 # Smart AI Commerce 8.50.0
 
+## Săn sản phẩm trên điện thoại
+
+Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang) rồi chọn nguồn.
+
+- **Săn tự động** chạy một lượt khi bấm, xóa từ khóa cũ và xếp hạng theo quy tắc. Ở Tổng hợp khi chưa có nguồn, ứng dụng dò tối đa ba chủ đề tăng lượt đọc trên Wikipedia rồi thử tìm trên Shopee và Lazada. Nếu chỉ có các danh mục theo sàn, ứng dụng quét các danh mục đó. Với nguồn khác đã thiết lập, xem mô tả dưới nút.
+- **Tìm hàng** dùng yêu cầu bạn nhập, chẳng hạn “tai nghe dưới 300k”. Có thể dán một link sản phẩm Shopee hoặc Lazada để chuyển sang đối chiếu link.
+- **TikTok Shop và Droppii** chỉ tìm trong danh mục của sàn đã chọn. Bấm Kết nối để nhập tệp hoặc URL được phép đọc. Tệp lưu trên máy giữ nguyên số liệu đến khi bạn cập nhật.
+- **Bộ lọc và nguồn nâng cao** chứa bộ lọc tăng lượt bán, quét danh mục và tùy chọn riêng Shopee.
+
+Sàn có thể chặn đọc trực tiếp. Lượt đọc Wikipedia chỉ phản ánh sự quan tâm. Để xác nhận tăng trưởng cần số bán theo hai tuần. Ứng dụng chưa xác minh quyền nhận hoa hồng và không tự chạy liên tục khi đóng trang.
+
 ## Tra sản phẩm từ danh mục Shopee trực tuyến
 
 1. Vào [Nguồn sàn](https://becam131618.github.io/Smart-ai-smerece/#nguon-san), chọn Shopee và **URL công khai, đọc lại khi tìm**. Dán địa chỉ danh mục CSV hoặc JSON mà bạn được phép đọc, có hỗ trợ CORS. Bấm **Kiểm tra và lưu URL** một lần trên trình duyệt này.

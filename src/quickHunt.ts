@@ -3,7 +3,14 @@ import type { RequestFilters, Signal } from "./discovery";
 import { normalize } from "./model";
 import type { PublicMarket } from "./publicMarket";
 
-export const huntModes = ["Tổng hợp", "Shopee", "Lazada", "Cả hai"] as const;
+export const huntModes = [
+  "Tổng hợp",
+  "Shopee",
+  "Lazada",
+  "Cả hai",
+  "TikTok Shop",
+  "Droppii",
+] as const;
 export type HuntMode = (typeof huntModes)[number];
 const key = "smart-hunt-mode-v1";
 export function savedHuntMode(): HuntMode {
@@ -24,9 +31,23 @@ export function rememberMode(mode: HuntMode) {
     return false;
   }
 }
+export function catalogOnly(mode: HuntMode): mode is "TikTok Shop" | "Droppii" {
+  return mode === "TikTok Shop" || mode === "Droppii";
+}
+
+export function automaticMode(
+  mode: HuntMode,
+  feeds: Feed[],
+  otherSources: boolean,
+): HuntMode {
+  if (mode !== "Tổng hợp" || otherSources || feeds.length) return mode;
+  return "Cả hai";
+}
+
 // Only the explicit Shopee tab opts into private search. Public imports
 // and comparisons remain independent of the paired session.
 export function primaryRoute(mode: HuntMode, paired: boolean, growth: boolean) {
+  if (catalogOnly(mode)) return "feeds";
   if (mode === "Tổng hợp") return undefined;
   if (mode === "Shopee" && (paired || growth)) return "shopee";
   return "saved";
@@ -48,7 +69,7 @@ export function namedPublicMarket(q: RequestFilters, feeds: Feed[]) {
 
 export function planQuick(mode: HuntMode, q: RequestFilters, feeds: Feed[]) {
   const choices: PublicMarket[] =
-    mode === "Tổng hợp"
+    mode === "Tổng hợp" || catalogOnly(mode)
       ? []
       : mode === "Cả hai"
         ? ["Shopee", "Lazada"]

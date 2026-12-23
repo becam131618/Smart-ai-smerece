@@ -32,6 +32,7 @@ with sync_playwright() as pw:
     tap("Chỉ săn trong danh mục Shopee")
     p.locator(".feed-report").get_by_text("Shopee · 1 mới").wait_for()
     assert p.locator(".finder .offer").count()==1
+    p.locator(".hunt-options summary").first.tap()
     p.get_by_text("Quét danh mục đã lưu (4 sàn) →",exact=True).tap()
     report=p.locator(".feed-report")
     report.get_by_text("Các sàn · 4 kết quả").wait_for()
@@ -55,5 +56,11 @@ with sync_playwright() as pw:
     p.get_by_label("Yêu cầu tìm hàng").fill("Lazada")
     tap("Chỉ săn trong danh mục Shopee")
     p.locator("#finder-message").filter(has_text="tên sàn khác").wait_for()
+    group=p.get_by_role("group", name="Nguồn tìm hàng")
+    for market, index in [("TikTok Shop",3),("Droppii",1)]:
+        group.get_by_text(market,exact=True).tap()
+        p.get_by_text("Săn tự động",exact=True).tap()
+        p.locator(".finder .offer").get_by_text(f"Đèn {index}",exact=True).first.wait_for()
+        assert p.locator(".finder .offer").count()==1
     assert set(requests)<={img},requests
     b.close()

@@ -1,6 +1,9 @@
 # Lịch sử cập nhật
 
-## 8.50.0 — Tra liên kết từ danh mục trực tuyến
+## 8.50.0 — Tra liên kết và săn hàng
+
+- Tách Săn tự động và Tìm hàng theo yêu cầu. Thu gọn bộ lọc tăng lượt bán và tùy chọn riêng Shopee.
+- Cho phép chọn riêng TikTok Shop hoặc Droppii để tìm trong danh mục đã nối. Hiển thị yêu cầu kết nối nếu chưa có dữ liệu.
 
 - Sửa tìm kiếm Tổng hợp khi chưa cấu hình nguồn. Với từ khóa ghi rõ Shopee hoặc Lazada, chỉ gửi tên hàng tới sàn tương ứng và lọc giá tại chỗ. Kết nối công khai phụ thuộc quyền đọc của trình duyệt.
 - Tự đối chiếu link Shopee đầy đủ hoặc rút gọn trên điện thoại khi đã lưu URL danh mục.

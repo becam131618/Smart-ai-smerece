@@ -32,6 +32,7 @@ with sync_playwright() as pw:
     status = p.locator("#offer-status")
     hub = p.locator("#nguon-san")
     growth = "Tìm hàng tăng lượt bán"
+    p.locator(".hunt-options summary").first.tap()
     tap(growth)
     tap("Chọn nguồn để tìm theo lượt bán →")
     hub.locator("select").select_option("url")
@@ -41,6 +42,7 @@ with sync_playwright() as pw:
     for day, sales, width in [(0,100,320),(7,120,360),(14,160,430),(15,161,360)]:
         p.clock.set_fixed_time(start + timedelta(days=day))
         p.reload()
+        p.locator(".hunt-options summary").first.tap()
         p.set_viewport_size({"width":width,"height":800})
         if day == 7:
             p.get_by_title("Đổi giao diện").tap()
