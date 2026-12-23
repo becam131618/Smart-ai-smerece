@@ -88,6 +88,7 @@ const shortcutsByHash = new Map([
   ["#canh-bao", 0],
   ["#van-phong", 1],
   ["#tim-hang", 2],
+  ["#kiem-tra-san", 2],
   ["#nguon-san", 2],
   ["#shopee-affiliate", 2],
   ["#noi-dung", 4],

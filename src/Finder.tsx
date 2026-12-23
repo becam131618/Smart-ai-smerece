@@ -1,3 +1,4 @@
+import { LiveCheck } from "./LiveCheck";
 import { LinkPreview } from "./LinkPreview";
 import { ShortSource } from "./ShortSource";
 import { ContentAssignment } from "./ContentAssignment";
@@ -1011,6 +1012,7 @@ export function Finder({
         trial={readPublic}
         notice={notice}
       />
+      <LiveCheck />
       <MarketHub
         trial={readPublic}
         suggestedTerm={quickInfo?.topics?.[0]?.title ?? quickInfo?.term}

@@ -1,5 +1,11 @@
 # Smart AI Commerce 8.50.0
 
+## Kiểm tra khả năng đọc sàn trên điện thoại
+
+Mở [Kiểm tra trực tiếp](https://becam131618.github.io/Smart-ai-smerece/#kiem-tra-san) và bấm **Kiểm tra hai sàn**. Trình duyệt tìm “tai nghe” trên Shopee và Lazada, thử đọc trang chi tiết của một kết quả mỗi sàn và tải ảnh nguồn. Báo cáo tách tình trạng ảnh khỏi kết quả đối chiếu mã và giá. Cần tự kiểm tra phân loại, tính chính xác của ảnh và quyền nhận hoa hồng.
+
+Phép thử dùng trang công khai, không dùng tệp, danh mục, khóa API hoặc dữ liệu mẫu. Không lưu sản phẩm hay mốc giá. **Sao chép kết quả** đưa phần chữ trên màn hình vào bộ nhớ tạm. Nếu mở trang gốc được nhưng ứng dụng không đọc được, có thể thử bản lưu trong **Đọc nhiều sản phẩm từ Safari**.
+
 ## Săn sản phẩm trên điện thoại
 
 Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang) rồi chọn nguồn.
