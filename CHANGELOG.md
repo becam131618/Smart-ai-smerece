@@ -2,6 +2,7 @@
 
 ## 8.50.0 — Tra liên kết và săn hàng
 
+- Giữ kết quả khi tìm Shopee và Lazada gặp lỗi một nguồn. Phân biệt dữ liệu công khai, tệp và URL trong bảng đối chiếu.
 - Tách Săn tự động và Tìm hàng theo yêu cầu. Thu gọn bộ lọc tăng lượt bán và tùy chọn riêng Shopee.
 - Cho phép chọn riêng TikTok Shop hoặc Droppii để tìm trong danh mục đã nối. Hiển thị yêu cầu kết nối nếu chưa có dữ liệu.
 

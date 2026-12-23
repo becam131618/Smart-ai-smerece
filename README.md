@@ -5,6 +5,7 @@
 Mở [Săn hàng](https://becam131618.github.io/Smart-ai-smerece/#tim-hang) rồi chọn nguồn.
 
 - **Săn tự động** chạy một lượt khi bấm, xóa từ khóa cũ và xếp hạng theo quy tắc. Ở Tổng hợp khi chưa có nguồn, ứng dụng dò tối đa ba chủ đề tăng lượt đọc trên Wikipedia rồi thử tìm trên Shopee và Lazada. Nếu chỉ có các danh mục theo sàn, ứng dụng quét các danh mục đó. Với nguồn khác đã thiết lập, xem mô tả dưới nút.
+- **Shopee + Lazada** khi chỉ có danh mục một sàn, Săn tự động đọc danh mục đó đồng thời dò chủ đề để tìm công khai trên sàn còn lại. Khi tìm theo tên, ứng dụng thử hai trang công khai và chỉ dùng danh mục dự phòng của sàn không đọc được. Chạm vào tên sàn trong bảng đối chiếu để lọc. Tiêu chí hoa hồng hoặc tăng lượt bán chỉ dùng nguồn danh mục.
 - **Tìm hàng** dùng yêu cầu bạn nhập, chẳng hạn “tai nghe dưới 300k”. Có thể dán một link sản phẩm Shopee hoặc Lazada để chuyển sang đối chiếu link.
 - **TikTok Shop và Droppii** chỉ tìm trong danh mục của sàn đã chọn. Bấm Kết nối để nhập tệp hoặc URL được phép đọc. Tệp lưu trên máy giữ nguyên số liệu đến khi bạn cập nhật.
 - **Bộ lọc và nguồn nâng cao** chứa bộ lọc tăng lượt bán, quét danh mục và tùy chọn riêng Shopee.

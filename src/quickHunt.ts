@@ -103,3 +103,23 @@ export function leadingTopics(q: RequestFilters, signals: Signal[]) {
     .filter((s, i) => ranked.findIndex((x) => x.title === s.title) === i)
     .slice(0, 3);
 }
+
+// Sales comparisons and commission thresholds require catalog evidence.
+export function publicTargets(
+  plan: ReturnType<typeof planQuick>,
+  q: RequestFilters,
+) {
+  if (q.salesOnly || q.minimum != null) return [];
+  if (!plan.direct) return plan.markets;
+  return plan.markets.filter((m) => !plan.selected.some((f) => f.market === m));
+}
+
+// A successfully read page, even with no stock, takes precedence over a file.
+export function remainingFeeds(
+  plan: ReturnType<typeof planQuick>,
+  pages: { market: PublicMarket }[],
+) {
+  return plan.selected.filter(
+    (f) => !pages.some((page) => page.market === f.market),
+  );
+}

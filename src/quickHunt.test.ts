@@ -1,4 +1,4 @@
-import { automaticMode } from "./quickHunt";
+import { automaticMode, publicTargets, remainingFeeds } from "./quickHunt";
 import { scanTopics } from "./topicScan";
 import { leadingTopics, namedPublicMarket } from "./quickHunt";
 import { test, expect } from "vitest";
@@ -171,4 +171,35 @@ test("Săn tự động tôn trọng nguồn đã chọn và danh mục riêng",
     expect(automaticMode(mode, [], false)).toBe(mode);
     expect(primaryRoute(mode, true, false)).toBe("feeds");
   }
+});
+
+test("Chỉ đọc trang sàn thiếu danh mục khi săn tự động", () => {
+  const feed = {
+    market: "Shopee" as const,
+    url: "https://example.org/feed",
+    count: 2,
+    at: 1,
+  };
+  for (const [text, expected] of [
+    ["", ["Lazada"]],
+    ["tai nghe", ["Shopee", "Lazada"]],
+    ["lượt bán tăng", []],
+    ["hoa hồng từ 5%", []],
+  ] as const) {
+    const q = parseRequest(text);
+    expect(publicTargets(planQuick("Cả hai", q, [feed]), q)).toEqual(expected);
+  }
+});
+
+test("Không trộn thêm danh mục của sàn đã đọc được trang", () => {
+  const feeds = (["Shopee", "Lazada"] as const).map((market) => ({
+    market,
+    items: [],
+    count: 0,
+    at: 1,
+  }));
+  const plan = planQuick("Cả hai", parseRequest("tai nghe"), feeds);
+  expect(remainingFeeds(plan, [{ market: "Shopee" }])).toEqual([feeds[1]]);
+  expect(remainingFeeds(plan, feeds)).toEqual([]);
+  expect(remainingFeeds(plan, [])).toEqual(feeds);
 });

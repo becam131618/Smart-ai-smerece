@@ -10,10 +10,12 @@ import type { Market } from "./marketFeeds";
 
 export function FeedReport({
   scans,
+  pages = [],
   setup,
   ...props
 }: ComponentProps<typeof MarketResults> & {
   scans: Scans;
+  pages?: Market[];
   setup: (market: Market) => void;
 }) {
   const [market, pick] = useState<Market>();
@@ -69,6 +71,22 @@ export function FeedReport({
                 </span>
               </button>
             )}
+          </div>
+        ))}
+        {pages.map((name) => (
+          <div key={name} className="feed-line">
+            <button
+              className="w-full text-left min-h-11"
+              aria-pressed={market === name}
+              onClick={() => pick(market === name ? undefined : name)}
+            >
+              <span>
+                <b>
+                  {name} · {selectOffers(props.rows, name, "all").length} mới
+                </b>
+                <small>Trang công khai · Chưa xác minh hoa hồng</small>
+              </span>
+            </button>
           </div>
         ))}
         {props.rows.length > 0 && (

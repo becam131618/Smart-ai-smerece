@@ -174,7 +174,7 @@ export async function discover(
   shopeeOnly = false,
   trial?: Awaited<ReturnType<typeof import("./publicMarket").readTrial>>,
   exact?: ListingIds,
-  lookup?: import("./linkLookup").LinkLookup,
+  prepared?: ReturnType<typeof scanFeeds>,
 ) {
   const code = exact ? "SH-" + exact.shopId + "-" + exact.itemId : undefined;
   if (exact) {
@@ -348,7 +348,7 @@ export async function discover(
       issues.push("Tiki chưa trả đủ kết quả. Trình duyệt có thể bị chặn.");
   }
   const [feeds, marketFeeds] = await Promise.all([
-    lookup ? [lookup.scan] : scanFeeds(connected, q.market, signal),
+    prepared ?? scanFeeds(connected, q.market, signal),
     Promise.all(catalogs.map(fromCatalog)),
     localOnly || shopeeOnly || q.salesOnly ? null : publicSources(),
     fromShopee(),
@@ -548,6 +548,8 @@ export async function discover(
     issues,
     at,
     unavailable: trial?.batches.flatMap((batch) => batch.unavailable) ?? [],
+    publicOffers: trial?.batches.flatMap((b) => b.rows) ?? [],
+    publicPages: [...new Set(trial?.batches.map((b) => b.market))],
     publicMarket: trial
       ? [...new Set(trial.batches.map((b) => b.market))].join(" và ")
       : undefined,

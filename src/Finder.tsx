@@ -14,6 +14,8 @@ import {
   rememberMode,
   planQuick,
   primaryRoute,
+  publicTargets,
+  remainingFeeds,
   namedPublicMarket,
   leadingTopics,
 } from "./quickHunt";
@@ -26,7 +28,13 @@ import { FeedReport } from "./FeedComparison";
 import { clearCounters } from "./shopeeTracking";
 import { eligibleShopee } from "./firstOffer";
 import { MarketHub } from "./MarketHub";
-import { feedMarkets, loadFeeds, type Feed, type Market } from "./marketFeeds";
+import {
+  feedMarkets,
+  loadFeeds,
+  scanFeeds,
+  type Feed,
+  type Market,
+} from "./marketFeeds";
 import type { Prepare } from "./offerDraft";
 import { getHistory, type History } from "./shopeeHistory";
 import { ShopeePanel } from "./ShopeePanel";
@@ -245,11 +253,19 @@ export function Finder({
             feeds.length +
             " sàn. Tệp trên máy giữ dữ liệu lần nhập cuối."
           : "Dò chủ đề trên Wikipedia, tìm trên Tiki và đọc các nguồn đã thiết lập."
-        : hasCatalog
-          ? "Quét danh mục đã nối. Tệp trên máy giữ dữ liệu lần nhập cuối."
-          : "Dò chủ đề tăng lượt đọc trên Wikipedia rồi tìm trên " +
-            (autoMode === "Cả hai" ? "Shopee và Lazada" : autoMode) +
-            ". Sàn có thể chặn truy cập.";
+        : huntMode === "Cả hai" &&
+            hasCatalog &&
+            (!shopeeFeed || !feeds?.some((f) => f.market === "Lazada"))
+          ? "Quét danh mục " +
+            (shopeeFeed ? "Shopee" : "Lazada") +
+            " và dò chủ đề trên Wikipedia để tìm trên " +
+            (shopeeFeed ? "Lazada" : "Shopee") +
+            "."
+          : hasCatalog
+            ? "Quét danh mục đã nối. Tệp trên máy giữ dữ liệu lần nhập cuối."
+            : "Dò chủ đề tăng lượt đọc trên Wikipedia rồi tìm trên " +
+              (autoMode === "Cả hai" ? "Shopee và Lazada" : autoMode) +
+              ". Sàn có thể chặn truy cập.";
   async function search(
     files?: File[],
     action?: "auto" | "topics" | "saved" | "feeds" | "shopee" | "growth",
@@ -334,31 +350,43 @@ export function Finder({
       if (growth) q.salesOnly = true;
       const plan = quick ? planQuick(targetMode, q, feeds ?? []) : undefined;
       if (plan?.markets.length === 1) market = plan.markets[0];
-      let useCatalog = plan?.direct;
+      const targets = plan ? publicTargets(plan, q) : [];
+      // Only prefetch when these feeds are required regardless of page results.
+      const prepared =
+        plan?.direct && targets.length
+          ? scanFeeds(plan.selected, q.market, controller.signal)
+          : undefined;
       let publicError = "";
       let topics: Signal[] = [];
-      if (plan && !useCatalog) {
-        const { markets } = plan;
-
+      if (targets.length) {
         if (!q.term) {
-          let signals: Signal[];
           try {
-            signals = await readInterest(q.titles, AbortSignal.timeout(6500));
-          } catch {
-            throw Error(
-              "Chưa đọc được xu hướng Wikipedia. Nhập mặt hàng để tìm trực tiếp trên sàn.",
-            );
+            const signals = await readInterest(
+              q.titles,
+              AbortSignal.timeout(6500),
+            ).catch(() => {
+              throw Error(
+                "Chưa đọc được xu hướng Wikipedia. Nhập mặt hàng để tìm trực tiếp trên sàn.",
+              );
+            });
+            topics = leadingTopics(q, signals);
+          } catch (e) {
+            if (!plan?.selected.length) throw e;
+            publicError =
+              targets.join(" và ") +
+              " · " +
+              (e instanceof Error ? e.message : "Thiếu dữ liệu xu hướng.");
           }
           if (current.current !== controller || controller.signal.aborted)
             return;
-          topics = leadingTopics(q, signals);
         }
-        inform({ markets, term: q.term, topics });
-        market = markets.length === 1 ? markets[0] : undefined;
-        trial = {
-          market: markets.length === 1 ? markets[0] : "both",
-          keyword: automatic ? "" : text,
-        };
+        if (!publicError) {
+          inform({ markets: targets, term: q.term, topics });
+          trial = {
+            market: targets.length === 1 ? targets[0] : "both",
+            keyword: automatic ? "" : text,
+          };
+        }
       }
       if (
         files &&
@@ -393,9 +421,7 @@ export function Finder({
         try {
           batch =
             plan && topics.length
-              ? await (
-                  await import("./topicScan")
-                ).scanTopics(plan.markets, topics)
+              ? await (await import("./topicScan")).scanTopics(targets, topics)
               : await readTrial({ ...trial, keyword: q.term });
         } catch (error) {
           if (!plan?.selected.length || controller.signal.aborted) throw error;
@@ -403,7 +429,6 @@ export function Finder({
             error instanceof Error
               ? error.message
               : "Không đọc được trang công khai.";
-          useCatalog = true;
         }
       }
       if (trial && controller.signal.aborted)
@@ -427,35 +452,42 @@ export function Finder({
             };
           });
       }
+      const catalogs = plan ? remainingFeeds(plan, batch?.batches ?? []) : [];
       const result = await discover(
         q,
         exact ? (files ?? []) : mode ? [] : (files ?? urls),
         controller.signal,
         !!files || mode === "saved" || mode === "feeds",
         files || (mode && !onlyShopee) ? undefined : access,
-        trial || useCatalog || files || onlyTopics || mode === "feeds"
+        trial || catalogs.length || files || onlyTopics || mode === "feeds"
           ? undefined
           : history,
-        useCatalog
-          ? plan?.selected
+        plan
+          ? catalogs
           : !files && (!mode || mode === "feeds" || onlyShopee)
             ? feeds
             : [],
         onlyShopee,
         batch,
         exact,
-        lookup,
+        lookup ? Promise.resolve([lookup.scan]) : prepared,
       );
       if (current.current === controller) {
-        if (useCatalog && plan) {
+        if (plan && catalogs.length) {
           if (publicError) result.issues.unshift(publicError);
           const missing = plan.markets.filter(
-            (m) => !plan.selected.some((f) => f.market === m),
+            (m) =>
+              !plan.selected.some((f) => f.market === m) &&
+              !targets.includes(m),
           );
           result.issues.unshift(
-            (publicError
-              ? "Đã chuyển sang danh mục đã kết nối. "
-              : "Đã chọn danh mục theo yêu cầu. ") +
+            (batch
+              ? "Đã thử đọc danh mục " +
+                catalogs.map((f) => f.market).join(", ") +
+                " cùng kết quả công khai. "
+              : publicError
+                ? "Đã chuyển sang danh mục đã kết nối. "
+                : "Đã chọn danh mục theo yêu cầu. ") +
               (missing.length
                 ? "Chưa có danh mục " + missing.join(", ") + ". "
                 : "") +
@@ -1357,7 +1389,7 @@ export function Finder({
             <PublicAlerts
               {...beginner}
               campaign={campaign}
-              offers={report.offers}
+              offers={report.publicOffers}
               unavailable={report.unavailable}
               at={report.at}
             />
@@ -1366,6 +1398,7 @@ export function Finder({
             <FeedReport
               {...resultProps}
               scans={report.scans}
+              pages={report.publicPages}
               setup={setupMarket}
             />
           ) : (
