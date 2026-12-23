@@ -32,6 +32,20 @@ export function primaryRoute(mode: HuntMode, paired: boolean, growth: boolean) {
   return "saved";
 }
 
+// Only route a named, public keyword search when there is no configured
+// source to preserve. Sales and commission require evidence from a feed.
+export function namedPublicMarket(q: RequestFilters, feeds: Feed[]) {
+  if (
+    !q.term ||
+    q.salesOnly ||
+    q.minimum != null ||
+    feeds.some((f) => normalize(f.market) === q.market) ||
+    /\b(shopee|lazada|tiki|tik\s?tok|droppii)\b/i.test(q.term)
+  )
+    return;
+  return (["Shopee", "Lazada"] as const).find((m) => normalize(m) === q.market);
+}
+
 export function planQuick(mode: HuntMode, q: RequestFilters, feeds: Feed[]) {
   const choices: PublicMarket[] =
     mode === "Tổng hợp"

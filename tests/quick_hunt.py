@@ -82,4 +82,16 @@ with sync_playwright() as pw:
         assert p.evaluate("document.documentElement.scrollWidth")<=width
     filters.get_by_text("Tất cả (2)",exact=True).tap()
     assert p.locator(".offer").count()==2 and len(calls)==7
+    mode("Tổng hợp")
+    calls.clear()
+    query.fill("Shopee tai nghe dưới 200k")
+    hunt()
+    status.get_by_text("1 sản phẩm mới phù hợp",exact=True).wait_for()
+    assert calls == ["https://shopee.vn/search?keyword=tai%20nghe"], calls
+    query.fill("Lazada tai nghe")
+    hunt()
+    fail.get_by_text("Không đọc được trang trực tiếp",exact=False).wait_for()
+    assert calls[1:] == ["https://www.lazada.vn/catalog/?q=tai%20nghe"], calls
+    assert p.locator("#quick-hunt a").get_attribute("href")==calls[-1]
+    assert p.locator(".offer").count()==0
     b.close()

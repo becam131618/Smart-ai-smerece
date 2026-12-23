@@ -2,6 +2,7 @@
 
 ## 8.50.0 — Tra liên kết từ danh mục trực tuyến
 
+- Sửa tìm kiếm Tổng hợp khi chưa cấu hình nguồn. Với từ khóa ghi rõ Shopee hoặc Lazada, chỉ gửi tên hàng tới sàn tương ứng và lọc giá tại chỗ. Kết nối công khai phụ thuộc quyền đọc của trình duyệt.
 - Tự đối chiếu link Shopee đầy đủ hoặc rút gọn trên điện thoại khi đã lưu URL danh mục.
 - Dùng đúng dòng đã xem khi phân tích, chặn liên kết mơ hồ và yêu cầu đọc lại sau 5 phút.
 - Thêm kiểm thử với hai shop trùng mã sản phẩm, giá thay đổi và nguồn mất kết nối.

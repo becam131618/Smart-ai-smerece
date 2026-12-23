@@ -12,6 +12,7 @@ import {
   rememberMode,
   planQuick,
   primaryRoute,
+  namedPublicMarket,
   leadingTopics,
 } from "./quickHunt";
 import { searchAddress, type PublicMarket } from "./publicMarket";
@@ -224,26 +225,20 @@ export function Finder({
   ) {
     const growth = action === "growth";
     const mainSearch = !files && !trial && !market && (!action || growth);
-    const route = mainSearch
-      ? primaryRoute(huntMode, !!access, growth)
-      : undefined;
-    const quick = route === "saved";
+    let quick = false;
     filterTopic("");
     inform(undefined);
-    const mode =
-      route ?? (action === "growth" ? (market ? "feeds" : undefined) : action);
     current.current?.abort();
     const controller = new AbortController();
     current.current = controller;
-    const timer = setTimeout(() => controller.abort(), quick ? 18000 : 12000);
+    let timer: number | undefined;
     notice("");
     show(undefined);
     select(undefined);
 
     run(true);
     try {
-      const onlyShopee = mode === "shopee";
-      const onlyTopics = mode === "topics";
+      const onlyTopics = action === "topics";
       setTopicsOnly(onlyTopics);
       const q = parseRequest(
         exact
@@ -251,6 +246,29 @@ export function Finder({
           : (trial?.keyword ??
               (onlyTopics ? "Shopee" : action === "saved" ? "" : text)),
       );
+      const named =
+        mainSearch &&
+        !growth &&
+        huntMode === "Tổng hợp" &&
+        !primary &&
+        !partners.length &&
+        feeds &&
+        !(q.market === "shopee" && (access || history))
+          ? namedPublicMarket(q, feeds)
+          : undefined;
+      const targetMode = named ?? huntMode;
+      const route = mainSearch
+        ? primaryRoute(targetMode, !!access, growth)
+        : undefined;
+      quick = route === "saved";
+      timer = window.setTimeout(
+        () => controller.abort(),
+        quick ? 18000 : 12000,
+      );
+      const mode =
+        route ??
+        (action === "growth" ? (market ? "feeds" : undefined) : action);
+      const onlyShopee = mode === "shopee";
       if (trial?.market === "both" && trial.localPages) {
         const markets = trial.localPages.markets.filter(
           (m) => !q.market || normalize(m) === q.market,
@@ -264,7 +282,7 @@ export function Finder({
         trial = { ...trial, localPages: { ...trial.localPages, markets } };
       }
       if (growth) q.salesOnly = true;
-      const plan = quick ? planQuick(huntMode, q, feeds ?? []) : undefined;
+      const plan = quick ? planQuick(targetMode, q, feeds ?? []) : undefined;
       if (plan?.markets.length === 1) market = plan.markets[0];
       let useCatalog = plan?.direct;
       let publicError = "";
@@ -794,8 +812,10 @@ export function Finder({
             </small>
             {huntMode === "Tổng hợp" && (
               <small>
-                Từ khóa có thể gửi tới Wikipedia tiếng Việt và Tiki. Ứng dụng
-                cũng quét danh mục đã nối và lưu mốc so sánh trên thiết bị.{" "}
+                Khi chưa có nguồn, nhập “Shopee tai nghe” hoặc “Lazada tai nghe”
+                để tìm trực tiếp trên sàn đó. Từ khóa tìm chung có thể gửi tới
+                Wikipedia tiếng Việt và Tiki. Ứng dụng cũng quét danh mục đã nối
+                và lưu mốc so sánh trên thiết bị.{" "}
                 {access && "Đã bật tìm qua Shopee Affiliate. "}
                 {history && "Có mốc Shopee đã lưu đến " + history.latest + "."}
               </small>

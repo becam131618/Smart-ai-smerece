@@ -1,5 +1,5 @@
 import { scanTopics } from "./topicScan";
-import { leadingTopics } from "./quickHunt";
+import { leadingTopics, namedPublicMarket } from "./quickHunt";
 import { test, expect } from "vitest";
 import { parseRequest } from "./discovery";
 import { pickTopic, planQuick, primaryRoute } from "./quickHunt";
@@ -134,4 +134,24 @@ test("Bỏ mục trùng, sai tên, hết hàng và giữ kết quả khi một s
       throw Error("Lỗi nguồn");
     }),
   ).rejects.toThrow("Lỗi nguồn");
+});
+
+test("Tổng hợp chỉ tìm công khai khi tên sàn rõ và chưa có nguồn tương ứng", () => {
+  const q = parseRequest("Shopee tai nghe dưới 200k");
+  expect(namedPublicMarket(q, [])).toBe("Shopee");
+  expect(
+    namedPublicMarket(q, [
+      { market: "Shopee", url: "https://example.org/feed", at: 1, count: 1 },
+    ]),
+  ).toBeUndefined();
+  expect(namedPublicMarket(parseRequest("tai nghe Lazada"), [])).toBe("Lazada");
+  for (const text of [
+    "Shopee",
+    "tai nghe",
+    "Tiki tai nghe",
+    "Lazada Shopee tai nghe",
+    "Shopee tai nghe hoa hồng từ 5%",
+    "Lazada loa lượt bán tăng",
+  ])
+    expect(namedPublicMarket(parseRequest(text), [])).toBeUndefined();
 });
