@@ -1,0 +1,128 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Client } from "pg";
+
+test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phiên", async (t) => {
+  const db = new Client({ connectionString: process.env.ADMIN_DATABASE_URL });
+  await db.connect();
+  const query = (sql, params) => db.query(sql, params);
+  const one = async (sql, params) => (await query(sql, params)).rows[0];
+  const use = (token) =>
+    query("select set_config('studio.token',$1,true)", [token]);
+  const deny = async (sql, params, code = "42501") => {
+    await query("savepoint test");
+    await assert.rejects(query(sql, params), { code });
+    await query("rollback to test");
+  };
+  try {
+    await query("begin");
+    const pass = randomUUID();
+    async function register() {
+      const { token } = await one(
+        "select studio.authenticate($1,$2,'Kiểm thử') token",
+        [randomUUID() + "@example.org", pass],
+      );
+      await use(token);
+      return { ...(await one("select * from studio.me()")), token };
+    }
+    const a = await register(),
+      b = await register(),
+      owner = await register();
+    await query(
+      "update studio.accounts set office_id=null,role='owner' where id=$1",
+      [owner.id],
+    );
+    await query("set local role studio_app");
+    await t.test("Ẩn danh và mật khẩu sai", async () => {
+      await use("");
+      assert.equal(await one("select * from studio.me()"), undefined);
+      assert.equal((await query("select * from studio.offices")).rowCount, 0);
+      assert.equal(
+        (
+          await one("select studio.authenticate($1,$2) token", [
+            a.email,
+            randomUUID(),
+          ])
+        ).token,
+        null,
+      );
+      await deny("select * from studio.sessions");
+      await deny("select password_hash from studio.accounts");
+    });
+    let task;
+    await t.test("Quản lý không tự cấp quyền hoặc ghi trực tiếp", async () => {
+      await use(a.token);
+      assert.equal((await one("select * from studio.offices")).id, a.office_id);
+      await deny("update studio.accounts set role='owner'");
+      await deny("select studio.configure($1,true,10)", [a.office_id]);
+      await deny("insert into studio.tasks(office_id,title) values($1,'x')", [
+        b.office_id,
+      ]);
+      task = (
+        await one("select studio.task_action('create',null,null,'test') id")
+      ).id;
+    });
+    await t.test("Tách dữ liệu và chặn sửa chéo", async () => {
+      await use(b.token);
+      assert.equal((await query("select * from studio.tasks")).rowCount, 0);
+      assert.equal((await query("select id from studio.accounts")).rowCount, 1);
+      await deny(
+        "select studio.task_action('approve',$1,0,'test')",
+        [task],
+        "P0002",
+      );
+      await query("reset role");
+      await query("update studio.accounts set role='viewer' where id=$1", [
+        b.id,
+      ]);
+      await query("set local role studio_app");
+      await deny("select studio.task_action('create',null,null,'test')");
+    });
+    await t.test("Tạm dừng, chống duyệt lặp, ghi lịch sử", async () => {
+      await use(a.token);
+      await query("select studio.task_action('pause',$1,0,'')", [task]);
+      await deny(
+        "select studio.task_action('approve',$1,1,'x')",
+        [task],
+        "22023",
+      );
+      await query("select studio.task_action('resume',$1,1,'')", [task]);
+      await query("select studio.task_action('approve',$1,2,'x')", [task]);
+      await deny(
+        "select studio.task_action('approve',$1,2,'x')",
+        [task],
+        "P0002",
+      );
+      assert.equal(
+        (await one("select history from studio.tasks")).history.length,
+        4,
+      );
+    });
+    await t.test(
+      "Chủ hệ thống chỉ xem quản trị, hạn mức và thu hồi",
+      async () => {
+        await use(owner.token);
+        assert.equal((await query("select * from studio.tasks")).rowCount, 0);
+        await query("select studio.configure($1,true,1)", [a.office_id]);
+        await use(a.token);
+        await deny(
+          "select studio.task_action('create',null,null,'x')",
+          [],
+          "P0001",
+        );
+        await use(owner.token);
+        await query("select studio.configure($1,false,1)", [a.office_id]);
+        await query("select studio.configure($1,true,1)", [a.office_id]);
+        await use(a.token);
+        assert.equal(await one("select * from studio.me()"), undefined);
+        await use(b.token);
+        await query("select studio.logout()");
+        assert.equal(await one("select * from studio.me()"), undefined);
+      },
+    );
+  } finally {
+    await query("rollback");
+    await db.end();
+  }
+});

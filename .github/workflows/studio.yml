@@ -1,0 +1,30 @@
+name: Studio
+on:
+  pull_request:
+    paths: ['studio/**', '.github/workflows/studio.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: PostgreSQL tạm cho kiểm thử
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          pw=$(openssl rand -hex 24)
+          echo "$pw" > "$RUNNER_TEMP/pw"
+          initdb -D "$RUNNER_TEMP/db" -U postgres --auth=scram-sha-256 --pwfile="$RUNNER_TEMP/pw"
+          pg_ctl -D "$RUNNER_TEMP/db" -o "-k /tmp -h 127.0.0.1 -p 54612" -l "$RUNNER_TEMP/pg.log" start
+          export ADMIN_DATABASE_URL="postgresql://postgres:$pw@127.0.0.1:54612/postgres"
+          export DATABASE_URL="postgresql://studio_app:$(openssl rand -hex 24)@127.0.0.1:54612/postgres"
+          npm run migrate
+          npm run migrate
+          npm test
