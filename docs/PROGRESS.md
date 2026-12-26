@@ -111,3 +111,11 @@ Lần kiểm tra tiếp theo với “tai nghe” xác nhận Tiki TK-272420799-
 Kiểm tra lại đề xuất đầu tiên trên Tiki xác nhận “tai nghe” (TK-272420799-272420800, 434.000 đồng) và “bàn phím” (TK-275197306-276390027, 470.000 đồng), cả hai ảnh 280×280. Với “chuột máy tính”, trang MK500 (275216729) báo hết hàng trong cả JSON-LD và dữ liệu sản phẩm. Công cụ báo hết hàng khi mã khớp và vẫn trả lỗi, không chuyển sang sản phẩm khác.
 
 Cả ba truy vấn Lazada nhận trang kiểm tra truy cập HTTP 200, nay được phân loại là từ chối truy cập. Shopee vẫn không đọc được phản hồi. Chưa đạt nghiệm thu ba nguồn. Lint, typecheck, build và 19 kiểm thử Studio đạt sau hai lượt migrate trên cụm PostgreSQL tạm.
+
+### 03B · Kiểm tra riêng Shopee Affiliate
+
+Trong studio chạy `npm run check:affiliate -- "tai nghe"` trên cùng máy với gateway. Xem [GATEWAY.md](../GATEWAY.md) để cấu hình gateway tại 127.0.0.1:4318. Chỉ gateway nhận SHOPEE_APP_ID và SHOPEE_APP_SECRET. Tiến trình kiểm tra cần APP_ORIGIN và PAIR_TOKEN trùng gateway cùng STUDIO_SHOPEE_OFFICE của văn phòng đã được cấp quyền. Không gửi khóa qua chat hoặc lưu vào Git.
+
+Lệnh tìm ưu đãi, lấy đề xuất đầu tiên, truy vấn lại qua cùng API bằng shopId và itemId, đối chiếu giá tối thiểu và giải mã ảnh của đề xuất. Hai truy vấn dùng hạn mức API. Không kiểm tra giá thanh toán, tồn kho hoặc hoa hồng. Lệnh check:markets vẫn chỉ dùng ba nguồn công khai.
+
+Lần chạy Cloud thiếu cấu hình ghép nối nên chưa truy vấn được Affiliate thật. Kiểm thử mô phỏng kiểm tra mã shop, sản phẩm, giá, số kết quả và việc tách mã ghép nối khỏi yêu cầu ảnh. [Lazada Open Platform](https://open.lazada.com/apps/doc/doc.htm?nodeId=10777) trả trang đăng nhập trong môi trường này. Chưa xác minh API tìm ưu đãi theo từ khóa và phạm vi quyền tại Việt Nam, chưa tích hợp API Lazada.

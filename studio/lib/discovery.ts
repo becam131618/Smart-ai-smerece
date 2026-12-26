@@ -162,6 +162,27 @@ export function paired(office: string, env: NodeJS.ProcessEnv = process.env) {
     /^https:\/\/[a-z0-9.-]+$/.test(env.APP_ORIGIN || "")
   );
 }
+export function affiliateRequest(
+  payload: { keyword: string } | { shopId: string; itemId: string },
+  office: string,
+  send: typeof fetch,
+  env: NodeJS.ProcessEnv,
+) {
+  if (!paired(office, env)) throw Error("unpaired");
+  return send("http://127.0.0.1:4318/api/shopee/offers", {
+    signal: AbortSignal.timeout(12000),
+    redirect: "error",
+    credentials: "omit",
+    cache: "no-store",
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      Origin: env.APP_ORIGIN!,
+      Authorization: "Bearer " + env.PAIR_TOKEN,
+    },
+    body: JSON.stringify(payload),
+  });
+}
 export async function discover(
   input: Request,
   office: string,
@@ -182,17 +203,7 @@ export async function discover(
     return { ...input, items: rank(rows, input), at: new Date().toISOString() };
   }
   if (input.market === "Shopee") {
-    if (!paired(office, env)) throw Error("unpaired");
-    res = await send("http://127.0.0.1:4318/api/shopee/offers", {
-      ...opts,
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        Origin: env.APP_ORIGIN!,
-        Authorization: "Bearer " + env.PAIR_TOKEN,
-      },
-      body: JSON.stringify({ keyword: input.keyword }),
-    });
+    res = await affiliateRequest({ keyword: input.keyword }, office, send, env);
   } else {
     const params = new URLSearchParams({
       limit: "24",

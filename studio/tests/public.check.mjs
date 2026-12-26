@@ -190,3 +190,41 @@ test("Lazada trả trang kiểm tra truy cập với HTTP 200", async () => {
   );
   assert.equal(result.error, "Truy cập bị từ chối");
 });
+
+test("Affiliate đối chiếu shop, sản phẩm, giá và chỉ gửi mã ghép nối cho gateway", async () => {
+  const input = { ...query, market: "Shopee" };
+  const env = {
+    APP_ORIGIN: "https://example.org",
+    PAIR_TOKEN: "x".repeat(43),
+    STUDIO_SHOPEE_OFFICE: "a",
+  };
+  const offer = {
+    itemId: 32, shopId: 15, shopName: "Nhà bán", productName: "Tai nghe",
+    imageUrl: item.image[0], priceMin: "125000.00",
+  };
+  const png = await sharp({
+    create: { width: 64, height: 64, channels: 3, background: "white" },
+  }).png().toBuffer();
+  const check = (detail) => {
+    let count = 0;
+    return verify(input, async (url, init) => {
+      if (url === offer.imageUrl) {
+        assert.equal(count, 2);
+        assert.equal(init.headers, undefined);
+        return new Response(png, { headers: { "content-type": "image/png" } });
+      }
+      assert.equal(url, "http://127.0.0.1:4318/api/shopee/offers");
+      assert.equal(init.redirect, "error");
+      assert.equal(init.headers.Authorization, "Bearer " + env.PAIR_TOKEN);
+      assert.deepEqual(JSON.parse(init.body), count++ === 0
+        ? { keyword: "tai nghe" } : { shopId: "15", itemId: "32" });
+      return Response.json({ nodes: count === 1 ? [offer] : detail });
+    }, env);
+  };
+  assert.ok((await check([offer])).ok);
+  for (const rows of [[], [offer, offer], [{ ...offer, shopId: 16 }],
+    [{ ...offer, itemId: 33 }], [{ ...offer, priceMin: "1" }]]) {
+    assert.equal((await check(rows)).error, "Chưa đối chiếu được mã và giá");
+  }
+  assert.match((await verify(input, assert.fail, {})).error, /ghép nối/);
+});

@@ -11,6 +11,7 @@
     "migrate": "node db/migrate.mjs",
     "test:browser": "node tests/browser.mjs",
     "owner": "node db/owner.mjs",
+    "check:affiliate": "node scripts/markets.mjs",
     "check:markets": "node --use-env-proxy scripts/markets.mjs"
   },
   "dependencies": {

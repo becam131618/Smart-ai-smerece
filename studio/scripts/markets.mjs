@@ -1,7 +1,10 @@
 import { request } from "../lib/discovery.ts";
 import { verify } from "./verify.mjs";
 const keyword = process.argv.slice(2).join(" ").trim() || "tai nghe";
-for (const market of ["Shopee công khai", "Lazada", "Tiki"]) {
+const markets = process.env.npm_lifecycle_event === "check:affiliate"
+  ? ["Shopee"]
+  : ["Shopee công khai", "Lazada", "Tiki"];
+for (const market of markets) {
   const input = request.safeParse({ market, keyword, ceiling: "" });
   if (!input.success) {
     console.error(

@@ -1,5 +1,5 @@
 import { Parser } from "htmlparser2";
-import { discover, rank } from "../lib/discovery.ts";
+import { affiliateRequest, discover, rank } from "../lib/discovery.ts";
 import { listings, readBounded, readBytes } from "../lib/public-listings.ts";
 import sharp from "sharp";
 
@@ -30,7 +30,7 @@ function tikiProduct(html) {
 }
 
 // Đối chiếu một đề xuất với trang chi tiết và ảnh thực, không theo chuyển hướng.
-export async function verify(query, send = fetch) {
+export async function verify(query, send = fetch, env = process.env) {
   let phase = "Tìm kiếm";
   const get = (url) =>
     send(url, {
@@ -40,59 +40,72 @@ export async function verify(query, send = fetch) {
       signal: AbortSignal.timeout(12000),
     });
   try {
-    const { items } = await discover(query, "", send);
+    const affiliate = query.market === "Shopee";
+    const office = affiliate ? env.STUDIO_SHOPEE_OFFICE || "" : "";
+    const { items } = await discover(query, office, send, env);
     if (!items.length) throw Error("noMatches");
     const item = items[0];
-    phase = "Trang chi tiết";
-    const html = await readBounded(await get(item.link));
-    const product = query.market === "Tiki" ? tikiProduct(html) : undefined;
-    if (product?.inventory_status === "out_of_stock") {
-      if (!Number.isSafeInteger(product.id) ||
-          !new URL(item.link).pathname.endsWith("-p" + product.id + ".html"))
+    if (affiliate) {
+      phase = "Đối chiếu ưu đãi";
+      const [, shopId, itemId] = item.code.split("-");
+      const response = await affiliateRequest({ shopId, itemId }, office, send, env);
+      const { nodes } = JSON.parse(await readBounded(response));
+      if (!Array.isArray(nodes) || nodes.length !== 1) throw Error("mismatch");
+      const [offer] = rank(nodes, query);
+      if (offer?.code !== item.code || offer.price !== item.price)
         throw Error("mismatch");
-      throw Error("outOfStock");
-    }
-    const data = listings(html, query.market);
-    const match = data.some((row) => {
-      try {
-        if (query.market === "Tiki") {
-          const u = new URL(row.link, "https://tiki.vn");
-          if (
-            u.origin !== "https://tiki.vn" ||
-            u.username ||
-            u.password ||
-            u.pathname !== new URL(item.link).pathname ||
-            u.searchParams.getAll("spid").length > 1
-          )
-            return false;
-          if (
-            row.offerUrl &&
-            new URL(row.offerUrl, "https://tiki.vn").href !== u.href
-          )
-            return false;
-          const expected = new URL(item.link).searchParams.get("spid");
-          const actual = u.searchParams.get("spid");
-          if (actual !== expected) {
-            if (actual !== null || !expected || !product) return false;
-            const seller = product.current_seller;
+    } else {
+      phase = "Trang chi tiết";
+      const html = await readBounded(await get(item.link));
+      const product = query.market === "Tiki" ? tikiProduct(html) : undefined;
+      if (product?.inventory_status === "out_of_stock") {
+        if (!Number.isSafeInteger(product.id) ||
+            !new URL(item.link).pathname.endsWith("-p" + product.id + ".html"))
+          throw Error("mismatch");
+        throw Error("outOfStock");
+      }
+      const data = listings(html, query.market);
+      const match = data.some((row) => {
+        try {
+          if (query.market === "Tiki") {
+            const u = new URL(row.link, "https://tiki.vn");
             if (
-              !Number.isSafeInteger(product.id) ||
-              !u.pathname.endsWith("-p" + product.id + ".html") ||
-              seller?.product_id !== expected ||
-              seller.price !== Number(item.price) ||
-              product.price !== Number(item.price)
+              u.origin !== "https://tiki.vn" ||
+              u.username ||
+              u.password ||
+              u.pathname !== new URL(item.link).pathname ||
+              u.searchParams.getAll("spid").length > 1
             )
               return false;
+            if (
+              row.offerUrl &&
+              new URL(row.offerUrl, "https://tiki.vn").href !== u.href
+            )
+              return false;
+            const expected = new URL(item.link).searchParams.get("spid");
+            const actual = u.searchParams.get("spid");
+            if (actual !== expected) {
+              if (actual !== null || !expected || !product) return false;
+              const seller = product.current_seller;
+              if (
+                !Number.isSafeInteger(product.id) ||
+                !u.pathname.endsWith("-p" + product.id + ".html") ||
+                seller?.product_id !== expected ||
+                seller.price !== Number(item.price) ||
+                product.price !== Number(item.price)
+              )
+                return false;
+            }
+            return Number(row.price) === Number(item.price);
           }
-          return Number(row.price) === Number(item.price);
+          const c = rank([row], query)[0];
+          return c?.code === item.code && c.price === item.price;
+        } catch {
+          return false;
         }
-        const c = rank([row], query)[0];
-        return c?.code === item.code && c.price === item.price;
-      } catch {
-        return false;
-      }
-    });
-    if (!match) throw Error("mismatch");
+      });
+      if (!match) throw Error("mismatch");
+    }
     phase = "Ảnh sản phẩm";
     const response = await get(item.image);
     const bytes = await readBytes(response);
@@ -118,6 +131,7 @@ export async function verify(query, send = fetch) {
   } catch (e) {
     const errors = {
       outOfStock: "Trang sản phẩm báo hết hàng",
+      unpaired: "Thiếu hoặc sai cấu hình ghép nối Shopee Affiliate",
       noMatches: "Không có kết quả",
       noStructuredData: "Thiếu dữ liệu công khai",
       invalidSource: "Dữ liệu không hợp lệ",
