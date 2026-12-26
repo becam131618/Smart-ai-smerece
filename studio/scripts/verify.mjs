@@ -31,7 +31,16 @@ function tikiProduct(html) {
 
 // Đối chiếu một đề xuất với trang chi tiết và ảnh thực, không theo chuyển hướng.
 export async function verify(query, send = fetch, env = process.env) {
+  return runCheck(query, send, env);
+}
+
+export function verifySavedTiki(item, send = fetch) {
+  return runCheck({ market: "Tiki", ceiling: "", keyword: "" }, send, {}, item);
+}
+
+async function runCheck(query, send, env, saved) {
   let phase = "Tìm kiếm";
+  let available = false;
   const get = (url) =>
     send(url, {
       credentials: "omit",
@@ -42,9 +51,17 @@ export async function verify(query, send = fetch, env = process.env) {
   try {
     const affiliate = query.market === "Shopee";
     const office = affiliate ? env.STUDIO_SHOPEE_OFFICE || "" : "";
-    const { items } = await discover(query, office, send, env);
+    // Kiểm tra lại miền, mã và giá từ báo cáo lưu trước khi tải bất kỳ URL nào.
+    const items = saved
+      ? rank([{
+          id: saved.code.split("-")[1], name: saved.name, price: saved.price,
+          url_path: saved.link, thumbnail_url: saved.image,
+        }], query)
+      : (await discover(query, office, send, env)).items;
     if (!items.length) throw Error("noMatches");
     const item = items[0];
+    if (saved && (item.code !== saved.code || item.link !== saved.link ||
+        item.price !== saved.price)) throw Error("mismatch");
     if (affiliate) {
       phase = "Đối chiếu ưu đãi";
       const [, shopId, itemId] = item.code.split("-");
@@ -63,6 +80,21 @@ export async function verify(query, send = fetch, env = process.env) {
             !new URL(item.link).pathname.endsWith("-p" + product.id + ".html"))
           throw Error("mismatch");
         throw Error("outOfStock");
+      }
+      if (product) {
+        const url = new URL(item.link);
+        const spid = url.searchParams.get("spid");
+        const seller = product.current_seller;
+        const sameProduct = Number.isSafeInteger(product.id) &&
+          url.pathname.endsWith("-p" + product.id + ".html");
+        if ((product.id != null && !sameProduct) ||
+            (spid && seller?.product_id != null && seller.product_id !== spid))
+          throw Error("mismatch");
+        if ([product.price, seller?.price].some(
+          (price) => price != null && Number(price) !== Number(item.price)
+        )) throw Error("priceChanged");
+        available = sameProduct && product.inventory_status === "available" &&
+          (!spid || seller?.product_id === spid);
       }
       const data = listings(html, query.market);
       const match = data.some((row) => {
@@ -122,6 +154,7 @@ export async function verify(query, send = fetch, env = process.env) {
     await image.resize(32).raw().toBuffer();
     return {
       ok: true,
+      available,
       market: query.market,
       code: item.code,
       price: item.price,
@@ -130,6 +163,7 @@ export async function verify(query, send = fetch, env = process.env) {
     };
   } catch (e) {
     const errors = {
+      priceChanged: "Giá đã thay đổi. Hãy tìm lại sản phẩm",
       outOfStock: "Trang sản phẩm báo hết hàng",
       unpaired: "Thiếu hoặc sai cấu hình ghép nối Shopee Affiliate",
       noMatches: "Không có kết quả",
@@ -144,6 +178,7 @@ export async function verify(query, send = fetch, env = process.env) {
     };
     return {
       ok: false,
+      soldOut: e.message === "outOfStock",
       market: query.market,
       phase,
       error: Object.hasOwn(errors, e.message)

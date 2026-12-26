@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import sharp from "sharp";
 import { discover } from "../lib/discovery.ts";
 import { listings, readBounded } from "../lib/public-listings.ts";
-import { verify } from "../scripts/verify.mjs";
+import { verify, verifySavedTiki } from "../scripts/verify.mjs";
 const query = {
   market: "Shopee công khai",
   keyword: "tai nghe",
@@ -227,4 +227,36 @@ test("Affiliate đối chiếu shop, sản phẩm, giá và chỉ gửi mã ghé
     assert.equal((await check(rows)).error, "Chưa đối chiếu được mã và giá");
   }
   assert.match((await verify(input, assert.fail, {})).error, /ghép nối/);
+});
+
+test("Đối chiếu đề xuất Tiki đã lưu, không tìm lại hoặc tải URL lạ", async () => {
+  const saved = {
+    code: "TK-37", name: "Tai nghe", price: "200000",
+    link: "https://tiki.vn/test-p37.html", image: "https://salt.tikicdn.com/test.png",
+  };
+  const png = await sharp({
+    create: { width: 64, height: 64, channels: 3, background: "white" },
+  }).png().toBuffer();
+  const check = (data) => verifySavedTiki(saved, async (url) => {
+    if (url === saved.image)
+      return new Response(png, { headers: { "content-type": "image/png" } });
+    assert.equal(url, saved.link);
+    const productData = { response: { data } };
+    const state = { props: { initialState: { productv2: { productData } } } };
+    return new Response(html({ ...item, url: saved.link }) +
+      '<script id="__NEXT_DATA__" type="application/json">' +
+      JSON.stringify(state) + "</script>");
+  });
+  const product = { id: 37, price: 200000, inventory_status: "available" };
+  assert.equal((await check(product)).available, true);
+  assert.equal((await check(null)).available, false);
+  assert.match((await check({ ...product, price: 1 })).error, /Giá đã thay đổi/);
+  assert.equal((await check({ ...product, inventory_status: "out_of_stock" })).soldOut, true);
+  for (const change of [{ code: "TK-38" }, { link: "https://example.org/test-p37.html" },
+    { image: "https://example.org/test.png" }]) {
+    let called = false;
+    const result = await verifySavedTiki({ ...saved, ...change }, () => { called = true; });
+    assert.equal(result.ok, false);
+    assert.equal(called, false);
+  }
 });

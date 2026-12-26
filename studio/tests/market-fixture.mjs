@@ -5,9 +5,29 @@ if (
   !process.argv.includes("127.0.0.1")
 )
   throw Error("Chỉ dùng trên máy kiểm thử riêng");
+import sharp from "sharp";
 const original = globalThis.fetch;
 globalThis.fetch = async (input, options) => {
   const url = new URL(input.url || input);
+  if (url.href === "https://tiki.vn/test-p37.html") {
+    const product = {
+      "@type": "Product", url: url.href,
+      offers: { priceCurrency: "VND", price: 300000 },
+    };
+    const data = { id: 37, price: 300000, inventory_status: "available" };
+    const productData = { response: { data } };
+    const state = { props: { initialState: { productv2: { productData } } } };
+    return new Response(
+      '<script type="application/ld+json">' + JSON.stringify(product) + '</script>' +
+      '<script type="application/json" id="__NEXT_DATA__">' + JSON.stringify(state) + '</script>',
+    );
+  }
+  if (url.href === "https://salt.tikicdn.com/test.png") {
+    const bytes = await sharp({
+      create: { width: 64, height: 64, channels: 3, background: "white" },
+    }).png().toBuffer();
+    return new Response(bytes, { headers: { "content-type": "image/png" } });
+  }
   if (url.origin === "https://tiki.vn" && url.pathname === "/api/v2/products") {
     if (url.searchParams.get("q") !== "kiểm thử")
       return new Response(null, { status: 429 });
@@ -18,7 +38,7 @@ globalThis.fetch = async (input, options) => {
           name: "Tai nghe · Dữ liệu kiểm thử",
           price: 300000,
           url_path: "/test-p37.html",
-          thumbnail_url: "https://salt.tikicdn.com/test.svg",
+          thumbnail_url: "https://salt.tikicdn.com/test.png",
           rating_average: 4.5,
           quantity_sold: { value: 23 },
         },

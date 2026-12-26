@@ -1,3 +1,4 @@
+import { TikiCheck } from "./tiki-check";
 import { ManualSource } from "./manual-source";
 import { Radar, ArrowRight } from "lucide-react";
 import type { Task } from "@/lib/db";
@@ -13,6 +14,14 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
       <input type="hidden" name="version" value={t.version} />
     </>
   ) : null;
+  const choose = (code: string) => (
+    <form action={nominate}>
+      {ref}
+      <button className="primary" name="code" value={code}>
+        Chọn để duyệt <ArrowRight />
+      </button>
+    </form>
+  );
   return (
     <section className="panel stack">
       <div className="row">
@@ -84,12 +93,12 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
                 <a href={c.link} target="_blank" rel="noreferrer">
                   Đối chiếu trên {last.market} ↗
                 </a>
-                <form action={nominate}>
-                  {ref}
-                  <button className="primary" name="code" value={c.code}>
-                    Chọn để duyệt <ArrowRight />
-                  </button>
-                </form>
+                {last.market === "Tiki" && t ? (
+                  <TikiCheck id={t.id} version={t.version} code={c.code}
+                    key={t.id + ":" + t.version + ":" + c.code}>
+                    {choose(c.code)}
+                  </TikiCheck>
+                ) : choose(c.code)}
               </article>
             ))}
           </div>

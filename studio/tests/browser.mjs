@@ -238,7 +238,7 @@ try {
   }
   await client.locator("[value=approve]").waitFor({ state: "detached" });
   if (process.env.CHECK_DISCOVERY === "yes") {
-    await client.route("https://salt.tikicdn.com/test.svg", (route) =>
+    await client.route("https://salt.tikicdn.com/test.png", (route) =>
       route.fulfill({
         contentType: "image/svg+xml",
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><text x="10" y="40">Ảnh kiểm thử</text></svg>',
@@ -258,6 +258,9 @@ try {
         fullPage: true,
         style: ".dock{position:static!important}",
       });
+    await client.getByText("Kiểm tra giá, ảnh và tồn kho").click();
+    await client.getByText(/Tiki báo còn hàng.*Giá khớp.*64×64/).waitFor();
+    await fits(client);
     await client.fill("[name=keyword]", "lỗi");
     await client.getByText("Tìm và xếp hạng", { exact: true }).click();
     await client.getByText(/Nguồn đang giới hạn/).waitFor();

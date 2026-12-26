@@ -129,3 +129,13 @@ Studio lấy mã từ đường dẫn và loại bỏ chuỗi truy vấn và ph�
 Tìm Tiki bỏ qua kết quả có inventory_status bằng out_of_stock ngay trong phản hồi tìm kiếm. Khi tìm kiếm thiếu trạng thái hoặc khác trang chi tiết, vẫn cần mở trang gốc để kiểm tra trước khi chọn.
 
 Đạt lint, typecheck, build và 22 kiểm thử với PostgreSQL tạm. Chromium 360 px dùng dữ liệu mô phỏng cho cả hai sàn, thử từ chối sai miền, sửa và lưu, tải lại đúng giá và liên kết ở trạng thái nháp. Truy vấn thật “chuột máy tính” vẫn gặp hàng hết ở trang chi tiết.
+
+### 03B · Kiểm tra đề xuất Tiki trước khi trình duyệt
+
+Trong **Nguồn**, ở từng đề xuất Tiki, chọn **Kiểm tra giá, ảnh và tồn kho**. Máy chủ kiểm tra quyền quản lý, nhiệm vụ chưa tạm dừng ở bước tìm nguồn và phiên bản báo cáo. Máy chủ lấy sản phẩm từ báo cáo đã lưu, kiểm tra lại mã và miền trước khi tải trang chi tiết và giải mã ảnh của đề xuất. Nếu giá thay đổi, hãy tìm lại để cập nhật báo cáo.
+
+Chỉ báo còn hàng khi trạng thái sản phẩm là available và đối chiếu được mã cùng giá. Nếu thiếu dữ liệu tồn kho, hãy kiểm tra trực tiếp trên Tiki. Khi báo hết hàng, giao diện ẩn nút chọn cho lần kiểm tra đó. Kết quả chỉ hiện tạm thời, không lưu vào PostgreSQL, không tự trình duyệt và không bắt buộc kiểm tra để chọn. Tải lại trang sẽ xóa kết quả kiểm tra. Không thay đổi schema.
+
+Thử hàm đối chiếu với phản hồi thật cho “tai nghe” và “bàn phím” thấy còn hàng, giá lần lượt 434.000 và 470.000 đồng, ảnh 280×280. Trang chi tiết “chuột máy tính” báo hết hàng.
+
+Đạt lint, typecheck, build, 23 kiểm thử Studio và bộ kiểm thử Chromium. Thao tác kiểm tra Tiki ở 360 px dùng phản hồi mô phỏng trên cụm riêng.

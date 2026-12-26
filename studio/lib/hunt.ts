@@ -150,3 +150,28 @@ export async function importSource(_previous: string, form: FormData) {
   if (!id) return "Không thể tạo nhiệm vụ. Kiểm tra quyền quản lý.";
   redirect("/office?m=source&id=" + id + "#source-sheet");
 }
+
+import { verifySavedTiki } from "../scripts/verify.mjs";
+
+export async function checkTiki(id: string, version: number, code: string) {
+  const item = await transaction(async (db, user) => {
+    if (user?.role !== "manager") return;
+    const result = await db.query<Task>(
+      "select discovery from studio.tasks where id=$1 and version=$2 and stage=0 and not paused",
+      [z.uuid().parse(id), z.number().int().nonnegative().parse(version)],
+    );
+    const report = result.rows[0]?.discovery;
+    if (report?.market === "Tiki")
+      return report.items.find((entry) => entry.code === code);
+  });
+  if (!item)
+    return { message: "Nhiệm vụ đã thay đổi hoặc bạn không có quyền. Hãy tải lại.", blocked: true };
+  const result = await verifySavedTiki(item);
+  if (!result.ok)
+    return { message: result.phase + " · " + result.error, blocked: !!result.soldOut };
+  const stock = result.available ? "Tiki báo còn hàng" : "Chưa xác nhận tồn kho";
+  return {
+    message: stock + " · Giá khớp " + money(Number(item.price)) + " · Ảnh " + result.size,
+    blocked: false,
+  };
+}
