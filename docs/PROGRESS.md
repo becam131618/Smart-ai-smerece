@@ -59,3 +59,23 @@ Nhánh studio/02b-workspaces dựa trên [PR 02](https://github.com/becam131618/
 Phiếu là tùy chọn, lưu trước khi chuyển phòng. Mỗi loại phiếu chỉ có một bản hiện tại trên mỗi nhiệm vụ. Nhật ký ghi nhận thao tác, không lưu mọi phiên bản nội dung. Quản lý chỉ sửa được ở công đoạn tương ứng, không sửa khi tạm dừng. Vai trò AI và danh sách công cụ chỉ để tổ chức công việc, chưa thực thi hay kết nối sàn. Chủ hệ thống có thêm tổng hợp hạn mức và các trang mô tả dịch vụ chưa cấu hình.
 
 Kết quả 02B tại máy thử nghiệm đạt lint, TypeScript, build, 8 kiểm thử PostgreSQL và 394 kiểm thử Vite/máy chủ. Chromium thử 29 mục, cả 11 loại phiếu sau lưu và tải lại, giao diện sáng/tối ở 360, 390, 768, 1440 px, quy trình duyệt, đăng xuất và thu hồi quyền. Ảnh trong screenshots/02b sử dụng dữ liệu kiểm thử, phản hồi ảnh được Playwright cung cấp tại URL thử nghiệm. Ảnh cuộn dài đặt thanh truy cập nhanh ở cuối để không che nội dung. Chưa xác minh ảnh từ sàn thực tế hay Safari trên iPhone.
+
+## 03 · Tìm và trình duyệt sản phẩm, hỗ trợ soạn nháp
+
+Nhánh studio/03-discovery phụ thuộc [PR 02B](https://github.com/becam131618/Smart-ai-smerece/pull/3). Sao lưu PostgreSQL, chạy npm run migrate trong studio với hai URL như trên rồi gỡ ADMIN_DATABASE_URL khỏi môi trường web. Migration 003 thêm cột discovery có thể trống và hàm ghi kết quả, không thay đổi dữ liệu nhiệm vụ cũ hoặc IndexedDB. Có thể quay về mã 02B với cột bổ sung.
+
+### Sử dụng trên điện thoại
+
+1. Mở Nguồn để tìm mới hoặc chọn nhiệm vụ ở Giám đốc AI rồi bấm Tìm và xếp hạng sản phẩm. Chọn một nguồn và nhập từ khóa, giá tối đa nếu cần. Để trống từ khóa để đọc danh mục 1882 của Tiki hoặc danh sách mặc định từ Shopee. Từ khóa được gửi đến nguồn đã chọn, không chuyển sang nguồn khác khi lỗi.
+2. Máy chủ đọc trang đầu, kiểm tra mã, đường dẫn, ảnh HTTPS, lọc trùng và ngân sách. Giữ tối đa 10 đề xuất theo tổng đã bán, đánh giá rồi giá tăng dần. Đây là ảnh chụp số liệu tại thời điểm truy vấn, chưa phải dự báo xu hướng. Giá Shopee là mức thấp nhất. Ảnh do trình duyệt tải trực tiếp từ CDN của sàn.
+3. Tìm mới chỉ tạo nhiệm vụ nếu có kết quả. Với nhiệm vụ hiện tại, lần tìm thành công thay báo cáo trước kể cả khi không có kết quả. Lỗi nguồn giữ nguyên báo cáo. Chọn để duyệt thay sản phẩm nháp và chuyển sang bước đánh giá. Phải tự kiểm tra nguồn, phân loại, giá và quyền tiếp thị rồi duyệt ở Giám đốc. Đường dẫn là trang sản phẩm, không gắn mã hoa hồng.
+4. Sau khi duyệt, mở Chiến lược marketing hoặc Xưởng sản xuất nội dung. Sau khi duyệt kế hoạch, mở Tư vấn bán hàng. Dùng Soạn theo mẫu, xem trước, chọn Điền vào ô trống rồi kiểm tra và lưu. Có thể dùng mô hình cục bộ khi đã cấu hình. Không gửi tin, xuất bản hay duyệt tự động.
+
+### Nguồn và dịch vụ
+
+- Tiki dùng điểm đọc công khai đã có trong src/discoverySources.ts, không cần khóa. Phụ thuộc quyền truy cập của máy chủ. Lần kiểm tra trực tiếp trong Cloud bị proxy từ chối HTTP 403.
+- Shopee Affiliate chỉ dùng dịch vụ đọc có sẵn ở server/gateway.mjs trên cùng máy. Xem [hướng dẫn gateway](../GATEWAY.md). Cấu hình khóa Shopee riêng cho tiến trình gateway, chạy npm run gateway ở gốc kho sau npm ci. Tiến trình Next chỉ cần APP_ORIGIN và PAIR_TOKEN trùng với gateway, cùng STUDIO_SHOPEE_OFFICE là UUID của một văn phòng được cấp quyền. Không đưa khóa Shopee vào Next hoặc các biến NEXT_PUBLIC. Gateway thử nghiệm chưa hỗ trợ nhiều tài khoản Shopee đồng thời. Không cần công khai cổng 4318.
+- Nếu đã cài Ollama với mô hình cục bộ, đặt OLLAMA_MODEL cho Next. Mỗi yêu cầu chỉ gửi tên, giá và nhà bán đến dịch vụ 127.0.0.1 cổng 11434. Mặc định không gọi AI. Không tự tải mô hình. Tắt dịch vụ đám mây của Ollama khi triển khai. Trước khi mở rộng cần bổ sung giới hạn tài nguyên, kiểm soát chống lạm dụng và xác thực nhà cung cấp.
+- Kiểm thử nguồn dùng phản hồi cô lập, không khẳng định đã kết nối sàn hoặc chạy mô hình thật. Chỉ dùng tests/market-fixture.mjs trong cụm kiểm thử riêng theo CI. Không dùng trình nạp này khi chạy ứng dụng.
+
+Đã chạy migration 003 hai lần trên nền 002, lint, kiểm tra kiểu, build và 13 kiểm thử Studio. Chromium đã kiểm tra lưu và tải lại đề xuất, giữ kết quả khi gặp HTTP 429, chuyển đúng liên kết sang trạng thái chờ duyệt tại 360 px và điền mẫu sau duyệt. Bộ kiểm tra còn đi qua 29 mục và 11 phiếu, 4 kích thước sáng/tối. Vite đạt lại lint, build, 382 kiểm thử và 12 kiểm thử máy chủ. [Ảnh kiểm thử nguồn hàng](screenshots/hunt-03-mobile.png).

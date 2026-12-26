@@ -187,13 +187,18 @@ try {
     for (const [room, values] of Object.entries(sheets[i])) {
       await go(client, "/office?m=" + room + "&id=" + id);
       const form = client.locator("form:has([name=room])");
+      if (["strategy", "sales", "content"].includes(room)) {
+        await form.getByText("Soạn theo mẫu").click();
+        await form.getByText("Điền vào ô trống").click();
+        assert.ok(await form.locator("textarea").first().inputValue());
+      }
       for (const [name, value] of Object.entries(values)) {
         const field = form.locator("[name=" + name + "]");
         if (await field.evaluate((el) => el.tagName === "SELECT"))
           await field.selectOption(value);
         else await field.fill(value);
       }
-      await form.locator("button").click();
+      await form.getByText("Lưu hồ sơ", { exact: true }).click();
       await client.getByText("Đã lưu thay đổi.", { exact: true }).waitFor();
       await client.reload();
       const first = Object.keys(values)[0];
@@ -232,6 +237,41 @@ try {
     await client.getByText("Ghi chú kiểm thử " + i, { exact: true }).waitFor();
   }
   await client.locator("[value=approve]").waitFor({ state: "detached" });
+  if (process.env.CHECK_DISCOVERY === "yes") {
+    await client.route("https://salt.tikicdn.com/test.svg", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><text x="10" y="40">Ảnh kiểm thử</text></svg>',
+      }),
+    );
+    await client.setViewportSize({ width: 360, height: 900 });
+    await go(client, "/office?m=source");
+    await client.fill("[name=keyword]", "kiểm thử");
+    await client.getByText("Tìm và xếp hạng", { exact: true }).click();
+    await client.locator("#results").waitFor();
+    await client.reload();
+    await client.locator("#results").waitFor();
+    await fits(client);
+    if (screens)
+      await client.screenshot({
+        path: screens + "/hunt.png",
+        fullPage: true,
+        style: ".dock{position:static!important}",
+      });
+    await client.fill("[name=keyword]", "lỗi");
+    await client.getByText("Tìm và xếp hạng", { exact: true }).click();
+    await client.getByText(/Nguồn đang giới hạn/).waitFor();
+    await client.getByText("Chọn để duyệt").click();
+    await client.waitForURL("**/office?m=analysis&id=*");
+    await client
+      .locator("main")
+      .getByText("Chờ duyệt", { exact: true })
+      .first()
+      .waitFor();
+    assert.ok(
+      await client.locator('a[href="https://tiki.vn/test-p37.html"]').count(),
+    );
+  }
   await auth(admin, true);
   await denied(admin, "/office");
   await go(admin, "/owner");

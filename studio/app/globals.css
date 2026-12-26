@@ -744,3 +744,37 @@ progress {
     margin-bottom: calc(100px + env(safe-area-inset-bottom));
   }
 }
+.huntFields,
+.huntGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 16px;
+}
+.huntGrid article {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  gap: 12px;
+  grid-template-rows: auto 1fr auto auto;
+}
+.huntGrid img,
+.huntGrid .missing {
+  height: 165px;
+  width: 100%;
+  object-fit: contain;
+  background: white;
+  border-radius: 12px;
+}
+.huntGrid strong {
+  display: block;
+  font-size: 20px;
+  color: var(--accent);
+  margin: 6px 0;
+}
+.huntGrid .primary {
+  width: 100%;
+}
+#results {
+  scroll-margin-top: 90px;
+}

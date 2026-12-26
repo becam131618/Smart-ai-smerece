@@ -1,3 +1,5 @@
+import { Hunt } from "./hunt";
+import { paired } from "@/lib/discovery";
 import { Room, People, Records, Shortcuts, roomName } from "./rooms";
 import { Product } from "./product";
 import { rooms } from "@/lib/rooms";
@@ -87,6 +89,11 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
       </div>
       <Flow stage={t.stage} id={t.id} />
       <Product t={t} />
+      {edit && t.stage === 0 && !t.paused && (
+        <Link className="primary" href={"?m=source&id=" + t.id}>
+          Tìm và xếp hạng sản phẩm <ArrowRight />
+        </Link>
+      )}
       <Shortcuts t={t} />
       <Records t={t} />
       {t.paused ? (
@@ -159,7 +166,7 @@ export function Office({
         {o.task_limit === null ? "Chưa đặt giới hạn" : "Tối đa " + o.task_limit}
       </p>
       {!!o.task_limit && <progress value={active.length} max={o.task_limit} />}
-      <small>Chưa kết nối tài nguyên AI</small>
+      <small>Chưa đo mức tiêu thụ AI</small>
     </section>
   );
   function list(items: Task[]) {
@@ -251,7 +258,9 @@ export function Office({
                 />
               </label>
               <div className="row flex-wrap">
-                <p className="mr-auto">Theo dõi thủ công · AI chưa kết nối</p>
+                <p className="mr-auto">
+                  Tạo nhiệm vụ rồi chọn nguồn để tìm hàng
+                </p>
                 <button className="primary" name="op" value="create">
                   <Plus />
                   Tạo nhiệm vụ
@@ -279,6 +288,18 @@ export function Office({
         </div>
       </div>
     );
+  if (m === "source") {
+    const t = id ? tasks.find((t) => t.id === id) : undefined;
+    return (
+      <div className="stack">
+        {edit && (!id || (t?.stage === 0 && !t.paused)) && (
+          <Hunt t={t} connected={paired(o.id)} />
+        )}
+        {edit && id && <Link href="?m=source">Tìm cho nhiệm vụ mới →</Link>}
+        <Room m={m} id={id} tasks={tasks} edit={edit} />
+      </div>
+    );
+  }
   if (Object.hasOwn(rooms, m))
     return <Room m={m} id={id} tasks={tasks} edit={edit} />;
   return (
@@ -289,7 +310,11 @@ export function Office({
         ["TikTok Shop", "https://shop.tiktok.com/"],
       ].map(([label, url]) => (
         <section key={label} className="panel stack">
-          <small>Chưa kết nối</small>
+          <small>
+            {label === "Shopee Affiliate" && paired(o.id)
+              ? "Đã cấu hình · Chưa kiểm tra API"
+              : "Chưa kết nối"}
+          </small>
           <h3>{label}</h3>
           <p>Đăng nhập trên sàn chưa cấp quyền dữ liệu cho Studio.</p>
           <a href={url} target="_blank" rel="noreferrer">

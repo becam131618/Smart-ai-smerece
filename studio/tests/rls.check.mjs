@@ -79,6 +79,29 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       await query("set local role studio_app");
       await deny("select studio.task_action('create',null,null,'test')");
     });
+    await t.test(
+      "Kết quả săn hàng chỉ ghi tại bước tìm nguồn, đúng văn phòng và phiên bản",
+      async () => {
+        await query("savepoint report_test");
+        const scan = "select studio.record_scan($1,0,$2)";
+        const params = [task, { items: [] }];
+        await deny(scan, params);
+        await setToken(a.token);
+        await deny(scan, [task, { items: Array(11).fill({}) }], "22023");
+        await query(scan, params);
+        await deny(scan, params, "P0002");
+        assert.deepEqual(
+          (await one("select discovery from studio.tasks where id=$1", [task]))
+            .discovery,
+          params[1],
+        );
+        await query("select studio.task_action('approve',$1,1,'x')", [task]);
+        await deny("select studio.record_scan($1,2,$2)", params, "P0002");
+        await setToken(owner.token);
+        await deny(scan, params);
+        await query("rollback to report_test");
+      },
+    );
     await t.test("Hồ sơ chặn sửa chéo và người chỉ xem", async () => {
       const sql = "select studio.save_sheet($1,0,'source','{}')";
       await deny(sql, [task]);
@@ -88,6 +111,11 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       ]);
       await query("set local role studio_app");
       await deny(sql, [task], "P0002");
+      await deny(
+        "select studio.record_scan($1,0,$2)",
+        [task, { items: [] }],
+        "P0002",
+      );
       await setToken(a.token);
       await deny(
         "select studio.save_sheet($1,0,'sales','{}')",

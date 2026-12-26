@@ -1,3 +1,5 @@
+import { Draft } from "./draft";
+import { localModel } from "@/lib/drafting";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -258,7 +260,11 @@ export function Room({
 }) {
   const r = rooms[m];
   const relevant = tasks.filter((t) => t.stage === r.stage);
-  const t = id ? tasks.find((t) => t.id === id) : relevant[0];
+  const t = id
+    ? tasks.find((t) => t.id === id)
+    : m === "source"
+      ? undefined
+      : relevant[0];
   const enabled = t && edit && !t.paused && t.stage === r.stage;
   const sheet = t?.dossier[m];
   return (
@@ -268,7 +274,7 @@ export function Room({
           <UserRound />
           {staff[r.lead]}
         </span>
-        <small>Thao tác thủ công · Chưa tự động hóa</small>
+        <small>Quản lý kiểm duyệt từng bước</small>
       </div>
       {relevant.length > 0 && (
         <details className="panel">
@@ -308,6 +314,15 @@ export function Room({
                 <input type="hidden" name="id" value={t.id} />
                 <input type="hidden" name="version" value={t.version} />
                 <input type="hidden" name="room" value={m} />
+                {t.dossier.source &&
+                  (m === "strategy" || m === "content" || m === "sales") && (
+                    <Draft
+                      id={t.id}
+                      version={t.version}
+                      room={m}
+                      ai={!!localModel()}
+                    />
+                  )}
                 {r.fields.map(([key, label, type = "text", options]) => {
                   const props = {
                     name: key,

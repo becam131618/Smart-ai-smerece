@@ -1,0 +1,123 @@
+"use server";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { transaction, type Task } from "./db";
+import { discover, request } from "./discovery";
+import { money } from "./rooms";
+
+function ref(form: FormData) {
+  return {
+    id: z.uuid().parse(form.get("id")),
+    version: z.coerce.number().int().nonnegative().parse(form.get("version")),
+  };
+}
+export async function scan(form: FormData) {
+  const parsed = request.safeParse(Object.fromEntries(form));
+  if (!parsed.success) redirect("/office?m=source&status=badQuery");
+  const input = parsed.data;
+  const target = form.has("id") ? ref(form) : null;
+  const back = "/office?m=source" + (target ? "&id=" + target.id : "");
+  const office = await transaction(async (db, u) => {
+    if (!u?.office_id || u.role !== "manager") return null;
+    if (
+      target &&
+      !(
+        await db.query(
+          "select id from studio.tasks where id=$1 and version=$2 and stage=0 and not paused",
+          [target.id, target.version],
+        )
+      ).rowCount
+    )
+      return null;
+    return u.office_id;
+  });
+  if (!office) redirect(back + "&status=stale");
+  // Don't keep a database connection open while waiting for the marketplace.
+  const report = await discover(input, office).catch((e) =>
+    ["limited", "unpaired", "invalidSource"].includes(e.message)
+      ? String(e.message)
+      : "offline",
+  );
+  if (typeof report === "string") redirect(back + "&status=" + report);
+  if (!target && !report.items.length) redirect(back + "&status=noMatches");
+  const result = await transaction(async (db, u) => {
+    if (u?.office_id !== office || u.role !== "manager") throw Error();
+    const id =
+      target?.id ??
+      (
+        await db.query("select studio.task_action('create',null,null,$1) id", [
+          input.market + " · " + (input.keyword || "Khám phá bán chạy"),
+        ])
+      ).rows[0].id;
+    await db.query("select studio.record_scan($1,$2,$3)", [
+      id,
+      target?.version ?? 0,
+      report,
+    ]);
+    return String(id);
+  }).catch((e) => (e.message === "quota" ? "quota" : "stale"));
+  if (!z.uuid().safeParse(result).success) redirect(back + "&status=" + result);
+  redirect("/office?m=source&id=" + result + "#results");
+}
+export async function nominate(form: FormData) {
+  const { id, version } = ref(form);
+  const ok = await transaction(async (db, u) => {
+    if (u?.role !== "manager") throw Error();
+    const t = (
+      await db.query<Task>(
+        "select discovery from studio.tasks where id=$1 and version=$2 and stage=0 and not paused",
+        [id, version],
+      )
+    ).rows[0];
+    const item = t?.discovery?.items.find((c) => c.code === form.get("code"));
+    if (!item || !t.discovery) throw Error();
+    const { name, price, image, link, supplier, code } = item;
+    await db.query("select studio.save_sheet($1,$2,'source',$3)", [
+      id,
+      version,
+      { name, price, image, link, supplier, code },
+    ]);
+    await db.query("select studio.task_action('approve',$1,$2,$3)", [
+      id,
+      version + 1,
+      "Trình duyệt " + code + " · " + name + " · " + money(Number(price)),
+    ]);
+    return true;
+  }).catch(() => false);
+  redirect(
+    "/office?m=" +
+      (ok ? "analysis" : "source") +
+      "&id=" +
+      id +
+      (ok ? "" : "&status=stale"),
+  );
+}
+
+import { generate, localModel, templates } from "./drafting";
+export async function draft(
+  taskId: string,
+  version: number,
+  moduleName: string,
+  ai: boolean,
+) {
+  const room = z.enum(["strategy", "content", "sales"]).parse(moduleName);
+  const current = await transaction(async (db, user) => {
+    if (user?.role !== "manager") return;
+    return (
+      await db.query<Task>(
+        "select dossier from studio.tasks where id=$1 and version=$2 and stage=$3 and not paused",
+        [
+          z.uuid().parse(taskId),
+          z.number().int().parse(version),
+          room === "sales" ? 3 : 2,
+        ],
+      )
+    ).rows[0];
+  });
+  const source = current?.dossier.source;
+  if (!source) return null;
+  if (!ai) return templates(room, source, current?.dossier.market?.segment);
+  const model = localModel();
+  if (!model) return null;
+  return generate(room, source, model).catch(() => null);
+}

@@ -71,6 +71,7 @@ export const stages = [
 export const actions: Record<string, string> = {
   create: "Tạo nhiệm vụ",
   save: "Cập nhật hồ sơ",
+  scan: "Tìm nguồn hàng",
   pause: "Tạm dừng",
   resume: "Tiếp tục",
   approve: "Duyệt",
