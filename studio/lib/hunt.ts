@@ -2,8 +2,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { transaction, type Task } from "./db";
-import { discover, request } from "./discovery";
-import { money } from "./rooms";
+import { discover, request, manualSource } from "./discovery";
+import { money, parseSheet } from "./rooms";
 
 function ref(form: FormData) {
   return {
@@ -129,4 +129,24 @@ export async function draft(
   const model = localModel();
   if (!model) return null;
   return generate(room, source, model).catch(() => null);
+}
+
+export async function importSource(_previous: string, form: FormData) {
+  let source;
+  try {
+    source = manualSource(parseSheet("source", form));
+  } catch {
+    return "Kiểm tra liên kết đầy đủ của sản phẩm, ảnh HTTPS từ cùng sàn và giá nguyên dương.";
+  }
+  const id = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    const title = "Nhập tay · " + source.code + " · " + source.name;
+    const result = await db.query("select studio.task_action('create',null,null,$1) id", [title]);
+    const task = result.rows[0].id;
+    await db.query("select studio.save_sheet($1,0,'source',$2)", [task, source]);
+    return String(task);
+  }).catch((error) => error.message === "quota" ? "quota" : null);
+  if (id === "quota") return "Văn phòng đã hết hạn mức nhiệm vụ.";
+  if (!id) return "Không thể tạo nhiệm vụ. Kiểm tra quyền quản lý.";
+  redirect("/office?m=source&id=" + id + "#source-sheet");
 }

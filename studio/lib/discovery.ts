@@ -128,8 +128,16 @@ function candidate(raw: unknown, market: string): Candidate {
 }
 export function rank(rows: unknown[], input: Request) {
   const unique = new Map<string, Candidate>();
+  let unavailable = 0;
   for (const raw of rows) {
     try {
+      if (
+        input.market === "Tiki" && raw && typeof raw === "object" &&
+        "inventory_status" in raw && raw.inventory_status === "out_of_stock"
+      ) {
+        unavailable++;
+        continue;
+      }
       const c = candidate(raw, input.market);
       if (
         !/^[1-9]\d{0,11}$/.test(c.price) ||
@@ -143,7 +151,7 @@ export function rank(rows: unknown[], input: Request) {
       continue;
     }
   }
-  if (rows.length && !unique.size) throw Error("invalidSource");
+  if (rows.length > unavailable && !unique.size) throw Error("invalidSource");
   return [...unique.values()]
     .filter((c) => !input.ceiling || Number(c.price) <= Number(input.ceiling))
     .sort(
@@ -222,4 +230,17 @@ export async function discover(
   const rows = body?.[input.market === "Shopee" ? "nodes" : "data"];
   if (!Array.isArray(rows) || rows.length > 50) throw Error("invalidSource");
   return { ...input, items: rank(rows, input), at: new Date().toISOString() };
+}
+
+export function manualSource(fields: Record<string, string>) {
+  const { link, name, supplier, price, image } = fields;
+  const host = new URL(link).hostname;
+  const market = host === "lazada.vn" || host === "www.lazada.vn"
+    ? "Lazada" : "Shopee công khai";
+  if (!/^https:\/\//i.test(link) || !/^https:\/\//i.test(image) ||
+      !/^[1-9]\d{0,11}$/.test(price)) throw Error("invalidSource");
+  const [item] = rank([{ link, name, supplier, price, image }], {
+    market, keyword: "", ceiling: "",
+  });
+  return { name, supplier, price, link: item.link, image: item.image, code: item.code };
 }

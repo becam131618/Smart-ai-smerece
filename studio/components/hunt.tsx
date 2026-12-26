@@ -1,3 +1,4 @@
+import { ManualSource } from "./manual-source";
 import { Radar, ArrowRight } from "lucide-react";
 import type { Task } from "@/lib/db";
 import { money } from "@/lib/rooms";
@@ -36,6 +37,7 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
       >
         {ref}
       </SearchForm>{" "}
+      {!t && <ManualSource />}
       {last && (
         <div className="stack" id="results">
           <div>

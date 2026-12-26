@@ -13,7 +13,7 @@ const errors = new Map([
   ],
   [
     "denied",
-    "Yêu cầu bị từ chối (401 hoặc 403). Kiểm tra quyền mạng hoặc quyền truy cập nguồn.",
+    "Nguồn từ chối hoặc yêu cầu xác minh truy cập. Kiểm tra quyền mạng hoặc quyền truy cập nguồn.",
   ],
   ["redirected", "Trang yêu cầu chuyển hướng. Chưa đọc được sản phẩm."],
   ["tooLarge", "Phản hồi vượt 6 MB. Đã dừng đọc để bảo vệ máy chủ."],

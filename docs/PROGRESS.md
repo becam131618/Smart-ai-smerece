@@ -119,3 +119,13 @@ Trong studio chạy `npm run check:affiliate -- "tai nghe"` trên cùng máy v�
 Lệnh tìm ưu đãi, lấy đề xuất đầu tiên, truy vấn lại qua cùng API bằng shopId và itemId, đối chiếu giá tối thiểu và giải mã ảnh của đề xuất. Hai truy vấn dùng hạn mức API. Không kiểm tra giá thanh toán, tồn kho hoặc hoa hồng. Lệnh check:markets vẫn chỉ dùng ba nguồn công khai.
 
 Lần chạy Cloud thiếu cấu hình ghép nối nên chưa truy vấn được Affiliate thật. Kiểm thử mô phỏng kiểm tra mã shop, sản phẩm, giá, số kết quả và việc tách mã ghép nối khỏi yêu cầu ảnh. [Lazada Open Platform](https://open.lazada.com/apps/doc/doc.htm?nodeId=10777) trả trang đăng nhập trong môi trường này. Chưa xác minh API tìm ưu đãi theo từ khóa và phạm vi quyền tại Việt Nam, chưa tích hợp API Lazada.
+
+### 03B · Nhập tay từ liên kết và lọc tồn kho Tiki
+
+Quản lý mở **Nguồn → Nhập thủ công từ Shopee hoặc Lazada** khi chưa chọn nhiệm vụ. Nếu đang xem nhiệm vụ, chọn **Tìm cho nhiệm vụ mới**. Dán URL HTTPS đầy đủ từ trang sản phẩm (không dùng liên kết rút gọn), nhập tên, nhà bán, giá nguyên dương bằng đồng và URL ảnh HTTPS từ cùng sàn. Chọn **Tạo nhiệm vụ nháp**. Mỗi lần lưu thành công dùng một nhiệm vụ trong hạn mức. Studio tạo nhiệm vụ và lưu phiếu cùng giao dịch, không ghi đè nhiệm vụ cũ.
+
+Studio lấy mã từ đường dẫn và loại bỏ chuỗi truy vấn và phần sau dấu #. Trình duyệt tải ảnh từ nguồn. Thông tin nhập tay chưa được xác minh qua API. Đối chiếu lại phân loại, giá, tồn kho và quyền tiếp thị trước khi trình duyệt ở Giám đốc AI. Không thay đổi schema.
+
+Tìm Tiki bỏ qua kết quả có inventory_status bằng out_of_stock ngay trong phản hồi tìm kiếm. Khi tìm kiếm thiếu trạng thái hoặc khác trang chi tiết, vẫn cần mở trang gốc để kiểm tra trước khi chọn.
+
+Đạt lint, typecheck, build và 22 kiểm thử với PostgreSQL tạm. Chromium 360 px dùng dữ liệu mô phỏng cho cả hai sàn, thử từ chối sai miền, sửa và lưu, tải lại đúng giá và liên kết ở trạng thái nháp. Truy vấn thật “chuột máy tính” vẫn gặp hàng hết ở trang chi tiết.

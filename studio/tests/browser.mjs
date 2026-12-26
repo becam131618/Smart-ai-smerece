@@ -284,6 +284,28 @@ try {
       ["Lazada", "https://www.lazada.vn/products/thu-i123-s432.html"],
     ]) {
       await go(client, "/office?m=source");
+      const manual = client.locator("details").filter({ hasText: "Nhập thủ công từ Shopee" });
+      await manual.locator("summary").click();
+      await manual.locator("[name=name]").fill("Sản phẩm nhập tay");
+      await manual.locator("[name=supplier]").fill("Nhà bán thử");
+      await manual.locator("[name=price]").fill("150000");
+      await manual.locator("[name=image]").fill(market === "Lazada"
+        ? "https://vn.slatic.net/fixture.svg"
+        : "https://down-vn.img.susercontent.com/fixture.svg");
+      await manual.locator("[name=link]").fill("https://example.org/product/12/34");
+      await manual.locator("button").click();
+      await manual.getByRole("alert").waitFor();
+      await fits(client);
+      await manual.locator("[name=link]").fill(link + "?ref=tracking");
+      await manual.locator("button").click();
+      await client.waitForURL("**/office?m=source&id=*#source-sheet");
+      await client.reload();
+      const sheet = client.locator("#source-sheet");
+      await sheet.getByText("Bản nháp", { exact: true }).waitFor();
+      assert.equal(await sheet.locator("[name=link]").inputValue(), link);
+      assert.equal(await sheet.locator("[name=price]").inputValue(), "150000");
+      await fits(client);
+      await go(client, "/office?m=source");
       await client.selectOption("[name=market]", market);
       await client.fill("[name=keyword]", "tai nghe");
       await client.fill("[name=ceiling]", "500000");

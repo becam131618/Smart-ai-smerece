@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rank, discover, request } from "../lib/discovery.ts";
+import { rank, discover, request, manualSource } from "../lib/discovery.ts";
 import { generate, templates } from "../lib/drafting.ts";
 const query = { market: "Tiki", keyword: "tai nghe", ceiling: "500000" };
 const row = (id, sold, price) => ({
@@ -112,4 +112,29 @@ test("Soạn nháp chỉ dùng thông tin sản phẩm và từ chối liên k�
     }),
     { name: "ZodError" },
   );
+});
+
+test("Tiki bỏ qua hàng được nguồn đánh dấu hết hàng", () => {
+  const sold = { ...row(1, 100, 500), inventory_status: "out_of_stock" };
+  assert.deepEqual(rank([sold], query), []);
+  assert.equal(rank([sold, row(2, 1, 200)], query)[0].code, "TK-2-21");
+});
+
+test("Nhập tay giữ đúng mã và ảnh cùng sàn, bỏ tham số theo dõi", () => {
+  const fields = {
+    name: "Tai nghe", supplier: "Nhà bán", price: "150000",
+    link: "https://shopee.vn/tai-nghe-i.12.34?ref=test",
+    image: "https://down-vn.img.susercontent.com/test.jpg",
+  };
+  assert.equal(manualSource(fields).link, "https://shopee.vn/product/12/34");
+  const lazada = {
+    ...fields, link: "https://www.lazada.vn/products/thu-i123-s432.html?ref=test",
+    image: "https://vn.slatic.net/test.jpg",
+  };
+  assert.equal(manualSource(lazada).code, "LZ-123-432");
+  for (const invalid of [
+    { image: lazada.image }, { price: "0" }, { link: "/product/12/34" },
+    { link: "https://shopee.vn.example.org/product/12/34" },
+    { link: "https://shopee.vn/search?keyword=abc" },
+  ]) assert.throws(() => manualSource({ ...fields, ...invalid }));
 });
