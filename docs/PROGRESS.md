@@ -99,3 +99,9 @@ Lệnh này gửi từ khóa tới cả ba nguồn công khai, không dùng tài
 Tại Cloud, yêu cầu đọc cả ba tên miền đều bị proxy từ chối khi mở kết nối (HTTP 403). Chưa xác nhận được sản phẩm thật. Cần cấp quyền cho shopee.vn, www.lazada.vn, tiki.vn và tên miền ảnh thực sự được nguồn trả về. Nếu có mã sản phẩm nhưng chưa đối chiếu được chi tiết hoặc giải mã ảnh, chưa tính là đạt. CI dùng trang mô phỏng tách biệt, không thay thế kiểm tra trực tiếp.
 
 Đã chạy lint, typecheck, build, 17 kiểm thử Studio và 394 kiểm thử hồi quy Vite/máy chủ. Bài kiểm tra trình duyệt dùng dữ liệu cô lập để thử cả ba nguồn ở 360 px, thao tác lại sau lỗi, kiểm tra đường dẫn sau tải lại và dừng ở bước chờ duyệt. Tách biệt hoàn toàn kiểm thử này với lệnh check:markets.
+
+### 03B · Đối chiếu Tiki khi JSON-LD thiếu spid
+
+Nếu URL trong JSON-LD thiếu spid, công cụ check:markets đọc thêm dữ liệu sản phẩm đang xem trong __NEXT_DATA__. Mã sản phẩm phải khớp đường dẫn, current_seller.product_id phải khớp spid từ tìm kiếm và cả giá sản phẩm, giá nhà bán lẫn giá JSON-LD phải khớp giá tìm kiếm. Không dùng dữ liệu đánh giá hay sản phẩm liên quan. Nếu URL có spid khác, vẫn từ chối.
+
+Lần kiểm tra tiếp theo với “tai nghe” xác nhận Tiki TK-272420799-272420800, 434.000 đồng, ảnh 280×280. Với “chuột máy tính”, trang chi tiết thiếu dữ liệu có cấu trúc hợp lệ. Shopee không đọc được phản hồi và Lazada thiếu dữ liệu công khai khi tìm cả hai từ khóa. Chưa nghiệm thu toàn bộ ba sàn.

@@ -1,6 +1,33 @@
+import { Parser } from "htmlparser2";
 import { discover, rank } from "../lib/discovery.ts";
 import { listings, readBounded, readBytes } from "../lib/public-listings.ts";
 import sharp from "sharp";
+
+// Chỉ đọc sản phẩm đang xem, bỏ qua đánh giá và sản phẩm liên quan.
+function tikiProduct(html) {
+  const blocks = [];
+  let inside = false;
+  new Parser({
+    onopentag(name, attrs) {
+      if (name !== "script") return;
+      inside = attrs.id === "__NEXT_DATA__" && attrs.type === "application/json";
+      if (inside) blocks.push("");
+    },
+    ontext(text) {
+      if (inside) blocks[blocks.length - 1] += text;
+    },
+    onclosetag(name) {
+      if (name === "script") inside = false;
+    },
+  }).end(html);
+  if (blocks.length !== 1) return;
+  try {
+    return JSON.parse(blocks[0])?.props?.initialState?.productv2?.productData
+      ?.response?.data;
+  } catch {
+    return;
+  }
+}
 
 // Đối chiếu một đề xuất với trang chi tiết và ảnh thực, không theo chuyển hướng.
 export async function verify(query, send = fetch) {
@@ -17,10 +44,9 @@ export async function verify(query, send = fetch) {
     if (!items.length) throw Error("noMatches");
     const item = items[0];
     phase = "Trang chi tiết";
-    const data = listings(
-      await readBounded(await get(item.link)),
-      query.market,
-    );
+    const html = await readBounded(await get(item.link));
+    const data = listings(html, query.market);
+    const product = query.market === "Tiki" ? tikiProduct(html) : undefined;
     const match = data.some((row) => {
       try {
         if (query.market === "Tiki") {
@@ -30,8 +56,7 @@ export async function verify(query, send = fetch) {
             u.username ||
             u.password ||
             u.pathname !== new URL(item.link).pathname ||
-            u.searchParams.get("spid") !==
-              new URL(item.link).searchParams.get("spid")
+            u.searchParams.getAll("spid").length > 1
           )
             return false;
           if (
@@ -39,6 +64,20 @@ export async function verify(query, send = fetch) {
             new URL(row.offerUrl, "https://tiki.vn").href !== u.href
           )
             return false;
+          const expected = new URL(item.link).searchParams.get("spid");
+          const actual = u.searchParams.get("spid");
+          if (actual !== expected) {
+            if (actual !== null || !expected || !product) return false;
+            const seller = product.current_seller;
+            if (
+              !Number.isSafeInteger(product.id) ||
+              !u.pathname.endsWith("-p" + product.id + ".html") ||
+              seller?.product_id !== expected ||
+              seller.price !== Number(item.price) ||
+              product.price !== Number(item.price)
+            )
+              return false;
+          }
           return Number(row.price) === Number(item.price);
         }
         const c = rank([row], query)[0];

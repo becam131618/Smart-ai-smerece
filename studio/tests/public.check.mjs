@@ -138,3 +138,41 @@ test("Nghiệm thu cần khớp mã, giá và giải mã được ảnh", async 
   );
   assert.equal((await check(item, "not an image")).ok, false);
 });
+
+test("Tiki thiếu spid chỉ đạt khi dữ liệu sản phẩm và nhà bán khớp", async () => {
+  const url = "https://tiki.vn/tai-nghe-p123.html";
+  const image = "https://vcdn.tikicdn.com/test.png";
+  const png = await sharp({
+    create: { width: 64, height: 64, channels: 3, background: "white" },
+  }).png().toBuffer();
+  const price = 200000;
+  const data = { id: 123, price, current_seller: { product_id: "456", price } };
+  const check = (product, link = url) => {
+    const productData = { response: { data: product } };
+    const state = { props: { initialState: { productv2: { productData } } } };
+    return verify({ ...query, market: "Tiki" }, async (address) => {
+      if (address === image)
+        return new Response(png, { headers: { "content-type": "image/png" } });
+      if (address.includes("/api/"))
+        return Response.json({ data: [{
+          id: 123, name: "Tai nghe", price, thumbnail_url: image,
+          url_path: url + "?spid=456",
+        }] });
+      return new Response(
+        html({ ...item, url: link }) +
+        '<script id="__NEXT_DATA__" type="application/json">' +
+        JSON.stringify(state) + "</script>",
+      );
+    });
+  };
+  assert.ok((await check(data)).ok);
+  assert.ok((await check(null, url + "?spid=456")).ok);
+  for (const product of [
+    null,
+    { ...data, id: 124 },
+    { ...data, price: 1 },
+    { ...data, current_seller: { product_id: "457", price } },
+    { ...data, current_seller: { product_id: "456", price: 1 } },
+  ]) assert.equal((await check(product)).phase, "Trang chi tiết");
+  assert.equal((await check(data, url + "?spid=457")).phase, "Trang chi tiết");
+});
