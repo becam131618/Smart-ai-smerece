@@ -48,6 +48,8 @@ export async function Space({
               ? "Đã lưu thay đổi."
               : status === "invalid"
                 ? "Kiểm tra các trường, liên kết HTTPS và thứ tự ngày."
+                : status === "soldOut"
+                  ? "Tiki báo hết hàng. Kiểm tra lại ở Nguồn hoặc chọn sản phẩm khác."
                 : status === "stale"
                   ? "Hồ sơ đã thay đổi hoặc đang tạm dừng. Hãy kiểm tra lại."
                   : status === "quota"

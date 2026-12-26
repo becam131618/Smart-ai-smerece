@@ -22,7 +22,7 @@ export type Task = {
   stage: number;
   paused: boolean;
   version: number;
-  history: { at: string; action: string; note: string }[];
+  history: { at: string; action: string; note: string; code?: string; stock?: string; detail?: string }[];
 };
 export type EventRow = {
   event: string;

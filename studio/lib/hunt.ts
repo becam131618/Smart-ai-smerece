@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { transaction, type Task } from "./db";
@@ -91,15 +92,10 @@ export async function nominate(form: FormData) {
       version + 1,
       "Trình duyệt " + code + " · " + name + " · " + money(Number(price)),
     ]);
-    return true;
-  }).catch(() => false);
-  redirect(
-    "/office?m=" +
-      (ok ? "analysis" : "source") +
-      "&id=" +
-      id +
-      (ok ? "" : "&status=stale"),
-  );
+    return "ok";
+  }).catch((e) => e.message === "soldOut" ? "soldOut" : "stale");
+  redirect(ok === "ok" ? "/office?m=analysis&id=" + id
+    : "/office?m=source&id=" + id + "&status=" + ok);
 }
 
 import { generate, localModel, templates } from "./drafting";
@@ -164,14 +160,21 @@ export async function checkTiki(id: string, version: number, code: string) {
     if (report?.market === "Tiki")
       return report.items.find((entry) => entry.code === code);
   });
-  if (!item)
-    return { message: "Nhiệm vụ đã thay đổi hoặc bạn không có quyền. Hãy tải lại.", blocked: true };
+  const stale = "Nhiệm vụ đã thay đổi hoặc bạn không có quyền. Hãy tải lại.";
+  if (!item) return stale;
   const result = await verifySavedTiki(item);
-  if (!result.ok)
-    return { message: result.phase + " · " + result.error, blocked: !!result.soldOut };
-  const stock = result.available ? "Tiki báo còn hàng" : "Chưa xác nhận tồn kho";
-  return {
-    message: stock + " · Giá khớp " + money(Number(item.price)) + " · Ảnh " + result.size,
-    blocked: false,
-  };
+  const stock = result.soldOut ? "sold" : result.available ? "available" : "unknown";
+  const message = result.ok
+    ? (result.available ? "Tiki báo còn hàng" : "Chưa xác nhận tồn kho") +
+      " · Giá khớp " + money(Number(item.price)) + " · Ảnh " + result.size
+    : result.phase + " · " + result.error;
+  const saved = await transaction(async (db) => {
+    await db.query("select studio.record_tiki_check($1,$2,$3,$4,$5)", [
+      id, version, code, stock, message,
+    ]);
+    return true;
+  }).catch(() => false);
+  if (!saved) return "Chưa lưu được kết quả. Hãy tải lại và kiểm tra lại.";
+  revalidatePath("/office");
+  return "";
 }

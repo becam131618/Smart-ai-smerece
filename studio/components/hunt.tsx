@@ -95,6 +95,7 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
                 </a>
                 {last.market === "Tiki" && t ? (
                   <TikiCheck id={t.id} version={t.version} code={c.code}
+                    checks={t.history.filter((h) => h.action === "tiki" && h.code === c.code).reverse()}
                     key={t.id + ":" + t.version + ":" + c.code}>
                     {choose(c.code)}
                   </TikiCheck>

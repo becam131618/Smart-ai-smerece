@@ -102,6 +102,33 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
         await query("rollback to report_test");
       },
     );
+    await t.test("Tiki giữ chặn sau lỗi và tìm lại, chỉ mở khi còn hàng", async () => {
+      await query("savepoint stock_test");
+      const code = "TK-37-38";
+      const report = { market: "Tiki", items: [{ code, price: "300000" }] };
+      const scan = "select studio.record_scan($1,$2,$3)";
+      const check = "select studio.record_tiki_check($1,$2,$3,$4,'test')";
+      const approve = "select studio.task_action('approve',$1,$2,'test')";
+      await deny(check, [task, 1, code, "available"]);
+      await setToken(a.token);
+      await query(scan, [task, 0, report]);
+      await deny(check, [task, 1, "TK-99", "sold"], "P0002");
+      await query(check, [task, 1, code, "sold"]);
+      await deny(check, [task, 1, code, "available"], "P0002");
+      await query(scan, [task, 2, report]);
+      await query(check, [task, 3, code, "unknown"]);
+      await query("select studio.save_sheet($1,4,'source',$2)", [
+        task, { link: "https://tiki.vn/test-p37.html?spid=38" },
+      ]);
+      await deny(approve, [task, 5], "P0001");
+      const { history } = await one("select history from studio.tasks where id=$1", [task]);
+      assert.deepEqual(history.filter(h => h.action === "tiki").map(h => [h.stock, h.price]),
+        [["sold", "300000"], ["unknown", "300000"]]);
+      await query(check, [task, 5, code, "available"]);
+      await query(approve, [task, 6]);
+      await deny(check, [task, 7, code, "sold"], "P0002");
+      await query("rollback to stock_test");
+    });
     await t.test("Hồ sơ chặn sửa chéo và người chỉ xem", async () => {
       const sql = "select studio.save_sheet($1,0,'source','{}')";
       await deny(sql, [task]);

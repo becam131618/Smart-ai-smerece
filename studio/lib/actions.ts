@@ -74,7 +74,7 @@ export async function task(form: FormData) {
         note,
       ])
     ).rows[0].id as string;
-  }).catch((e) => (e.message === "quota" ? "quota" : "error"));
+  }).catch((e) => (["quota", "soldOut"].includes(e.message) ? String(e.message) : "error"));
   redirect(
     base + (result.length === 36 ? "&id=" + result : "&status=" + result),
   );

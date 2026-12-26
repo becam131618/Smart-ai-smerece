@@ -139,3 +139,13 @@ Chỉ báo còn hàng khi trạng thái sản phẩm là available và đối ch
 Thử hàm đối chiếu với phản hồi thật cho “tai nghe” và “bàn phím” thấy còn hàng, giá lần lượt 434.000 và 470.000 đồng, ảnh 280×280. Trang chi tiết “chuột máy tính” báo hết hàng.
 
 Đạt lint, typecheck, build, 23 kiểm thử Studio và bộ kiểm thử Chromium. Thao tác kiểm tra Tiki ở 360 px dùng phản hồi mô phỏng trên cụm riêng.
+
+### 03B · Lịch sử Tiki và chặn sản phẩm hết hàng (004)
+
+Thay thế cơ chế hiển thị tạm thời ở trên. Mỗi lần kiểm tra đã lưu ghi thời gian, mã đề xuất, giá trong báo cáo, kết quả đối chiếu và tình trạng tồn kho vào lịch sử nhiệm vụ. Xem **Lịch sử kiểm tra** dưới đề xuất hoặc **Lịch sử nhiệm vụ** ở Giám đốc AI. Giá đã lưu là giá tại lần tìm, không phải giá mới khi hệ thống báo chênh lệch. Hãy tìm lại nếu giá thay đổi.
+
+Trong cùng nhiệm vụ, khi Tiki báo hết hàng, giao diện và PostgreSQL chặn trình duyệt mã đó kể cả sau tải lại hoặc tìm lại. Lỗi mạng hoặc chưa rõ tồn kho không gỡ chặn. Chỉ kết quả kiểm tra thành công báo còn hàng cho cùng mã mới gỡ chặn. Kiểm tra vẫn tùy chọn với mã chưa từng bị chặn. Mỗi lần lưu tăng phiên bản nhiệm vụ, vì vậy tab khác cần tải lại.
+
+Trước khi nâng cấp, sao lưu PostgreSQL cùng vai trò và thử phục hồi trên cụm riêng. Chạy npm run migrate trong studio trước khi khởi động ứng dụng mới. Migration 004 thêm hàm ghi lịch sử và trigger kiểm tra khi chuyển từ bước tìm nguồn sang đánh giá, không sửa dữ liệu cũ hay IndexedDB. Nếu quay về ứng dụng 003, giữ 004 để duy trì chặn, phiên bản cũ không hỗ trợ gỡ chặn qua giao diện. Muốn phục hồi nguyên trạng 003 cần dùng bản sao trước nâng cấp trên cụm riêng và đối chiếu các thay đổi phát sinh.
+
+Đã thử khôi phục bản sao cụm 003 có dữ liệu, chạy migrate hai lần và đối chiếu nhiệm vụ, lịch sử, báo cáo. Đạt lint, typecheck, build, 24 kiểm thử Studio. Chromium dùng dữ liệu mô phỏng ở 360 px để kiểm tra hết hàng, tải lại, xác nhận còn hàng, tải lại lịch sử hai lần kiểm tra và trình duyệt.

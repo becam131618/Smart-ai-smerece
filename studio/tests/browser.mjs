@@ -259,7 +259,14 @@ try {
         style: ".dock{position:static!important}",
       });
     await client.getByText("Kiểm tra giá, ảnh và tồn kho").click();
-    await client.getByText(/Tiki báo còn hàng.*Giá khớp.*64×64/).waitFor();
+    await client.getByText(/Đang chặn trình duyệt/).waitFor();
+    await client.reload();
+    await client.getByText(/Đang chặn trình duyệt/).waitFor();
+    assert.equal(await client.getByText("Chọn để duyệt").count(), 0);
+    await client.getByText("Kiểm tra giá, ảnh và tồn kho").click();
+    await client.locator("small[role=status]").filter({ hasText: /Tiki báo còn hàng.*Giá khớp.*64×64/ }).waitFor();
+    await client.reload();
+    await client.getByText("Lịch sử kiểm tra (2)").waitFor();
     await fits(client);
     await client.fill("[name=keyword]", "lỗi");
     await client.getByText("Tìm và xếp hạng", { exact: true }).click();

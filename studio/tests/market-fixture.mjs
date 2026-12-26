@@ -6,6 +6,7 @@ if (
 )
   throw Error("Chỉ dùng trên máy kiểm thử riêng");
 import sharp from "sharp";
+let tikiChecks = 0;
 const original = globalThis.fetch;
 globalThis.fetch = async (input, options) => {
   const url = new URL(input.url || input);
@@ -14,7 +15,7 @@ globalThis.fetch = async (input, options) => {
       "@type": "Product", url: url.href,
       offers: { priceCurrency: "VND", price: 300000 },
     };
-    const data = { id: 37, price: 300000, inventory_status: "available" };
+    const data = { id: 37, price: 300000, inventory_status: tikiChecks++ === 0 ? "out_of_stock" : "available" };
     const productData = { response: { data } };
     const state = { props: { initialState: { productv2: { productData } } } };
     return new Response(
