@@ -105,3 +105,9 @@ Tại Cloud, yêu cầu đọc cả ba tên miền đều bị proxy từ chối
 Nếu URL trong JSON-LD thiếu spid, công cụ check:markets đọc thêm dữ liệu sản phẩm đang xem trong __NEXT_DATA__. Mã sản phẩm phải khớp đường dẫn, current_seller.product_id phải khớp spid từ tìm kiếm và cả giá sản phẩm, giá nhà bán lẫn giá JSON-LD phải khớp giá tìm kiếm. Không dùng dữ liệu đánh giá hay sản phẩm liên quan. Nếu URL có spid khác, vẫn từ chối.
 
 Lần kiểm tra tiếp theo với “tai nghe” xác nhận Tiki TK-272420799-272420800, 434.000 đồng, ảnh 280×280. Với “chuột máy tính”, trang chi tiết thiếu dữ liệu có cấu trúc hợp lệ. Shopee không đọc được phản hồi và Lazada thiếu dữ liệu công khai khi tìm cả hai từ khóa. Chưa nghiệm thu toàn bộ ba sàn.
+
+### 03B · Phân biệt hết hàng và trang kiểm tra truy cập
+
+Kiểm tra lại đề xuất đầu tiên trên Tiki xác nhận “tai nghe” (TK-272420799-272420800, 434.000 đồng) và “bàn phím” (TK-275197306-276390027, 470.000 đồng), cả hai ảnh 280×280. Với “chuột máy tính”, trang MK500 (275216729) báo hết hàng trong cả JSON-LD và dữ liệu sản phẩm. Công cụ báo hết hàng khi mã khớp và vẫn trả lỗi, không chuyển sang sản phẩm khác.
+
+Cả ba truy vấn Lazada nhận trang kiểm tra truy cập HTTP 200, nay được phân loại là từ chối truy cập. Shopee vẫn không đọc được phản hồi. Chưa đạt nghiệm thu ba nguồn. Lint, typecheck, build và 19 kiểm thử Studio đạt sau hai lượt migrate trên cụm PostgreSQL tạm.

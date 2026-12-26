@@ -131,6 +131,8 @@ export function listings(html: string, site: Site | "Tiki") {
     },
   });
   parser.end(html);
+  if (!rows.length && site === "Lazada" && html.includes("/_____tmd_____/punish?"))
+    throw Error("denied");
   if (!rows.length) throw Error("noStructuredData");
   return rows.slice(0, 100);
 }

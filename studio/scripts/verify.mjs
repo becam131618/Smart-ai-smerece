@@ -45,8 +45,14 @@ export async function verify(query, send = fetch) {
     const item = items[0];
     phase = "Trang chi tiết";
     const html = await readBounded(await get(item.link));
-    const data = listings(html, query.market);
     const product = query.market === "Tiki" ? tikiProduct(html) : undefined;
+    if (product?.inventory_status === "out_of_stock") {
+      if (!Number.isSafeInteger(product.id) ||
+          !new URL(item.link).pathname.endsWith("-p" + product.id + ".html"))
+        throw Error("mismatch");
+      throw Error("outOfStock");
+    }
+    const data = listings(html, query.market);
     const match = data.some((row) => {
       try {
         if (query.market === "Tiki") {
@@ -111,6 +117,7 @@ export async function verify(query, send = fetch) {
     };
   } catch (e) {
     const errors = {
+      outOfStock: "Trang sản phẩm báo hết hàng",
       noMatches: "Không có kết quả",
       noStructuredData: "Thiếu dữ liệu công khai",
       invalidSource: "Dữ liệu không hợp lệ",

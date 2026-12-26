@@ -166,6 +166,12 @@ test("Tiki thiếu spid chỉ đạt khi dữ liệu sản phẩm và nhà bán 
     });
   };
   assert.ok((await check(data)).ok);
+  const soldOut = { ...data, inventory_status: "out_of_stock" };
+  assert.equal((await check(soldOut)).error, "Trang sản phẩm báo hết hàng");
+  assert.equal(
+    (await check({ ...soldOut, id: 124 })).error,
+    "Chưa đối chiếu được mã và giá",
+  );
   assert.ok((await check(null, url + "?spid=456")).ok);
   for (const product of [
     null,
@@ -175,4 +181,12 @@ test("Tiki thiếu spid chỉ đạt khi dữ liệu sản phẩm và nhà bán 
     { ...data, current_seller: { product_id: "456", price: 1 } },
   ]) assert.equal((await check(product)).phase, "Trang chi tiết");
   assert.equal((await check(data, url + "?spid=457")).phase, "Trang chi tiết");
+});
+
+test("Lazada trả trang kiểm tra truy cập với HTTP 200", async () => {
+  const result = await verify(
+    { ...query, market: "Lazada" },
+    async () => new Response('<script>var url="/_____tmd_____/punish?x"</script>'),
+  );
+  assert.equal(result.error, "Truy cập bị từ chối");
 });
