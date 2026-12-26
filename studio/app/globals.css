@@ -817,3 +817,14 @@ progress {
   .compare td { border: 0; padding: 4px 4px 12px 0; }
   .compare td::before { content: attr(data-label); display: block; font-size: 12px; color: var(--sub); }
 }
+
+.profit summary { font-weight: 600; color: var(--accent); }
+.profit .stack { gap: 12px; padding-top: 12px; }
+.profitResult {
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.profitResult p { margin-top: 8px; }

@@ -1,3 +1,4 @@
+import { Profit } from "./profit";
 import { comparisonRows } from "@/lib/comparison";
 import { Comparison } from "./comparison";
 import { TikiCheck } from "./tiki-check";
@@ -98,6 +99,7 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
                 <a href={c.link} target="_blank" rel="noreferrer">
                   Đối chiếu trên {last.market} ↗
                 </a>
+                <Profit key={last.at + c.code} price={c.price} affiliate={last.market === "Shopee"} />
                 {last.market === "Tiki" && t ? (
                   <TikiCheck id={t.id} version={t.version} code={c.code}
                     checks={t.history.filter((h) => h.action === "tiki" && h.code === c.code).reverse()}

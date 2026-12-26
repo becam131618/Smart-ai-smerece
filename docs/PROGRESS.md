@@ -157,3 +157,17 @@ Trong **Nguồn**, mở **So sánh sản phẩm** khi báo cáo có ít nhất h
 Giá Shopee Affiliate là giá thấp nhất. Dữ liệu chưa có được phân biệt với số 0. Với Tiki, bảng dùng lịch sử của đúng mã trong nhiệm vụ và hiển thị thời gian xác nhận theo giờ Việt Nam. Nếu lần kiểm tra mới nhất chưa rõ, bảng giữ chặn khi lần xác nhận trước báo hết hàng. Chọn ưu tiên còn hàng để đưa các mã đã xác nhận còn hàng lên đầu và mã hết hàng xuống cuối. Bảng không tự gọi sàn, không so sánh giữa các nhiệm vụ, không cần migration mới sau 004.
 
 Đạt lint, typecheck, build, 25 kiểm thử Studio. Chromium dùng dữ liệu mô phỏng kiểm tra bảng ở 360 và 1440 px, sáng và tối, bốn lựa chọn sắp xếp, chuyển đến thẻ và cập nhật trạng thái sau tải lại.
+
+### 03B · Tính lợi nhuận dự kiến
+
+Trong **Nguồn**, mở **Tính lợi nhuận dự kiến** trên thẻ đề xuất. Giá bán mặc định lấy từ báo cáo, có thể chỉnh để thử phương án khác. Shopee Affiliate mặc định dùng tiếp thị liên kết. Các nguồn còn lại mặc định tự bán. Nhập tỷ lệ thực tế theo thỏa thuận của bạn, Studio không tự lấy phí hoặc hoa hồng. Mỗi đơn thành công được tính một sản phẩm.
+
+- Tự bán tính lãi mỗi đơn trước quảng cáo bằng giá bán trừ giá vốn, phí sàn và chi phí khác mỗi đơn.
+- Tiếp thị liên kết tính hoa hồng trên giá bán rồi trừ chi phí khác mỗi đơn. Không tính cả giá bán vào thu nhập. Phí và hoa hồng được làm tròn đến đồng theo từng đơn.
+- Lợi nhuận dự kiến bằng lãi mỗi đơn trước quảng cáo nhân số đơn thành công rồi trừ tổng quảng cáo. Khi lãi mỗi đơn dương, số đơn tối thiểu để bù chi phí là tổng quảng cáo chia lãi mỗi đơn và làm tròn lên. Ngân sách quảng cáo tối đa để không lỗ tính theo số đơn đã nhập.
+
+Ví dụ mô phỏng với giá bán 300.000 đồng, vốn 200.000 đồng, phí 10%, chi phí khác 10.000 đồng mỗi đơn, tổng quảng cáo 150.000 đồng. Cần ít nhất 3 đơn để bù chi phí. Bán 4 đơn dự kiến lãi 90.000 đồng.
+
+Chỉ tính các khoản đã nhập. Cần tự dự trù thuế, vận chuyển, hoàn trả và khoản phát sinh nếu có. Số liệu tính tại trình duyệt, mất khi tải lại hoặc thay báo cáo. Không thay đổi giá nguồn, ghi nhận doanh thu, tạo đơn hay tự duyệt. Không cần migration mới sau 004.
+
+Đạt lint, typecheck, build và 29 kiểm thử Studio. Chromium 360 px thử chuyển từ tự bán sang tiếp thị liên kết, tính lãi, lỗ, số đơn hòa vốn và đặt lại trên dữ liệu mô phỏng ở hai chế độ sáng tối.
