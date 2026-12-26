@@ -845,3 +845,21 @@ progress {
   font-size: 14px;
 }
 .opportunity ul, .opportunity details, .compare tr .scoreLabel { margin-top: 8px; }
+
+.recommendation {
+  scroll-margin-top: 90px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  gap: 14px;
+}
+.recommendation summary, .recommendation a { font-weight: 600; color: var(--accent); }
+.recommendation details p { margin-top: 8px; }
+.reportMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 8px;
+}
+.reportMetrics div { background: var(--card); padding: 12px; border-radius: 12px; }
+.reportMetrics strong { display: block; font-size: 18px; }

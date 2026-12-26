@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Profit } from "./profit";
 import { comparisonRows } from "@/lib/comparison";
 import { Comparison } from "./comparison";
@@ -75,6 +76,11 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
           </p>
           {t?.dossier.source && (
             <p>Chọn đề xuất sẽ thay thế sản phẩm nháp của nhiệm vụ này.</p>
+          )}
+          {t && last.items.length > 0 && (
+            <Link className="outlineBtn" href={"?m=director&id=" + t.id + "#recommendation"}>
+              Xem báo cáo tại Giám đốc AI →
+            </Link>
           )}
           {last.items.length > 1 && t && (
             <Comparison key={last.at} rows={rows} minimum={last.market === "Shopee"} />

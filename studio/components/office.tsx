@@ -1,3 +1,4 @@
+import { DirectorReport } from "./director-report";
 import { Hunt } from "./hunt";
 import { paired } from "@/lib/discovery";
 import { Room, People, Records, Shortcuts, roomName } from "./rooms";
@@ -89,6 +90,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
       </div>
       <Flow stage={t.stage} id={t.id} />
       <Product t={t} />
+      <DirectorReport t={t} edit={edit} />
       {edit && t.stage === 0 && !t.paused && (
         <Link className="primary" href={"?m=source&id=" + t.id}>
           Tìm và xếp hạng sản phẩm <ArrowRight />

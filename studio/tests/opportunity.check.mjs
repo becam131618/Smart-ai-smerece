@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { comparisonRows, sortedRows } from "../lib/comparison.ts";
+import { comparisonRows, sortedRows, directorReport } from "../lib/comparison.ts";
 
 const item = { code: "TK-1", price: "100000", sold: 1000, rating: 5 };
 const plan = {
@@ -43,4 +43,30 @@ test("Sắp điểm giảm dần, giữ 0 khác chưa có phương án", () => {
   });
   assert.deepEqual(sortedRows(rows, "score").map(r => r.opportunity.score), [90, 0, null]);
   assert.equal(rows[0].opportunity.score, null);
+});
+
+test("Báo cáo loại hàng hết, phương án lỗ và sản phẩm thiếu dữ liệu", () => {
+  const items = [item, { ...item, code: "TK-2" }, { ...item, code: "TK-3" }];
+  const rows = comparisonRows({ market: "Tiki", items }, [{ ...history[0], stock: "sold" }], {
+    "Tiki:TK-1": plan,
+    "Tiki:TK-2": { ...plan, ads: "300000" },
+  });
+  const report = directorReport(rows);
+  assert.equal(report.product, undefined);
+  assert.equal(report.eligible, 0);
+  assert.equal(report.missing, 1);
+  assert.equal(report.warnings.length, 3);
+});
+
+test("Giám đốc ưu tiên điểm cao nhất, giữ thứ tự khi bằng điểm và tôn trọng mã đã trình", () => {
+  const items = [{ ...item, sold: 0 }, { ...item, code: "TK-2" }, { ...item, code: "TK-3" }];
+  const rows = comparisonRows({ market: "Tiki", items }, [], {
+    "Tiki:TK-1": plan, "Tiki:TK-2": plan, "Tiki:TK-3": plan,
+  });
+  const report = directorReport(rows);
+  assert.equal(report.product.code, "TK-2");
+  assert.equal(report.product.profit, 200000n);
+  assert.match(report.warnings[0], /tồn kho/);
+  assert.equal(directorReport(rows, "TK-1").product.code, "TK-1");
+  assert.equal(directorReport(rows, "TK-99").product, undefined);
 });

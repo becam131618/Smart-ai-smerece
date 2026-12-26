@@ -340,7 +340,17 @@ try {
     await client.fill("[name=keyword]", "lỗi");
     await client.getByText("Tìm và xếp hạng", { exact: true }).click();
     await client.getByText(/Nguồn đang giới hạn/).waitFor();
-    await offer.getByText("Chọn để duyệt").click();
+    const director = client.locator("#recommendation");
+    await client.getByText("Xem báo cáo tại Giám đốc AI →").click();
+    await director.getByText("63/100").waitFor();
+    await director.getByText("90.000 ₫", { exact: true }).waitFor();
+    await director.getByText("Cơ sở đánh giá").click();
+    await director.getByText(/Lợi nhuận 15\/40/).waitFor();
+    await fits(client);
+    await client.locator(".theme").click();
+    await fits(client);
+    const directorUrl = client.url();
+    await director.getByText("Trình quản lý duyệt").click();
     await client.waitForURL("**/office?m=analysis&id=*");
     await client
       .locator("main")
@@ -350,6 +360,10 @@ try {
     assert.ok(
       await client.locator('a[href="https://tiki.vn/test-p37.html"]').count(),
     );
+    await client.goto(directorUrl);
+    await director.getByText("Sản phẩm đang chờ duyệt").waitFor();
+    assert.equal(await director.getByText("Trình quản lý duyệt").count(), 0);
+    await client.getByRole("button", { name: "Duyệt sản phẩm", exact: true }).waitFor();
   }
   if (process.env.CHECK_DISCOVERY === "yes") {
     await client.route("**/fixture.svg", (route) =>

@@ -199,3 +199,13 @@ Thang 100 điểm là quy tắc tham khảo do dự án đặt, chưa kiểm ch�
 Thiếu số liệu ở tiêu chí nào thì không cộng phần đó. Nguồn chưa hỗ trợ xác nhận tồn kho sẽ không có điểm tồn kho. Tự đối chiếu giá, ngày kiểm tra, số lượt đánh giá, chi phí và quyền bán trước khi chọn. Không dùng điểm để dự báo tốc độ bán.
 
 Đạt lint, typecheck, build và 35 kiểm thử Studio. Chromium ở 360 px với dữ liệu mô phỏng đã kiểm tra xếp theo điểm, mở giải thích, đổi phương án lỗ sang lãi, hết hàng và có hàng trở lại sau tải lại.
+
+### 03B · Báo cáo đề xuất cho Giám đốc AI
+
+Trong **Nguồn**, chọn **Xem báo cáo tại Giám đốc AI** sau khi có kết quả tìm kiếm. Cũng có thể mở nhiệm vụ ở Giám đốc AI. Báo cáo dùng dữ liệu tìm kiếm, lịch sử kiểm tra Tiki và phương án đã lưu của chính nhiệm vụ. Báo cáo không gọi mô hình AI hay truy vấn lại sàn.
+
+Ở bước tìm nguồn, ưu tiên sản phẩm có điểm cơ hội cao nhất trong nhóm có lãi, điểm dương và chưa bị chặn vì hết hàng. Khi bằng điểm, giữ thứ tự trong báo cáo tìm kiếm. Nếu chưa có ứng viên, xem lý do và trở lại Nguồn để kiểm tra hoặc điều chỉnh phương án. Chưa xác nhận tồn kho vẫn có thể được đề xuất kèm cảnh báo. Mở **Cơ sở đánh giá** để xem điểm thành phần, mức lãi và tác động nếu số đơn giảm. Đối chiếu giá tính, số đơn, phí và quyền tiếp thị trước khi trình.
+
+Quản lý chọn **Trình quản lý duyệt** để thay sản phẩm nháp và chuyển sang bước đánh giá. Máy chủ kiểm tra quyền, phiên bản và trạng thái nhiệm vụ, lấy sản phẩm từ báo cáo đã lưu và áp dụng chặn hết hàng của PostgreSQL. Tại Giám đốc AI, báo cáo chờ duyệt theo đúng mã đã trình, kể cả khi chọn sản phẩm khác trong Nguồn. Duyệt sản phẩm là thao tác riêng. Không tự duyệt hoặc gửi thông báo ra ngoài. Không cần migration sau 005.
+
+Đạt lint, typecheck, build và 37 kiểm thử Studio. Chromium ở 360 px sáng và tối dùng dữ liệu mô phỏng để xem điểm, lợi nhuận, lý do, trình sản phẩm và xác nhận bước chờ duyệt riêng.

@@ -47,3 +47,31 @@ export function sortedRows(rows: ReturnType<typeof comparisonRows>, order: strin
     return 0;
   });
 }
+
+export function directorReport(rows: ReturnType<typeof comparisonRows>, selected?: string) {
+  const eligible = sortedRows(rows, "score").filter(
+    (row) => (row.opportunity.score ?? 0) > 0 && row.stock !== "Hết hàng" &&
+      row.profit !== null && row.profit > 0,
+  );
+  // Khi đã trình, luôn theo đúng sản phẩm đã chọn, kể cả khi không đứng đầu.
+  const product = selected === undefined ? eligible[0] : rows.find(r => r.code === selected);
+  const warnings: string[] = [];
+  const missing = rows.filter(row => row.profit === null).length;
+  const soldOut = rows.filter(row => row.stock === "Hết hàng").length;
+  const unprofitable = rows.filter(row => row.profit !== null && row.profit <= 0).length;
+  if (!product) {
+    if (missing) warnings.push("Chưa có phương án hợp lệ cho " + missing + " sản phẩm.");
+    if (soldOut) warnings.push(soldOut + " sản phẩm đã hết hàng.");
+    if (unprofitable) warnings.push(unprofitable + " phương án dự kiến lỗ hoặc hòa vốn.");
+  } else {
+    if (product.stock !== "Còn hàng") warnings.push("Cần xác nhận tồn kho với nhà bán.");
+    if (product.plannedPrice && Number(product.plannedPrice) !== product.price)
+      warnings.push("Giá tính lợi nhuận khác giá đã lưu từ sàn.");
+    if (product.rating === null || product.sold === null)
+      warnings.push("Thiếu số liệu đánh giá hoặc lượt bán.");
+    if (product.profit === null) warnings.push("Chưa có phương án lợi nhuận đã lưu.");
+    if (product.profit !== null && product.profit <= 0)
+      warnings.push("Phương án đã chọn chưa có lãi.");
+  }
+  return { product, warnings, eligible: eligible.length, missing };
+}
