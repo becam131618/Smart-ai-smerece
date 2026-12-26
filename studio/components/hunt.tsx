@@ -1,8 +1,8 @@
 import { Radar, ArrowRight } from "lucide-react";
 import type { Task } from "@/lib/db";
 import { money } from "@/lib/rooms";
-import { scan, nominate } from "@/lib/hunt";
-import { ScanButton } from "./scan-button";
+import { nominate } from "@/lib/hunt";
+import { SearchForm } from "./search-form";
 import { Photo } from "./product";
 export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
   const last = t?.discovery;
@@ -23,49 +23,19 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
           <p>{t ? t.title : "Tạo nhiệm vụ khi tìm được sản phẩm"}</p>
         </div>
       </div>
-      <form action={scan} className="stack" key={t?.version}>
+      <SearchForm
+        key={t?.id + ":" + t?.version}
+        connected={connected}
+        previous={
+          last && {
+            market: last.market,
+            keyword: last.keyword,
+            ceiling: last.ceiling,
+          }
+        }
+      >
         {ref}
-        <div className="huntFields">
-          <label>
-            Nguồn hàng
-            <select
-              name="market"
-              defaultValue={last?.market || (connected ? "Shopee" : "Tiki")}
-            >
-              <option value="Shopee" disabled={!connected}>
-                Shopee Affiliate{connected ? "" : " · Chưa ghép nối"}
-              </option>
-              <option>Tiki</option>
-            </select>
-          </label>
-          <label>
-            Từ khóa
-            <input
-              name="keyword"
-              maxLength={100}
-              defaultValue={last?.keyword}
-              placeholder="Ví dụ, tai nghe"
-            />
-          </label>
-          <label>
-            Giá tối đa (đồng)
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={999999999999}
-              defaultValue={last?.ceiling}
-              name="ceiling"
-              placeholder="Không giới hạn"
-            />
-          </label>
-        </div>
-        <p>
-          Để trống từ khóa để khám phá danh sách bán chạy của nguồn. Tiki dùng
-          danh mục 1882. Chỉ từ khóa được gửi tới sàn đã chọn.
-        </p>
-        <ScanButton />
-      </form>
+      </SearchForm>{" "}
       {last && (
         <div className="stack" id="results">
           <div>
@@ -73,6 +43,10 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
               {last.items.length} đề xuất · {last.market}
             </h3>
             <small>
+              {last.keyword || "Khám phá"} ·{" "}
+              {last.ceiling
+                ? "Tối đa " + money(Number(last.ceiling)) + " · "
+                : ""}{" "}
               Lần tìm đã lưu ·{" "}
               {new Date(last.at).toLocaleString("vi-VN", {
                 timeZone: "Asia/Ho_Chi_Minh",

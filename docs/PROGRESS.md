@@ -79,3 +79,23 @@ Nhánh studio/03-discovery phụ thuộc [PR 02B](https://github.com/becam131618
 - Kiểm thử nguồn dùng phản hồi cô lập, không khẳng định đã kết nối sàn hoặc chạy mô hình thật. Chỉ dùng tests/market-fixture.mjs trong cụm kiểm thử riêng theo CI. Không dùng trình nạp này khi chạy ứng dụng.
 
 Đã chạy migration 003 hai lần trên nền 002, lint, kiểm tra kiểu, build và 13 kiểm thử Studio. Chromium đã kiểm tra lưu và tải lại đề xuất, giữ kết quả khi gặp HTTP 429, chuyển đúng liên kết sang trạng thái chờ duyệt tại 360 px và điền mẫu sau duyệt. Bộ kiểm tra còn đi qua 29 mục và 11 phiếu, 4 kích thước sáng/tối. Vite đạt lại lint, build, 382 kiểm thử và 12 kiểm thử máy chủ. [Ảnh kiểm thử nguồn hàng](screenshots/hunt-03-mobile.png).
+
+## 03B · Kiểm tra nguồn hàng công khai
+
+Nhánh studio/03b-market-check dựa trên [PR 03](https://github.com/becam131618/Smart-ai-smerece/pull/4). Không đổi schema so với 03. Chạy npm ci trong studio để cập nhật bộ đọc HTML và công cụ kiểm tra ảnh.
+
+Trong văn phòng, vào **Nguồn**, chọn **Shopee công khai** hoặc **Lazada**, nhập từ khóa rồi bấm **Tìm và xếp hạng**. Hai lựa chọn này đọc trang tìm kiếm công khai từ máy chủ, không gửi cookie, không đăng nhập, không dùng khóa Affiliate và không chạy JavaScript của trang. Bộ đọc chỉ chấp nhận sản phẩm có liên kết khớp sàn và mã, ảnh HTTPS từ miền nguồn, giá hợp lệ. Đọc JSON-LD và dữ liệu JSON nhúng của Lazada nếu có. Không suy ra lượt bán từ số đánh giá. Nếu sàn yêu cầu đăng nhập, chuyển hướng, giới hạn truy cập hoặc chỉ hiện sản phẩm sau khi chạy JavaScript, Studio báo lỗi và giữ báo cáo cũ. **Shopee Affiliate** vẫn là lựa chọn riêng, cần ghép nối cho văn phòng cụ thể.
+
+### Nghiệm thu trực tiếp
+
+Chạy từ studio với Node 24 bản cập nhật mới và mạng có quyền truy cập ba sàn.
+
+```sh
+npm run check:markets -- "tai nghe"
+```
+
+Lệnh này gửi từ khóa tới cả ba nguồn công khai, không dùng tài khoản, không ghi PostgreSQL, không sử dụng bộ dữ liệu kiểm thử. Kiểm tra đề xuất đầu tiên của từng nguồn, đối chiếu mã và giá trên trang chi tiết rồi tải và giải mã ảnh. Không theo chuyển hướng. Mỗi nguồn có kết quả riêng, lệnh trả mã lỗi khi bất kỳ nguồn nào chưa đạt. Kết quả chỉ có giá trị cho truy vấn và thời điểm kiểm tra. Trong ứng dụng, thao tác tìm chỉ truy vấn sàn đã chọn. Người dùng vẫn cần đối chiếu phân loại, giá, hàng tồn và hoa hồng trước khi duyệt.
+
+Tại Cloud, yêu cầu đọc cả ba tên miền đều bị proxy từ chối khi mở kết nối (HTTP 403). Chưa xác nhận được sản phẩm thật. Cần cấp quyền cho shopee.vn, www.lazada.vn, tiki.vn và tên miền ảnh thực sự được nguồn trả về. Nếu có mã sản phẩm nhưng chưa đối chiếu được chi tiết hoặc giải mã ảnh, chưa tính là đạt. CI dùng trang mô phỏng tách biệt, không thay thế kiểm tra trực tiếp.
+
+Đã chạy lint, typecheck, build, 17 kiểm thử Studio và 394 kiểm thử hồi quy Vite/máy chủ. Bài kiểm tra trình duyệt dùng dữ liệu cô lập để thử cả ba nguồn ở 360 px, thao tác lại sau lỗi, kiểm tra đường dẫn sau tải lại và dừng ở bước chờ duyệt. Tách biệt hoàn toàn kiểm thử này với lệnh check:markets.

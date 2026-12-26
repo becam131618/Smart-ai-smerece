@@ -25,5 +25,23 @@ globalThis.fetch = async (input, options) => {
       ],
     });
   }
+  if (url.hostname === "shopee.vn" || url.hostname === "www.lazada.vn") {
+    if (!url.search.includes("ki%E1%BB%83m")) return new Response("Đăng nhập");
+    const lazada = url.hostname === "www.lazada.vn";
+    const item = {
+      "@type": "Product",
+      url: lazada ? "/products/thu-i123-s432.html" : "/thu-i.12.34",
+      name: "Dữ liệu kiểm thử · " + url.hostname,
+      image: lazada
+        ? "https://vn-live.slatic.net/fixture.svg"
+        : "https://down-vn.img.susercontent.com/fixture.svg",
+      offers: { price: "320000", priceCurrency: "VND" },
+    };
+    return new Response(
+      '<script type="application/ld+json">' +
+        JSON.stringify(item) +
+        "</script>",
+    );
+  }
   return original(input, options);
 };

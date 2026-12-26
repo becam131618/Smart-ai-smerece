@@ -11,9 +11,9 @@ function ref(form: FormData) {
     version: z.coerce.number().int().nonnegative().parse(form.get("version")),
   };
 }
-export async function scan(form: FormData) {
+export async function scan(_previous: string, form: FormData): Promise<string> {
   const parsed = request.safeParse(Object.fromEntries(form));
-  if (!parsed.success) redirect("/office?m=source&status=badQuery");
+  if (!parsed.success) return "badQuery";
   const input = parsed.data;
   const target = form.has("id") ? ref(form) : null;
   const back = "/office?m=source" + (target ? "&id=" + target.id : "");
@@ -34,12 +34,21 @@ export async function scan(form: FormData) {
   if (!office) redirect(back + "&status=stale");
   // Don't keep a database connection open while waiting for the marketplace.
   const report = await discover(input, office).catch((e) =>
-    ["limited", "unpaired", "invalidSource"].includes(e.message)
+    [
+      "limited",
+      "unpaired",
+      "invalidSource",
+      "keywordRequired",
+      "noStructuredData",
+      "denied",
+      "redirected",
+      "tooLarge",
+    ].includes(e.message)
       ? String(e.message)
       : "offline",
   );
-  if (typeof report === "string") redirect(back + "&status=" + report);
-  if (!target && !report.items.length) redirect(back + "&status=noMatches");
+  if (typeof report === "string") return report;
+  if (!target && !report.items.length) return "noMatches";
   const result = await transaction(async (db, u) => {
     if (u?.office_id !== office || u.role !== "manager") throw Error();
     const id =

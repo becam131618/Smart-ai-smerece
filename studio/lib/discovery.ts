@@ -1,6 +1,12 @@
+import {
+  searchUrl,
+  publicItem,
+  readBounded,
+  listings,
+} from "./public-listings.ts";
 import { z } from "zod";
 export const request = z.object({
-  market: z.enum(["Shopee", "Tiki"]),
+  market: z.enum(["Shopee", "Tiki", "Shopee công khai", "Lazada"]),
   keyword: z
     .string()
     .trim()
@@ -57,7 +63,9 @@ function photo(value: string, market: string) {
   const domains =
     market === "Tiki"
       ? ["tiki.vn", "tikicdn.com"]
-      : ["susercontent.com", "shopee.vn", "shopeemobile.com"];
+      : market === "Lazada"
+        ? ["slatic.net", "lazcdn.com", "lazada.vn"]
+        : ["susercontent.com", "shopee.vn", "shopeemobile.com"];
   if (
     url.protocol !== "https:" ||
     url.username ||
@@ -70,6 +78,10 @@ function photo(value: string, market: string) {
   return url.href;
 }
 function candidate(raw: unknown, market: string): Candidate {
+  if (market === "Shopee công khai" || market === "Lazada") {
+    const item = publicItem(raw, market);
+    return { ...item, image: photo(item.image, market) };
+  }
   if (market === "Shopee") {
     const r = shopee.parse(raw);
     const now = Date.now() / 1000;
@@ -163,6 +175,12 @@ export async function discover(
     cache: "no-store",
   };
   let res: Response;
+  if (input.market === "Shopee công khai" || input.market === "Lazada") {
+    const address = searchUrl(input.market, input.keyword);
+    const response = await send(address, { ...opts, redirect: "manual" });
+    const rows = listings(await readBounded(response), input.market);
+    return { ...input, items: rank(rows, input), at: new Date().toISOString() };
+  }
   if (input.market === "Shopee") {
     if (!paired(office, env)) throw Error("unpaired");
     res = await send("http://127.0.0.1:4318/api/shopee/offers", {
@@ -183,9 +201,13 @@ export async function discover(
     });
     res = await send("https://tiki.vn/api/v2/products?" + params, opts);
   }
-  if (res.status === 429) throw Error("limited");
-  if (!res.ok) throw Error("offline");
-  const body = await res.json();
+  const text = await readBounded(res);
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw Error("invalidSource");
+  }
   const rows = body?.[input.market === "Shopee" ? "nodes" : "data"];
   if (!Array.isArray(rows) || rows.length > 50) throw Error("invalidSource");
   return { ...input, items: rank(rows, input), at: new Date().toISOString() };

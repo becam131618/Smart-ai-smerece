@@ -1,0 +1,140 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import sharp from "sharp";
+import { discover } from "../lib/discovery.ts";
+import { listings, readBounded } from "../lib/public-listings.ts";
+import { verify } from "../scripts/verify.mjs";
+const query = {
+  market: "Shopee công khai",
+  keyword: "tai nghe",
+  ceiling: "500000",
+};
+const item = {
+  "@type": "Product",
+  url: "https://shopee.vn/tai-nghe-i.12.25?ref=abc",
+  name: "Kiểm thử",
+  image: ["https://down-vn.img.susercontent.com/test"],
+  offers: {
+    priceCurrency: "VND",
+    price: "200000",
+    seller: { name: "Nhà bán" },
+  },
+};
+function html(p) {
+  return (
+    '<script type="application/ld+json">' + JSON.stringify(p) + "</script>"
+  );
+}
+const fetchPage = (p) => async () => new Response(html(p));
+test("Shopee không cần tài khoản, xác minh đúng mã và ảnh", async () => {
+  const report = await discover(query, "", async (url, opts) => {
+    assert.equal(url, "https://shopee.vn/search?keyword=tai%20nghe");
+    assert.equal(opts.credentials, "omit");
+    assert.equal(opts.redirect, "manual");
+    assert.equal(opts.headers, undefined);
+    return new Response(
+      html({
+        "@graph": [{ "@type": "ItemList", itemListElement: [{ item }] }],
+      }),
+    );
+  });
+  assert.equal(report.items[0].link, "https://shopee.vn/product/12/25");
+  for (const change of [
+    { url: "https://shopee.vn.bad/product/12/25" },
+    { image: "https://evil.example.org/test" },
+    { offers: { ...item.offers, url: "/product/12/99" } },
+  ]) {
+    await assert.rejects(
+      discover(query, "", fetchPage({ ...item, ...change })),
+      /invalidSource/,
+    );
+  }
+});
+test("Lazada kiểm tra mã phân loại và không thực thi mã trang", async () => {
+  const lazada = { ...query, market: "Lazada" };
+  const p = {
+    itemId: "30",
+    name: "Mẫu",
+    itemUrl: "//www.lazada.vn/products/mau-i30-s21.html?src=x",
+    image: "//vn-live.slatic.net/p/a.jpg",
+    price: "310000",
+    sold: 119,
+  };
+  const body =
+    "<script>window.pageData = " +
+    JSON.stringify({
+      mods: {
+        listItems: [
+          p,
+          { ...p, itemId: "99", itemUrl: "/products/khac-i22.html" },
+        ],
+      },
+    }) +
+    ";</script>";
+  assert.throws(
+    () => listings("<script>window.pageData = alert(1)</script>", "Lazada"),
+    /noStructuredData/,
+  );
+  const report = await discover(lazada, "", async () => new Response(body));
+  assert.deepEqual(
+    report.items.map((i) => i.code),
+    ["LZ-30-21"],
+  );
+  assert.equal(
+    report.items[0].link,
+    "https://www.lazada.vn/products/mau-i30-s21.html",
+  );
+});
+test("Từ chối truy cập bị chặn, thiếu giá VND, hết hàng hoặc quá lớn", async () => {
+  await assert.rejects(
+    discover({ ...query, keyword: "" }, "", () => assert.fail()),
+    /keywordRequired/,
+  );
+  for (const change of [
+    { priceCurrency: "USD" },
+    { availability: "https://schema.org/OutOfStock" },
+  ]) {
+    await assert.rejects(
+      discover(
+        query,
+        "",
+        fetchPage({ ...item, offers: { ...item.offers, ...change } }),
+      ),
+      /noStructuredData/,
+    );
+  }
+  await assert.rejects(
+    discover(query, "", async () => new Response("Đăng nhập")),
+    /noStructuredData/,
+  );
+  for (const [status, err] of [
+    [403, /denied/],
+    [302, /redirected/],
+    [429, /limited/],
+  ])
+    await assert.rejects(readBounded(new Response(null, { status })), err);
+  await assert.rejects(
+    readBounded(new Response("x".repeat(6000001))),
+    /tooLarge/,
+  );
+});
+test("Nghiệm thu cần khớp mã, giá và giải mã được ảnh", async () => {
+  const png = await sharp({
+    create: { width: 64, height: 64, channels: 3, background: "white" },
+  })
+    .png()
+    .toBuffer();
+  const check = (detail, bytes = png) =>
+    verify(query, async (url) =>
+      url === item.image[0]
+        ? new Response(bytes, { headers: { "content-type": "image/png" } })
+        : new Response(html(url.includes("search?") ? item : detail)),
+    );
+  assert.ok((await check(item)).ok);
+  assert.equal((await check({ ...item, url: "/product/12/33" })).ok, false);
+  assert.equal(
+    (await check({ ...item, offers: { ...item.offers, price: 1 } })).ok,
+    false,
+  );
+  assert.equal((await check(item, "not an image")).ok, false);
+});

@@ -272,6 +272,41 @@ try {
       await client.locator('a[href="https://tiki.vn/test-p37.html"]').count(),
     );
   }
+  if (process.env.CHECK_DISCOVERY === "yes") {
+    await client.route("**/fixture.svg", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><text x="10" y="40">Ảnh kiểm thử</text></svg>',
+      }),
+    );
+    for (const [market, link] of [
+      ["Shopee công khai", "https://shopee.vn/product/12/34"],
+      ["Lazada", "https://www.lazada.vn/products/thu-i123-s432.html"],
+    ]) {
+      await go(client, "/office?m=source");
+      await client.selectOption("[name=market]", market);
+      await client.fill("[name=keyword]", "tai nghe");
+      await client.fill("[name=ceiling]", "500000");
+      await client.getByText("Tìm và xếp hạng", { exact: true }).click();
+      await client.getByText(/Trang không trả dữ liệu/).waitFor();
+      assert.equal(await client.inputValue("[name=market]"), market);
+      assert.equal(await client.inputValue("[name=keyword]"), "tai nghe");
+      assert.equal(await client.inputValue("[name=ceiling]"), "500000");
+      await client.fill("[name=keyword]", "kiểm thử");
+      await client.getByText("Tìm và xếp hạng", { exact: true }).click();
+      await client.locator("#results").waitFor();
+      await fits(client);
+      await client.getByText("Chọn để duyệt").click();
+      await client.waitForURL("**/office?m=analysis&id=*");
+      await client.reload();
+      await client
+        .locator("main")
+        .getByText("Chờ duyệt", { exact: true })
+        .first()
+        .waitFor();
+      assert.ok(await client.locator('a[href="' + link + '"]').count());
+    }
+  }
   await auth(admin, true);
   await denied(admin, "/office");
   await go(admin, "/owner");
