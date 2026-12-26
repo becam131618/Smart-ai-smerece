@@ -171,3 +171,13 @@ Ví dụ mô phỏng với giá bán 300.000 đồng, vốn 200.000 đồng, ph�
 Chỉ tính các khoản đã nhập. Cần tự dự trù thuế, vận chuyển, hoàn trả và khoản phát sinh nếu có. Số liệu tính tại trình duyệt, mất khi tải lại hoặc thay báo cáo. Không thay đổi giá nguồn, ghi nhận doanh thu, tạo đơn hay tự duyệt. Không cần migration mới sau 004.
 
 Đạt lint, typecheck, build và 29 kiểm thử Studio. Chromium 360 px thử chuyển từ tự bán sang tiếp thị liên kết, tính lãi, lỗ, số đơn hòa vốn và đặt lại trên dữ liệu mô phỏng ở hai chế độ sáng tối.
+
+### 03B · Lưu và so sánh phương án lợi nhuận (005)
+
+Thay đổi cách lưu của mục trên. Trong **Nguồn**, mở **Tính lợi nhuận dự kiến**, nhập số liệu rồi chọn **Lưu phương án**. Quản lý có thể lưu khi nhiệm vụ đang tìm nguồn và chưa tạm dừng. Mỗi nhiệm vụ giữ một phương án mới nhất cho từng nguồn và mã sản phẩm. Lưu lại thay thế phương án cũ và tăng phiên bản nhiệm vụ. Nhật ký ghi thao tác và mã, không lưu các phiên bản chi phí trước. **Đặt lại** phục hồi phương án đã lưu hoặc giá trị ban đầu khi chưa lưu. Thay đổi chưa lưu mất khi tải lại.
+
+Tìm lại cùng mã trên cùng nguồn sẽ hiện lại phương án. Giá dự tính giữ nguyên khi giá báo cáo thay đổi. Kiểm tra cảnh báo giá trước khi lưu lại. Trong **So sánh sản phẩm**, chọn **Lợi nhuận cao nhất** để xếp tổng lãi dự kiến giảm dần, kể cả số âm, sau đó đến sản phẩm chưa lưu. Bảng hiển thị hình thức, số đơn và giá tính. Để so sánh công bằng hãy dùng cùng số đơn và cùng phạm vi chi phí. Số liệu chỉ dùng để lập kế hoạch, không ghi nhận doanh thu hoặc tự duyệt.
+
+Trước khi nâng cấp, sao lưu PostgreSQL và vai trò rồi thử khôi phục trên cụm riêng. Chạy npm run migrate trong studio trước khi dùng bản mới. Migration 005 thêm cột plans mặc định rỗng và hàm lưu, không sửa các báo cáo hoặc định dạng IndexedDB cũ. Có thể chạy lại bản 004 và giữ nguyên cột mới, bản cũ không hiển thị phương án. Đã thử khôi phục cụm 004 có nhiệm vụ mẫu, nâng lên 005 hai lượt và đối chiếu tiêu đề, lịch sử, báo cáo cũ.
+
+Đạt lint, typecheck, build và 31 kiểm thử Studio. Chromium 360 px dùng dữ liệu mô phỏng để lưu, tải lại phương án tiếp thị liên kết, xếp phương án lỗ trước sản phẩm chưa lưu và khôi phục số liệu bằng Đặt lại.

@@ -72,6 +72,7 @@ export const actions: Record<string, string> = {
   create: "Tạo nhiệm vụ",
   save: "Cập nhật hồ sơ",
   scan: "Tìm nguồn hàng",
+  plan: "Lưu phương án lợi nhuận",
   tiki: "Kiểm tra Tiki",
   pause: "Tạm dừng",
   resume: "Tiếp tục",

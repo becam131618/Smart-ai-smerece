@@ -17,13 +17,14 @@ export function Comparison({ rows, minimum }: {
         <label>Sắp xếp bảng
           <select value={order} onChange={(e) => setOrder(e.target.value)}>
             <option value="">Thứ tự đề xuất</option>
+            <option value="profit">Lợi nhuận cao nhất</option>
             <option value="price">Giá thấp nhất</option>
             <option value="sold">Bán nhiều nhất</option>
             <option value="rating">Đánh giá cao nhất</option>
             <option value="stock">Ưu tiên còn hàng</option>
           </select>
         </label>
-        <small>Giá và số liệu tại lần tìm đã lưu. Tồn kho theo lần xác nhận trong nhiệm vụ này. Chọn tên để xem đề xuất.</small>
+        <small>Giá và số liệu tại lần tìm đã lưu. Tồn kho theo lần xác nhận trong nhiệm vụ này. Lợi nhuận là tổng dự kiến theo phương án đã lưu. So sánh cùng số đơn để đánh giá hiệu quả.</small>
         <table aria-label="So sánh sản phẩm">
           <thead><tr>
             <th scope="col">Sản phẩm</th>
@@ -31,6 +32,7 @@ export function Comparison({ rows, minimum }: {
             <th scope="col">Đã bán</th>
             <th scope="col">Đánh giá</th>
             <th scope="col">Tồn kho</th>
+            <th scope="col">Lợi nhuận dự kiến</th>
           </tr></thead>
           <tbody>
             {sortedRows(rows, order).map((row) => (
@@ -48,6 +50,15 @@ export function Comparison({ rows, minimum }: {
                     <small>{new Date(row.checkedAt).toLocaleString("vi-VN", {
                       timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short",
                     })}</small>
+                  )}
+                </td>
+                <td data-label="Lợi nhuận dự kiến">
+                  {row.profit === null ? "Chưa lưu" : (
+                    <>
+                      <strong>{row.profit.toLocaleString("vi-VN")} ₫</strong>
+                      <small>{row.affiliate ? "Liên kết" : "Tự bán"} · {row.orders} đơn</small>
+                      <small>Giá tính {money(Number(row.plannedPrice))}</small>
+                    </>
                   )}
                 </td>
               </tr>

@@ -1,3 +1,4 @@
+import type { Scenario } from "./profit";
 import type { Report } from "./discovery";
 import "server-only";
 import { cookies } from "next/headers";
@@ -15,6 +16,7 @@ export type Office = {
   task_limit: number | null;
 };
 export type Task = {
+  plans: Record<string, Scenario>;
   discovery: Report | null;
   dossier: Record<string, Record<string, string>>;
   id: string;
@@ -68,7 +70,7 @@ export async function readSpace(owner: boolean) {
       ? []
       : (
           await db.query<Task>(
-            "select id,title,stage,paused,version,history,dossier,discovery from studio.tasks order by created_at desc",
+            "select id,title,stage,paused,version,history,dossier,discovery,plans from studio.tasks order by created_at desc",
           )
         ).rows;
     const accounts = owner

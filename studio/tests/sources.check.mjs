@@ -156,3 +156,15 @@ test("So sánh theo giá số, giữ thứ tự gốc và phân biệt 0 với c
   assert.equal(stockState([{ stock: "unknown" }, { stock: "available" }]), "Chưa rõ");
   assert.equal(stockState([]), "Chưa kiểm tra");
 });
+
+test("Lợi nhuận giảm dần, phương án lỗ vẫn đứng trước sản phẩm chưa lưu", () => {
+  const items = rank([row(1, 5, 100), row(2, 3, 200), row(3, 0, 300)], query);
+  const plan = { affiliate: true, price: "100", rate: "10", orders: "1",
+    cost: "", ads: "0", other: "0" };
+  const rows = comparisonRows({ ...query, items }, [], {
+    "Lazada:TK-1-21": plan,
+    "Tiki:TK-2-21": { ...plan, ads: "20" },
+    "Tiki:TK-3-21": plan,
+  });
+  assert.deepEqual(sortedRows(rows, "profit").map(r => r.profit), [10n, -10n, null]);
+});

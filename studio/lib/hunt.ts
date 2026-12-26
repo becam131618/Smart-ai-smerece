@@ -178,3 +178,33 @@ export async function checkTiki(id: string, version: number, code: string) {
   revalidatePath("/office");
   return "";
 }
+
+import { estimate } from "./profit";
+
+const planFields = z.strictObject({
+  affiliate: z.boolean(),
+  price: z.string().max(12),
+  cost: z.string().max(12),
+  rate: z.string().max(6),
+  other: z.string().max(12),
+  ads: z.string().max(12),
+  orders: z.string().max(6),
+});
+
+export async function savePlan(id: string, version: number, code: string, input: unknown) {
+  const parsed = planFields.safeParse(input);
+  if (!parsed.success || !estimate(parsed.data)) return "Kiểm tra lại số liệu.";
+  const scenario = parsed.data;
+  if (scenario.affiliate) scenario.cost = "";
+  const saved = await transaction(async (db, user) => {
+    if (user?.role !== "manager") return false;
+    await db.query("select studio.save_plan($1,$2,$3,$4)", [
+      z.uuid().parse(id), z.number().int().nonnegative().parse(version),
+      z.string().min(1).max(80).parse(code), scenario,
+    ]);
+    return true;
+  }).catch(() => false);
+  if (!saved) return "Chưa lưu được. Kiểm tra quyền hoặc tải lại nhiệm vụ.";
+  revalidatePath("/office");
+  return "";
+}

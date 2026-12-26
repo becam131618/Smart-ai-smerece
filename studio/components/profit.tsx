@@ -1,15 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { savePlan } from "@/lib/hunt";
+import { useState, useTransition } from "react";
 import { estimate, type Scenario } from "@/lib/profit";
 
 const dong = (value: bigint) => value.toLocaleString("vi-VN") + " ₫";
 
-export function Profit({ price, affiliate }: { price: string; affiliate: boolean }) {
+export function Profit({ price, affiliate, id, version, code, saved }: {
+  price: string;
+  affiliate: boolean;
+  id: string;
+  version: number;
+  code: string;
+  saved?: Scenario;
+}) {
   const initial: Scenario = {
     price, affiliate, cost: "", rate: "", other: "0", ads: "0", orders: "1",
   };
-  const [values, setValues] = useState(initial);
+  const [values, setValues] = useState(saved ?? initial);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+  const unchanged = saved && (Object.keys(initial) as (keyof Scenario)[])
+    .every((key) => key === "cost" && values.affiliate || saved[key] === values[key]);
   const result = estimate(values);
   const field = (key: Exclude<keyof Scenario, "affiliate">, label: string) => (
     <label>
@@ -26,7 +38,7 @@ export function Profit({ price, affiliate }: { price: string; affiliate: boolean
     <details className="profit">
       <summary>Tính lợi nhuận dự kiến</summary>
       <div className="stack">
-        <small>Mô phỏng một sản phẩm mỗi đơn. Chỉ tính các chi phí bạn nhập. Tải lại sẽ xóa số liệu.</small>
+        <small>Mô phỏng một sản phẩm mỗi đơn. Chỉ tính các chi phí bạn nhập. Mỗi sản phẩm giữ một phương án trong nhiệm vụ.</small>
         <label>Hình thức
           <select value={values.affiliate ? "affiliate" : "sale"}
             onChange={(e) => setValues({ ...values, affiliate: e.target.value === "affiliate", rate: "" })}>
@@ -57,7 +69,19 @@ export function Profit({ price, affiliate }: { price: string; affiliate: boolean
             <small>Nhập đủ số tiền nguyên không âm (tối đa 12 chữ số), giá bán dương, tỷ lệ 0–100% (tối đa 2 số lẻ) và 1–999.999 đơn.</small>
           )}
         </div>
-        <button type="button" className="outlineBtn" onClick={() => setValues(initial)}>Đặt lại</button>
+        {saved && saved.price !== price && <small>Giá dự tính đã lưu khác giá trong báo cáo.</small>}
+        <button type="button" className="primary" disabled={pending || !result || unchanged}
+          onClick={() => start(async () => {
+            try {
+              setError(await savePlan(id, version, code, values));
+            } catch {
+              setError("Mất kết nối. Hãy thử lưu lại.");
+            }
+          })}>
+          {pending ? "Đang lưu…" : unchanged ? "Đã lưu phương án" : "Lưu phương án"}
+        </button>
+        {error && <small role="alert">{error}</small>}
+        <button type="button" className="outlineBtn" onClick={() => { setValues(saved ?? initial); setError(""); }}>Đặt lại</button>
       </div>
     </details>
   );

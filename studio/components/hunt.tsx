@@ -76,7 +76,7 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
             <p>Chọn đề xuất sẽ thay thế sản phẩm nháp của nhiệm vụ này.</p>
           )}
           {last.items.length > 1 && t && (
-            <Comparison key={last.at} rows={comparisonRows(last, t.history)} minimum={last.market === "Shopee"} />
+            <Comparison key={last.at} rows={comparisonRows(last, t.history, t.plans)} minimum={last.market === "Shopee"} />
           )}
           <div className="huntGrid">
             {last.items.map((c) => (
@@ -99,7 +99,12 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
                 <a href={c.link} target="_blank" rel="noreferrer">
                   Đối chiếu trên {last.market} ↗
                 </a>
-                <Profit key={last.at + c.code} price={c.price} affiliate={last.market === "Shopee"} />
+                {t && (
+                  <Profit key={t.id + last.at + c.code} price={c.price}
+                    affiliate={last.market === "Shopee"} id={t.id}
+                    version={t.version} code={c.code}
+                    saved={t.plans[last.market + ":" + c.code]} />
+                )}
                 {last.market === "Tiki" && t ? (
                   <TikiCheck id={t.id} version={t.version} code={c.code}
                     checks={t.history.filter((h) => h.action === "tiki" && h.code === c.code).reverse()}

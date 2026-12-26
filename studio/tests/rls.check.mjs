@@ -102,6 +102,27 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
         await query("rollback to report_test");
       },
     );
+    await t.test("Lưu phương án đúng đề xuất, quyền và phiên bản", async () => {
+      await query("savepoint plan_test");
+      const plan = { affiliate: true, price: "300000", cost: "", rate: "10",
+        other: "0", ads: "0", orders: "4" };
+      const save = "select studio.save_plan($1,$2,$3,$4)";
+      const args = [task, 1, "TK-37", plan];
+      await deny(save, args);
+      await setToken(a.token);
+      const report = { market: "Tiki", items: [{ code: "TK-37" }] };
+      await query("select studio.record_scan($1,0,$2)", [task, report]);
+      await deny(save, [task, 1, "TK-99", plan], "P0002");
+      await query(save, args);
+      await deny(save, args, "P0002");
+      await query(save, [task, 2, "TK-37", { ...plan, orders: "5" }]);
+      await query("select studio.record_scan($1,3,$2)", [task, report]);
+      const row = await one("select plans from studio.tasks where id=$1", [task]);
+      assert.deepEqual(row.plans, { "Tiki:TK-37": { ...plan, orders: "5" } });
+      await query("select studio.task_action('pause',$1,4,'')", [task]);
+      await deny(save, [task, 5, "TK-37", plan], "P0002");
+      await query("rollback to plan_test");
+    });
     await t.test("Tiki giữ chặn sau lỗi và tìm lại, chỉ mở khi còn hàng", async () => {
       await query("savepoint stock_test");
       const code = "TK-37-38";
