@@ -1,0 +1,630 @@
+@import "tailwindcss";
+:root {
+  --bg: #f5f8f8;
+  --card: white;
+  --ink: #132f34;
+  --sub: #556b72;
+  --line: #dce7e6;
+  --accent: #00796a;
+  --tint: #dcf7f0;
+  --soft: #eefaf6;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b171c;
+  --card: #12242a;
+  --ink: #edfaf9;
+  --sub: #a9c2c7;
+  --line: #274047;
+  --accent: #52e4c0;
+  --tint: #183e3b;
+  --soft: #102f30;
+}
+body {
+  font:
+    400 15px/1.65 "Be Vietnam Pro",
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+*,
+*:before,
+*:after {
+  min-width: 0;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+a,
+button,
+summary,
+small {
+  font-weight: 600;
+}
+a:hover,
+button:hover,
+summary,
+small,
+em,
+.auth a,
+.help summary {
+  color: var(--accent);
+}
+small {
+  font-size: 13px;
+}
+svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+}
+p {
+  color: var(--sub);
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+h2 {
+  font-size: clamp(24px, 3vw, 36px);
+}
+h3 {
+  font-size: 18px;
+}
+h1 + p,
+h3 + p {
+  margin-top: 6px;
+}
+.row,
+.brand,
+.line,
+.outlineBtn,
+.primary,
+aside a,
+aside button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stack,
+.center {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.center {
+  padding: 12vh 7vw;
+  justify-items: center;
+}
+.icon,
+i {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--accent);
+  font-style: normal;
+}
+.icon {
+  background: transparent;
+  color: var(--ink);
+}
+.icon:hover {
+  background: var(--tint);
+}
+.primary,
+.outlineBtn {
+  width: fit-content;
+  max-width: 100%;
+  justify-content: center;
+  background: #007d6e;
+  padding: 12px 20px;
+  border-radius: 12px;
+  color: white;
+  min-height: 46px;
+}
+.primary:hover {
+  background: #006456;
+  color: white;
+}
+.outlineBtn {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  padding: 8px 12px;
+}
+.brand {
+  font-size: 18px;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  gap: 9px;
+}
+.brand i {
+  background: linear-gradient(145deg, #10b89d, #006258);
+  color: white;
+}
+.brand svg {
+  width: 25px;
+  height: 25px;
+}
+.theme svg:first-child,
+[data-theme="dark"] .theme svg:last-child,
+.mobile {
+  display: none;
+}
+[data-theme="dark"] .theme svg:first-child {
+  display: block;
+}
+.panel {
+  background: var(--card);
+  padding: clamp(17px, 2vw, 28px);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 16px #14333704;
+}
+input,
+textarea,
+select {
+  display: block;
+  margin-top: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink);
+}
+label {
+  font-weight: 600;
+}
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+:focus-visible {
+  outline: 3px solid #12bda9;
+  outline-offset: 2px;
+}
+[role="alert"] {
+  color: #dc5748;
+  margin-bottom: 16px;
+}
+.wrap {
+  width: min(1160px, 90%);
+  margin: auto;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.site header .row {
+  min-height: 80px;
+  gap: 22px;
+  font-size: 14px;
+}
+.site nav {
+  display: flex;
+  gap: 28px;
+  margin: auto;
+}
+.hero {
+  background: linear-gradient(
+    110deg,
+    var(--card),
+    var(--soft) 65%,
+    var(--tint)
+  );
+  border-bottom: 1px solid var(--line);
+}
+.hero section {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  align-items: center;
+  padding: 55px 0;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--tint);
+  padding: 6px 14px;
+  color: var(--accent);
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.tag i,
+.dot {
+  background: #13b799;
+  width: 8px;
+  height: 8px;
+}
+.hero h1 {
+  font-size: clamp(40px, 5.1vw, 71px);
+  line-height: 1.16;
+  margin: 22px 0;
+  letter-spacing: -0.058em;
+}
+em {
+  font-style: normal;
+}
+.hero p {
+  font-size: clamp(16px, 1.35vw, 19px);
+  max-width: 500px;
+  margin-bottom: 30px;
+}
+.hero .primary {
+  padding: 16px 24px;
+}
+.visual {
+  position: relative;
+  background:
+    radial-gradient(#24cbac35, transparent 69%),
+    radial-gradient(#80b6ab45 1px, transparent 1px) center/19px 19px;
+}
+.visual > svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 24px 16px #02675828);
+}
+.visual b {
+  position: absolute;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: clamp(11px, 1.1vw, 15px);
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: 0 12px 32px #0153481a;
+  border-radius: 14px;
+}
+.visual b svg {
+  color: var(--accent);
+}
+.visual b:first-of-type {
+  top: 12%;
+  left: 2%;
+}
+.visual b:nth-of-type(2) {
+  right: 0;
+  top: 45%;
+}
+.visual b:last-child {
+  bottom: 14%;
+  left: 9%;
+}
+.sections section,
+.help {
+  padding: 60px 0;
+}
+.sections h2,
+.help h2,
+.auth h2 {
+  margin: 12px 0 24px;
+}
+.cards,
+.steps,
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.cards h3 {
+  margin: 18px 0 10px;
+}
+.cards i {
+  width: 48px;
+  height: 48px;
+}
+.cards i svg {
+  width: 26px;
+  height: 26px;
+}
+.sections p + .cards {
+  margin-top: 24px;
+}
+.steps {
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 18px;
+}
+.steps li {
+  border-top: 2px solid var(--accent);
+  font-size: 17px;
+  font-weight: 600;
+}
+.steps small {
+  display: block;
+  margin: 14px 0;
+}
+.help details,
+.entry,
+.line {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.auth {
+  margin: 40px auto;
+  width: min(460px, 92%);
+}
+.shell {
+  --rail: 276px;
+  display: grid;
+  grid-template-columns: var(--rail) 1fr;
+}
+aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px;
+  font-size: 14px;
+}
+aside .row,
+.workspace header {
+  min-height: 72px;
+  padding: 0 10px;
+}
+aside nav {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 0;
+}
+aside nav a,
+aside form button {
+  padding: 12px 10px;
+  min-height: 45px;
+  border-radius: 11px;
+  color: var(--sub);
+  font-weight: 500;
+}
+aside nav a[aria-current],
+aside nav a:hover {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+aside form {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.workspace header {
+  position: sticky;
+  top: 0;
+  padding-inline: 3%;
+  z-index: 3;
+}
+.workspace main {
+  width: min(94%, 1200px);
+  margin: 32px auto 80px;
+  gap: 26px;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #001b2833;
+  z-index: 2;
+}
+.pop {
+  position: absolute;
+  right: 3%;
+  top: 100%;
+  width: min(400px, 94%);
+  max-height: 75dvh;
+  overflow: auto;
+  box-shadow: 0 18px 40px #14333722;
+}
+.dot {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+}
+.banner {
+  padding: clamp(22px, 4vw, 46px);
+  border-radius: 22px;
+  background:
+    repeating-radial-gradient(
+      circle at 100% 50%,
+      transparent 0 26px,
+      #baffeb1c 27px 28px
+    ),
+    linear-gradient(115deg, #073436, #008678);
+  color: white;
+  gap: 12px;
+}
+.banner p,
+.banner small {
+  color: #d0fff5;
+}
+.banner .primary {
+  background: white;
+  color: #006557;
+  margin-top: 12px;
+}
+.columns {
+  grid-template-columns: minmax(0, 2.2fr) minmax(264px, 1fr);
+  align-items: start;
+}
+.flow {
+  display: flex;
+  margin: 18px 0 6px;
+  gap: 6px;
+}
+.flow li {
+  flex: 1;
+  font-size: 12px;
+  text-align: center;
+  border-top: 3px solid var(--line);
+  padding-top: 12px;
+  color: var(--sub);
+}
+.flow i {
+  display: grid;
+  margin: 0 auto 8px;
+  width: 32px;
+  height: 32px;
+  background: var(--bg);
+  color: inherit;
+}
+.flow .current,
+.flow .done {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.flow .current i {
+  background: #00796a;
+  color: white;
+}
+.line {
+  font-size: 14px;
+}
+.line svg {
+  color: var(--accent);
+}
+.line:last-child,
+.entry:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+@media (min-width: 1001px) {
+  .compact {
+    --rail: 78px;
+  }
+  .compact aside span {
+    display: none;
+  }
+  .compact aside .row,
+  .compact aside nav a,
+  .compact aside button {
+    padding-inline: 0;
+    justify-content: center;
+    width: 100%;
+  }
+}
+@media (max-width: 1000px) {
+  .site nav,
+  .desktop,
+  aside {
+    display: none;
+  }
+  .site .brand {
+    margin-right: auto;
+  }
+  .mobile {
+    display: grid;
+  }
+  .shell {
+    display: block;
+  }
+  .expanded aside {
+    position: fixed;
+    display: flex;
+    width: min(310px, 92%);
+    z-index: 6;
+  }
+  .expanded .veil {
+    z-index: 5;
+  }
+}
+@media (max-width: 780px) {
+  .columns,
+  .cards,
+  .hero section {
+    grid-template-columns: 1fr;
+  }
+  .hero section {
+    padding: 40px 0 10px;
+    gap: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(38px, 9vw, 56px);
+  }
+  .visual {
+    width: min(100%, 430px);
+    margin: auto;
+  }
+  .visual b {
+    padding: 8px 10px;
+  }
+  .site header .row,
+  .workspace header {
+    gap: 4px;
+    min-height: 64px;
+  }
+  .site header .row {
+    font-size: 13px;
+    gap: 10px;
+  }
+  .site header .primary {
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+  .site header .primary svg {
+    display: none;
+  }
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sections section,
+  .help {
+    padding: 32px 0;
+  }
+  .workspace main {
+    margin-top: 20px;
+    width: 92%;
+  }
+  .flow {
+    display: grid;
+  }
+  .flow li {
+    border: 0;
+    text-align: left;
+    padding: 0;
+    font-size: 14px;
+  }
+  .flow a {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .flow i {
+    margin: 0;
+  }
+  .stack {
+    gap: 15px;
+  }
+}
+@media (max-width: 540px) {
+  .site .brand span {
+    display: none;
+  }
+  .hero .primary {
+    padding: 13px 14px;
+  }
+  .hero .flex {
+    font-size: 14px;
+    gap: 12px;
+  }
+}

@@ -1,0 +1,96 @@
+"use server";
+import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
+import { z } from "zod";
+import { transaction } from "./db";
+export async function sign(form: FormData) {
+  const register = form.get("mode") === "register";
+  const back = "/storefront?auth=" + (register ? "register" : "login");
+  const data = z
+    .object({
+      email: z.email().max(254),
+      password: z.string().min(10).max(128),
+      name: z.string().trim().min(1).max(90).optional(),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!data.success || (register && !data.data.name))
+    redirect(back + "&error=invalid");
+  const { email, password, name } = data.data;
+  const result = await transaction(async (db) => {
+    const token = (
+      await db.query("select studio.authenticate($1,$2,$3) token", [
+        email,
+        password,
+        register ? name : null,
+      ])
+    ).rows[0].token;
+    if (!token) return null;
+    await db.query("select set_config('studio.token',$1,true)", [token]);
+    const role = (await db.query("select role from studio.me()")).rows[0]?.role;
+    return role ? { role, token } : null;
+  }).catch((e) => (e.code === "23505" ? null : undefined));
+  if (!result)
+    redirect(back + "&error=" + (result === null ? "invalid" : "db"));
+  const host = (await headers()).get("host") || "";
+  (await cookies()).set("studio_session", result.token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host),
+    path: "/",
+    maxAge: 43200,
+  });
+  redirect(result.role === "owner" ? "/owner" : "/office");
+}
+export async function logout() {
+  await transaction(async (db) => {
+    await db.query("select studio.logout()");
+  });
+  (await cookies()).delete("studio_session");
+  redirect("/storefront");
+}
+export async function task(form: FormData) {
+  const op = z
+    .enum(["create", "approve", "pause", "resume"])
+    .parse(form.get("op"));
+  const base = "/office?m=director";
+  const result = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    const note = z
+      .string()
+      .trim()
+      .min(["create", "approve"].includes(op) ? 1 : 0)
+      .max(500)
+      .parse(form.get("note") ?? "");
+    const id = op === "create" ? null : z.uuid().parse(form.get("id"));
+    const version =
+      op === "create"
+        ? null
+        : z.coerce.number().int().nonnegative().parse(form.get("version"));
+    return (
+      await db.query("select studio.task_action($1,$2,$3,$4) id", [
+        op,
+        id,
+        version,
+        note,
+      ])
+    ).rows[0].id as string;
+  }).catch((e) => (e.message === "quota" ? "quota" : "error"));
+  redirect(
+    base + (result.length === 36 ? "&id=" + result : "&status=" + result),
+  );
+}
+export async function configure(form: FormData) {
+  const ok = await transaction(async (db, user) => {
+    if (user?.role !== "owner") throw Error();
+    const limit = form.get("limit");
+    await db.query("select studio.configure($1,$2,$3)", [
+      z.uuid().parse(form.get("id")),
+      z.enum(["yes", "no"]).parse(form.get("enabled")) === "yes",
+      limit === ""
+        ? null
+        : z.coerce.number().int().min(0).max(100000).parse(limit),
+    ]);
+    return true;
+  }).catch(() => false);
+  redirect("/owner?m=offices&status=" + (ok ? "saved" : "error"));
+}
