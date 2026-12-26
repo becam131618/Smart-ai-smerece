@@ -1,3 +1,4 @@
+import type { Report } from "./discovery";
 import "server-only";
 import { cookies } from "next/headers";
 import { Pool, type PoolClient } from "pg";
@@ -14,6 +15,7 @@ export type Office = {
   task_limit: number | null;
 };
 export type Task = {
+  discovery: Report | null;
   dossier: Record<string, Record<string, string>>;
   id: string;
   title: string;
@@ -66,7 +68,7 @@ export async function readSpace(owner: boolean) {
       ? []
       : (
           await db.query<Task>(
-            "select id,title,stage,paused,version,history,dossier from studio.tasks order by created_at desc",
+            "select id,title,stage,paused,version,history,dossier,discovery from studio.tasks order by created_at desc",
           )
         ).rows;
     const accounts = owner

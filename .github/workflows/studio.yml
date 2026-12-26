@@ -31,6 +31,6 @@ jobs:
           npm run lint
           npm run typecheck
           npm run build
-          env -u ADMIN_DATABASE_URL npm start -- -H 127.0.0.1 -p 3210 &
+          env -u ADMIN_DATABASE_URL STUDIO_TEST_DB=isolated node --import ./tests/market-fixture.mjs node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3210 &
           curl -fsS --retry-connrefused --retry 6 http://127.0.0.1:3210/storefront >/dev/null
-          CHROME_PATH="$(which google-chrome)" STUDIO_TEST_DB=isolated npm run test:browser
+          CHROME_PATH="$(which google-chrome)" STUDIO_TEST_DB=isolated CHECK_DISCOVERY=yes npm run test:browser
