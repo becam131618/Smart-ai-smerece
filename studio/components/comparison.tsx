@@ -17,6 +17,7 @@ export function Comparison({ rows, minimum }: {
         <label>Sắp xếp bảng
           <select value={order} onChange={(e) => setOrder(e.target.value)}>
             <option value="">Thứ tự đề xuất</option>
+            <option value="score">Điểm cơ hội cao nhất</option>
             <option value="profit">Lợi nhuận cao nhất</option>
             <option value="price">Giá thấp nhất</option>
             <option value="sold">Bán nhiều nhất</option>
@@ -24,7 +25,7 @@ export function Comparison({ rows, minimum }: {
             <option value="stock">Ưu tiên còn hàng</option>
           </select>
         </label>
-        <small>Giá và số liệu tại lần tìm đã lưu. Tồn kho theo lần xác nhận trong nhiệm vụ này. Lợi nhuận là tổng dự kiến theo phương án đã lưu. So sánh cùng số đơn để đánh giá hiệu quả.</small>
+        <small>Giá và số liệu tại lần tìm đã lưu. Tồn kho theo lần xác nhận trong nhiệm vụ này. Lợi nhuận là tổng dự kiến theo phương án đã lưu. Chọn tên sản phẩm rồi mở Điểm cơ hội để xem cách tính.</small>
         <table aria-label="So sánh sản phẩm">
           <thead><tr>
             <th scope="col">Sản phẩm</th>
@@ -40,6 +41,8 @@ export function Comparison({ rows, minimum }: {
                 <th scope="row">
                   <a href={"#offer-" + row.code}>{row.name}</a>
                   <small>{row.supplier} · {row.code}</small>
+                  <small className="scoreLabel">Cơ hội · {row.opportunity.score === null
+                    ? "Chưa đủ dữ liệu" : row.opportunity.score + "/100"}</small>
                 </th>
                 <td data-label={priceLabel}><strong>{money(row.price)}</strong></td>
                 <td data-label="Đã bán">{row.sold?.toLocaleString("vi-VN") ?? "Chưa rõ"}</td>

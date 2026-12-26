@@ -181,3 +181,21 @@ Tìm lại cùng mã trên cùng nguồn sẽ hiện lại phương án. Giá d�
 Trước khi nâng cấp, sao lưu PostgreSQL và vai trò rồi thử khôi phục trên cụm riêng. Chạy npm run migrate trong studio trước khi dùng bản mới. Migration 005 thêm cột plans mặc định rỗng và hàm lưu, không sửa các báo cáo hoặc định dạng IndexedDB cũ. Có thể chạy lại bản 004 và giữ nguyên cột mới, bản cũ không hiển thị phương án. Đã thử khôi phục cụm 004 có nhiệm vụ mẫu, nâng lên 005 hai lượt và đối chiếu tiêu đề, lịch sử, báo cáo cũ.
 
 Đạt lint, typecheck, build và 31 kiểm thử Studio. Chromium 360 px dùng dữ liệu mô phỏng để lưu, tải lại phương án tiếp thị liên kết, xếp phương án lỗ trước sản phẩm chưa lưu và khôi phục số liệu bằng Đặt lại.
+
+### 03B · Điểm cơ hội kinh doanh
+
+Trong **Nguồn**, mở **Điểm cơ hội** ở từng thẻ để xem lý do. Khi có từ hai đề xuất, chọn **So sánh sản phẩm → Điểm cơ hội cao nhất**. Điểm được tính lại từ phương án đã lưu, số liệu lần tìm và lịch sử Tiki. Việc sắp xếp chỉ đổi vị trí trong bảng. Không tự duyệt, không gọi AI hay sàn, không cần migration mới sau 005.
+
+Thang 100 điểm là quy tắc tham khảo do dự án đặt, chưa kiểm chứng với doanh số thực. Hết hàng đã xác nhận, dự kiến lỗ hoặc hòa vốn được 0 điểm. Nếu chưa lưu phương án và chưa xác nhận hết hàng, sản phẩm hiển thị “Chưa đủ dữ liệu” và xếp cuối khi sắp theo điểm. Với phương án có lãi, cộng các phần sau.
+
+| Tiêu chí | Tối đa | Cách tính |
+| --- | ---: | --- |
+| Lợi nhuận | 40 | Lãi sau quảng cáo chia cho (giá bán dự tính × số đơn). Mỗi 1% được 2 điểm, làm tròn điểm. Cả hai hình thức đều dùng tổng giá trị đơn hàng làm mẫu số. |
+| Lượt bán | 20 | Từ 1, 10, 100, 1.000 lượt bán tích lũy lần lượt được 5, 10, 15, 20 điểm. |
+| Đánh giá | 20 | Số sao nhân 4 và làm tròn. |
+| Tồn kho | 10 | Lần kiểm tra gần nhất trong nhiệm vụ xác nhận còn hàng. |
+| Rủi ro | 10 | 5 điểm nếu giá dự tính khớp báo cáo, 5 điểm nếu vẫn lãi khi chỉ đạt 80% số đơn làm tròn xuống với ngân sách quảng cáo giữ nguyên. |
+
+Thiếu số liệu ở tiêu chí nào thì không cộng phần đó. Nguồn chưa hỗ trợ xác nhận tồn kho sẽ không có điểm tồn kho. Tự đối chiếu giá, ngày kiểm tra, số lượt đánh giá, chi phí và quyền bán trước khi chọn. Không dùng điểm để dự báo tốc độ bán.
+
+Đạt lint, typecheck, build và 35 kiểm thử Studio. Chromium ở 360 px với dữ liệu mô phỏng đã kiểm tra xếp theo điểm, mở giải thích, đổi phương án lỗ sang lãi, hết hàng và có hàng trở lại sau tải lại.

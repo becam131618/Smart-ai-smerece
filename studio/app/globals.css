@@ -828,3 +828,20 @@ progress {
   font-variant-numeric: tabular-nums;
 }
 .profitResult p { margin-top: 8px; }
+
+.opportunity {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.opportunity summary, .compare tr .scoreLabel {
+  color: var(--accent);
+  font-weight: 600;
+}
+.opportunity li {
+  border-top: 1px solid var(--line);
+  padding-block: 8px;
+  font-size: 14px;
+}
+.opportunity ul, .opportunity details, .compare tr .scoreLabel { margin-top: 8px; }

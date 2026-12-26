@@ -11,6 +11,7 @@ import { SearchForm } from "./search-form";
 import { Photo } from "./product";
 export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
   const last = t?.discovery;
+  const rows = last && t ? comparisonRows(last, t.history, t.plans) : [];
   const ref = t ? (
     <>
       <input type="hidden" name="id" value={t.id} />
@@ -76,10 +77,10 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
             <p>Chọn đề xuất sẽ thay thế sản phẩm nháp của nhiệm vụ này.</p>
           )}
           {last.items.length > 1 && t && (
-            <Comparison key={last.at} rows={comparisonRows(last, t.history, t.plans)} minimum={last.market === "Shopee"} />
+            <Comparison key={last.at} rows={rows} minimum={last.market === "Shopee"} />
           )}
           <div className="huntGrid">
-            {last.items.map((c) => (
+            {last.items.map((c, index) => (
               <article className="stack" key={c.code} id={"offer-" + c.code}>
                 <Photo image={c.image} name={c.name} />
                 <div>
@@ -96,6 +97,29 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
                     · {c.rating ? c.rating + "/5" : "Chưa có đánh giá"}
                   </p>
                 </div>
+                <details className="opportunity">
+                  <summary>
+                    Điểm cơ hội · {rows[index].opportunity.score === null
+                      ? "Chưa đủ dữ liệu" : rows[index].opportunity.score + "/100"}
+                  </summary>
+                  <ul>
+                    {rows[index].opportunity.reasons.map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                  <small>Điểm tham khảo theo quy tắc, không dự báo doanh số.
+                    Thiếu dữ liệu tiêu chí nào thì không cộng điểm tiêu chí đó.</small>
+                  <details>
+                    <summary>Cách tính điểm</summary>
+                    <small>
+                      Hết hàng hoặc không có lãi được 0 điểm. Mỗi 1% lãi trên tổng giá trị đơn
+                      được 2 điểm, tối đa 40. Từ 1, 10, 100, 1.000 lượt bán được lần lượt
+                      5, 10, 15, 20 điểm. Mỗi sao được 4 điểm. Còn hàng được 10 điểm.
+                      Giá khớp báo cáo được 5 điểm. Vẫn lãi khi giảm 20% số đơn, làm tròn
+                      xuống, được 5 điểm. Chỉ dùng phương án đã lưu.
+                    </small>
+                  </details>
+                </details>
                 <a href={c.link} target="_blank" rel="noreferrer">
                   Đối chiếu trên {last.market} ↗
                 </a>
