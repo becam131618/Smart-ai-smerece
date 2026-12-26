@@ -14,6 +14,7 @@ export type Office = {
   task_limit: number | null;
 };
 export type Task = {
+  dossier: Record<string, Record<string, string>>;
   id: string;
   title: string;
   stage: number;
@@ -65,7 +66,7 @@ export async function readSpace(owner: boolean) {
       ? []
       : (
           await db.query<Task>(
-            "select id,title,stage,paused,version,history from studio.tasks order by created_at desc",
+            "select id,title,stage,paused,version,history,dossier from studio.tasks order by created_at desc",
           )
         ).rows;
     const accounts = owner

@@ -628,3 +628,119 @@ progress {
     gap: 12px;
   }
 }
+.product {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 16px;
+}
+.product img,
+.missing {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--card);
+  border-radius: 12px;
+}
+.missing {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  color: var(--sub);
+  font-size: 13px;
+}
+.product a,
+.shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 13px;
+}
+.product strong {
+  display: block;
+  margin: 6px 0;
+}
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shortcuts a {
+  border-radius: 10px;
+  background: var(--soft);
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+}
+.shortcuts a:hover {
+  background: var(--tint);
+}
+.chat {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--bg);
+}
+.chat .question,
+.chat .reply {
+  max-width: 88%;
+  white-space: pre-wrap;
+  background: var(--card);
+  border-radius: 16px 16px 16px 4px;
+  padding: 12px 16px;
+  justify-self: start;
+}
+.chat b {
+  font-size: 12px;
+  color: var(--accent);
+}
+.chat .reply {
+  justify-self: end;
+  background: var(--tint);
+  border-radius: 16px 16px 4px 16px;
+}
+@media (max-width: 600px) {
+  .product {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+  }
+  .product h3 {
+    font-size: 16px;
+  }
+}
+.dock {
+  display: none;
+}
+@media (max-width: 780px) {
+  .dock {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    inset: auto 0 0;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 1;
+  }
+  .dock a {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    font-size: 11px;
+    min-height: 52px;
+    color: var(--sub);
+    border-radius: 12px;
+  }
+  .dock a[aria-current] {
+    color: var(--accent);
+    background: var(--tint);
+  }
+  .workspace main {
+    margin-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+}

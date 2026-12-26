@@ -46,3 +46,16 @@ Mở http://localhost:3000/storefront và đăng ký. Nếu cần tạo chủ h�
 - Ảnh trong [screenshots](screenshots/) là dữ liệu thử nghiệm cô lập, không phải khách hàng hoặc doanh số thực.
 
 Kết quả cục bộ bản 02 đạt lint, TypeScript strict, build, 6 kiểm thử PostgreSQL. Chromium đi qua 29 mục ở 360 px, thử 3 giao diện ở 360, 390, 768, 1440 px sáng và tối, không thấy tràn ngang hoặc lỗi console. Đã thử tạo tài khoản, tìm kiếm, thu gọn, thông báo, tạm dừng, tiếp tục, duyệt 4 công đoạn, chặn sai vai trò, khóa phiên và đăng xuất. Chưa thử Safari trên iPhone thật. Vite đạt lại lint, typecheck, build và 394 kiểm thử, còn cảnh báo đóng gói từ Vite.
+
+## 02B · Phòng nghiệp vụ trên điện thoại
+
+Nhánh studio/02b-workspaces dựa trên [PR 02](https://github.com/becam131618/Smart-ai-smerece/pull/2). Giữ ứng dụng Vite và các nhiệm vụ cũ. Chạy lại npm run migrate trước khi khởi động Next.js. Migration 002 thêm dossier mặc định rỗng và hàm lưu từng phiếu. Đã thử nâng từ 001 có dữ liệu và chạy lại. Sao lưu PostgreSQL trước khi nâng, nếu cần quay về ứng dụng 02 có thể giữ cột bổ sung. Không thay đổi định dạng sao lưu IndexedDB.
+
+1. Tạo nhiệm vụ ở Giám đốc AI. Mở phiếu thị trường hoặc nguồn hàng. Mỗi nhiệm vụ giữ một sản phẩm. Dán liên kết gốc và địa chỉ HTTPS của ảnh công khai từ nguồn tin cậy. Khi hiển thị ảnh, trình duyệt kết nối trực tiếp tới máy chủ ảnh. Chưa tự đọc ảnh từ URL trang sản phẩm.
+2. Lưu rồi về Giám đốc để gửi duyệt. Ở Phân tích sản phẩm, tự chấm ba tiêu chí từ 1 đến 5 và ghi rủi ro. Tổng điểm không dự báo doanh số. Quản lý quyết định duyệt.
+3. Chuẩn bị chiến lược, chiến dịch, bài viết, lịch, dự toán và trang giới thiệu. Lịch là kế hoạch, chưa tự đăng. Dự toán không ghi nhận chi phí thật. Trang giới thiệu chỉ xem trước.
+4. Sau khi duyệt kế hoạch, ghi nhu cầu và soạn hội thoại thử với liên kết nguồn. Chưa gọi chatbot hay gửi tin thật. Xác nhận ở Giám đốc để kết thúc.
+
+Phiếu là tùy chọn, lưu trước khi chuyển phòng. Mỗi loại phiếu chỉ có một bản hiện tại trên mỗi nhiệm vụ. Nhật ký ghi nhận thao tác, không lưu mọi phiên bản nội dung. Quản lý chỉ sửa được ở công đoạn tương ứng, không sửa khi tạm dừng. Vai trò AI và danh sách công cụ chỉ để tổ chức công việc, chưa thực thi hay kết nối sàn. Chủ hệ thống có thêm tổng hợp hạn mức và các trang mô tả dịch vụ chưa cấu hình.
+
+Kết quả 02B tại máy thử nghiệm đạt lint, TypeScript, build, 8 kiểm thử PostgreSQL và 394 kiểm thử Vite/máy chủ. Chromium thử 29 mục, cả 11 loại phiếu sau lưu và tải lại, giao diện sáng/tối ở 360, 390, 768, 1440 px, quy trình duyệt, đăng xuất và thu hồi quyền. Ảnh trong screenshots/02b sử dụng dữ liệu kiểm thử, phản hồi ảnh được Playwright cung cấp tại URL thử nghiệm. Ảnh cuộn dài đặt thanh truy cập nhanh ở cuối để không che nội dung. Chưa xác minh ảnh từ sàn thực tế hay Safari trên iPhone.

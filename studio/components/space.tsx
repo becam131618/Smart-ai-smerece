@@ -46,9 +46,13 @@ export async function Space({
           <div role="status" className="panel">
             {status === "saved"
               ? "Đã lưu thay đổi."
-              : status === "quota"
-                ? "Đã đạt hạn mức nhiệm vụ."
-                : "Không thể lưu. Kiểm tra quyền và tải lại dữ liệu."}
+              : status === "invalid"
+                ? "Kiểm tra các trường, liên kết HTTPS và thứ tự ngày."
+                : status === "stale"
+                  ? "Hồ sơ đã thay đổi hoặc đang tạm dừng. Hãy kiểm tra lại."
+                  : status === "quota"
+                    ? "Đã đạt hạn mức nhiệm vụ."
+                    : "Không thể lưu. Kiểm tra quyền và tải lại dữ liệu."}
           </div>
         )}
         {admin ? (

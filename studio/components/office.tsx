@@ -1,20 +1,12 @@
+import { Room, People, Records, Shortcuts, roomName } from "./rooms";
+import { Product } from "./product";
+import { rooms } from "@/lib/rooms";
 import Link from "next/link";
 import { ArrowRight, Check, Pause, Play, UserRound, Plus } from "lucide-react";
 import { task } from "@/lib/actions";
 import { actions, staff, stages } from "@/lib/catalog";
 import type { Space, Task } from "@/lib/db";
 const routes = ["source", "analysis", "strategy", "sales", "director"];
-const step: Record<string, number> = {
-  market: 0,
-  source: 0,
-  analysis: 1,
-  strategy: 2,
-  campaign: 2,
-  content: 2,
-  calendar: 2,
-  sales: 3,
-  customers: 3,
-};
 const prompts = [
   "Tên sản phẩm, liên kết gốc, giá và dấu hiệu nhu cầu",
   "Sản phẩm bạn chọn và lý do phê duyệt",
@@ -94,6 +86,9 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
         )}
       </div>
       <Flow stage={t.stage} id={t.id} />
+      <Product t={t} />
+      <Shortcuts t={t} />
+      <Records t={t} />
       {t.paused ? (
         <p>Đang tạm dừng</p>
       ) : (
@@ -130,7 +125,9 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
                 timeZone: "Asia/Ho_Chi_Minh",
               })}
             </small>
-            <div className="whitespace-pre-wrap">{h.note}</div>
+            <div className="whitespace-pre-wrap">
+              {h.action === "save" ? roomName(h.note) : h.note}
+            </div>
           </div>
         ))}
       </details>
@@ -221,7 +218,7 @@ export function Office({
   if (m === "staff")
     return (
       <div className="stack">
-        <Team />
+        <People tasks={tasks} />
         {open}
       </div>
     );
@@ -282,36 +279,24 @@ export function Office({
         </div>
       </div>
     );
-  if (Object.hasOwn(step, m)) {
-    const n = step[m];
-    const items = tasks.filter((t) => t.stage === n);
-    const selected = id ? tasks.find((t) => t.id === id) : items[0];
-    return (
-      <div className="stack">
-        <div className="panel stack">
-          <small>Công đoạn {n + 1} · Nghiệp vụ tự động chưa tích hợp</small>
-          <p>{prompts[n]}</p>
-          <Flow stage={n} id={id} />
-          {open}
-        </div>
-        {selected && (
-          <Review t={selected} edit={edit && selected.stage === n} />
-        )}
-        {list(items)}
-      </div>
-    );
-  }
+  if (Object.hasOwn(rooms, m))
+    return <Room m={m} id={id} tasks={tasks} edit={edit} />;
   return (
-    <div className="panel stack">
-      <h3>Chưa tích hợp</h3>
-      <p>
-        {m === "website"
-          ? "Phòng riêng cho cấu trúc trang, danh mục và xuất bản website. Chưa có trình dựng trang."
-          : m === "tools"
-            ? "Shopee Affiliate, Lazada và TikTok Shop chưa kết nối."
-            : "Chưa có nguồn dữ liệu tài chính."}
-      </p>
-      {open}
+    <div className="cards">
+      {[
+        ["Shopee Affiliate", "https://affiliate.shopee.vn/"],
+        ["Lazada", "https://www.lazada.vn/"],
+        ["TikTok Shop", "https://shop.tiktok.com/"],
+      ].map(([label, url]) => (
+        <section key={label} className="panel stack">
+          <small>Chưa kết nối</small>
+          <h3>{label}</h3>
+          <p>Đăng nhập trên sàn chưa cấp quyền dữ liệu cho Studio.</p>
+          <a href={url} target="_blank" rel="noreferrer">
+            Mở trang chính thức ↗
+          </a>
+        </section>
+      ))}
     </div>
   );
 }

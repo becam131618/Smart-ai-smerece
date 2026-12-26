@@ -208,6 +208,28 @@ export default function Shell({
           )}
         </header>
         {children}
+        {!admin && (
+          <nav className="dock" aria-label="Truy cập nhanh">
+            {(
+              [
+                ["director", "Điều phối", Bot],
+                ["source", "Nguồn", Radar],
+                ["analysis", "Duyệt", PackageSearch],
+                ["campaign", "Kế hoạch", CalendarDays],
+                ["sales", "Tư vấn", MessagesSquare],
+              ] as const
+            ).map(([key, title, Icon]) => (
+              <Link
+                key={key}
+                href={"?m=" + key}
+                aria-current={current === key ? "page" : undefined}
+              >
+                <Icon />
+                {title}
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
     </div>
   );

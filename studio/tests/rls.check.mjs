@@ -79,6 +79,27 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       await query("set local role studio_app");
       await deny("select studio.task_action('create',null,null,'test')");
     });
+    await t.test("Hồ sơ chặn sửa chéo và người chỉ xem", async () => {
+      const sql = "select studio.save_sheet($1,0,'source','{}')";
+      await deny(sql, [task]);
+      await query("reset role");
+      await query("update studio.accounts set role='manager' where id=$1", [
+        b.id,
+      ]);
+      await query("set local role studio_app");
+      await deny(sql, [task], "P0002");
+      await setToken(a.token);
+      await deny(
+        "select studio.save_sheet($1,0,'sales','{}')",
+        [task],
+        "P0002",
+      );
+      await deny(
+        "select studio.save_sheet($1,0,'unknown','{}')",
+        [task],
+        "22023",
+      );
+    });
     await t.test("Tạm dừng, chống duyệt lặp, ghi lịch sử", async () => {
       await setToken(a.token);
       await query("select studio.task_action('pause',$1,0,'')", [task]);
@@ -86,6 +107,11 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
         "select studio.task_action('approve',$1,1,'x')",
         [task],
         "22023",
+      );
+      await deny(
+        "select studio.save_sheet($1,1,'source','{}')",
+        [task],
+        "P0002",
       );
       await query("select studio.task_action('resume',$1,1,'')", [task]);
       await query("select studio.task_action('approve',$1,2,'x')", [task]);
@@ -97,6 +123,15 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       assert.equal(
         (await one("select history from studio.tasks")).history.length,
         4,
+      );
+    });
+    await t.test("Lưu đúng phiên bản và chặn ghi đè", async () => {
+      const sql = "select studio.save_sheet($1,3,'analysis',$2)";
+      await query(sql, [task, { fit: "3" }]);
+      await deny(sql, [task, { fit: "2" }], "P0002");
+      assert.equal(
+        (await one("select dossier from studio.tasks")).dossier.analysis.fit,
+        "3",
       );
     });
     await t.test(
