@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { Task } from "@/lib/db";
 import { checkTiki } from "@/lib/hunt";
+import { stockState } from "@/lib/comparison";
 
 export function TikiCheck({ id, version, code, checks, children }: {
   id: string;
@@ -11,7 +12,7 @@ export function TikiCheck({ id, version, code, checks, children }: {
   checks: Task["history"];
   children: React.ReactNode;
 }) {
-  const blocked = checks.find((h) => h.stock === "sold" || h.stock === "available")?.stock === "sold";
+  const blocked = stockState(checks) === "Hết hàng";
   const [status, run, pending] = useActionState(async () => {
     try {
       return await checkTiki(id, version, code);

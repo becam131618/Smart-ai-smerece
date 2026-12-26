@@ -1,3 +1,5 @@
+import { comparisonRows } from "@/lib/comparison";
+import { Comparison } from "./comparison";
 import { TikiCheck } from "./tiki-check";
 import { ManualSource } from "./manual-source";
 import { Radar, ArrowRight } from "lucide-react";
@@ -72,9 +74,12 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
           {t?.dossier.source && (
             <p>Chọn đề xuất sẽ thay thế sản phẩm nháp của nhiệm vụ này.</p>
           )}
+          {last.items.length > 1 && t && (
+            <Comparison key={last.at} rows={comparisonRows(last, t.history)} minimum={last.market === "Shopee"} />
+          )}
           <div className="huntGrid">
             {last.items.map((c) => (
-              <article className="stack" key={c.code}>
+              <article className="stack" key={c.code} id={"offer-" + c.code}>
                 <Photo image={c.image} name={c.name} />
                 <div>
                   <small>{c.supplier}</small>

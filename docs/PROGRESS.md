@@ -149,3 +149,11 @@ Trong cùng nhiệm vụ, khi Tiki báo hết hàng, giao diện và PostgreSQL 
 Trước khi nâng cấp, sao lưu PostgreSQL cùng vai trò và thử phục hồi trên cụm riêng. Chạy npm run migrate trong studio trước khi khởi động ứng dụng mới. Migration 004 thêm hàm ghi lịch sử và trigger kiểm tra khi chuyển từ bước tìm nguồn sang đánh giá, không sửa dữ liệu cũ hay IndexedDB. Nếu quay về ứng dụng 003, giữ 004 để duy trì chặn, phiên bản cũ không hỗ trợ gỡ chặn qua giao diện. Muốn phục hồi nguyên trạng 003 cần dùng bản sao trước nâng cấp trên cụm riêng và đối chiếu các thay đổi phát sinh.
 
 Đã thử khôi phục bản sao cụm 003 có dữ liệu, chạy migrate hai lần và đối chiếu nhiệm vụ, lịch sử, báo cáo. Đạt lint, typecheck, build, 24 kiểm thử Studio. Chromium dùng dữ liệu mô phỏng ở 360 px để kiểm tra hết hàng, tải lại, xác nhận còn hàng, tải lại lịch sử hai lần kiểm tra và trình duyệt.
+
+### 03B · So sánh sản phẩm trong một lần tìm
+
+Trong **Nguồn**, mở **So sánh sản phẩm** khi báo cáo có ít nhất hai đề xuất. Bảng hiển thị tối đa 10 sản phẩm của cùng nguồn, gồm tên, nhà bán, mã, giá đã lưu, lượt bán, đánh giá và tồn kho. Chọn tên để chuyển đến thẻ sản phẩm. Ở màn hình hẹp, mỗi dòng được trình bày thành hai cột số liệu. Sắp xếp bảng không thay đổi báo cáo, thứ tự thẻ hay quyết định duyệt. Tải lại sẽ trở về thứ tự đề xuất.
+
+Giá Shopee Affiliate là giá thấp nhất. Dữ liệu chưa có được phân biệt với số 0. Với Tiki, bảng dùng lịch sử của đúng mã trong nhiệm vụ và hiển thị thời gian xác nhận theo giờ Việt Nam. Nếu lần kiểm tra mới nhất chưa rõ, bảng giữ chặn khi lần xác nhận trước báo hết hàng. Chọn ưu tiên còn hàng để đưa các mã đã xác nhận còn hàng lên đầu và mã hết hàng xuống cuối. Bảng không tự gọi sàn, không so sánh giữa các nhiệm vụ, không cần migration mới sau 004.
+
+Đạt lint, typecheck, build, 25 kiểm thử Studio. Chromium dùng dữ liệu mô phỏng kiểm tra bảng ở 360 và 1440 px, sáng và tối, bốn lựa chọn sắp xếp, chuyển đến thẻ và cập nhật trạng thái sau tải lại.

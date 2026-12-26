@@ -35,6 +35,14 @@ globalThis.fetch = async (input, options) => {
     return Response.json({
       data: [
         {
+          id: 38,
+          name: "Tai nghe giá thấp",
+          price: 90000,
+          url_path: "/test-p38.html",
+          thumbnail_url: "https://salt.tikicdn.com/test.png",
+          rating_average: 5,
+        },
+        {
           id: 37,
           name: "Tai nghe · Dữ liệu kiểm thử",
           price: 300000,

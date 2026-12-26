@@ -258,20 +258,44 @@ try {
         fullPage: true,
         style: ".dock{position:static!important}",
       });
-    await client.getByText("Kiểm tra giá, ảnh và tồn kho").click();
+    const offer = client.locator("#offer-TK-37");
+    const compare = client.locator(".compare");
+    await compare.locator("summary").click();
+    const first = compare.locator("tbody tr").first();
+    assert.match(await first.innerText(), /TK-37/);
+    for (const [order, code] of [["price", "38"], ["rating", "38"], ["sold", "37"]]) {
+      await compare.locator("select").selectOption(order);
+      assert.match(await first.innerText(), new RegExp("TK-" + code));
+    }
+    for (const width of [360, 1440]) {
+      await client.setViewportSize({ width, height: 900 });
+      await fits(client);
+      await client.locator(".theme").click();
+      await fits(client);
+    }
+    await client.setViewportSize({ width: 360, height: 900 });
+    await first.locator("a").click();
+    await client.waitForURL("**#offer-TK-37");
+    await offer.getByText("Kiểm tra giá, ảnh và tồn kho").click();
     await client.getByText(/Đang chặn trình duyệt/).waitFor();
     await client.reload();
     await client.getByText(/Đang chặn trình duyệt/).waitFor();
-    assert.equal(await client.getByText("Chọn để duyệt").count(), 0);
-    await client.getByText("Kiểm tra giá, ảnh và tồn kho").click();
+    await compare.locator("summary").click();
+    await compare.locator("select").selectOption("stock");
+    assert.match(await first.innerText(), /TK-38/);
+    await compare.locator("td").filter({ hasText: "Hết hàng" }).waitFor();
+    assert.equal(await offer.getByText("Chọn để duyệt").count(), 0);
+    await offer.getByText("Kiểm tra giá, ảnh và tồn kho").click();
     await client.locator("small[role=status]").filter({ hasText: /Tiki báo còn hàng.*Giá khớp.*64×64/ }).waitFor();
     await client.reload();
     await client.getByText("Lịch sử kiểm tra (2)").waitFor();
+    await compare.locator("summary").click();
+    await compare.locator("td").filter({ hasText: "Còn hàng" }).waitFor();
     await fits(client);
     await client.fill("[name=keyword]", "lỗi");
     await client.getByText("Tìm và xếp hạng", { exact: true }).click();
     await client.getByText(/Nguồn đang giới hạn/).waitFor();
-    await client.getByText("Chọn để duyệt").click();
+    await offer.getByText("Chọn để duyệt").click();
     await client.waitForURL("**/office?m=analysis&id=*");
     await client
       .locator("main")
