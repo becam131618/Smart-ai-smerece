@@ -8,7 +8,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
   await db.connect();
   const query = (sql, params) => db.query(sql, params);
   const one = async (sql, params) => (await query(sql, params)).rows[0];
-  const use = (token) =>
+  const setToken = (token) =>
     query("select set_config('studio.token',$1,true)", [token]);
   const deny = async (sql, params, code = "42501") => {
     await query("savepoint test");
@@ -23,7 +23,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
         "select studio.authenticate($1,$2,'Kiểm thử') token",
         [randomUUID() + "@example.org", pass],
       );
-      await use(token);
+      await setToken(token);
       return { ...(await one("select * from studio.me()")), token };
     }
     const a = await register(),
@@ -35,7 +35,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
     );
     await query("set local role studio_app");
     await t.test("Ẩn danh và mật khẩu sai", async () => {
-      await use("");
+      await setToken("");
       assert.equal(await one("select * from studio.me()"), undefined);
       assert.equal((await query("select * from studio.offices")).rowCount, 0);
       assert.equal(
@@ -52,7 +52,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
     });
     let task;
     await t.test("Quản lý không tự cấp quyền hoặc ghi trực tiếp", async () => {
-      await use(a.token);
+      await setToken(a.token);
       assert.equal((await one("select * from studio.offices")).id, a.office_id);
       await deny("update studio.accounts set role='owner'");
       await deny("select studio.configure($1,true,10)", [a.office_id]);
@@ -64,7 +64,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       ).id;
     });
     await t.test("Tách dữ liệu và chặn sửa chéo", async () => {
-      await use(b.token);
+      await setToken(b.token);
       assert.equal((await query("select * from studio.tasks")).rowCount, 0);
       assert.equal((await query("select id from studio.accounts")).rowCount, 1);
       await deny(
@@ -80,7 +80,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       await deny("select studio.task_action('create',null,null,'test')");
     });
     await t.test("Tạm dừng, chống duyệt lặp, ghi lịch sử", async () => {
-      await use(a.token);
+      await setToken(a.token);
       await query("select studio.task_action('pause',$1,0,'')", [task]);
       await deny(
         "select studio.task_action('approve',$1,1,'x')",
@@ -102,21 +102,21 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
     await t.test(
       "Chủ hệ thống chỉ xem quản trị, hạn mức và thu hồi",
       async () => {
-        await use(owner.token);
+        await setToken(owner.token);
         assert.equal((await query("select * from studio.tasks")).rowCount, 0);
         await query("select studio.configure($1,true,1)", [a.office_id]);
-        await use(a.token);
+        await setToken(a.token);
         await deny(
           "select studio.task_action('create',null,null,'x')",
           [],
           "P0001",
         );
-        await use(owner.token);
+        await setToken(owner.token);
         await query("select studio.configure($1,false,1)", [a.office_id]);
         await query("select studio.configure($1,true,1)", [a.office_id]);
-        await use(a.token);
+        await setToken(a.token);
         assert.equal(await one("select * from studio.me()"), undefined);
-        await use(b.token);
+        await setToken(b.token);
         await query("select studio.logout()");
         assert.equal(await one("select * from studio.me()"), undefined);
       },
