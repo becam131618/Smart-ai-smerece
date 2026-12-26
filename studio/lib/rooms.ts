@@ -1,0 +1,161 @@
+import { z } from "zod";
+type Field = [
+  string,
+  string,
+  ("text" | "memo" | "money" | "date" | "url" | "score" | "time" | "email")?,
+  string[]?,
+];
+type Room = { stage: number; lead: number; title: string; fields: Field[] };
+export const rooms: Record<string, Room> = {
+  market: {
+    stage: 0,
+    lead: 1,
+    title: "Phiếu quan sát thị trường",
+    fields: [
+      ["segment", "Nhóm người mua"],
+      ["signal", "Nhu cầu và dấu hiệu xu hướng", "memo"],
+      ["reference", "Nguồn khảo sát", "url"],
+      ["date", "Ngày quan sát", "date"],
+    ],
+  },
+  source: {
+    stage: 0,
+    lead: 2,
+    title: "Sản phẩm đề xuất",
+    fields: [
+      ["name", "Tên sản phẩm"],
+      ["link", "Trang sản phẩm gốc", "url"],
+      ["image", "Địa chỉ ảnh HTTPS từ nguồn", "url"],
+      ["price", "Giá bán (đồng)", "money"],
+      ["supplier", "Nhà cung cấp"],
+    ],
+  },
+  analysis: {
+    stage: 1,
+    lead: 2,
+    title: "Đánh giá trước khi duyệt",
+    fields: [
+      ["demand", "Nhu cầu", "score"],
+      ["quality", "Độ tin cậy của nguồn", "score"],
+      ["fit", "Phù hợp với khách hàng", "score"],
+      ["risk", "Điểm cần kiểm tra", "memo"],
+    ],
+  },
+  strategy: {
+    stage: 2,
+    lead: 4,
+    title: "Định hướng tiếp thị",
+    fields: [
+      ["audience", "Đối tượng mục tiêu"],
+      ["promise", "Thông điệp chính", "memo"],
+      ["goal", "Mục tiêu đo lường"],
+    ],
+  },
+  campaign: {
+    stage: 2,
+    lead: 4,
+    title: "Thông tin chiến dịch",
+    fields: [
+      ["name", "Tên chiến dịch"],
+      [
+        "channel",
+        "Kênh tiếp thị",
+        "text",
+        ["Facebook", "TikTok", "Zalo", "YouTube", "Website"],
+      ],
+      ["start", "Ngày bắt đầu", "date"],
+      ["end", "Ngày kết thúc", "date"],
+    ],
+  },
+  content: {
+    stage: 2,
+    lead: 3,
+    title: "Biên tập bản thảo",
+    fields: [
+      ["headline", "Tiêu đề"],
+      ["body", "Nội dung bài viết", "memo"],
+      ["cta", "Lời kêu gọi hành động"],
+    ],
+  },
+  calendar: {
+    stage: 2,
+    lead: 4,
+    title: "Lên lịch dự kiến",
+    fields: [
+      ["day", "Ngày đăng", "date"],
+      ["time", "Giờ Việt Nam", "time"],
+      ["channel", "Kênh đăng"],
+    ],
+  },
+  website: {
+    stage: 2,
+    lead: 3,
+    title: "Thiết kế trang giới thiệu",
+    fields: [
+      ["title", "Tiêu đề trang"],
+      ["copy", "Mô tả sản phẩm", "memo"],
+      ["button", "Nội dung liên kết mua hàng"],
+    ],
+  },
+  finance: {
+    stage: 2,
+    lead: 6,
+    title: "Dự toán chi phí",
+    fields: [
+      ["ads", "Ngân sách quảng cáo (đồng)", "money"],
+      ["production", "Chi phí sản xuất (đồng)", "money"],
+      ["other", "Chi phí khác (đồng)", "money"],
+    ],
+  },
+  customers: {
+    stage: 3,
+    lead: 5,
+    title: "Hồ sơ nhu cầu",
+    fields: [
+      ["alias", "Bí danh khách hàng"],
+      ["need", "Nhu cầu và ngân sách", "memo"],
+      ["next", "Ngày chăm sóc tiếp theo", "date"],
+    ],
+  },
+  sales: {
+    stage: 3,
+    lead: 5,
+    title: "Soạn hội thoại tư vấn",
+    fields: [
+      ["question", "Câu hỏi của khách", "memo"],
+      ["answer", "Phản hồi dự kiến", "memo"],
+      ["objection", "Băn khoăn của khách", "memo"],
+      ["reply", "Cách xử lý", "memo"],
+    ],
+  },
+};
+export function safeLink(value?: string) {
+  try {
+    const u = new URL(value || "");
+    if (u.protocol === "https:" && !u.username && !u.password) return u.href;
+  } catch {}
+}
+export function parseSheet(room: string, form: FormData) {
+  if (!Object.hasOwn(rooms, room)) throw Error();
+  const values: Record<string, string> = {};
+  for (const [key, , kind, options] of rooms[room].fields) {
+    const value = z
+      .string()
+      .trim()
+      .min(1)
+      .max(kind === "memo" || kind === "url" ? 2000 : 160)
+      .parse(form.get(key));
+    if (options && !options.includes(value)) throw Error();
+    if (kind === "date") z.iso.date().parse(value);
+    if (kind === "time") z.iso.time({ precision: -1 }).parse(value);
+    if (kind === "url" && !safeLink(value)) throw Error();
+    if (kind === "score" && !/^[1-5]$/.test(value)) throw Error();
+    if (kind === "money" && !/^\d{1,12}$/.test(value)) throw Error();
+    values[key] = value;
+  }
+  if (room === "campaign" && values.end < values.start) throw Error();
+  return values;
+}
+export const money = (value: number) => value.toLocaleString("vi-VN") + " ₫";
+export const roomKeys = (stage: number) =>
+  Object.keys(rooms).filter((k) => rooms[k].stage === stage);

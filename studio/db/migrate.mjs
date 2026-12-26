@@ -13,25 +13,37 @@ try {
   await db.query(
     "create table if not exists public.studio_migrations(version int primary key,checksum text not null)",
   );
-  const sql = await readFile(new URL("./001.sql", import.meta.url), "utf8");
-  const hash = createHash("sha256").update(sql).digest("hex");
-  const done = (
-    await db.query(
-      "select checksum from public.studio_migrations where version=1",
-    )
-  ).rows[0];
-  if (done && done.checksum !== hash) throw Error("Migration 001 đã đổi");
-  if (!done) {
-    const { rows } = await db.query(
-      "select format('create role studio_app login nosuperuser nobypassrls password %L',$1::text) as ddl",
-      [decodeURIComponent(url.password)],
+  for (const version of [1, 2]) {
+    const sql = await readFile(
+      new URL("./00" + version + ".sql", import.meta.url),
+      "utf8",
     );
-    await db.query(rows[0].ddl);
-    await db.query(sql);
-    await db.query("insert into public.studio_migrations values(1,$1)", [hash]);
+    const hash = createHash("sha256").update(sql).digest("hex");
+    const done = (
+      await db.query(
+        "select checksum from public.studio_migrations where version=$1",
+        [version],
+      )
+    ).rows[0];
+    if (done && done.checksum !== hash)
+      throw Error("Migration đã đổi " + version);
+    if (!done) {
+      if (version === 1) {
+        const { rows } = await db.query(
+          "select format('create role studio_app login nosuperuser nobypassrls password %L',$1::text) as ddl",
+          [decodeURIComponent(url.password)],
+        );
+        await db.query(rows[0].ddl);
+      }
+      await db.query(sql);
+      await db.query("insert into public.studio_migrations values($1,$2)", [
+        version,
+        hash,
+      ]);
+    }
   }
   await db.query("commit");
-  console.log(done ? "Đã kiểm tra migration 001" : "Đã áp dụng migration 001");
+  console.log("Đã kiểm tra migration 001 và 002");
 } finally {
   await db.end();
 }

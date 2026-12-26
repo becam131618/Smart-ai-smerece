@@ -1,0 +1,387 @@
+import Link from "next/link";
+import {
+  ArrowRight,
+  CalendarDays,
+  UserRound,
+  Check,
+  FileText,
+  Clock3,
+} from "lucide-react";
+import { office, staff, stages } from "@/lib/catalog";
+import { saveSheet } from "@/lib/actions";
+import { money, rooms, roomKeys, safeLink } from "@/lib/rooms";
+import type { Task } from "@/lib/db";
+import { Product } from "./product";
+
+export const roomName = (key: string) =>
+  office.find(([k]) => k === key)?.[1] ?? key;
+const url = (m: string, id: string) => "?m=" + m + "&id=" + id;
+export function Shortcuts({ t }: { t: Task }) {
+  return (
+    <div className="shortcuts">
+      {roomKeys(t.stage).map((k) => (
+        <Link key={k} href={url(k, t.id)}>
+          {t.dossier[k] ? <Check /> : <FileText />}
+          {roomName(k)}
+        </Link>
+      ))}
+    </div>
+  );
+}
+export function Records({ t }: { t: Task }) {
+  return (
+    <>
+      {Object.entries(t.dossier)
+        .filter(([k]) => Object.hasOwn(rooms, k))
+        .map(([k, s]) => (
+          <details key={k}>
+            <summary>{roomName(k)}</summary>
+            {rooms[k].fields.map(([field, label, type]) => (
+              <div className="entry" key={field}>
+                <small>{label}</small>
+                <div className="whitespace-pre-wrap">
+                  {type === "money" ? money(Number(s[field])) : s[field]}
+                </div>
+              </div>
+            ))}
+          </details>
+        ))}
+    </>
+  );
+}
+export function People({ tasks }: { tasks: Task[] }) {
+  return (
+    <div className="stack">
+      <p>
+        Hồ sơ chuyên môn · AI chưa kết nối. Số việc được tính theo công đoạn
+        hiện tại.
+      </p>
+      <div className="cards">
+        {staff.map((title, i) => {
+          const keys =
+            i === 0
+              ? ["director"]
+              : Object.keys(rooms).filter((k) => rooms[k].lead === i);
+          const active = tasks.filter(
+            (t) =>
+              t.stage < 4 &&
+              (i === 0 || keys.some((k) => rooms[k].stage === t.stage)),
+          );
+          return (
+            <article key={title} className="panel stack">
+              <div className="row">
+                <i>
+                  <UserRound />
+                </i>
+                <small>{active.length} việc đang mở</small>
+              </div>
+              <h3>{title}</h3>
+              <p>
+                {
+                  [
+                    "Điều phối và trình chủ văn phòng duyệt",
+                    "Ghi nhận tín hiệu nhu cầu",
+                    "Kiểm tra sản phẩm và nguồn gốc",
+                    "Biên tập nội dung và trang bán",
+                    "Xây dựng kế hoạch tiếp thị",
+                    "Chuẩn bị tư vấn và chăm sóc",
+                    "Kiểm soát dự toán",
+                  ][i]
+                }
+              </p>
+              <small>Chưa có quyền tự thực thi</small>
+              {keys.map((k) => (
+                <Link key={k} href={"?m=" + k}>
+                  {roomName(k)} ↗
+                </Link>
+              ))}
+              {!!active.length && (
+                <details>
+                  <summary>Hồ sơ công việc</summary>
+                  {active.map((t) => (
+                    <Link
+                      className="line"
+                      href={url("director", t.id)}
+                      key={t.id}
+                    >
+                      {t.title} · {t.paused ? "Tạm dừng" : stages[t.stage]}
+                    </Link>
+                  ))}
+                </details>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+function Preview({ t, m }: { t: Task; m: string }) {
+  const d = t.dossier,
+    s = d[m];
+  if (!s) return null;
+  if (m === "sales")
+    return (
+      <div className="chat stack">
+        <small>Bản nháp · Chưa gửi tin</small>
+        {["question", "answer", "objection", "reply"].map((key, i) => (
+          <div className={i % 2 ? "reply" : "question"} key={key}>
+            <b>{i % 2 ? "Tư vấn" : d.customers?.alias || "Khách"}</b>
+            <div>{s[key]}</div>
+            {i === 1 && safeLink(d.source?.link) && (
+              <a
+                href={safeLink(d.source.link)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Xem sản phẩm ↗
+              </a>
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  if (m === "website" || m === "content")
+    return (
+      <article className={m === "website" ? "banner stack" : "panel stack"}>
+        <small>Xem trước · Chưa xuất bản</small>
+        <h2>{s.headline || s.title}</h2>
+        <p className="whitespace-pre-wrap">{s.body || s.copy}</p>
+        {safeLink(d.source?.link) ? (
+          <a
+            className="primary"
+            href={safeLink(d.source.link)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {s.cta || s.button} ↗
+          </a>
+        ) : (
+          <strong>{s.cta || s.button}</strong>
+        )}
+      </article>
+    );
+  if (m === "finance")
+    return (
+      <article className="banner">
+        <p>Tổng dự toán · Chưa chi</p>
+        <h2>{money(Object.values(s).reduce((a, b) => a + Number(b), 0))}</h2>
+      </article>
+    );
+  return null;
+}
+function Board({ m, tasks }: { m: string; tasks: Task[] }) {
+  const entries = tasks.filter((t) => t.dossier[m]);
+  if (m === "source" || m === "analysis")
+    return (
+      <div className="cards">
+        {tasks
+          .filter((t) => t.dossier.source)
+          .sort((a, b) => Number(b.stage === 1) - Number(a.stage === 1))
+          .map((t) => (
+            <article className="panel stack" key={t.id}>
+              <Product t={t} />
+              <Link href={url(t.stage === 1 ? "analysis" : "source", t.id)}>
+                {t.stage === 1 ? "Xem để duyệt" : "Mở hồ sơ"} →
+              </Link>
+            </article>
+          ))}
+      </div>
+    );
+  if (m === "calendar" || m === "campaign") {
+    const date = (t: Task) => t.dossier[m].day || t.dossier[m].start;
+    return (
+      <section className="panel">
+        <h3>
+          {m === "calendar" ? "Lịch dự kiến · Giờ Việt Nam" : "Bảng chiến dịch"}
+        </h3>
+        {!entries.length && <p>Chưa có kế hoạch được lưu.</p>}
+        {entries
+          .sort((a, b) =>
+            (date(a) + (a.dossier[m].time || "")).localeCompare(
+              date(b) + (b.dossier[m].time || ""),
+            ),
+          )
+          .map((t) => {
+            const s = t.dossier[m];
+            return (
+              <Link key={t.id} className="line" href={url(m, t.id)}>
+                <i>
+                  <CalendarDays />
+                </i>
+                <span>
+                  <small>
+                    {date(t)} {s.time || "→ " + s.end} · {s.channel}
+                  </small>
+                  <br />
+                  {s.name || t.dossier.content?.headline || t.title}
+                  <p>
+                    {t.paused
+                      ? "Tạm dừng"
+                      : t.stage > 2
+                        ? "Kế hoạch đã duyệt"
+                        : "Bản nháp"}{" "}
+                    · Chưa đăng
+                  </p>
+                </span>
+              </Link>
+            );
+          })}
+      </section>
+    );
+  }
+  if (m === "customers")
+    return (
+      <div className="cards">
+        {entries.map((t) => (
+          <Link className="panel stack" href={url(m, t.id)} key={t.id}>
+            <UserRound />
+            {t.dossier.customers.alias}
+            <p>{t.dossier.customers.need}</p>
+            <small>Hẹn lại · {t.dossier.customers.next}</small>
+          </Link>
+        ))}
+      </div>
+    );
+  return null;
+}
+export function Room({
+  m,
+  tasks,
+  id,
+  edit,
+}: {
+  m: string;
+  tasks: Task[];
+  id?: string;
+  edit: boolean;
+}) {
+  const r = rooms[m];
+  const relevant = tasks.filter((t) => t.stage === r.stage);
+  const t = id ? tasks.find((t) => t.id === id) : relevant[0];
+  const enabled = t && edit && !t.paused && t.stage === r.stage;
+  const sheet = t?.dossier[m];
+  return (
+    <div className="stack">
+      <div className="row flex-wrap">
+        <span className="tag">
+          <UserRound />
+          {staff[r.lead]}
+        </span>
+        <small>Thao tác thủ công · Chưa tự động hóa</small>
+      </div>
+      {relevant.length > 0 && (
+        <details className="panel">
+          <summary>Chọn nhiệm vụ ({relevant.length})</summary>
+          {relevant.map((x) => (
+            <Link className="line" key={x.id} href={url(m, x.id)}>
+              {x.title}
+            </Link>
+          ))}
+        </details>
+      )}
+      {t ? (
+        <div className="columns">
+          <section className="panel stack" key={t.id + t.version + m}>
+            <div>
+              <small>{t.title}</small>
+              <h3>{r.title}</h3>
+            </div>
+            {t.dossier.source && <Product t={t} />}
+            {m === "source" && (
+              <p>
+                Mỗi nhiệm vụ có một sản phẩm. Dùng URL ảnh công khai từ nhà cung
+                cấp tin cậy. Trình duyệt sẽ tải ảnh trực tiếp từ nguồn.
+              </p>
+            )}
+            {m === "analysis" && (
+              <p>Tự chấm từng tiêu chí từ 1 đến 5. Tổng tối đa 15 điểm.</p>
+            )}
+            {m === "calendar" && (
+              <p>Lưu lịch để theo dõi. Hệ thống chưa đăng bài.</p>
+            )}
+            {m === "sales" && (
+              <p>Chỉ ghi kịch bản thử nghiệm. Tránh nhập dữ liệu cá nhân.</p>
+            )}
+            {enabled ? (
+              <form action={saveSheet} className="stack">
+                <input type="hidden" name="id" value={t.id} />
+                <input type="hidden" name="version" value={t.version} />
+                <input type="hidden" name="room" value={m} />
+                {r.fields.map(([key, label, type = "text", options]) => {
+                  const props = {
+                    name: key,
+                    required: true,
+                    defaultValue: sheet?.[key] || "",
+                  };
+                  return (
+                    <label key={key}>
+                      {label}
+                      {type === "memo" ? (
+                        <textarea {...props} maxLength={2000} />
+                      ) : options || type === "score" ? (
+                        <select {...props}>
+                          <option value="">Chọn</option>
+                          {(options || ["1", "2", "3", "4", "5"]).map((o) => (
+                            <option key={o}>{o}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          {...props}
+                          type={type === "money" ? "number" : type}
+                          maxLength={type === "url" ? 2000 : 160}
+                          min={type === "money" ? 0 : undefined}
+                          max={type === "money" ? 999999999999 : undefined}
+                          pattern={type === "url" ? "https://.+" : undefined}
+                        />
+                      )}
+                    </label>
+                  );
+                })}
+                <button className="primary">Lưu hồ sơ</button>
+              </form>
+            ) : (
+              <p>
+                {t.paused
+                  ? "Nhiệm vụ đang tạm dừng."
+                  : "Chỉ xem · " + stages[t.stage]}
+              </p>
+            )}
+            <Preview m={m} t={t} />
+            <Link className="outlineBtn" href={url("director", t.id)}>
+              {t.stage === 1
+                ? "Đến bước duyệt sản phẩm"
+                : "Xem và duyệt công đoạn"}
+              <ArrowRight />
+            </Link>
+          </section>
+          <section className="panel stack">
+            <h3>Hồ sơ liên quan</h3>
+            <Shortcuts t={t} />
+            <Records t={t} />
+            {!Object.keys(t.dossier).length && <p>Chưa lưu phiếu nào.</p>}
+          </section>
+        </div>
+      ) : (
+        <section className="panel stack">
+          <i>
+            <Clock3 />
+          </i>
+          <h3>{r.title}</h3>
+          <p>Chưa chọn nhiệm vụ ở bước “{stages[r.stage]}”.</p>
+          {r.fields.map(([, label]) => (
+            <div key={label} className="row">
+              <FileText />
+              {label}
+            </div>
+          ))}
+          <Link className="primary" href="?m=director">
+            Mở Giám đốc AI <ArrowRight />
+          </Link>
+        </section>
+      )}
+      <Board tasks={tasks} m={m} />
+    </div>
+  );
+}

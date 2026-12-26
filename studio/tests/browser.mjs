@@ -124,7 +124,107 @@ try {
   await client.locator("[value=resume]").click();
   await client.locator("[value=pause]").waitFor();
   await matrix(client, "office");
+  const id = new URL(client.url()).searchParams.get("id");
+  assert.ok(id);
+  await client.route("https://example.org/test.svg", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#c7f3ed"/><text x="15" y="65">Ảnh kiểm thử</text></svg>',
+    }),
+  );
+  const sheets = [
+    {
+      market: {
+        segment: "Khách thử",
+        signal: "Khảo sát thử",
+        reference: "https://example.org/",
+        date: "2026-12-15",
+      },
+      source: {
+        name: "Tai nghe kiểm thử",
+        supplier: "Nguồn thử",
+        price: "320000",
+        link: "https://example.org/product",
+        image: "https://example.org/test.svg",
+      },
+    },
+    {
+      analysis: {
+        demand: "3",
+        quality: "4",
+        fit: "5",
+        risk: "Kiểm tra bảo hành",
+      },
+    },
+    {
+      strategy: { audience: "Sinh viên", promise: "Nhỏ gọn", goal: "Lượt xem" },
+      campaign: {
+        name: "Chiến dịch thử",
+        channel: "TikTok",
+        start: "2027-01-01",
+        end: "2027-01-07",
+      },
+      content: {
+        headline: "Tiêu đề thử",
+        body: "Nội dung kiểm thử",
+        cta: "Xem chi tiết",
+      },
+      calendar: { day: "2027-01-05", time: "09:35", channel: "TikTok" },
+      website: { title: "Trang thử", copy: "Mô tả thử", button: "Mở sản phẩm" },
+      finance: { ads: "10000", production: "5000", other: "0" },
+    },
+    {
+      customers: { alias: "Khách thử", need: "Tai nghe", next: "2027-01-07" },
+      sales: {
+        question: "Có mẫu nào nhỏ gọn?",
+        answer: "Mời bạn xem mẫu tai nghe này.",
+        objection: "Giá bao nhiêu?",
+        reply: "Bạn xem giá tại trang sản phẩm nhé.",
+      },
+    },
+  ];
   for (let i = 0; i < 4; i++) {
+    for (const [room, values] of Object.entries(sheets[i])) {
+      await go(client, "/office?m=" + room + "&id=" + id);
+      const form = client.locator("form:has([name=room])");
+      for (const [name, value] of Object.entries(values)) {
+        const field = form.locator("[name=" + name + "]");
+        if (await field.evaluate((el) => el.tagName === "SELECT"))
+          await field.selectOption(value);
+        else await field.fill(value);
+      }
+      await form.locator("button").click();
+      await client.getByText("Đã lưu thay đổi.", { exact: true }).waitFor();
+      await client.reload();
+      const first = Object.keys(values)[0];
+      assert.equal(
+        await form.locator("[name=" + first + "]").inputValue(),
+        values[first],
+      );
+      if (room === "analysis")
+        await client.getByText("Tự chấm · 12/15").first().waitFor();
+      if (room === "sales")
+        await client.locator(".chat .reply").first().waitFor();
+      for (const width of [360, 390, 768, 1440]) {
+        await client.setViewportSize({ width, height: 844 });
+        await fits(client);
+        await client.locator(".theme").click();
+        await fits(client);
+        if (
+          screens &&
+          width === 390 &&
+          ["analysis", "sales", "campaign"].includes(room)
+        ) {
+          await client.screenshot({
+            path: screens + "/" + room + "-mobile.png",
+            fullPage: true,
+            style: ".dock{position:static!important}",
+          });
+        }
+      }
+    }
+    await go(client, "/office?m=director&id=" + id);
+
     await client
       .locator("form:has([value=approve]) textarea")
       .fill("Ghi chú kiểm thử " + i);
@@ -152,7 +252,7 @@ try {
   await denied(admin, "/owner");
   assert.deepEqual(errors, []);
   console.log(
-    "Đạt 3 giao diện × 4 kích thước × 2 chế độ, 29 mục, quy trình, thu hồi và chặn truy cập",
+    "Đạt 3 giao diện × 4 kích thước × 2 chế độ, 29 mục, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",
   );
 } finally {
   await browser.close();

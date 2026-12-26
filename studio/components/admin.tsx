@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { configure } from "@/lib/actions";
 import type { Space } from "@/lib/db";
-import { actions, staff } from "@/lib/catalog";
+import { actions, staff, stages } from "@/lib/catalog";
 export function Admin({ data, m }: { data: Space; m: string }) {
   const { accounts, events, offices } = data;
+  const links = (
+    <div className="shortcuts">
+      <Link href="?m=access">Quyền truy cập</Link>
+      <Link href="?m=limits">Hạn mức</Link>
+      <Link href="?m=audit">Nhật ký</Link>
+    </div>
+  );
   const logs = (
     <div className="panel">
       <h3>Nhật ký hệ thống</h3>
@@ -41,6 +48,22 @@ export function Admin({ data, m }: { data: Space; m: string }) {
             </Link>
           ))}
         </div>
+        {links}
+        <section className="panel">
+          <h3>Phân bổ hạn mức</h3>
+          {offices.length === 0 && <p>Chưa có văn phòng.</p>}
+          {offices.slice(0, 5).map((o) => (
+            <div className="line justify-between" key={o.id}>
+              <strong>{o.name}</strong>
+              <small>
+                {o.enabled ? "Đang mở" : "Đã khóa"} ·{" "}
+                {o.task_limit === null
+                  ? "Chưa đặt"
+                  : o.task_limit + " nhiệm vụ"}
+              </small>
+            </div>
+          ))}
+        </section>
         {logs}
       </div>
     );
@@ -66,6 +89,7 @@ export function Admin({ data, m }: { data: Space; m: string }) {
   if (["access", "limits", "offices"].includes(m))
     return (
       <div className="stack">
+        {links}
         <p>
           Khóa sẽ thu hồi mọi phiên của văn phòng. Để trống hạn mức nếu không
           giới hạn.
@@ -101,6 +125,57 @@ export function Admin({ data, m }: { data: Space; m: string }) {
         ))}
       </div>
     );
+  const plans: Record<string, string[][]> = {
+    plans: [
+      ["Trải nghiệm", "Không thu phí · Theo hạn mức văn phòng"],
+      ["Chuyên nghiệp", "Dự kiến tích hợp sàn và AI"],
+      ["Doanh nghiệp", "Dự kiến hỗ trợ nhiều nhóm"],
+    ],
+    api: [
+      ["Shopee Affiliate", "Dữ liệu sản phẩm và hoa hồng"],
+      ["Lazada", "Danh mục tiếp thị"],
+      ["TikTok Shop", "Sản phẩm nhà sáng tạo"],
+      ["Dịch vụ AI", "Phân tích và soạn nội dung"],
+    ],
+    scripts: [
+      ["Thu thập nguồn", "Chưa có phiên bản được duyệt"],
+      ["Đánh giá sản phẩm", "Hiện chấm điểm thủ công"],
+      ["Phân phối nội dung", "Chưa cấp quyền đăng"],
+    ],
+    cost: [
+      ["Hạ tầng", "Chưa có hóa đơn máy chủ"],
+      ["Dịch vụ AI", "Chưa có dữ liệu tiêu thụ"],
+      ["Kết nối sàn", "Chưa nhận dữ liệu đối soát"],
+    ],
+  };
+  if (m === "workflow")
+    return (
+      <section className="panel stack">
+        <h3>Quy trình văn phòng đang sử dụng</h3>
+        {stages.map((s, i) => (
+          <div key={s} className="line">
+            <i>{i + 1}</i>
+            {s}
+            <small className="ml-auto">
+              {i === 4 ? "Lưu lịch sử" : "Quản lý duyệt"}
+            </small>
+          </div>
+        ))}
+        <p>Chưa tích hợp chỉnh sửa quy trình.</p>
+      </section>
+    );
+  if (Object.hasOwn(plans, m))
+    return (
+      <div className="cards">
+        {plans[m].map(([label, note]) => (
+          <section className="panel stack" key={label}>
+            <small>Chưa tích hợp cấu hình</small>
+            <h3>{label}</h3>
+            <p>{note}</p>
+          </section>
+        ))}
+      </div>
+    );
   return (
     <section className="panel stack">
       {m === "security" && (
@@ -112,7 +187,13 @@ export function Admin({ data, m }: { data: Space; m: string }) {
           </p>
         </>
       )}
-      {m === "staff" && staff.map((s) => <p key={s}>{s}</p>)}
+      {m === "staff" &&
+        staff.map((s) => (
+          <div className="line justify-between" key={s}>
+            {s}
+            <small>Chưa kết nối</small>
+          </div>
+        ))}
       <small>Chưa tích hợp cấu hình</small>
     </section>
   );

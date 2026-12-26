@@ -94,3 +94,27 @@ export async function configure(form: FormData) {
   }).catch(() => false);
   redirect("/owner?m=offices&status=" + (ok ? "saved" : "error"));
 }
+
+import { parseSheet, rooms } from "./rooms";
+export async function saveSheet(form: FormData) {
+  const id = z.uuid().parse(form.get("id"));
+  const room = String(form.get("room"));
+  if (!Object.hasOwn(rooms, room)) redirect("/office");
+  const status = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    const version = z.coerce
+      .number()
+      .int()
+      .nonnegative()
+      .parse(form.get("version"));
+    const values = parseSheet(room, form);
+    await db.query("select studio.save_sheet($1,$2,$3,$4)", [
+      id,
+      version,
+      room,
+      values,
+    ]);
+    return "saved";
+  }).catch((e) => (e.code === "P0002" ? "stale" : "invalid"));
+  redirect("/office?m=" + room + "&id=" + id + "&status=" + status);
+}
