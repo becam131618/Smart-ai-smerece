@@ -405,3 +405,16 @@ Nhánh `studio/07-finance` tiếp nối PR #8. Trong Tài chính, quản lý có
 Không đổi schema. Dự báo dùng các trường tùy chọn của phiếu JSON. Phiếu cũ ba khoản vẫn hợp lệ. Sao lưu trước khi quay về phiên bản cũ vì phiên bản đó cộng tất cả các trường khi tính tổng và có thể bỏ trường mới khi lưu.
 
 Đạt lint, typecheck, build, 90 kiểm thử và Chromium sáng tối tại 360, 390, 768, 1440 px. Đã kiểm tra chuyển hình thức bán, lưu và tải lại, dự báo lỗ, số dư âm tạm thời, ngày thu trước hoặc trùng ngày chi, hòa vốn và tương thích phiếu cũ.
+
+### 07 · Sổ thu chi và công nợ
+
+Trong Tài chính, chọn nhiệm vụ ở giai đoạn marketing, bán hàng hoặc đã hoàn thành. Quản lý ghi sổ khi nhiệm vụ không tạm dừng. Dự toán chỉ sửa ở giai đoạn marketing. Lưu dự toán đang sửa trước khi ghi sổ. Kiểm tra chứng từ và xác nhận từng lần ghi. Sổ do người dùng nhập, không kết nối ngân hàng, không lấy đơn dự kiến hoặc số liệu marketing làm giao dịch thực tế.
+
+- Ghi bán hàng đã thu hoặc chi phí đã trả nếu dòng tiền phát sinh ngay. Khi bán liên kết chỉ nhập phần hoa hồng. Nếu chưa thanh toán, ghi phải thu hoặc phải trả kèm hạn thanh toán.
+- Thanh toán một phần hoặc toàn bộ tại khoản gốc. Không ghi thêm một khoản thu chi độc lập cho cùng giao dịch. Tiền đã thanh toán làm giảm số nợ còn lại. Đánh dấu quá hạn khi còn dư nợ sau ngày đến hạn theo giờ Việt Nam.
+- Hủy bản ghi sai kèm lý do rồi nhập lại nếu cần. Hủy các lần thanh toán trước khi hủy nợ gốc. Giữ lịch sử và loại bản ghi hủy khỏi tổng.
+- Dòng tiền ròng bằng đã thu trừ đã chi. Doanh thu gồm đã thu và còn phải thu. Chi phí gồm đã chi và còn phải trả. Lợi nhuận bằng doanh thu trừ chi phí. So sánh lũy kế từng nhiệm vụ với dự báo cả kỳ đang lưu, chênh lệch bằng thực tế trừ dự báo.
+
+Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio và triển khai mã mới. Migration 013 thêm bảng ledger có phân quyền theo văn phòng và hàm ghi sổ kiểm tra phiên bản nhiệm vụ. Đã thử khôi phục bản sao 012, chạy migration hai lần và xác nhận dữ liệu cũ nguyên vẹn, sổ mới trống. Khi quay lại ứng dụng cũ giữ nguyên bảng mới và sao lưu sổ trước khi phục hồi dữ liệu.
+
+Đạt lint, typecheck, build, 93 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Dùng PostgreSQL tạm để thử thanh toán một phần, chặn trả vượt số còn nợ, hủy, cô lập văn phòng, tải lại và đối chiếu dự báo.

@@ -258,6 +258,24 @@ try {
         await forecast.getByText("185.000 đ", { exact: true }).waitFor();
         await forecast.getByText("Thiếu vốn tạm thời · 355.000 đ").waitFor();
         await forecast.getByText("Cuối kỳ · 285.000 đ").waitFor();
+        const ledger = client.getByRole("region", { name: "Sổ thu chi và công nợ" });
+        const record = async (label, amount, detail) => {
+          const panel = ledger.locator("details").filter({ has: client.getByText(label, { exact: true }) });
+          await panel.locator("summary").click();
+          await panel.locator("[name=amount]").fill(amount);
+          if (label === "Phải trả") await panel.locator("[name=due]").fill("2099-01-01");
+          await panel.locator("[name=detail]").fill(detail);
+          await panel.locator("[name=confirm]").check();
+          await panel.getByText("Xác nhận ghi sổ").click();
+          await ledger.getByText(detail, { exact: true }).waitFor();
+        };
+        await record("Phải trả", "90000", "Chi phí thử nghiệm");
+        await record("Thanh toán công nợ", "30000", "Thanh toán thử nghiệm");
+        await client.reload();
+        await ledger.getByText("Còn nợ · 60.000 đ").waitFor();
+        await ledger.getByText("Chi phí thực tế · 90.000 đ").waitFor();
+        await ledger.getByText("Dự báo 455.000 đ · Chênh lệch -365.000 đ").waitFor();
+        await forecast.getByText("Cuối kỳ · 285.000 đ").waitFor();
       }
       const first = Object.keys(values)[0];
       assert.equal(

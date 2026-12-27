@@ -270,3 +270,22 @@ export async function reviewQuote(form: FormData) {
   redirect("/office?m=" + (submit ? "sales" : "director") + "&id=" + id + "&status=" + status +
     (status === "saved" ? "#quotes" : ""));
 }
+
+export async function postLedger(form: FormData) {
+  const id = z.uuid().parse(form.get("id"));
+  const status = await transaction(async (db, user) => {
+    if (user?.role !== "manager" || form.get("confirm") !== "yes") throw Error();
+    const version = z.string().regex(/^\d+$/).parse(form.get("version"));
+    const action = z.enum(["income", "expense", "receivable", "payable", "payment", "void"]).parse(form.get("kind"));
+    const amount = action === "void" ? null : z.string().regex(/^[1-9]\d{0,11}$/).parse(form.get("amount"));
+    const day = action === "void" ? null : z.iso.date().parse(form.get("day"));
+    const due = ["receivable", "payable"].includes(action) ? z.iso.date().parse(form.get("due")) : null;
+    const ref = ["payment", "void"].includes(action) ? z.uuid().parse(form.get("ref")) : null;
+    const detail = z.string().trim().min(1).max(300).parse(form.get("detail"));
+    await db.query("select studio.post_ledger($1,$2,$3,$4,$5,$6,$7,$8)",
+      [id, version, action, amount, day, due, ref, detail]);
+    return "saved";
+  }).catch(e => e.code === "P0002" ? "stale" : "invalid");
+  if (status === "saved") revalidatePath("/office");
+  redirect("/office?m=finance&id=" + id + "&status=" + status + (status === "saved" ? "#ledger" : ""));
+}

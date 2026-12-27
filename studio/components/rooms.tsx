@@ -1,3 +1,4 @@
+import { Ledger } from "./ledger";
 import { FinancialPlan, ForecastFields } from "./finance";
 import { Quotes } from "./quotes";
 import { followUp } from "@/lib/sales";
@@ -273,7 +274,7 @@ export function Room({
 }) {
   const r = rooms[m];
   const today = vietnamDay(new Date().getTime());
-  const relevant = tasks.filter(t => t.stage === r.stage || (m === "finance" && t.dossier.finance));
+  const relevant = tasks.filter(t => t.stage === r.stage || (m === "finance" && t.stage > 2));
   const t = id
     ? tasks.find((t) => t.id === id)
     : m === "source"
@@ -305,7 +306,7 @@ export function Room({
           <summary>Chọn nhiệm vụ ({relevant.length})</summary>
           {relevant.map((x) => (
             <Link className="line" key={x.id} href={url(m, x.id)}>
-              {x.title}{m === "finance" && x.stage !== r.stage ? " · Chỉ xem" : ""}
+              {x.title}{m === "finance" && x.stage !== r.stage ? " · Dự toán chỉ xem" : ""}
             </Link>
           ))}
         </details>
@@ -419,6 +420,7 @@ export function Room({
             )}
             {m === "sales" && <Quotes t={t} edit={edit} />}
             <Preview m={m} t={t} />
+            {m === "finance" && t.stage >= 2 && <Ledger task={t} edit={edit} today={today} />}
             <Link className="outlineBtn" href={url("director", t.id)}>
               {t.stage === 1
                 ? "Đến bước duyệt sản phẩm"
