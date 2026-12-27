@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
@@ -131,4 +132,28 @@ export async function rejectProduct(form: FormData) {
     return true;
   }).catch(() => false);
   redirect(saved ? "/office?m=source&id=" + id + "#replacement" : back + "&status=stale");
+}
+
+export async function editContent(input: unknown) {
+  const field = z.string().trim().min(1).max(4000);
+  const data = z.object({
+    id: z.uuid(), version: z.int().nonnegative(), revision: z.int().nonnegative(),
+    date: z.iso.date(), decision: z.enum(["pending", "approved", "revise"]),
+    draft: z.object({ headline: field, body: field, script: field, cta: field }).optional(),
+  }).safeParse(input);
+  if (!data.success) return "Kiểm tra đủ bốn phần, tối đa 4.000 ký tự mỗi phần.";
+  const { id, version, revision, date, decision, draft } = data.data;
+  try {
+    await transaction(async (db, user) => {
+      if (user?.role !== "manager") throw Error();
+      await db.query("select studio.edit_content($1,$2,$3,$4,$5,$6)",
+        [id, version, revision, date, decision, decision === "pending" ? draft : null]);
+    });
+  } catch (error) {
+    return (error as {code?: string}).code === "P0002"
+      ? "Hồ sơ đã thay đổi. Sao chép chỉnh sửa rồi tải lại trang."
+      : "Không lưu được. Kiểm tra độ dài nội dung và quyền sửa.";
+  }
+  revalidatePath("/office");
+  return "";
 }

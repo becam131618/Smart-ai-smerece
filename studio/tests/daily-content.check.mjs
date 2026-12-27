@@ -17,3 +17,14 @@ test("Lời kêu gọi phù hợp từng kênh", () => {
   const channels = ["Facebook", "TikTok", "YouTube", "Website", "Zalo"];
   assert.equal(new Set(channels.map(c => dailyContent("A", c, "B", 0).cta)).size, 5);
 });
+
+test("Lấy bản mới nhất đúng ngày và chiến dịch dù thứ tự khóa thay đổi", async () => {
+  const { latestContent } = await import("../lib/daily-content.ts");
+  const campaign = { name: "A", channel: "TikTok" };
+  const first = { campaign, date: "2027-01-01", number: 1 };
+  const latest = { ...first, number: 2 };
+  const library = [first, latest, { ...first, date: "2027-01-02" },
+    { ...first, campaign: { ...campaign, name: "B" } }];
+  assert.equal(latestContent(library, { channel: "TikTok", name: "A" }, first.date), latest);
+  assert.equal(latestContent(library, campaign, "2027-01-03"), undefined);
+});

@@ -258,15 +258,23 @@ try {
         const panel = client.locator("details").filter({ hasText: "Soạn nội dung ngày 2027-01-01" });
         await panel.locator("summary").click();
         assert.equal(await panel.locator("a[download]").count(), 0);
-        await panel.getByText("Duyệt bản này").click();
+        await panel.getByText("Lưu phiên bản").click();
+        await panel.getByText("Yêu cầu chỉnh sửa").click();
+        await panel.getByText("Bản 1 · Cần chỉnh sửa").waitFor();
         await panel.getByLabel("Tiêu đề").fill("Bản chỉnh sửa");
         assert.equal(await panel.locator("a[download]").count(), 0);
+        await panel.getByText("Lưu phiên bản").click();
         await panel.getByText("Duyệt bản này").click();
+        await panel.getByText("Bản 2 · Đã duyệt").waitFor();
+        await client.reload();
+        await panel.locator("summary").click();
+        await panel.getByText("Bản 2 · Đã duyệt").waitFor();
+        await client.getByText("Kho nội dung · 2 phiên bản").waitFor();
         const [file] = await Promise.all([
           client.waitForEvent("download"),
           panel.getByRole("link", { name: "Tải bản đã duyệt" }).click(),
         ]);
-        assert.equal(file.suggestedFilename(), "noi-dung-2027-01-01.txt");
+        assert.equal(file.suggestedFilename(), "noi-dung-2027-01-01-v2.txt");
         assert.match(await readFile(await file.path(), "utf8"), /Bản chỉnh sửa/);
         assert.equal(await client.getByText("Soạn nội dung ngày 2027-01-07").count(), 0);
       }

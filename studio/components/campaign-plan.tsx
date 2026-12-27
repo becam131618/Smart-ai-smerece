@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { dailyContent } from "@/lib/daily-content";
-import { DailyContent } from "./daily-content";
+import { dailyContent, latestContent, type ContentVersion } from "@/lib/daily-content";
+import { DailyContent, Library, type ContentContext } from "./daily-content";
 import { campaignEnd, schedule } from "@/lib/schedule";
 
 export function CampaignPresets() {
@@ -30,7 +30,7 @@ export function CampaignPresets() {
 
 const money = (amount: number) => amount.toLocaleString("vi-VN") + " đ";
 
-export function CampaignPlan({ campaign, ads, product }: { product?: string; campaign: Record<string, string>; ads?: string }) {
+export function CampaignPlan({ campaign, ads, product, context, library }: { context: ContentContext; library: ContentVersion[]; product?: string; campaign: Record<string, string>; ads?: string }) {
   const [week, setWeek] = useState(0);
   const plan = schedule(campaign, ads, week);
   if (!plan) return null;
@@ -48,7 +48,7 @@ export function CampaignPlan({ campaign, ads, product }: { product?: string; cam
           <strong>{row.date}{row.budget !== null && " · " + money(row.budget)}</strong>
           <p>{row.action}</p>
           {product && row.date !== campaign.end && (
-            <DailyContent date={row.date} channel={campaign.channel}
+            <DailyContent context={context} saved={latestContent(library, campaign, row.date)} date={row.date} channel={campaign.channel}
               initial={dailyContent(product, campaign.channel, plan.theme, index)} />
           )}
         </div>
@@ -57,6 +57,7 @@ export function CampaignPlan({ campaign, ads, product }: { product?: string; cam
         <button type="button" className="outlineBtn" disabled={!week} onClick={() => setWeek(week - 1)}>Tuần trước</button>
         <button type="button" className="outlineBtn" disabled={week + 1 >= plan.weeks} onClick={() => setWeek(week + 1)}>Tuần sau</button>
       </div>}
+      <Library library={library} />
     </section>
   );
 }

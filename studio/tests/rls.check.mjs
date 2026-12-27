@@ -185,6 +185,8 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
     });
     await t.test("Hồ sơ chặn sửa chéo và người chỉ xem", async () => {
       const sql = "select studio.save_sheet($1,0,'source','{}')";
+      const edit = "select studio.edit_content($1,0,0,'2027-01-01','approved',null)";
+      await deny(edit, [task]);
       await deny(sql, [task]);
       await query("reset role");
       await query("update studio.accounts set role='manager' where id=$1", [
@@ -192,6 +194,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       ]);
       await query("set local role studio_app");
       await deny(sql, [task], "P0002");
+      await deny(edit, [task], "P0002");
       await deny(
         "select studio.record_scan($1,0,$2)",
         [task, { items: [] }],
@@ -233,6 +236,23 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
         (await one("select history from studio.tasks")).history.length,
         4,
       );
+    });
+    await t.test("Kho nội dung chặn ghi đè, duyệt lặp và ngày ngoài lịch", async () => {
+      await query("savepoint library_test");
+      await query("reset role");
+      await query("update studio.tasks set stage=2,dossier=$2 where id=$1", [task, {
+        source: { name: "A" }, campaign: { start: "2027-01-01", end: "2027-01-07" },
+      }]);
+      await query("set local role studio_app");
+      const edit = "select studio.edit_content($1,3,$2,$3,$4,$5)";
+      const draft = { headline: "A", body: "B", script: "C", cta: "D" };
+      const date = "2027-01-01";
+      await deny(edit, [task, 0, "2027-01-07", "pending", draft], "22023");
+      await query(edit, [task, 0, date, "pending", draft]);
+      await deny(edit, [task, 0, date, "pending", draft], "P0002");
+      await query(edit, [task, 1, date, "approved", null]);
+      await deny(edit, [task, 2, date, "revise", null], "22023");
+      await query("rollback to library_test");
     });
     await t.test("Lưu đúng phiên bản và chặn ghi đè", async () => {
       const sql = "select studio.save_sheet($1,3,'analysis',$2)";

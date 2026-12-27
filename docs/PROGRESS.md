@@ -283,3 +283,11 @@ Khi có quyền sửa ở giai đoạn marketing và đã lưu sản phẩm cùn
 Chọn **Duyệt bản này** rồi **Tải bản đã duyệt** để giữ tệp TXT. Cả bốn phần phải có nội dung. Mỗi lần sửa cần duyệt lại. Đây là bước tự duyệt trong trình duyệt. Chuyển tuần, tải lại hoặc rời trang sẽ mất chỉnh sửa chưa tải. Không lưu trạng thái duyệt vào cơ sở dữ liệu, không ghi đè phiếu Nội dung, không đăng bài hay gửi tin.
 
 Đạt lint, typecheck, build, 56 kiểm thử và Chromium ở bốn kích thước sáng tối. Đã kiểm tra sửa sau duyệt, duyệt lại và đọc nội dung tệp tải về trên dữ liệu thử cô lập.
+
+### 05 · Kho nội dung và lịch sử duyệt
+
+Thay thế bước tự duyệt tạm thời phía trên. Trong Chiến dịch hoặc Lịch, quản lý mở ngày sản xuất rồi chọn **Lưu phiên bản**. Bản mới ở trạng thái **Chờ duyệt**. Quản lý có thể tự duyệt hoặc yêu cầu chỉnh sửa. Sửa và lưu tạo bản kế tiếp. Chỉ bản mới nhất của cùng ngày và cùng thông tin chiến dịch được xét duyệt. Kho giữ cả các bản cũ khi thay đổi chiến dịch. Tải TXT từ bản đã duyệt. Chỉnh sửa chưa lưu sẽ mất khi rời trang. Không tự đăng hay gửi tin.
+
+Trước khi triển khai, sao lưu PostgreSQL, chạy `npm run migrate` trong studio bằng cấu hình quản trị rồi khởi động ứng dụng mới. Migration 007 thêm library và library_version vào nhiệm vụ với giá trị mặc định [] và 0 cùng hàm ghi có kiểm tra quyền, giai đoạn và phiên bản. Nội dung từng chỉ lưu trên trình duyệt không tự chuyển vào kho. Nếu quay lại mã cũ, giữ các cột mới và sao lưu kho trước khi phục hồi dữ liệu cũ.
+
+Đã khôi phục bản sao thử nghiệm 006, chạy migration hai lần, đối chiếu tiêu đề, lịch sử, dữ liệu tìm kiếm và kho trống. Đạt lint, typecheck, build, 58 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Kiểm tra quyền, xung đột phiên bản, từ chối duyệt lặp, yêu cầu sửa, duyệt bản mới, tải lại và tải TXT.

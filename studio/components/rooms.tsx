@@ -389,7 +389,7 @@ export function Room({
               </div>
             )}
             {(m === "campaign" || m === "calendar") && t.dossier.campaign && (
-              <CampaignPlan product={enabled ? t.dossier.source?.name : undefined} key={t.id + ":" + t.version} campaign={t.dossier.campaign} ads={t.dossier.strategy?.ads} />
+              <CampaignPlan context={{ id: t.id, version: t.version, revision: t.library_version }} library={t.library} product={enabled ? t.dossier.source?.name : undefined} key={t.id + ":" + t.version} campaign={t.dossier.campaign} ads={t.dossier.strategy?.ads} />
             )}
             <Preview m={m} t={t} />
             <Link className="outlineBtn" href={url("director", t.id)}>

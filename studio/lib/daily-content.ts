@@ -32,3 +32,18 @@ export function dailyContent(product: string, channel: string, theme: string, we
     cta,
   };
 }
+
+export type ContentVersion = {
+  campaign: Record<string, string>;
+  date: string;
+  number: number;
+  status: "pending" | "approved" | "revise";
+  draft: ReturnType<typeof dailyContent>;
+  at: string;
+};
+
+export function latestContent(library: ContentVersion[], campaign: Record<string, string>, date: string) {
+  return library.findLast(item => item.date === date &&
+    Object.keys(campaign).length === Object.keys(item.campaign).length &&
+    Object.entries(campaign).every(([key, value]) => item.campaign[key] === value));
+}
