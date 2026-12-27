@@ -1,3 +1,5 @@
+import { MarketingBoard } from "./marketing-board";
+import { boardData } from "@/lib/marketing-board";
 import { CampaignPlan, CampaignPresets } from "./campaign-plan";
 import { MarketingBrief } from "./marketing-brief";
 import { marketingDraft } from "@/lib/marketing";
@@ -283,6 +285,9 @@ export function Room({
         </span>
         <small>Quản lý kiểm duyệt từng bước</small>
       </div>
+      {(m === "calendar" || m === "campaign") && (
+        <MarketingBoard data={boardData(relevant)} initial={new Date().getTime()} />
+      )}
       {relevant.length > 0 && (
         <details className="panel">
           <summary>Chọn nhiệm vụ ({relevant.length})</summary>

@@ -301,3 +301,11 @@ Chỉ chọn **Đánh dấu đã đăng** sau khi tự đăng bên ngoài. Đây
 Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio rồi triển khai ứng dụng mới. Migration 008 thêm hàm ghi lịch vào trường publication tùy chọn của bản đã duyệt trong library. Không cần chuyển đổi bản cũ. Khi quay lại ứng dụng 007 giữ nguyên kho và sao lưu lịch mới trước khi phục hồi dữ liệu. Đã khôi phục bản sao thử nghiệm 007 có bản duyệt, chạy migration hai lần và đối chiếu dữ liệu.
 
 Đạt lint, typecheck, build, 59 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra lịch sau tải lại, trạng thái giữa hai phòng, ngày giờ sai, bản chưa duyệt, hủy và lên lịch lại trên cụm dữ liệu thử cô lập.
+
+### 05 · Điều hành marketing
+
+Trong Chiến dịch và Lịch, xem các nhiệm vụ đang ở giai đoạn marketing của văn phòng, gồm cả nhiệm vụ tạm dừng có nhãn riêng. Chọn một ngày hoặc chuyển tuần để xem lịch đăng từ thứ Hai đến Chủ nhật theo giờ Việt Nam. Bảng dùng lịch của bản đã duyệt, không tính phiếu Lịch nhập tay. Chọn một bài để mở kế hoạch của nhiệm vụ.
+
+Bài chờ duyệt tính bản mới nhất mỗi ngày của chiến dịch hiện tại. Bài quá hạn là lịch chưa xác nhận đã đăng khi đã qua phút hẹn, kể cả ngoài tuần chọn. Mốc thời gian cập nhật mỗi 30 giây theo đồng hồ thiết bị. Tải lại để nhận thay đổi từ người khác. Tiến độ tính số bài đánh dấu đã đăng trên tổng lịch chưa hủy. Lịch còn hiệu lực của kế hoạch cũ được tách riêng khi thông tin chiến dịch thay đổi. Không thay đổi schema.
+
+Đạt lint, typecheck, build và 61 kiểm thử. Chromium kiểm tra chờ duyệt, chuyển tuần, tiến độ và giao diện sáng tối ở 360, 390, 768 và 1440 px với dữ liệu thử cô lập.

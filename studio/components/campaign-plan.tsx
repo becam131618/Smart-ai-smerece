@@ -36,7 +36,7 @@ export function CampaignPlan({ campaign, ads, product, context, library }: { con
   const plan = schedule(campaign, ads, week);
   if (!plan) return null;
   return (
-    <section className="panel stack">
+    <section id="production" className="panel stack">
       <h3>Lịch sản xuất gợi ý · {plan.days} ngày</h3>
       <strong>{campaign.name} · {campaign.channel}</strong>
       {campaign.goal && <p>Mục tiêu · {campaign.goal}</p>}

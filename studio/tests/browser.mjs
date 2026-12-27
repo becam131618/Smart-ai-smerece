@@ -259,6 +259,7 @@ try {
         await panel.locator("summary").click();
         assert.equal(await panel.locator("a[download]").count(), 0);
         await panel.getByText("Lưu phiên bản").click();
+        await client.getByText("Bài chờ duyệt (1)").waitFor();
         await panel.getByText("Yêu cầu chỉnh sửa").click();
         await panel.getByText("Bản 1 · Cần chỉnh sửa").waitFor();
         await panel.getByLabel("Tiêu đề").fill("Bản chỉnh sửa");
@@ -287,6 +288,14 @@ try {
         await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
       }
       if (room === "calendar") {
+        const board = client.getByRole("region", { name: "Điều hành marketing" });
+        await board.getByLabel("Chọn ngày trong tuần").fill("2027-01-03");
+        await board.getByText("2027-01-03 09:30 · Đã đăng").waitFor();
+        await board.getByText("Tiến 7 ngày").click();
+        await board.getByText("2027-01-04 – 2027-01-10").waitFor();
+        await board.getByText("Lùi 7 ngày").click();
+        await board.getByText("Tiến độ đăng theo chiến dịch").click();
+        await board.getByText("Đã đăng 1/1 bài").waitFor();
         await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
       }
       if (room === "campaign") assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
