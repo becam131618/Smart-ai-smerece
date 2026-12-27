@@ -251,3 +251,17 @@ Có thể bấm **Phân tích bằng AI cục bộ** để bổ sung nhận xét
 Chọn **Điền các mục báo cáo còn trống**, sửa nội dung, tự chấm điểm và **Lưu hồ sơ**. Muốn thay một mục, xóa riêng nội dung đó rồi điền lại. Các mục đã lưu có thể xem ở hồ sơ liên quan và lịch sử khi từ chối. Không tự chuyển sang chiến dịch hoặc đăng bài. Dùng JSON của phiếu phân tích hiện có, không cần migration sau 006. Bản ứng dụng cũ không biết bốn mục mới và có thể bỏ chúng khi lưu lại phiếu, nên sao lưu trước khi quay về phiên bản cũ.
 
 Đạt lint, typecheck, build và 47 kiểm thử Studio. Chromium kiểm tra hiển thị phiếu ở 360, 390, 768, 1440 px sáng tối, điền ô trống, giữ ghi chú tự nhập và tải lại. Kết quả Ollama trong kiểm thử là mô phỏng, chưa nghiệm thu mô hình thật.
+
+## 05 · Từ phân tích sản phẩm đến kế hoạch marketing
+
+Nhánh `studio/05-marketing-strategy` dựa trên [PR #6](https://github.com/becam131618/Smart-ai-smerece/pull/6) tại 0bd8124. Giữ migration 006. Các gợi ý mới chạy theo quy tắc trên dữ liệu của nhiệm vụ, không gọi mô hình AI hay gửi thông tin ra ngoài.
+
+1. Lưu phiếu phân tích rồi duyệt sản phẩm ở Giám đốc AI. Quản lý mở **Chiến lược marketing** khi nhiệm vụ đang ở bước lập kế hoạch và không tạm dừng. Nếu đã duyệt mà không có phiếu phân tích, vẫn có thể lập chiến lược thủ công hoặc dùng chức năng soạn nháp cũ.
+2. Xem nhóm người mua, thông điệp dự thảo, cách thử nghiệm và các lưu ý về hạn chế, rủi ro. Nếu mã, liên kết, tên, giá nguồn và nhà bán cùng khớp với đề xuất đã chọn, Studio lấy tổng quảng cáo và mục tiêu số đơn từ phương án lợi nhuận đã lưu. Mức 0 đồng khác với chưa có ngân sách. Khi thiếu phương án, công cụ để trống ngân sách và gợi ý theo dõi phản hồi trong 7 ngày. Kiểm tra lại trước khi dùng, đặc biệt nếu phương án chưa có lãi.
+3. Chọn **Điền kế hoạch vào ô trống**, xem **Chọn kênh và cách đo hiệu quả** rồi chọn kênh ưu tiên. Chỉnh các trường, kiểm tra ngân sách và bấm **Lưu hồ sơ**. Không tự chọn kênh hoặc tự duyệt. Số liệu lập kế hoạch không thay đổi phương án lợi nhuận gốc.
+4. **Lập chiến dịch** mở phiếu cùng nhiệm vụ. Dùng nút điền kế hoạch để nhận tên gợi ý, kênh và mục tiêu đã lưu. Tự chọn ngày bắt đầu và kết thúc. **Lập dự toán** mở Tài chính để lấy ngân sách quảng cáo nếu chiến lược đã có số tiền. Nhập chi phí sản xuất và chi phí khác riêng. Lưu từng phiếu để xác nhận.
+5. Khi chiến lược và các phiếu đã lưu khác kênh hoặc ngân sách, xem cảnh báo trong phần lưu ý. Không đồng bộ đè thay đổi thủ công. Xóa riêng ô cần điền lại rồi bấm điền và lưu. Không tự chi tiền, chạy quảng cáo hoặc đăng bài.
+
+Kênh, cách thử nghiệm, ngân sách trong chiến lược và mục tiêu trong chiến dịch là trường tùy chọn của phiếu JSON hiện có. Phiếu cũ không bắt buộc nhập thêm. Sao lưu trước khi quay về ứng dụng cũ vì khi lưu lại ứng dụng cũ có thể bỏ trường mới.
+
+Đạt lint, typecheck, build và 51 kiểm thử Studio với PostgreSQL tạm. Chromium thử chuyển phân tích sang chiến lược, giữ mục tiêu tự nhập, điền kênh và mục tiêu chiến dịch, chuyển ngân sách sang dự toán, kiểm tra sau tải lại ở 360, 390, 768 và 1440 px sáng tối. Dùng dữ liệu thử nghiệm cô lập.

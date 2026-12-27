@@ -1,3 +1,5 @@
+import { MarketingBrief } from "./marketing-brief";
+import { marketingDraft } from "@/lib/marketing";
 import { AnalysisAssistant } from "./analysis-assistant";
 import { analysisFacts } from "@/lib/product-analysis";
 import { Draft } from "./draft";
@@ -13,7 +15,7 @@ import {
 } from "lucide-react";
 import { office, staff, stages } from "@/lib/catalog";
 import { saveSheet } from "@/lib/actions";
-import { money, rooms, roomKeys, safeLink } from "@/lib/rooms";
+import { channelGuide, money, rooms, roomKeys, safeLink } from "@/lib/rooms";
 import type { Task } from "@/lib/db";
 import { Product } from "./product";
 
@@ -269,6 +271,7 @@ export function Room({
       : relevant[0];
   const enabled = t && edit && !t.paused && t.stage === r.stage;
   const sheet = t?.dossier[m];
+  const marketing = enabled ? marketingDraft(t, m) : null;
   const facts = enabled && m === "analysis" ? analysisFacts(t) : null;
   return (
     <div className="stack">
@@ -317,6 +320,15 @@ export function Room({
                 <input type="hidden" name="id" value={t.id} />
                 <input type="hidden" name="version" value={t.version} />
                 <input type="hidden" name="room" value={m} />
+                {marketing && <MarketingBrief draft={marketing} room={m} />}
+                {m === "strategy" && (
+                  <details>
+                    <summary>Chọn kênh và cách đo hiệu quả</summary>
+                    {Object.entries(channelGuide).map(([channel, tip]) => (
+                      <p key={channel} className="entry"><b>{channel}</b> · {tip}</p>
+                    ))}
+                  </details>
+                )}
                 {facts && <AnalysisAssistant id={t.id} version={t.version} facts={facts} segment={t.dossier.market?.segment} enabled={!!localModel()} />}
                 {t.dossier.source &&
                   (m === "strategy" || m === "content" || m === "sales") && (
@@ -366,6 +378,13 @@ export function Room({
                   ? "Nhiệm vụ đang tạm dừng."
                   : "Chỉ xem · " + stages[t.stage]}
               </p>
+            )}
+            {m === "strategy" && sheet && enabled && (
+              <div className="stack">
+                <small>Đã lưu chiến lược. Mở từng phiếu để xem và điền kế hoạch.</small>
+                <Link className="outlineBtn" href={url("campaign", t.id)}>Lập chiến dịch</Link>
+                <Link className="outlineBtn" href={url("finance", t.id)}>Lập dự toán</Link>
+              </div>
             )}
             <Preview m={m} t={t} />
             <Link className="outlineBtn" href={url("director", t.id)}>

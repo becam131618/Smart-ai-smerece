@@ -4,19 +4,27 @@ import { comparisonRows } from "./comparison.ts";
 import { estimate } from "./profit.ts";
 import { readBounded } from "./public-listings.ts";
 
-export function analysisFacts(task: Pick<Task, "discovery" | "history" | "plans" | "dossier">) {
+export function matchedOffer(task: Pick<Task, "discovery" | "plans" | "dossier">) {
   const source = task.dossier.source;
-  if (!source) return null;
+  if (!source) return {};
   const report = task.discovery;
   // Không dùng số liệu của sản phẩm đứng đầu hoặc sản phẩm cùng tên.
   const match = report?.items.find(item =>
     item.code === source.code && item.link === source.link &&
     item.price === source.price && item.name === source.name && item.supplier === source.supplier
   );
+  const plan = report && match ? task.plans[report.market + ":" + match.code] : undefined;
+  return { match, plan };
+}
+
+export function analysisFacts(task: Pick<Task, "discovery" | "history" | "plans" | "dossier">) {
+  const source = task.dossier.source;
+  if (!source) return null;
+  const report = task.discovery;
+  const { match, plan } = matchedOffer(task);
   const row = report && match
     ? comparisonRows(report, task.history, task.plans).find(r => r.code === match.code)
     : undefined;
-  const plan = report && row ? task.plans[report.market + ":" + row.code] : undefined;
   const result = plan && estimate(plan);
   const reduced = plan && result ? BigInt(plan.orders) * BigInt(4) / BigInt(5) : null;
   const stress = reduced !== null && result && plan

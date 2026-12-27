@@ -197,6 +197,24 @@ try {
         assert.equal(await form.locator("[name=strengths]").inputValue(), "Điểm mạnh do quản lý nhập");
         assert.match(await form.locator("[name=audience]").inputValue(), /Khách thử/);
       }
+      if (room === "strategy") {
+        await form.locator("[name=goal]").fill("Mục tiêu tự nhập");
+        await form.getByText("Điền kế hoạch vào ô trống").click();
+        assert.match(await form.locator("[name=audience]").inputValue(), /Khách thử/);
+        assert.match(await form.locator("[name=promise]").inputValue(), /Điểm mạnh do quản lý nhập/);
+        assert.equal(await form.locator("[name=goal]").inputValue(), "Mục tiêu tự nhập");
+        assert.equal(await form.locator("[name=ads]").inputValue(), "");
+        await form.locator("[name=ads]").fill("10000");
+        await form.locator("[name=channel]").selectOption("TikTok");
+        await form.locator("[name=promise]").fill("");
+      }
+      if (room === "campaign" || room === "finance") {
+        await form.getByText("Điền kế hoạch vào ô trống").click();
+        if (room === "campaign") {
+          assert.equal(await form.locator("[name=channel]").inputValue(), "TikTok");
+          assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
+        } else assert.equal(await form.locator("[name=ads]").inputValue(), "10000");
+      }
       if (["strategy", "sales", "content"].includes(room)) {
         await form.getByText("Soạn theo mẫu").click();
         await form.getByText("Điền vào ô trống").click();
@@ -222,6 +240,12 @@ try {
         assert.match(await form.locator("[name=approach]").inputValue(), /Khảo sát/);
         await form.getByText("Báo cáo phân tích chuyên sâu").click();
       }
+      if (room === "strategy") {
+        await form.getByText("Chọn kênh và cách đo hiệu quả").click();
+        assert.match(await form.locator("[name=approach]").inputValue(), /Khảo sát/);
+        await client.getByText("Lập dự toán", { exact: true }).first().waitFor();
+      }
+      if (room === "campaign") assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
       if (room === "sales")
         await client.locator(".chat .reply").first().waitFor();
       for (const width of [360, 390, 768, 1440]) {
