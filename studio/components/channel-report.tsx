@@ -1,3 +1,4 @@
+import { diagnose } from "@/lib/budget-advice";
 import { channelReports, metricKeys, metricLabels } from "@/lib/performance";
 import type { Task } from "@/lib/db";
 
@@ -8,7 +9,9 @@ export function ChannelReport({ tasks }: { tasks: Task[] }) {
     <section className="panel stack" aria-label="Hiệu quả theo kênh">
       <h3>Hiệu quả theo kênh</h3>
       <small>Lũy kế toàn văn phòng từ các bài đã đăng có số liệu nhập tay. Tiền tính bằng đồng.</small>
-      {reports.map(({ channel, count, reported, totals, profit, roi, roas }) => (
+      {reports.map(report => {
+        const { channel, count, reported, totals, profit, roi, roas } = report;
+        return (
         <div key={channel} className="entry stack">
           <strong>{channel} · {reported}/{count} bài có số liệu</strong>
           {reported ? <div className="reportMetrics">
@@ -19,8 +22,10 @@ export function ChannelReport({ tasks }: { tasks: Task[] }) {
             <div>ROI<strong>{roi}</strong></div>
             <div>ROAS<strong>{roas}</strong></div>
           </div> : <small>Mở bài đã đăng trong Lịch đăng bài để nhập số liệu.</small>}
+          {diagnose(report).notes.map(note => <p key={note}>{note}</p>)}
         </div>
-      ))}
+        );
+      })}
       <details>
         <summary>Cách tính hiệu quả</summary>
         <p>Lợi nhuận bằng tổng doanh thu trừ chi quảng cáo, giá vốn và chi phí khác.

@@ -2,7 +2,7 @@ import type { Task } from "./db";
 import type { ContentVersion } from "./daily-content";
 
 type Campaign = ContentVersion["campaign"];
-const identity = (campaign: Campaign) => JSON.stringify(Object.entries(campaign).sort(([a], [b]) => a.localeCompare(b)));
+export const identity = (campaign: Campaign) => JSON.stringify(Object.entries(campaign).sort(([a], [b]) => a.localeCompare(b)));
 
 export function boardData(tasks: Pick<Task, "id" | "title" | "paused" | "dossier" | "library">[]) {
   return tasks.flatMap(task => {

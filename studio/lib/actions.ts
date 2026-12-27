@@ -116,6 +116,12 @@ export async function saveSheet(form: FormData) {
       room,
       values,
     ]);
+    // save_sheet holds the row lock. Roll back if new metrics invalidated the preview.
+    if (room === "strategy" && form.has("budgetRevision")) {
+      const revision = z.coerce.number().int().nonnegative().parse(form.get("budgetRevision"));
+      const current = await db.query("select library_version from studio.tasks where id=$1", [id]);
+      if (current.rows[0]?.library_version !== revision) throw Object.assign(new Error(), { code: "P0002" });
+    }
     return "saved";
   }).catch((e) => (e.code === "P0002" ? "stale" : "invalid"));
   redirect("/office?m=" + room + "&id=" + id + "&status=" + status);

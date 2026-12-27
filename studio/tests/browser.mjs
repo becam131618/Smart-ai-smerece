@@ -20,7 +20,8 @@ const browser = await chromium.launch({
 const errors = [];
 const screens = process.env.STUDIO_SHOTS;
 async function page() {
-  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await context.newPage();
   p.setDefaultTimeout(7000);
   p.on("console", (m) => {
     if (m.type() === "error")
@@ -296,6 +297,37 @@ try {
         await client.reload();
         await client.getByText("Số liệu đã lưu", { exact: true }).click();
         assert.equal(await metrics.locator("[name=views]").inputValue(), "100");
+        await metrics.locator("[name=ads]").fill("5000");
+        await metrics.locator("[name=other]").fill("600000");
+        await metrics.getByText("Lưu số liệu").click();
+        await metrics.getByText("Đã lưu số liệu bài đăng.").waitFor();
+        await client.getByText(/Lỗ 5.000 đ/).waitFor();
+        await client.getByText("Rà soát ngân sách chiến dịch").click();
+        const apply = form.getByText("Điền ngân sách đề xuất");
+        await apply.waitFor();
+        const ads = form.locator("[name=ads]");
+        await ads.fill("8000");
+        await apply.click();
+        assert.equal(await ads.inputValue(), "8000");
+        await ads.fill("10000");
+        await apply.click();
+        assert.equal(await ads.inputValue(), "5000");
+        await client.reload();
+        assert.equal(await ads.inputValue(), "10000");
+        const review = await client.context().newPage();
+        await go(review, "/office?m=strategy&id=" + id);
+        await review.getByText("Điền ngân sách đề xuất").click();
+        await go(client, "/office?m=campaign&id=" + id);
+        await client.getByText("Số liệu đã lưu", { exact: true }).click();
+        await metrics.locator("[name=ads]").fill("100000");
+        await metrics.locator("[name=other]").fill("200000");
+        await metrics.getByText("Lưu số liệu").click();
+        await metrics.getByText("Đã lưu số liệu bài đăng.").waitFor();
+        await review.getByText("Lưu hồ sơ", { exact: true }).click();
+        await review.getByText(/Hồ sơ đã thay đổi hoặc đang tạm dừng/).waitFor({ timeout: 7000 });
+        await review.reload();
+        assert.equal(await review.locator("form:has([name=room]) [name=ads]").inputValue(), "10000");
+        await review.close();
       }
       if (room === "calendar") {
         const report = client.getByRole("region", { name: "Hiệu quả theo kênh" });

@@ -1,3 +1,5 @@
+import { BudgetAdvice } from "./budget-advice";
+import { budgetAdvice } from "@/lib/budget-advice";
 import { ChannelReport } from "./channel-report";
 import { MarketingBoard } from "./marketing-board";
 import { boardData } from "@/lib/marketing-board";
@@ -275,6 +277,7 @@ export function Room({
       : relevant[0];
   const enabled = t && edit && !t.paused && t.stage === r.stage;
   const sheet = t?.dossier[m];
+  const advice = t && enabled ? budgetAdvice(t) : null;
   const marketing = enabled ? marketingDraft(t, m) : null;
   const facts = enabled && m === "analysis" ? analysisFacts(t) : null;
   return (
@@ -328,6 +331,7 @@ export function Room({
                 <input type="hidden" name="id" value={t.id} />
                 <input type="hidden" name="version" value={t.version} />
                 <input type="hidden" name="room" value={m} />
+                {advice && m === "strategy" && <BudgetAdvice advice={advice} revision={t.library_version} />}
                 {marketing && <MarketingBrief draft={marketing} room={m} />}
                 {m === "strategy" && (
                   <details>
@@ -397,6 +401,9 @@ export function Room({
             )}
             {(m === "campaign" || m === "calendar") && t.dossier.campaign && (
               <CampaignPlan context={{ id: t.id, version: t.version, revision: t.library_version }} library={t.library} product={enabled ? t.dossier.source?.name : undefined} key={t.id + ":" + t.version} campaign={t.dossier.campaign} ads={t.dossier.strategy?.ads} />
+            )}
+            {advice && (m === "campaign" || m === "calendar") && (
+              <Link className="outlineBtn" href={url("strategy", t.id)}>Rà soát ngân sách chiến dịch</Link>
             )}
             <Preview m={m} t={t} />
             <Link className="outlineBtn" href={url("director", t.id)}>

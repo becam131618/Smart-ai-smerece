@@ -319,3 +319,13 @@ Vào Chiến dịch hoặc Lịch. Trong Lịch đăng bài, quản lý chọn *
 Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio và triển khai mã mới. Migration 009 thêm hàm ghi metrics tùy chọn cho bản đã duyệt và đã đăng. Bản cũ thiếu số liệu vẫn giữ nguyên. Nếu quay về ứng dụng 008, giữ kho và sao lưu số liệu mới trước khi phục hồi dữ liệu. Đã thử khôi phục bản sao 008, chạy migration hai lần và đối chiếu kho cũ.
 
 Đạt lint, typecheck, build, 64 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Dùng PostgreSQL thử nghiệm cô lập để kiểm tra quyền, phiên bản, cập nhật, tải lại và đối chiếu ROI, ROAS.
+
+### 05 · Cảnh báo theo kênh và rà soát ngân sách
+
+Trong Chiến dịch hoặc Lịch, xem **Hiệu quả theo kênh** của toàn văn phòng. Phân tích theo quy tắc trên bài đã nhập số liệu. Cảnh báo khi lỗ, giá vốn và chi phí khác vượt doanh thu, có chi quảng cáo nhưng chưa có đơn hoặc chi quảng cáo lớn hơn hay bằng doanh thu từ quảng cáo. Mốc sau tương ứng ROAS không quá 1, chưa tính giá vốn.
+
+Chọn **Rà soát ngân sách chiến dịch** để mở Chiến lược. Chỉ tính bài đã đăng thuộc đúng thông tin chiến dịch hiện tại của nhiệm vụ. Kiểm tra số bài có số liệu, kênh ưu tiên, chi thực tế và ngân sách. Khi đủ số liệu, kênh khớp, có rủi ro và còn ngân sách, hệ thống đề xuất giảm tổng ngân sách về mức đã chi theo báo cáo. Kiểm tra các khoản chưa nhập trước khi quyết định. Không tự tăng ngân sách khi có lãi.
+
+**Điền ngân sách đề xuất** chỉ điền vào phiếu nếu kênh và ngân sách chưa bị chỉnh sửa. Quản lý có thể sửa hoặc bỏ đề xuất. Chọn **Lưu hồ sơ** để xác nhận theo quy trình hiện có. Nếu kho nội dung thay đổi trong lúc xem đề xuất, tải lại rồi đánh giá lại. Ngân sách mới được chia lại cho cả kỳ. Dự toán, số liệu thực tế và quảng cáo bên ngoài giữ nguyên. Không đổi schema.
+
+Đạt lint, typecheck, build, 67 kiểm thử và Chromium sáng tối tại 360, 390, 768 và 1440 px. Thử trên dữ liệu cô lập, giữ chỉnh sửa tay, không tự lưu và từ chối đề xuất cũ khi tab khác thay đổi số liệu.
