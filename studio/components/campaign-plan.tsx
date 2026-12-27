@@ -1,5 +1,6 @@
 "use client";
 
+import { Publications } from "./publications";
 import { useState } from "react";
 import { dailyContent, latestContent, type ContentVersion } from "@/lib/daily-content";
 import { DailyContent, Library, type ContentContext } from "./daily-content";
@@ -57,6 +58,7 @@ export function CampaignPlan({ campaign, ads, product, context, library }: { con
         <button type="button" className="outlineBtn" disabled={!week} onClick={() => setWeek(week - 1)}>Tuần trước</button>
         <button type="button" className="outlineBtn" disabled={week + 1 >= plan.weeks} onClick={() => setWeek(week + 1)}>Tuần sau</button>
       </div>}
+      <Publications library={library} context={context} editable={!!product} />
       <Library library={library} />
     </section>
   );

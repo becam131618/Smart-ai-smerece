@@ -13,7 +13,7 @@ try {
   await db.query(
     "create table if not exists public.studio_migrations(version int primary key,checksum text not null)",
   );
-  for (const version of [1, 2, 3, 4, 5, 6, 7]) {
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const sql = await readFile(
       new URL("./00" + version + ".sql", import.meta.url),
       "utf8",
@@ -43,7 +43,7 @@ try {
     }
   }
   await db.query("commit");
-  console.log("Đã kiểm tra migration 001, 002, 003, 004, 005, 006 và 007");
+  console.log("Đã kiểm tra migration 001, 002, 003, 004, 005, 006, 007 và 008");
 } finally {
   await db.end();
 }

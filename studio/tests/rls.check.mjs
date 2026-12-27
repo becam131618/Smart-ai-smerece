@@ -250,8 +250,19 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       await deny(edit, [task, 0, "2027-01-07", "pending", draft], "22023");
       await query(edit, [task, 0, date, "pending", draft]);
       await deny(edit, [task, 0, date, "pending", draft], "P0002");
+      const post = "select studio.plan_post($1,3,$2,0,$3,$4,$5)";
+      await deny(post, [task, 1, "scheduled", date, "09:30"], "22023");
       await query(edit, [task, 1, date, "approved", null]);
       await deny(edit, [task, 2, date, "revise", null], "22023");
+      await deny(post, [task, 2, "scheduled", "2027-01-08", "09:30"], "22023");
+      await deny(post, [task, 2, "scheduled", date, "24:00"], "22023");
+      await query(post, [task, 2, "scheduled", date, "09:30"]);
+      await deny(post, [task, 2, "done", null, null], "P0002");
+      await query(post, [task, 3, "cancelled", null, null]);
+      await deny(post, [task, 4, "done", null, null], "22023");
+      await query(post, [task, 4, "scheduled", date, "10:30"]);
+      await query(post, [task, 5, "done", null, null]);
+      await deny(post, [task, 6, "cancelled", null, null], "22023");
       await query("rollback to library_test");
     });
     await t.test("Lưu đúng phiên bản và chặn ghi đè", async () => {

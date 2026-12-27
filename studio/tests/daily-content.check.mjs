@@ -28,3 +28,12 @@ test("Lấy bản mới nhất đúng ngày và chiến dịch dù thứ tự kh
   assert.equal(latestContent(library, { channel: "TikTok", name: "A" }, first.date), latest);
   assert.equal(latestContent(library, campaign, "2027-01-03"), undefined);
 });
+
+test("Lịch xếp theo ngày giờ, giữ chỉ số gốc và chỉ lấy bản đã duyệt", async () => {
+  const { publicationList } = await import("../lib/daily-content.ts");
+  const entry = (day, time) => ({ status: "approved", publication: { day, time } });
+  const list = publicationList([entry("2027-01-03", "10:00"), { status: "approved" },
+    entry("2027-01-02", "12:30"), entry("2027-01-02", "08:00"),
+    { ...entry("2027-01-01", "09:00"), status: "pending" }]);
+  assert.deepEqual(list.map(row => row.index), [3, 2, 0]);
+});

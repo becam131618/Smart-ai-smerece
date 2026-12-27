@@ -277,6 +277,17 @@ try {
         assert.equal(file.suggestedFilename(), "noi-dung-2027-01-01-v2.txt");
         assert.match(await readFile(await file.path(), "utf8"), /Bản chỉnh sửa/);
         assert.equal(await client.getByText("Soạn nội dung ngày 2027-01-07").count(), 0);
+        await client.getByText(/Lên lịch · TikTok · Bản chỉnh sửa/).click();
+        await client.getByLabel("Ngày đăng", { exact: true }).fill("2027-01-03");
+        await client.getByLabel("Giờ đăng", { exact: true }).fill("09:30");
+        await client.getByText("Lưu lịch đăng", { exact: true }).click();
+        await client.getByText("2027-01-03 · 09:30 · TikTok · Đã lên lịch").waitFor();
+        await client.reload();
+        await client.getByText("Đánh dấu đã đăng").click();
+        await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
+      }
+      if (room === "calendar") {
+        await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
       }
       if (room === "campaign") assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
       if (room === "sales")

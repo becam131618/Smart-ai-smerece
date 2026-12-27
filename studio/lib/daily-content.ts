@@ -34,6 +34,7 @@ export function dailyContent(product: string, channel: string, theme: string, we
 }
 
 export type ContentVersion = {
+  publication?: { day: string; time: string; status: "scheduled" | "done" | "cancelled" };
   campaign: Record<string, string>;
   date: string;
   number: number;
@@ -46,4 +47,14 @@ export function latestContent(library: ContentVersion[], campaign: Record<string
   return library.findLast(item => item.date === date &&
     Object.keys(campaign).length === Object.keys(item.campaign).length &&
     Object.entries(campaign).every(([key, value]) => item.campaign[key] === value));
+}
+
+export function publicationList(library: ContentVersion[]) {
+  return library.map((item, index) => ({ item, index }))
+    .filter(({ item }) => item.status === "approved" && item.publication)
+    .sort((a, b) => {
+      const left = a.item.publication!;
+      const right = b.item.publication!;
+      return (left.day + left.time).localeCompare(right.day + right.time);
+    });
 }

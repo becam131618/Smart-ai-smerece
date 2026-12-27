@@ -291,3 +291,13 @@ Thay thế bước tự duyệt tạm thời phía trên. Trong Chiến dịch h
 Trước khi triển khai, sao lưu PostgreSQL, chạy `npm run migrate` trong studio bằng cấu hình quản trị rồi khởi động ứng dụng mới. Migration 007 thêm library và library_version vào nhiệm vụ với giá trị mặc định [] và 0 cùng hàm ghi có kiểm tra quyền, giai đoạn và phiên bản. Nội dung từng chỉ lưu trên trình duyệt không tự chuyển vào kho. Nếu quay lại mã cũ, giữ các cột mới và sao lưu kho trước khi phục hồi dữ liệu cũ.
 
 Đã khôi phục bản sao thử nghiệm 006, chạy migration hai lần, đối chiếu tiêu đề, lịch sử, dữ liệu tìm kiếm và kho trống. Đạt lint, typecheck, build, 58 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Kiểm tra quyền, xung đột phiên bản, từ chối duyệt lặp, yêu cầu sửa, duyệt bản mới, tải lại và tải TXT.
+
+### 05 · Theo dõi lịch đăng của phiên bản đã duyệt
+
+Mở Chiến dịch hoặc Lịch trong nhiệm vụ, tìm **Lịch đăng bài** và chọn **Lên lịch** cho bản đã duyệt. Mỗi phiên bản có một lịch riêng giữ kênh của chiến dịch khi soạn. Chọn ngày từ ngày sản xuất đến hết chiến dịch và nhập giờ Việt Nam. Có thể đổi giờ, đổi ngày, hủy rồi lên lịch lại. Lịch hiển thị theo thứ tự ngày giờ, tách biệt với phiếu Lịch thủ công.
+
+Chỉ chọn **Đánh dấu đã đăng** sau khi tự đăng bên ngoài. Đây là xác nhận thủ công và kết thúc việc sửa lịch của phiên bản đó. Không gửi nội dung đến nền tảng hoặc xác minh bài đăng. Phiên bản mới không thay thế lịch của bản cũ. Hủy lịch cũ nếu chuyển sang bản khác.
+
+Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio rồi triển khai ứng dụng mới. Migration 008 thêm hàm ghi lịch vào trường publication tùy chọn của bản đã duyệt trong library. Không cần chuyển đổi bản cũ. Khi quay lại ứng dụng 007 giữ nguyên kho và sao lưu lịch mới trước khi phục hồi dữ liệu. Đã khôi phục bản sao thử nghiệm 007 có bản duyệt, chạy migration hai lần và đối chiếu dữ liệu.
+
+Đạt lint, typecheck, build, 59 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra lịch sau tải lại, trạng thái giữa hai phòng, ngày giờ sai, bản chưa duyệt, hủy và lên lịch lại trên cụm dữ liệu thử cô lập.

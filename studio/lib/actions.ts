@@ -157,3 +157,26 @@ export async function editContent(input: unknown) {
   revalidatePath("/office");
   return "";
 }
+
+export async function planPost(input: unknown) {
+  const parsed = z.object({
+    id: z.uuid(), version: z.int().nonnegative(), revision: z.int().nonnegative(),
+    index: z.int().nonnegative(), command: z.enum(["scheduled", "done", "cancelled"]),
+    day: z.iso.date().optional(), time: z.iso.time({ precision: -1 }).optional(),
+  }).safeParse(input);
+  if (!parsed.success) return "Kiểm tra ngày và giờ đăng.";
+  const { id, version, revision, index, command, day, time } = parsed.data;
+  try {
+    await transaction(async (db, user) => {
+      if (user?.role !== "manager") throw Error();
+      await db.query("select studio.plan_post($1,$2,$3,$4,$5,$6,$7)",
+        [id, version, revision, index, command, day, time]);
+    });
+  } catch (error) {
+    return (error as {code?: string}).code === "P0002"
+      ? "Hồ sơ đã thay đổi. Tải lại trang trước khi sửa lịch."
+      : "Không cập nhật được lịch. Kiểm tra ngày, giờ và quyền sửa.";
+  }
+  revalidatePath("/office");
+  return "";
+}
