@@ -1,3 +1,8 @@
+import { EveningReport } from "./evening";
+import { Daily } from "./daily";
+import { RoomPerformance } from "./room-performance";
+import { MorningReport } from "./morning";
+import { Coordination, WorkQueue } from "./coordination";
 import { OfficeFinance } from "./office-finance";
 import { BusinessReport } from "./business-report";
 import { Quotes } from "./quotes";
@@ -31,7 +36,7 @@ function Team() {
   return (
     <section className="panel">
       <h3>Nhân viên AI</h3>
-      <p>Vai trò dự kiến · Chưa kết nối AI</p>
+      <p>Phân công nội bộ · Quản lý phê duyệt</p>
       {staff.map((s) => (
         <div key={s} className="line">
           <UserRound />
@@ -106,6 +111,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
         )}
       </div>
       <Flow stage={t.stage} id={t.id} />
+      <Coordination t={t} edit={edit} />
       <Product t={t} />
       <DirectorReport t={t} edit={edit} />
       <MarketingReview t={t} />
@@ -159,7 +165,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
         {history.map((h, i) => (
           <div className="entry" key={i}>
             <small>
-              {h.label}{" "}
+              {h.label}{h.room && " · " + roomName(h.room) + " · Hạn " + h.due + (h.urgent ? " · Ưu tiên cao" : "")}{" "}
               ·{" "}
               {new Date(h.at).toLocaleString("vi-VN", {
                 timeZone: "Asia/Ho_Chi_Minh",
@@ -290,6 +296,11 @@ export function Office({
   if (m === "director")
     return (
       <div className="stack">
+        <MorningReport tasks={tasks} />
+        {edit && <Daily tasks={tasks} />}
+        <EveningReport tasks={tasks} />
+        <RoomPerformance tasks={tasks} />
+        <WorkQueue tasks={tasks} />
         <OfficeFinance tasks={tasks} />
         <BusinessReport tasks={tasks} />
         <div className="columns">

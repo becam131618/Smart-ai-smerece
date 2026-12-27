@@ -1,3 +1,5 @@
+import { RoomAssignment } from "./coordination";
+import { assignments } from "@/lib/coordination";
 import { Ledger } from "./ledger";
 import { FinancialPlan, ForecastFields } from "./finance";
 import { Quotes } from "./quotes";
@@ -73,8 +75,7 @@ export function People({ tasks }: { tasks: Task[] }) {
   return (
     <div className="stack">
       <p>
-        Hồ sơ chuyên môn · AI chưa kết nối. Số việc được tính theo công đoạn
-        hiện tại.
+        Phân công nội bộ theo chuyên môn. Chỉ tính nhiệm vụ đang hoạt động có phiếu chờ nộp cho từng nhóm.
       </p>
       <div className="cards">
         {staff.map((title, i) => {
@@ -85,7 +86,7 @@ export function People({ tasks }: { tasks: Task[] }) {
           const active = tasks.filter(
             (t) =>
               t.stage < 4 &&
-              (i === 0 || keys.some((k) => rooms[k].stage === t.stage)),
+              !t.paused && (i === 0 || assignments(t).some(a => !a.submitted && keys.includes(a.room))),
           );
           return (
             <article key={title} className="panel stack">
@@ -93,7 +94,7 @@ export function People({ tasks }: { tasks: Task[] }) {
                 <i>
                   <UserRound />
                 </i>
-                <small>{active.length} việc đang mở</small>
+                <small>{active.length} nhiệm vụ đang mở</small>
               </div>
               <h3>{title}</h3>
               <p>
@@ -335,6 +336,7 @@ export function Room({
               <p>Chỉ ghi kịch bản thử nghiệm. Tránh nhập dữ liệu cá nhân.</p>
             )}
             {(m === "sales" || m === "customers") && t.stage >= 3 && <Leads t={t} enabled={!!enabled} room={m} />}
+            <RoomAssignment t={t} room={m} />
             {enabled ? (
               <form action={saveSheet} className="stack">
                 <input type="hidden" name="id" value={t.id} />

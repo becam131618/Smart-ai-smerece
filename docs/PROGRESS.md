@@ -438,3 +438,55 @@ Báo lỗ nếu chi phí vượt doanh thu. Khi có doanh thu và biên lợi nh
 Phần chuẩn bị dòng tiền xét dư nợ tại ngày chốt, gồm khoản quá hạn và khoản đến hạn trong 7 ngày tiếp theo. Nhập số dư đầu kỳ để xem mức thiếu và ngày bắt đầu thiếu khi thanh toán nợ đến hạn. Giả định không phát sinh khoản mới và chưa thu thêm tiền. Không tự bù trừ công nợ phải thu. Khi xem kỳ cũ, đây là mô phỏng từ dữ liệu đến ngày chốt, không dùng giao dịch sau đó. Không ghi sổ, chuyển tiền hay gọi dịch vụ bên ngoài. Không thay đổi schema.
 
 Đạt lint, typecheck, build, 99 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Thử đổi ngưỡng, rà soát nhiệm vụ, kỳ chưa có dữ liệu, biên lợi nhuận, công nợ trả một phần và thiếu tiền theo ngày trên dữ liệu thử cô lập.
+
+### 08 · Giám đốc AI điều phối phòng ban
+
+Tiếp nối PR #9 trên nhánh studio/08-director. Quản lý chọn nhiệm vụ tại Giám đốc, mở Phân công phòng ban, chỉnh yêu cầu, hạn nộp theo giờ Việt Nam và mức ưu tiên rồi xác nhận. Danh sách việc chờ ưu tiên việc quá hạn và bỏ qua nhiệm vụ tạm dừng. Mỗi phòng nhận yêu cầu tại phiếu tương ứng. Chỉ lần lưu phiếu sau lần giao gần nhất mới được tính. Duyệt hoặc trả lại sẽ khép vòng phân công và giữ lịch sử.
+
+Gợi ý theo quy tắc tổng hợp hồ sơ thiếu, cảnh báo nguồn hàng, hiệu quả tiếp thị, rủi ro tài chính, lịch hẹn và đơn dự kiến chờ duyệt theo từng bước. Khi có Ollama cục bộ, quản lý có thể yêu cầu viết lại chỉ dẫn và chỉnh trước khi giao. Không tự duyệt hay liên hệ khách. Kiểm thử AI dùng phản hồi mô phỏng.
+
+Sao lưu PostgreSQL trước khi chạy npm run migrate. Bản 014 thêm hàm studio.assign_room và dùng lịch sử hiện có, không chuyển đổi bản ghi cũ. Đã thử khôi phục bản sao 013 và chạy nâng cấp hai lần. Nếu quay lại ứng dụng 07, giữ hàm và lịch sử để bảo toàn dữ liệu phân công.
+
+Đạt lint, typecheck, build, 103 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã thử giao việc, tải lại, mở phiếu từ danh sách chờ và xác nhận tiến độ sau khi nộp.
+
+### 08 · Xem trước gợi ý giao việc
+
+Trong Phân công phòng ban, chọn **Soạn gợi ý bằng AI cục bộ** khi đã cấu hình Ollama. Gợi ý dựa trên bước hiện tại, mục tiêu của phòng và tín hiệu từ hồ sơ đã lưu. Nội dung đang nhập không gửi cho mô hình. Chọn **Dùng gợi ý** để thay nội dung, hoặc **Bỏ qua** để giữ nguyên. Sau khi chỉnh sửa, quản lý vẫn phải xác nhận giao việc.
+
+Đổi phòng đóng bản xem trước và giữ riêng nội dung từng phòng trong biểu mẫu đang mở. Phản hồi chưa hoàn tất hoặc bị cắt do giới hạn độ dài sẽ bị từ chối. Không đổi cơ sở dữ liệu. Kiểm thử dùng Ollama mô phỏng vì máy thử chưa chạy dịch vụ cục bộ.
+
+Đạt lint, typecheck, build, 103 kiểm thử và Chromium ở bốn kích thước sáng tối. Đã kiểm tra dùng và bỏ gợi ý, đổi phòng, giữ nội dung khi lỗi và sửa lại trước khi giao.
+
+### 08 · Báo cáo đầu ngày tại Giám đốc
+
+Khi mở trang, hệ thống tổng hợp theo ngày Việt Nam từ dữ liệu văn phòng hiện tại. Mỗi nhiệm vụ xuất hiện một lần, kèm các lý do và liên kết đến phần xử lý ưu tiên nhất. Ba nhiệm vụ đầu hiển thị sẵn. Chọn Xem thêm để đọc phần còn lại.
+
+Ưu tiên phiếu quá hạn hoặc lịch hẹn trễ, tiếp đến dự báo thiếu vốn, lỗ và đơn có nguy cơ lỗ, rồi phiếu và lịch hẹn hôm nay, phiếu ưu tiên cao còn hạn và đơn dự kiến chờ duyệt. Bỏ qua nhiệm vụ đã kết thúc hoặc tạm dừng, phiếu đã nộp và lịch hẹn của khách ngừng liên hệ. Báo cáo dùng quy tắc, không chạy nền hay tự gửi thông báo. Không đổi cơ sở dữ liệu.
+
+Đạt lint, typecheck, build, 105 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã thử mở hồ sơ từ báo cáo, kiểm tra hiển thị trên điện thoại và xác nhận bỏ cảnh báo sau khi nộp phiếu.
+
+### 08 · Hiệu suất phòng ban tại Giám đốc
+
+Mở **Hiệu suất phòng ban** dưới báo cáo đầu ngày để xem số phiếu đã nộp đúng hạn, nộp trễ, đang chờ và quá hạn theo từng phòng. Các phòng có việc quá hạn được xếp trước. Chọn **Xem phiếu ưu tiên** để xử lý việc đang chờ. Gợi ý cải thiện dựa trên quy tắc và phản ánh tiến độ nộp phiếu, không đánh giá chất lượng nội dung.
+
+Tỷ lệ đúng hạn bằng số phiếu nộp đúng hạn chia cho tổng số phiếu đã nộp theo phân công trong toàn bộ lịch sử, làm tròn đến phần trăm. Chưa nộp phiếu nào thì chưa có tỷ lệ. Chỉ tính lần lưu đầu tiên sau khi giao theo ngày Việt Nam. Giao lại thay yêu cầu chưa nộp. Duyệt hoặc trả lại khép các yêu cầu còn mở và giữ kết quả đã nộp. Nhiệm vụ tạm dừng không tính vào việc chờ. Không đổi cơ sở dữ liệu.
+
+Đạt lint, typecheck, build, 108 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã kiểm tra số phiếu đang chờ và kết quả sau khi nộp.
+
+### 08 · Đề xuất kế hoạch kinh doanh hằng ngày
+
+Tại Giám đốc, quản lý mở **Kế hoạch hôm nay** để xem các phòng cần nộp phiếu hoặc rà soát cảnh báo theo từng nhiệm vụ. Đề xuất được tính bằng quy tắc khi mở trang. Ưu tiên cảnh báo về nguồn hàng, phân tích, tài chính và lịch hẹn khách. Không đề xuất lại phòng đã được giao trong vòng duyệt hiện tại, kể cả khi đã nộp. Bỏ qua nhiệm vụ tạm dừng và đã hoàn tất.
+
+Không chọn sẵn phòng. Chọn một hoặc nhiều phòng trong cùng nhiệm vụ, sửa yêu cầu và mức ưu tiên rồi bấm **Duyệt và giao**. Hạn nộp là hôm nay theo giờ Việt Nam. Muốn chọn ngày khác, dùng Phân công phòng ban. Bản chỉnh chưa duyệt chỉ tồn tại trong biểu mẫu đang mở. Không chạy nền hoặc tự giao.
+
+Máy chủ kiểm tra quyền quản lý, văn phòng, ngày, phiên bản và danh sách phòng hợp lệ. Cả nhóm phân công của một nhiệm vụ được lưu trong một giao dịch với hàm studio.assign_room hiện có. Nếu một yêu cầu thất bại, cả nhóm không được ghi. Không đổi cơ sở dữ liệu.
+
+Đạt lint, typecheck, build, 111 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã thử sửa yêu cầu, duyệt hai phòng, tải lại và kiểm tra các phòng còn lại.
+
+### 08 · Tổng kết cuối ngày tại Giám đốc
+
+Mở **Tổng kết cuối ngày** để xem các phiếu được nộp trong ngày Việt Nam, phòng phụ trách, nhiệm vụ, hạn gốc và kết quả đúng hạn hoặc trễ. Báo cáo dùng chung cách tính với hiệu suất phòng ban. Chỉ tính lần lưu đầu sau mỗi lần giao, giữ kết quả khi đã chuyển bước.
+
+Phần đề xuất ngày mai liệt kê phiếu quá hạn, phiếu đến hạn hôm nay chưa nộp và phiếu đến hạn ngày mai. Chọn từng mục để mở phần điều phối của nhiệm vụ. Bỏ qua việc tạm dừng và phân công đã khép. Danh sách cập nhật khi mở lại trang, không tự đổi hạn, giao lại hay lưu bản chốt ngày. Không đổi cơ sở dữ liệu.
+
+Đạt lint, typecheck, build, 113 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã kiểm tra liên kết điều phối, việc tồn trước khi nộp và kết quả sau khi nộp.

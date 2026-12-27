@@ -69,6 +69,7 @@ export const stages = [
   "Hoàn thành",
 ];
 export const actions: Record<string, string> = {
+  assign: "Phân công",
   create: "Tạo nhiệm vụ",
   save: "Cập nhật hồ sơ",
   scan: "Tìm nguồn hàng",

@@ -127,6 +127,52 @@ try {
   await matrix(client, "office");
   const id = new URL(client.url()).searchParams.get("id");
   assert.ok(id);
+  const coordination = client.getByRole("region",{name:"Điều phối phòng ban"});
+  await coordination.getByText("Phân công phòng ban",{exact:true}).click();
+  await coordination.locator("[name=destination]").selectOption("market");
+  await coordination.locator("[name=instruction]").fill("Kiểm chứng nhu cầu tai nghe");
+  if (process.env.CHECK_DISCOVERY === "yes") {
+    const generate = coordination.getByText("Soạn gợi ý bằng AI cục bộ");
+    const instruction = coordination.locator("[name=instruction]");
+    const preview = coordination.getByRole("region", { name: "Bản nháp AI" });
+    await generate.click();
+    await preview.getByText("Bỏ qua").click();
+    assert.equal(await instruction.inputValue(), "Kiểm chứng nhu cầu tai nghe");
+    await generate.click();
+    await preview.waitFor();
+    await coordination.locator("[name=destination]").selectOption("source");
+    await preview.waitFor({ state: "hidden" });
+    await instruction.fill("Đối chiếu giá");
+    await generate.click();
+    await coordination.getByText(/Không lấy được gợi ý/).waitFor();
+    assert.equal(await instruction.inputValue(), "Đối chiếu giá");
+    await coordination.locator("[name=destination]").selectOption("market");
+    await generate.click();
+    await preview.getByText("Dùng gợi ý").click();
+    assert.equal(await instruction.inputValue(), "Mô phỏng kiểm tra nhu cầu theo nhóm khách");
+    await instruction.fill("Kiểm chứng nhu cầu tai nghe");
+  }
+  await coordination.locator("[name=urgent]").check();
+  await coordination.getByText("Xác nhận giao việc").click();
+  await coordination.getByText("Đã nộp 0/1 phiếu được giao").waitFor();
+  const morning = client.getByRole("region", { name: "Báo cáo đầu ngày" });
+  await morning.getByText("1 nhiệm vụ cần xem").waitFor();
+  const performancePanel = client.getByRole("region", { name: "Hiệu suất phòng ban" });
+  await morning.getByRole("link").click();
+  await client.waitForURL("**/office?m=director&id=" + id + "#coordination");
+  await performancePanel.locator("summary").click();
+  const evening = client.getByRole("region", { name: "Tổng kết cuối ngày" });
+  await evening.locator("summary").click();
+  await evening.getByText(/Còn tồn 1 · Đến hạn ngày mai 0/).waitFor();
+  await evening.getByRole("link").click();
+  await client.waitForURL("**/office?m=director&id=" + id + "#coordination");
+  await performancePanel.getByText(/Đang chờ 1 · Quá hạn 0/).waitFor();
+  await client.setViewportSize({ width: 360, height: 900 });
+  await fits(client);
+  await client.setViewportSize({ width: 1440, height: 900 });
+  await client.reload();
+  await client.getByText("Mở phiếu",{exact:true}).click();
+  await client.getByRole("region",{name:"Yêu cầu của Giám đốc"}).getByText("Kiểm chứng nhu cầu tai nghe").waitFor();
   await client.route("https://example.org/test.svg", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
@@ -462,6 +508,15 @@ try {
       }
     }
     await go(client, "/office?m=director&id=" + id);
+    if (i === 0) await coordination.getByText("Đã nộp 1/1 phiếu được giao").waitFor();
+    if (i === 0) {
+      await evening.locator("summary").click();
+      await evening.getByText(/Nộp đúng hạn 1 · Nộp trễ 0/).waitFor();
+      await evening.getByText(/Còn tồn 0 · Đến hạn ngày mai 0/).waitFor();
+      await performancePanel.locator("summary").click();
+      await performancePanel.getByText(/Đúng hạn 1\/1 · Nộp trễ 0/).waitFor();
+    }
+    if (i === 0) await morning.getByText(/Chưa có việc ưu tiên/).waitFor();
     if (i === 3) {
       const dashboard = client.getByRole("region", { name: "Điều hành kinh doanh" });
       await dashboard.getByText("0%", { exact: true }).first().waitFor();
@@ -528,6 +583,22 @@ try {
       .fill("Ghi chú kiểm thử " + i);
     await client.locator("[value=approve]").click();
     await client.getByText("Ghi chú kiểm thử " + i, { exact: true }).waitFor();
+    if (i === 1) {
+      const plan = client.getByRole("region", { name: "Kế hoạch hôm nay" });
+      await plan.locator("summary").click();
+      assert.ok(await plan.getByRole("button").isDisabled());
+      await plan.locator('[name=pick][value=strategy]').check();
+      await plan.locator('[name=pick][value=finance]').check();
+      await plan.locator('[name=note-finance]').fill("Kiểm tra ngân sách hôm nay");
+      await client.setViewportSize({ width: 360, height: 900 });
+      await fits(client);
+      await plan.getByText("Duyệt và giao cho 2 phòng").click();
+      await coordination.getByText("Đã nộp 0/2 phiếu được giao").waitFor();
+      await client.reload();
+      await coordination.getByText("Kiểm tra ngân sách hôm nay").waitFor();
+      assert.equal(await plan.locator('[name=pick][value=finance]').count(), 0);
+      assert.equal(await plan.locator('[name=pick][value=content]').count(), 1);
+    }
   }
   await client.locator("[value=approve]").waitFor({ state: "detached" });
   if (process.env.CHECK_DISCOVERY === "yes") {
