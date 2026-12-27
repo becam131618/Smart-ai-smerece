@@ -70,3 +70,13 @@ test("Giám đốc ưu tiên điểm cao nhất, giữ thứ tự khi bằng đi
   assert.equal(directorReport(rows, "TK-1").product.code, "TK-1");
   assert.equal(directorReport(rows, "TK-99").product, undefined);
 });
+
+test("Báo cáo loại mã và liên kết đã bị từ chối trong cùng nhiệm vụ", () => {
+  const items = [item, { ...item, code: "TK-2", link: "https://tiki.vn/x-p2.html" },
+    { ...item, code: "TK-3", sold: 1 }];
+  const rows = comparisonRows({ market: "Tiki", items }, [
+    { action: "reject", source: { code: item.code } },
+    { action: "reject", source: { link: items[1].link } },
+  ], { "Tiki:TK-1": plan, "Tiki:TK-2": plan, "Tiki:TK-3": plan });
+  assert.equal(directorReport(rows).product.code, "TK-3");
+});

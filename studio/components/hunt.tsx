@@ -12,6 +12,7 @@ import { SearchForm } from "./search-form";
 import { Photo } from "./product";
 export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
   const last = t?.discovery;
+  const rejection = t?.history.findLast(h => h.action === "reject");
   const rows = last && t ? comparisonRows(last, t.history, t.plans) : [];
   const ref = t ? (
     <>
@@ -38,6 +39,14 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
           <p>{t ? t.title : "Tạo nhiệm vụ khi tìm được sản phẩm"}</p>
         </div>
       </div>
+      {rejection && (
+        <div className="recommendation" id="replacement">
+          <h3>Yêu cầu tìm sản phẩm thay thế</h3>
+          {rejection.source?.name && <p>Đã từ chối · {rejection.source.name}</p>}
+          <p className="whitespace-pre-wrap">{rejection.note}</p>
+          <small>Chọn đề xuất khác, tìm lại hoặc lưu phiếu sản phẩm mới cho nhiệm vụ này.</small>
+        </div>
+      )}
       <SearchForm
         key={t?.id + ":" + t?.version}
         connected={connected}
@@ -135,7 +144,9 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
                     version={t.version} code={c.code}
                     saved={t.plans[last.market + ":" + c.code]} />
                 )}
-                {last.market === "Tiki" && t ? (
+                {rows[index].rejected ? (
+                  <p>Đã từ chối trong nhiệm vụ này</p>
+                ) : last.market === "Tiki" && t ? (
                   <TikiCheck id={t.id} version={t.version} code={c.code}
                     checks={t.history.filter((h) => h.action === "tiki" && h.code === c.code).reverse()}
                     key={t.id + ":" + t.version + ":" + c.code}>

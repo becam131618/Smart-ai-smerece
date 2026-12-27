@@ -364,6 +364,22 @@ try {
     await director.getByText("Sản phẩm đang chờ duyệt").waitFor();
     assert.equal(await director.getByText("Trình quản lý duyệt").count(), 0);
     await client.getByRole("button", { name: "Duyệt sản phẩm", exact: true }).waitFor();
+    await client.getByText("Từ chối và yêu cầu tìm sản phẩm khác").click();
+    const reason = "Chọn mẫu có giá thấp hơn";
+    await client.fill("[name=reason]", reason);
+    await fits(client);
+    await client.getByText("Xác nhận từ chối", { exact: true }).click();
+    await client.waitForURL("**/office?m=source&id=*#replacement");
+    await client.reload();
+    await client.locator("#replacement").getByText(reason).waitFor();
+    assert.equal(await offer.getByText("Chọn để duyệt").count(), 0);
+    await fits(client);
+    await client.locator("#offer-TK-38").getByText("Chọn để duyệt").click();
+    await client.waitForURL("**/office?m=analysis&id=*");
+    await client.goto(directorUrl);
+    await director.getByText(/TK-38/).waitFor();
+    await client.getByText(reason, { exact: true }).waitFor();
+    assert.equal(await client.getByText("Trình sản phẩm", { exact: false }).count() >= 2, true);
   }
   if (process.env.CHECK_DISCOVERY === "yes") {
     await client.route("**/fixture.svg", (route) =>

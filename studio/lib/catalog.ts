@@ -77,4 +77,5 @@ export const actions: Record<string, string> = {
   pause: "Tạm dừng",
   resume: "Tiếp tục",
   approve: "Duyệt",
+  reject: "Từ chối sản phẩm · Trả về Nguồn",
 };

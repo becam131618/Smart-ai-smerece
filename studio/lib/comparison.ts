@@ -12,7 +12,7 @@ export function stockState(checks: Task["history"]) {
 }
 
 export function comparisonRows(report: Report, history: Task["history"], plans: Task["plans"] = {}) {
-  return report.items.map(({ name, supplier, code, price, sold, rating }) => {
+  return report.items.map(({ name, supplier, code, price, sold, rating, link }) => {
     const plan = plans[report.market + ":" + code];
     const result = plan ? estimate(plan) : null;
     const profit = result?.profit ?? null;
@@ -21,6 +21,8 @@ export function comparisonRows(report: Report, history: Task["history"], plans: 
       : [];
     const stock = stockState(checks);
     return {
+      rejected: history.some(h => h.action === "reject" &&
+        (h.source?.code === code || (!!link && h.source?.link === link))),
       opportunity: opportunity({ plan, result, price, sold, rating, stock }),
       profit, orders: plan?.orders, plannedPrice: plan?.price, affiliate: plan?.affiliate,
       name, supplier, code, price: Number(price), sold, rating,
@@ -50,7 +52,7 @@ export function sortedRows(rows: ReturnType<typeof comparisonRows>, order: strin
 
 export function directorReport(rows: ReturnType<typeof comparisonRows>, selected?: string) {
   const eligible = sortedRows(rows, "score").filter(
-    (row) => (row.opportunity.score ?? 0) > 0 && row.stock !== "Hết hàng" &&
+    (row) => !row.rejected && (row.opportunity.score ?? 0) > 0 && row.stock !== "Hết hàng" &&
       row.profit !== null && row.profit > 0,
   );
   // Khi đã trình, luôn theo đúng sản phẩm đã chọn, kể cả khi không đứng đầu.
@@ -59,6 +61,9 @@ export function directorReport(rows: ReturnType<typeof comparisonRows>, selected
   const missing = rows.filter(row => row.profit === null).length;
   const soldOut = rows.filter(row => row.stock === "Hết hàng").length;
   const unprofitable = rows.filter(row => row.profit !== null && row.profit <= 0).length;
+  const rejected = rows.filter(row => row.rejected).length;
+  if (rejected && selected === undefined)
+    warnings.push("Đã loại " + rejected + " sản phẩm bị từ chối trong nhiệm vụ này.");
   if (!product) {
     if (missing) warnings.push("Chưa có phương án hợp lệ cho " + missing + " sản phẩm.");
     if (soldOut) warnings.push(soldOut + " sản phẩm đã hết hàng.");

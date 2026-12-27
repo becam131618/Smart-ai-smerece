@@ -41,6 +41,7 @@ export function Comparison({ rows, minimum }: {
                 <th scope="row">
                   <a href={"#offer-" + row.code}>{row.name}</a>
                   <small>{row.supplier} · {row.code}</small>
+                  {row.rejected && <b>Đã từ chối</b>}
                   <small className="scoreLabel">Cơ hội · {row.opportunity.score === null
                     ? "Chưa đủ dữ liệu" : row.opportunity.score + "/100"}</small>
                 </th>

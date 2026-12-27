@@ -209,3 +209,15 @@ Trong **Nguồn**, chọn **Xem báo cáo tại Giám đốc AI** sau khi có k�
 Quản lý chọn **Trình quản lý duyệt** để thay sản phẩm nháp và chuyển sang bước đánh giá. Máy chủ kiểm tra quyền, phiên bản và trạng thái nhiệm vụ, lấy sản phẩm từ báo cáo đã lưu và áp dụng chặn hết hàng của PostgreSQL. Tại Giám đốc AI, báo cáo chờ duyệt theo đúng mã đã trình, kể cả khi chọn sản phẩm khác trong Nguồn. Duyệt sản phẩm là thao tác riêng. Không tự duyệt hoặc gửi thông báo ra ngoài. Không cần migration sau 005.
 
 Đạt lint, typecheck, build và 37 kiểm thử Studio. Chromium ở 360 px sáng và tối dùng dữ liệu mô phỏng để xem điểm, lợi nhuận, lý do, trình sản phẩm và xác nhận bước chờ duyệt riêng.
+
+### 03B · Trả sản phẩm về Nguồn để tìm phương án thay thế (006)
+
+Ở **Giám đốc AI**, quản lý mở nhiệm vụ đang chờ duyệt sản phẩm, chọn **Từ chối và yêu cầu tìm sản phẩm khác**, nhập lý do và tiêu chí thay thế (1–500 ký tự), rồi bấm **Xác nhận từ chối**. Không nhập bí mật hoặc thông tin cá nhân. Nhiệm vụ tạm dừng hoặc đã qua bước duyệt sản phẩm không thể bị trả lại bằng thao tác này.
+
+Cùng nhiệm vụ trở về **Nguồn** và hiện yêu cầu mới nhất. Phiếu sản phẩm và đánh giá hiện tại được chuyển vào lịch sử kèm lý do, thời gian và mã người thao tác. Báo cáo tìm kiếm, phương án lợi nhuận, lịch sử Tiki và phiếu thị trường vẫn còn. Không tạo nhiệm vụ mới, không gửi tin và không tự chạy tìm kiếm.
+
+Chọn sản phẩm khác trong kết quả, tìm lại hoặc lưu phiếu nguồn mới rồi trình ở Giám đốc AI. Sau lần từ chối, chỉ nhập ghi chú sẽ không đủ để trình lại. Mã hoặc liên kết trùng chính xác với sản phẩm đã từ chối trong cùng nhiệm vụ bị loại khỏi đề xuất ưu tiên và bị chặn khi trình lại. Không nhận diện mọi biến thể URL thủ công hoặc liên kết rút gọn. Mỗi lần trình lại vẫn cần duyệt riêng.
+
+Trước khi nâng cấp, sao lưu PostgreSQL và vai trò, thử khôi phục trên cụm riêng. Chạy npm run migrate trong studio trước khi khởi động phiên bản mới. Migration 006 thêm hàm từ chối và trigger kiểm tra thay thế, không sửa các hàng cũ hay IndexedDB. Đã thử khôi phục bản sao cụm 005 có nhiệm vụ mẫu, chạy migrate hai lần và đối chiếu dữ liệu. Nếu quay về ứng dụng 005, giữ migration 006 để duy trì chặn và lịch sử. Giao diện 005 không hiển thị đầy đủ sự kiện từ chối và nhãn các lần trình lại.
+
+Đạt lint, typecheck, build, 39 kiểm thử Studio và bộ Chromium. Ở 360 px với dữ liệu mô phỏng, đã từ chối TK-37, tải lại yêu cầu, trình TK-38 và xác nhận lịch sử còn lý do cùng hai lần trình.

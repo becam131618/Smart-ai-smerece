@@ -102,6 +102,39 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
         await query("rollback to report_test");
       },
     );
+    await t.test("Từ chối đúng bước, lưu phiếu cũ và chỉ trình sản phẩm thay thế", async () => {
+      await query("savepoint rejection_test");
+      const reject = "select studio.reject_product($1,$2,$3)";
+      const approve = "select studio.task_action('approve',$1,$2,'trình')";
+      const save = "select studio.save_sheet($1,$2,'source',$3)";
+      const source = { code: "TK-37", link: "https://tiki.vn/x-p37.html" };
+      const analysis = { risk: "Giá cao" };
+      const args = [task, 3, "Tìm mẫu rẻ hơn"];
+      await deny(reject, args);
+      await setToken(a.token);
+      await deny(reject, [task, 0, "test"], "P0002");
+      await query(save, [task, 0, source]);
+      await query(approve, [task, 1]);
+      await query("select studio.save_sheet($1,2,'analysis',$2)", [task, analysis]);
+      await deny(reject, [task, 3, "   "], "22023");
+      await deny(reject, [task, 2, "cũ"], "P0002");
+      await query(reject, args);
+      await deny(reject, args, "P0002");
+      const r = await one("select stage,dossier,history from studio.tasks where id=$1", [task]);
+      assert.equal(r.stage, 0);
+      assert.deepEqual(r.dossier, {});
+      assert.deepEqual(r.history.at(-1).source, source);
+      assert.deepEqual(r.history.at(-1).analysis, analysis);
+      assert.equal(r.history.at(-1).note, args[2]);
+      await deny(approve, [task, 4], "P0001");
+      await query(save, [task, 4, source]);
+      await deny(approve, [task, 5], "P0001");
+      await query(save, [task, 5, { code: "TK-38", link: "https://tiki.vn/x-p38.html" }]);
+      await query(approve, [task, 6]);
+      await query("select studio.task_action('pause',$1,7,'')", [task]);
+      await deny(reject, [task, 8, "test"], "P0002");
+      await query("rollback to rejection_test");
+    });
     await t.test("Lưu phương án đúng đề xuất, quyền và phiên bản", async () => {
       await query("savepoint plan_test");
       const plan = { affiliate: true, price: "300000", cost: "", rate: "10",

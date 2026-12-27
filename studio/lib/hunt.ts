@@ -93,7 +93,7 @@ export async function nominate(form: FormData) {
       "Trình duyệt " + code + " · " + name + " · " + money(Number(price)),
     ]);
     return "ok";
-  }).catch((e) => e.message === "soldOut" ? "soldOut" : "stale");
+  }).catch((e) => ["soldOut", "replacement"].includes(e.message) ? String(e.message) : "stale");
   redirect(ok === "ok" ? "/office?m=analysis&id=" + id
     : "/office?m=source&id=" + id + "&status=" + ok);
 }
