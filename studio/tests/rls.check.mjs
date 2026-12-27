@@ -187,6 +187,8 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       const sql = "select studio.save_sheet($1,0,'source','{}')";
       const edit = "select studio.edit_content($1,0,0,'2027-01-01','approved',null)";
       const metrics = "select studio.save_metrics($1,0,0,0,'{}')";
+      const change = "select studio.switch_lead($1,0,-1)";
+      await deny(change, [task]);
       await deny(metrics, [task]);
       await deny(edit, [task]);
       await deny(sql, [task]);
@@ -196,6 +198,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       ]);
       await query("set local role studio_app");
       await deny(sql, [task], "P0002");
+      await deny(change, [task], "P0002");
       await deny(metrics, [task], "P0002");
       await deny(edit, [task], "P0002");
       await deny(
@@ -276,6 +279,25 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       const result = await one("select library from studio.tasks where id=$1", [task]);
       assert.equal(result.library[0].metrics.views, "15");
       await query("rollback to library_test");
+    });
+    await t.test("Đổi khách giữ đúng kịch bản và chặn ghi từ tab cũ", async () => {
+      await query("savepoint lead_test");
+      const change = "select studio.switch_lead($1,$2,$3)";
+      await deny(change, [task, 3, -1], "P0002");
+      await query("reset role");
+      const original = { customers: { alias: "A" }, sales: { answer: "A1" }, source: { name: "Tai nghe" } };
+      await query("update studio.tasks set stage=3,dossier=$2 where id=$1", [task, original]);
+      await query("set local role studio_app");
+      await query(change, [task, 3, -1]);
+      await deny(change, [task, 3, 0], "P0002");
+      await deny(change, [task, 4, 1], "22023");
+      await deny("select studio.save_sheet($1,3,'sales',$2)", [task, original.sales], "P0002");
+      await query("select studio.save_sheet($1,4,'customers',$2)", [task, { alias: "B" }]);
+      await query(change, [task, 5, 0]);
+      const row = await one("select dossier,other_leads from studio.tasks where id=$1", [task]);
+      assert.deepEqual(row.dossier, original);
+      assert.deepEqual(row.other_leads, [{ customers: { alias: "B" } }]);
+      await query("rollback to lead_test");
     });
     await t.test("Lưu đúng phiên bản và chặn ghi đè", async () => {
       const sql = "select studio.save_sheet($1,3,'analysis',$2)";

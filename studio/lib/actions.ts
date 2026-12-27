@@ -214,3 +214,15 @@ export async function saveMetrics(input: unknown, values: unknown) {
   revalidatePath("/office");
   return "";
 }
+
+export async function switchLead(form: FormData) {
+  const id = z.uuid().parse(form.get("id"));
+  const ok = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    const version = z.int().nonnegative().parse(Number(z.string().min(1).parse(form.get("version"))));
+    const index = z.int().min(-1).parse(Number(z.string().min(1).parse(form.get("index"))));
+    await db.query("select studio.switch_lead($1,$2,$3)", [id, version, index]);
+    return true;
+  }).catch(() => false);
+  redirect("/office?m=customers&id=" + id + (ok ? "" : "&status=stale"));
+}

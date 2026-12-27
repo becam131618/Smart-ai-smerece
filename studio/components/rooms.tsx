@@ -1,3 +1,6 @@
+import { followUp } from "@/lib/sales";
+import { Leads } from "./leads";
+import { SalesScript } from "./sales-script";
 import { BudgetAdvice } from "./budget-advice";
 import { budgetAdvice } from "@/lib/budget-advice";
 import { ChannelReport } from "./channel-report";
@@ -184,6 +187,7 @@ function Preview({ t, m }: { t: Task; m: string }) {
 }
 function Board({ m, tasks }: { m: string; tasks: Task[] }) {
   const entries = tasks.filter((t) => t.dossier[m]);
+  const today = new Date(new Date().getTime() + 7 * 3600000).toISOString().slice(0, 10);
   if (m === "source" || m === "analysis")
     return (
       <div className="cards">
@@ -250,7 +254,8 @@ function Board({ m, tasks }: { m: string; tasks: Task[] }) {
             <UserRound />
             {t.dossier.customers.alias}
             <p>{t.dossier.customers.need}</p>
-            <small>Hẹn lại · {t.dossier.customers.next}</small>
+            <small>{t.dossier.customers.status || "Mới"} · {t.other_leads.length + 1} hồ sơ</small>
+            <small>{followUp(t.dossier.customers, today)}</small>
           </Link>
         ))}
       </div>
@@ -326,12 +331,16 @@ export function Room({
             {m === "sales" && (
               <p>Chỉ ghi kịch bản thử nghiệm. Tránh nhập dữ liệu cá nhân.</p>
             )}
+            {(m === "sales" || m === "customers") && t.stage >= 3 && <Leads t={t} enabled={!!enabled} room={m} />}
             {enabled ? (
               <form action={saveSheet} className="stack">
                 <input type="hidden" name="id" value={t.id} />
                 <input type="hidden" name="version" value={t.version} />
                 <input type="hidden" name="room" value={m} />
                 {advice && m === "strategy" && <BudgetAdvice advice={advice} revision={t.library_version} />}
+                {m === "sales" && t.dossier.source && t.dossier.customers?.status !== "Ngừng liên hệ" && (
+                  <SalesScript source={t.dossier.source} need={t.dossier.customers?.need || ""} />
+                )}
                 {marketing && <MarketingBrief draft={marketing} room={m} />}
                 {m === "strategy" && (
                   <details>
@@ -343,7 +352,7 @@ export function Room({
                 )}
                 {facts && <AnalysisAssistant id={t.id} version={t.version} facts={facts} segment={t.dossier.market?.segment} enabled={!!localModel()} />}
                 {t.dossier.source &&
-                  (m === "strategy" || m === "content" || m === "sales") && (
+                  (m === "strategy" || m === "content" || (m === "sales" && t.dossier.customers?.status !== "Ngừng liên hệ")) && (
                     <Draft
                       id={t.id}
                       version={t.version}

@@ -221,6 +221,15 @@ try {
           assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
         } else assert.equal(await form.locator("[name=ads]").inputValue(), "10000");
       }
+      if (room === "sales") {
+        await form.getByText("Tư vấn theo nhu cầu và xử lý từ chối").click();
+        await form.getByLabel("Chọn băn khoăn").selectOption("returns");
+        await form.locator("[name=answer]").fill("Giữ lời tư vấn");
+        await form.getByText("Điền tình huống vào ô trống").click();
+        assert.match(await form.locator("[name=question]").inputValue(), /Tai nghe/);
+        assert.equal(await form.locator("[name=answer]").inputValue(), "Giữ lời tư vấn");
+        assert.match(await form.locator("[name=reply]").inputValue(), /đổi trả/);
+      }
       if (["strategy", "sales", "content"].includes(room)) {
         await form.getByText("Soạn theo mẫu").click();
         await form.getByText("Điền vào ô trống").click();
@@ -353,8 +362,25 @@ try {
         await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
       }
       if (room === "campaign") assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
-      if (room === "sales")
+      if (room === "sales") {
         await client.locator(".chat .reply").first().waitFor();
+        await client.getByText("Thêm khách tiềm năng").click();
+        await form.locator("[name=alias]").fill("Khách B");
+        await form.locator("[name=need]").fill("Học trực tuyến");
+        await form.locator("[name=status]").selectOption("Quan tâm");
+        await form.getByText("Lưu hồ sơ", { exact: true }).click();
+        await client.getByText("Đã lưu thay đổi.", { exact: true }).waitFor();
+        await client.getByText("Mở kịch bản tư vấn").click();
+        await form.locator("[name=answer]").waitFor();
+        assert.equal(await form.locator("[name=answer]").inputValue(), "");
+        await client.getByText("Khách khác của sản phẩm (1)").click();
+        await client.getByText("Mở hồ sơ Khách thử").click();
+        await form.locator("[name=alias]").waitFor();
+        assert.equal(await form.locator("[name=alias]").inputValue(), "Khách thử");
+        await client.getByText("Mở kịch bản tư vấn").click();
+        await form.locator("[name=answer]").waitFor();
+        assert.equal(await form.locator("[name=answer]").inputValue(), values.answer);
+      }
       for (const width of [360, 390, 768, 1440]) {
         await client.setViewportSize({ width, height: 844 });
         await fits(client);

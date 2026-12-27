@@ -341,3 +341,13 @@ Trong Giám đốc, mở nhiệm vụ marketing. **Tổng kết marketing** hi�
 Các đề xuất theo quy tắc chỉ hỗ trợ quyết định. Quản lý có thể quay lại Chiến dịch, Lịch hoặc Chiến lược, tạm dừng nhiệm vụ hoặc nhập ghi chú và duyệt chuyển sang bán hàng. Nếu kho nội dung thay đổi sau khi mở báo cáo, quy trình duyệt hủy giao dịch để quản lý xem lại. Sau khi chuyển bước, báo cáo vẫn đọc được, lịch và số liệu marketing không còn cho sửa. Không thay đổi schema.
 
 Đạt lint, typecheck, build, 70 kiểm thử và Chromium trên dữ liệu cô lập. Đã thử báo cáo ở 360 px sáng tối, từ chối duyệt khi tab khác cập nhật số liệu và duyệt lại với báo cáo mới.
+
+## 06 · Tư vấn bán hàng và khách tiềm năng
+
+Nhánh `studio/06-sales` tiếp nối PR #7. Sau khi duyệt marketing, vào Quản lý khách hàng. Dùng bí danh, ghi nhu cầu, kênh tiếp nhận, trạng thái và ngày hẹn nếu có. Nhãn ngày hẹn tính theo ngày Việt Nam khi mở trang. Mở kịch bản tư vấn để kiểm tra sản phẩm, giá tham khảo và chiến dịch đã lưu. Chọn tình huống giá, độ phù hợp, đổi trả hoặc cần thời gian cân nhắc. Gợi ý theo mẫu chỉ điền ô trống. Kiểm tra rồi lưu. Khi ngừng liên hệ, ẩn nút soạn và nhãn hẹn. Không gửi tin hoặc tạo đơn.
+
+Chọn **Thêm khách tiềm năng** để giữ hồ sơ và kịch bản đang lưu rồi mở phiếu trống. Trong **Khách khác của sản phẩm**, chọn hồ sơ để tiếp tục. Hồ sơ đang mở dùng chung cho cả nhiệm vụ. Lưu trước khi chuyển khách vì nội dung chưa lưu không đi theo. Đổi khách tăng phiên bản nhiệm vụ, ngăn tab cũ ghi nhầm. Chỉ quản lý được chuyển khách ở giai đoạn bán hàng đang hoạt động.
+
+Trước khi triển khai, sao lưu PostgreSQL, chạy `npm run migrate` trong studio và dùng mã mới. Migration 010 giữ cặp customers và sales trong dossier, thêm other_leads mặc định rỗng cho các hồ sơ khác. Đã khôi phục bản sao 009 có khách, kịch bản và nội dung marketing rồi chạy migration hai lần, đối chiếu dữ liệu cũ. Khi quay lại phiên bản trước, giữ cột mới và sao lưu toàn bộ hồ sơ vì giao diện cũ chỉ thấy khách đang mở.
+
+Đạt lint, typecheck, build, 73 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Thử cô lập hai khách, mở lại kịch bản, giữ câu trả lời tự nhập, chặn sửa chéo và tab cũ.

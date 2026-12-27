@@ -16,6 +16,7 @@ export type Office = {
   task_limit: number | null;
 };
 export type Task = {
+  other_leads: { customers?: Record<string, string>; sales?: Record<string, string> }[];
   library: import("./daily-content").ContentVersion[];
   library_version: number;
   plans: Record<string, Scenario>;
@@ -72,7 +73,7 @@ export async function readSpace(owner: boolean) {
       ? []
       : (
           await db.query<Task>(
-            "select id,title,stage,paused,version,history,dossier,discovery,plans,library,library_version from studio.tasks order by created_at desc",
+            "select id,title,stage,paused,version,history,dossier,discovery,plans,library,library_version,other_leads from studio.tasks order by created_at desc",
           )
         ).rows;
     const accounts = owner
