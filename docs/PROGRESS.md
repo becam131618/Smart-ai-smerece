@@ -221,3 +221,7 @@ Chọn sản phẩm khác trong kết quả, tìm lại hoặc lưu phiếu ngu�
 Trước khi nâng cấp, sao lưu PostgreSQL và vai trò, thử khôi phục trên cụm riêng. Chạy npm run migrate trong studio trước khi khởi động phiên bản mới. Migration 006 thêm hàm từ chối và trigger kiểm tra thay thế, không sửa các hàng cũ hay IndexedDB. Đã thử khôi phục bản sao cụm 005 có nhiệm vụ mẫu, chạy migrate hai lần và đối chiếu dữ liệu. Nếu quay về ứng dụng 005, giữ migration 006 để duy trì chặn và lịch sử. Giao diện 005 không hiển thị đầy đủ sự kiện từ chối và nhãn các lần trình lại.
 
 Đạt lint, typecheck, build, 39 kiểm thử Studio và bộ Chromium. Ở 360 px với dữ liệu mô phỏng, đã từ chối TK-37, tải lại yêu cầu, trình TK-38 và xác nhận lịch sử còn lý do cùng hai lần trình.
+
+### Tổng kiểm tra 03B · 27/12/2026
+
+[Báo cáo nghiệm thu 03B](ACCEPTANCE-03B.md) ghi kết quả trên mã 80c220f. Đã sửa trường hợp Tiki trả mã chào bán khác khi báo hết hàng. Đạt 39 kiểm thử Studio, 382 kiểm thử Vite, 12 kiểm thử máy chủ và Chromium trên cụm riêng. Thử phục hồi 003 và nâng lên 006 thành công. Chưa đạt nghiệm thu kết nối ba sàn vì Shopee công khai và Lazada vẫn bị chặn, Affiliate chưa ghép nối. Giữ PR #5 mở.
