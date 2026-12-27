@@ -288,7 +288,7 @@ export function Room({
       )}
       {t ? (
         <div className="columns">
-          <section className="panel stack" key={t.id + t.version + m}>
+          <section id={m === "source" ? "source-sheet" : undefined} className="panel stack" key={t.id + t.version + m}>
             <div>
               <small>{t.title}</small>
               <h3>{r.title}</h3>

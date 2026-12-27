@@ -74,7 +74,7 @@ export async function task(form: FormData) {
         note,
       ])
     ).rows[0].id as string;
-  }).catch((e) => (e.message === "quota" ? "quota" : "error"));
+  }).catch((e) => (["quota", "soldOut", "replacement"].includes(e.message) ? String(e.message) : "error"));
   redirect(
     base + (result.length === 36 ? "&id=" + result : "&status=" + result),
   );
@@ -117,4 +117,18 @@ export async function saveSheet(form: FormData) {
     return "saved";
   }).catch((e) => (e.code === "P0002" ? "stale" : "invalid"));
   redirect("/office?m=" + room + "&id=" + id + "&status=" + status);
+}
+
+export async function rejectProduct(form: FormData) {
+  const id = z.uuid().parse(form.get("id"));
+  const version = z.coerce.number().int().nonnegative().parse(form.get("version"));
+  const reason = z.string().trim().min(1).max(500).safeParse(form.get("reason"));
+  const back = "/office?m=director&id=" + id;
+  if (!reason.success) redirect(back + "&status=reason");
+  const saved = await transaction(async (db, user) => {
+    if (user?.role !== "manager") return false;
+    await db.query("select studio.reject_product($1,$2,$3)", [id, version, reason.data]);
+    return true;
+  }).catch(() => false);
+  redirect(saved ? "/office?m=source&id=" + id + "#replacement" : back + "&status=stale");
 }

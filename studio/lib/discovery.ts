@@ -1,6 +1,12 @@
+import {
+  searchUrl,
+  publicItem,
+  readBounded,
+  listings,
+} from "./public-listings.ts";
 import { z } from "zod";
 export const request = z.object({
-  market: z.enum(["Shopee", "Tiki"]),
+  market: z.enum(["Shopee", "Tiki", "Shopee công khai", "Lazada"]),
   keyword: z
     .string()
     .trim()
@@ -57,7 +63,9 @@ function photo(value: string, market: string) {
   const domains =
     market === "Tiki"
       ? ["tiki.vn", "tikicdn.com"]
-      : ["susercontent.com", "shopee.vn", "shopeemobile.com"];
+      : market === "Lazada"
+        ? ["slatic.net", "lazcdn.com", "lazada.vn"]
+        : ["susercontent.com", "shopee.vn", "shopeemobile.com"];
   if (
     url.protocol !== "https:" ||
     url.username ||
@@ -70,6 +78,10 @@ function photo(value: string, market: string) {
   return url.href;
 }
 function candidate(raw: unknown, market: string): Candidate {
+  if (market === "Shopee công khai" || market === "Lazada") {
+    const item = publicItem(raw, market);
+    return { ...item, image: photo(item.image, market) };
+  }
   if (market === "Shopee") {
     const r = shopee.parse(raw);
     const now = Date.now() / 1000;
@@ -116,8 +128,16 @@ function candidate(raw: unknown, market: string): Candidate {
 }
 export function rank(rows: unknown[], input: Request) {
   const unique = new Map<string, Candidate>();
+  let unavailable = 0;
   for (const raw of rows) {
     try {
+      if (
+        input.market === "Tiki" && raw && typeof raw === "object" &&
+        "inventory_status" in raw && raw.inventory_status === "out_of_stock"
+      ) {
+        unavailable++;
+        continue;
+      }
       const c = candidate(raw, input.market);
       if (
         !/^[1-9]\d{0,11}$/.test(c.price) ||
@@ -131,7 +151,7 @@ export function rank(rows: unknown[], input: Request) {
       continue;
     }
   }
-  if (rows.length && !unique.size) throw Error("invalidSource");
+  if (rows.length > unavailable && !unique.size) throw Error("invalidSource");
   return [...unique.values()]
     .filter((c) => !input.ceiling || Number(c.price) <= Number(input.ceiling))
     .sort(
@@ -150,6 +170,27 @@ export function paired(office: string, env: NodeJS.ProcessEnv = process.env) {
     /^https:\/\/[a-z0-9.-]+$/.test(env.APP_ORIGIN || "")
   );
 }
+export function affiliateRequest(
+  payload: { keyword: string } | { shopId: string; itemId: string },
+  office: string,
+  send: typeof fetch,
+  env: NodeJS.ProcessEnv,
+) {
+  if (!paired(office, env)) throw Error("unpaired");
+  return send("http://127.0.0.1:4318/api/shopee/offers", {
+    signal: AbortSignal.timeout(12000),
+    redirect: "error",
+    credentials: "omit",
+    cache: "no-store",
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      Origin: env.APP_ORIGIN!,
+      Authorization: "Bearer " + env.PAIR_TOKEN,
+    },
+    body: JSON.stringify(payload),
+  });
+}
 export async function discover(
   input: Request,
   office: string,
@@ -163,18 +204,14 @@ export async function discover(
     cache: "no-store",
   };
   let res: Response;
+  if (input.market === "Shopee công khai" || input.market === "Lazada") {
+    const address = searchUrl(input.market, input.keyword);
+    const response = await send(address, { ...opts, redirect: "manual" });
+    const rows = listings(await readBounded(response), input.market);
+    return { ...input, items: rank(rows, input), at: new Date().toISOString() };
+  }
   if (input.market === "Shopee") {
-    if (!paired(office, env)) throw Error("unpaired");
-    res = await send("http://127.0.0.1:4318/api/shopee/offers", {
-      ...opts,
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        Origin: env.APP_ORIGIN!,
-        Authorization: "Bearer " + env.PAIR_TOKEN,
-      },
-      body: JSON.stringify({ keyword: input.keyword }),
-    });
+    res = await affiliateRequest({ keyword: input.keyword }, office, send, env);
   } else {
     const params = new URLSearchParams({
       limit: "24",
@@ -183,10 +220,27 @@ export async function discover(
     });
     res = await send("https://tiki.vn/api/v2/products?" + params, opts);
   }
-  if (res.status === 429) throw Error("limited");
-  if (!res.ok) throw Error("offline");
-  const body = await res.json();
+  const text = await readBounded(res);
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw Error("invalidSource");
+  }
   const rows = body?.[input.market === "Shopee" ? "nodes" : "data"];
   if (!Array.isArray(rows) || rows.length > 50) throw Error("invalidSource");
   return { ...input, items: rank(rows, input), at: new Date().toISOString() };
+}
+
+export function manualSource(fields: Record<string, string>) {
+  const { link, name, supplier, price, image } = fields;
+  const host = new URL(link).hostname;
+  const market = host === "lazada.vn" || host === "www.lazada.vn"
+    ? "Lazada" : "Shopee công khai";
+  if (!/^https:\/\//i.test(link) || !/^https:\/\//i.test(image) ||
+      !/^[1-9]\d{0,11}$/.test(price)) throw Error("invalidSource");
+  const [item] = rank([{ link, name, supplier, price, image }], {
+    market, keyword: "", ceiling: "",
+  });
+  return { name, supplier, price, link: item.link, image: item.image, code: item.code };
 }

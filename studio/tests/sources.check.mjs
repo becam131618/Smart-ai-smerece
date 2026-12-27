@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rank, discover, request } from "../lib/discovery.ts";
+import { rank, discover, request, manualSource } from "../lib/discovery.ts";
 import { generate, templates } from "../lib/drafting.ts";
 const query = { market: "Tiki", keyword: "tai nghe", ceiling: "500000" };
 const row = (id, sold, price) => ({
@@ -112,4 +112,59 @@ test("Soạn nháp chỉ dùng thông tin sản phẩm và từ chối liên k�
     }),
     { name: "ZodError" },
   );
+});
+
+test("Tiki bỏ qua hàng được nguồn đánh dấu hết hàng", () => {
+  const sold = { ...row(1, 100, 500), inventory_status: "out_of_stock" };
+  assert.deepEqual(rank([sold], query), []);
+  assert.equal(rank([sold, row(2, 1, 200)], query)[0].code, "TK-2-21");
+});
+
+test("Nhập tay giữ đúng mã và ảnh cùng sàn, bỏ tham số theo dõi", () => {
+  const fields = {
+    name: "Tai nghe", supplier: "Nhà bán", price: "150000",
+    link: "https://shopee.vn/tai-nghe-i.12.34?ref=test",
+    image: "https://down-vn.img.susercontent.com/test.jpg",
+  };
+  assert.equal(manualSource(fields).link, "https://shopee.vn/product/12/34");
+  const lazada = {
+    ...fields, link: "https://www.lazada.vn/products/thu-i123-s432.html?ref=test",
+    image: "https://vn.slatic.net/test.jpg",
+  };
+  assert.equal(manualSource(lazada).code, "LZ-123-432");
+  for (const invalid of [
+    { image: lazada.image }, { price: "0" }, { link: "/product/12/34" },
+    { link: "https://shopee.vn.example.org/product/12/34" },
+    { link: "https://shopee.vn/search?keyword=abc" },
+  ]) assert.throws(() => manualSource({ ...fields, ...invalid }));
+});
+
+import { comparisonRows, sortedRows, stockState } from "../lib/comparison.ts";
+
+test("So sánh theo giá số, giữ thứ tự gốc và phân biệt 0 với chưa rõ", () => {
+  const items = rank([row(1, 0, 100000), row(2, 1, 90000)], query);
+  items[0].sold = null;
+  const rows = comparisonRows({ ...query, items }, [
+    { action: "tiki", code: "TK-2-21", stock: "sold" },
+    { action: "tiki", code: "TK-1-21", stock: "available" },
+  ]);
+  assert.equal(sortedRows(rows, "sold")[0].sold, 0);
+  assert.equal(sortedRows(rows, "price")[0].price, 90000);
+  assert.equal(sortedRows(rows, "stock")[0].stock, "Còn hàng");
+  assert.equal(rows[0].stock, "Hết hàng");
+  assert.equal(stockState([{ stock: "unknown" }, { stock: "sold" }]), "Hết hàng");
+  assert.equal(stockState([{ stock: "unknown" }, { stock: "available" }]), "Chưa rõ");
+  assert.equal(stockState([]), "Chưa kiểm tra");
+});
+
+test("Lợi nhuận giảm dần, phương án lỗ vẫn đứng trước sản phẩm chưa lưu", () => {
+  const items = rank([row(1, 5, 100), row(2, 3, 200), row(3, 0, 300)], query);
+  const plan = { affiliate: true, price: "100", rate: "10", orders: "1",
+    cost: "", ads: "0", other: "0" };
+  const rows = comparisonRows({ ...query, items }, [], {
+    "Lazada:TK-1-21": plan,
+    "Tiki:TK-2-21": { ...plan, ads: "20" },
+    "Tiki:TK-3-21": plan,
+  });
+  assert.deepEqual(sortedRows(rows, "profit").map(r => r.profit), [10n, -10n, null]);
 });

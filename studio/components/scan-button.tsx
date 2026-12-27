@@ -1,8 +1,7 @@
 "use client";
-import { useFormStatus } from "react-dom";
+
 import { Radar } from "lucide-react";
-export function ScanButton() {
-  const { pending } = useFormStatus();
+export function ScanButton({ pending }: { pending: boolean }) {
   return (
     <button className="primary" disabled={pending}>
       <Radar className={pending ? "animate-spin" : ""} />

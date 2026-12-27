@@ -238,7 +238,7 @@ try {
   }
   await client.locator("[value=approve]").waitFor({ state: "detached" });
   if (process.env.CHECK_DISCOVERY === "yes") {
-    await client.route("https://salt.tikicdn.com/test.svg", (route) =>
+    await client.route("https://salt.tikicdn.com/test.png", (route) =>
       route.fulfill({
         contentType: "image/svg+xml",
         body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><text x="10" y="40">Ảnh kiểm thử</text></svg>',
@@ -258,10 +258,99 @@ try {
         fullPage: true,
         style: ".dock{position:static!important}",
       });
+    const offer = client.locator("#offer-TK-37");
+    const compare = client.locator(".compare");
+    await compare.locator("summary").click();
+    const first = compare.locator("tbody tr").first();
+    assert.match(await first.innerText(), /TK-37/);
+    for (const [order, code] of [["price", "38"], ["rating", "38"], ["sold", "37"]]) {
+      await compare.locator("select").selectOption(order);
+      assert.match(await first.innerText(), new RegExp("TK-" + code));
+    }
+    for (const width of [360, 1440]) {
+      await client.setViewportSize({ width, height: 900 });
+      await fits(client);
+      await client.locator(".theme").click();
+      await fits(client);
+    }
+    await client.setViewportSize({ width: 360, height: 900 });
+    await first.locator("a").click();
+    await client.waitForURL("**#offer-TK-37");
+    const profit = offer.locator(".profit");
+    await profit.locator("summary").click();
+    assert.equal(await profit.getByLabel("Giá bán dự kiến").inputValue(), "300000");
+    await profit.getByLabel("Giá vốn").fill("200000");
+    await profit.getByLabel("Phí sàn").fill("10");
+    await profit.getByLabel("Chi phí khác").fill("10000");
+    await profit.getByLabel("Tổng quảng cáo").fill("150000");
+    await profit.getByLabel("Số đơn").fill("4");
+    await profit.getByText("90.000 ₫", { exact: true }).waitFor();
+    await profit.getByText(/Cần ít nhất 3 đơn/).waitFor();
+    await fits(client);
+    await client.locator(".theme").click();
+    await profit.getByLabel("Hình thức").selectOption("affiliate");
+    await profit.getByLabel("Hoa hồng").fill("12,5");
+    await profit.getByText("-40.000 ₫", { exact: true }).waitFor();
+    await fits(client);
+    await profit.getByText("Lưu phương án", { exact: true }).click();
+    await profit.getByText("Đã lưu phương án").waitFor();
+    await client.reload();
+    await compare.locator("summary").click();
+    await compare.locator("select").selectOption("profit");
+    await first.getByText("-40.000 ₫", { exact: true }).waitFor();
+    await compare.locator("select").selectOption("score");
+    await first.getByText("Cơ hội · 0/100").waitFor();
+    const score = offer.locator(".opportunity");
+    await score.locator("summary").first().click();
+    await score.getByText(/dự kiến lỗ/).waitFor();
+    await fits(client);
+    await profit.locator("summary").click();
+    assert.equal(await profit.getByLabel("Hoa hồng").inputValue(), "12,5");
+    await profit.getByLabel("Hoa hồng").fill("25");
+    await profit.getByText("Đặt lại").click();
+    assert.equal(await profit.getByLabel("Hoa hồng").inputValue(), "12,5");
+    await profit.getByLabel("Hình thức").selectOption("sale");
+    assert.equal(await profit.getByLabel("Giá vốn").inputValue(), "");
+    await profit.getByLabel("Giá vốn").fill("200000");
+    await profit.getByLabel("Phí sàn").fill("10");
+    await profit.getByText("Lưu phương án", { exact: true }).click();
+    await first.getByText("Cơ hội · 53/100").waitFor();
+    await score.getByText(/Lợi nhuận 15\/40/).waitFor();
+    await score.getByText("Cách tính điểm").click();
+    await fits(client);
+    await profit.locator("summary").click();
+    await offer.getByText("Kiểm tra giá, ảnh và tồn kho").click();
+    await client.getByText(/Đang chặn trình duyệt/).waitFor();
+    await client.reload();
+    await client.getByText(/Đang chặn trình duyệt/).waitFor();
+    await compare.locator("summary").click();
+    await compare.locator("select").selectOption("stock");
+    assert.match(await first.innerText(), /TK-38/);
+    await compare.locator("td").filter({ hasText: "Hết hàng" }).waitFor();
+    await score.getByText("Điểm cơ hội · 0/100").waitFor();
+    assert.equal(await offer.getByText("Chọn để duyệt").count(), 0);
+    await offer.getByText("Kiểm tra giá, ảnh và tồn kho").click();
+    await client.locator("small[role=status]").filter({ hasText: /Tiki báo còn hàng.*Giá khớp.*64×64/ }).waitFor();
+    await client.reload();
+    await client.getByText("Lịch sử kiểm tra (2)").waitFor();
+    await score.getByText("Điểm cơ hội · 63/100").waitFor();
+    await compare.locator("summary").click();
+    await compare.locator("td").filter({ hasText: "Còn hàng" }).waitFor();
+    await fits(client);
     await client.fill("[name=keyword]", "lỗi");
     await client.getByText("Tìm và xếp hạng", { exact: true }).click();
     await client.getByText(/Nguồn đang giới hạn/).waitFor();
-    await client.getByText("Chọn để duyệt").click();
+    const director = client.locator("#recommendation");
+    await client.getByText("Xem báo cáo tại Giám đốc AI →").click();
+    await director.getByText("63/100").waitFor();
+    await director.getByText("90.000 ₫", { exact: true }).waitFor();
+    await director.getByText("Cơ sở đánh giá").click();
+    await director.getByText(/Lợi nhuận 15\/40/).waitFor();
+    await fits(client);
+    await client.locator(".theme").click();
+    await fits(client);
+    const directorUrl = client.url();
+    await director.getByText("Trình quản lý duyệt").click();
     await client.waitForURL("**/office?m=analysis&id=*");
     await client
       .locator("main")
@@ -271,6 +360,83 @@ try {
     assert.ok(
       await client.locator('a[href="https://tiki.vn/test-p37.html"]').count(),
     );
+    await client.goto(directorUrl);
+    await director.getByText("Sản phẩm đang chờ duyệt").waitFor();
+    assert.equal(await director.getByText("Trình quản lý duyệt").count(), 0);
+    await client.getByRole("button", { name: "Duyệt sản phẩm", exact: true }).waitFor();
+    await client.getByText("Từ chối và yêu cầu tìm sản phẩm khác").click();
+    const reason = "Chọn mẫu có giá thấp hơn";
+    await client.fill("[name=reason]", reason);
+    await fits(client);
+    await client.getByText("Xác nhận từ chối", { exact: true }).click();
+    await client.waitForURL("**/office?m=source&id=*#replacement");
+    await client.reload();
+    await client.locator("#replacement").getByText(reason).waitFor();
+    assert.equal(await offer.getByText("Chọn để duyệt").count(), 0);
+    await fits(client);
+    await client.locator("#offer-TK-38").getByText("Chọn để duyệt").click();
+    await client.waitForURL("**/office?m=analysis&id=*");
+    await client.goto(directorUrl);
+    await director.getByText(/TK-38/).waitFor();
+    await client.getByText(reason, { exact: true }).waitFor();
+    assert.equal(await client.getByText("Trình sản phẩm", { exact: false }).count() >= 2, true);
+  }
+  if (process.env.CHECK_DISCOVERY === "yes") {
+    await client.route("**/fixture.svg", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><text x="10" y="40">Ảnh kiểm thử</text></svg>',
+      }),
+    );
+    for (const [market, link] of [
+      ["Shopee công khai", "https://shopee.vn/product/12/34"],
+      ["Lazada", "https://www.lazada.vn/products/thu-i123-s432.html"],
+    ]) {
+      await go(client, "/office?m=source");
+      const manual = client.locator("details").filter({ hasText: "Nhập thủ công từ Shopee" });
+      await manual.locator("summary").click();
+      await manual.locator("[name=name]").fill("Sản phẩm nhập tay");
+      await manual.locator("[name=supplier]").fill("Nhà bán thử");
+      await manual.locator("[name=price]").fill("150000");
+      await manual.locator("[name=image]").fill(market === "Lazada"
+        ? "https://vn.slatic.net/fixture.svg"
+        : "https://down-vn.img.susercontent.com/fixture.svg");
+      await manual.locator("[name=link]").fill("https://example.org/product/12/34");
+      await manual.locator("button").click();
+      await manual.getByRole("alert").waitFor();
+      await fits(client);
+      await manual.locator("[name=link]").fill(link + "?ref=tracking");
+      await manual.locator("button").click();
+      await client.waitForURL("**/office?m=source&id=*#source-sheet");
+      await client.reload();
+      const sheet = client.locator("#source-sheet");
+      await sheet.getByText("Bản nháp", { exact: true }).waitFor();
+      assert.equal(await sheet.locator("[name=link]").inputValue(), link);
+      assert.equal(await sheet.locator("[name=price]").inputValue(), "150000");
+      await fits(client);
+      await go(client, "/office?m=source");
+      await client.selectOption("[name=market]", market);
+      await client.fill("[name=keyword]", "tai nghe");
+      await client.fill("[name=ceiling]", "500000");
+      await client.getByText("Tìm và xếp hạng", { exact: true }).click();
+      await client.getByText(/Trang không trả dữ liệu/).waitFor();
+      assert.equal(await client.inputValue("[name=market]"), market);
+      assert.equal(await client.inputValue("[name=keyword]"), "tai nghe");
+      assert.equal(await client.inputValue("[name=ceiling]"), "500000");
+      await client.fill("[name=keyword]", "kiểm thử");
+      await client.getByText("Tìm và xếp hạng", { exact: true }).click();
+      await client.locator("#results").waitFor();
+      await fits(client);
+      await client.getByText("Chọn để duyệt").click();
+      await client.waitForURL("**/office?m=analysis&id=*");
+      await client.reload();
+      await client
+        .locator("main")
+        .getByText("Chờ duyệt", { exact: true })
+        .first()
+        .waitFor();
+      assert.ok(await client.locator('a[href="' + link + '"]').count());
+    }
   }
   await auth(admin, true);
   await denied(admin, "/office");

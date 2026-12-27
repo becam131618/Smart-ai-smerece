@@ -10,10 +10,13 @@
     "test": "node --test tests/*.check.mjs",
     "migrate": "node db/migrate.mjs",
     "test:browser": "node tests/browser.mjs",
-    "owner": "node db/owner.mjs"
+    "owner": "node db/owner.mjs",
+    "check:affiliate": "node scripts/markets.mjs",
+    "check:markets": "node --use-env-proxy scripts/markets.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.0",
+    "htmlparser2": "^10.1.0",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "pg": "^8.23.1",
@@ -30,6 +33,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   }

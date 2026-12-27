@@ -1,3 +1,4 @@
+import { DirectorReport } from "./director-report";
 import { Hunt } from "./hunt";
 import { paired } from "@/lib/discovery";
 import { Room, People, Records, Shortcuts, roomName } from "./rooms";
@@ -5,7 +6,7 @@ import { Product } from "./product";
 import { rooms } from "@/lib/rooms";
 import Link from "next/link";
 import { ArrowRight, Check, Pause, Play, UserRound, Plus } from "lucide-react";
-import { task } from "@/lib/actions";
+import { rejectProduct, task } from "@/lib/actions";
 import { actions, staff, stages } from "@/lib/catalog";
 import type { Space, Task } from "@/lib/db";
 const routes = ["source", "analysis", "strategy", "sales", "director"];
@@ -52,6 +53,17 @@ function Flow({ stage, id }: { stage: number; id?: string }) {
     </ol>
   );
 }
+function reviewHistory(t: Task) {
+  let index = 0;
+  return t.history.map(h => {
+    if (h.action === "reject") index = 0;
+    const label = h.action === "approve"
+      ? (index === 0 ? "Trình sản phẩm" : stages[index] + " · Đã xác nhận")
+      : actions[h.action];
+    if (h.action === "approve") index++;
+    return { ...h, label };
+  });
+}
 function Review({ t, edit }: { t: Task; edit: boolean }) {
   const ids = (
     <>
@@ -59,7 +71,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
       <input type="hidden" name="version" value={t.version} />
     </>
   );
-  let index = 0;
+  const history = reviewHistory(t);
   return (
     <article className="panel stack">
       <div className="row flex-wrap">
@@ -89,6 +101,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
       </div>
       <Flow stage={t.stage} id={t.id} />
       <Product t={t} />
+      <DirectorReport t={t} edit={edit} />
       {edit && t.stage === 0 && !t.paused && (
         <Link className="primary" href={"?m=source&id=" + t.id}>
           Tìm và xếp hạng sản phẩm <ArrowRight />
@@ -119,19 +132,43 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
           </form>
         )
       )}
+      {edit && t.stage === 1 && !t.paused && (
+        <details className="recommendation">
+          <summary>Từ chối và yêu cầu tìm sản phẩm khác</summary>
+          <form className="stack mt-3" action={rejectProduct}>
+            {ids}
+            <label>Lý do từ chối và yêu cầu thay thế
+              <textarea name="reason" required maxLength={500}
+                placeholder="Ví dụ, phí vận chuyển cao. Tìm nhà bán có kho gần hơn." />
+            </label>
+            <small>Phiếu sản phẩm và đánh giá hiện tại sẽ chuyển vào lịch sử. Nhiệm vụ trở về Nguồn.</small>
+            <button type="submit" className="outlineBtn">Xác nhận từ chối</button>
+          </form>
+        </details>
+      )}
       <details open>
         <summary>Lịch sử nhiệm vụ</summary>
-        {t.history.map((h, i) => (
+        {history.map((h, i) => (
           <div className="entry" key={i}>
             <small>
-              {h.action === "approve"
-                ? stages[index++] + " · Đã xác nhận"
-                : actions[h.action]}{" "}
+              {h.label}{" "}
               ·{" "}
               {new Date(h.at).toLocaleString("vi-VN", {
                 timeZone: "Asia/Ho_Chi_Minh",
               })}
             </small>
+            {h.action === "reject" && (
+              <div>
+                <b>{h.source?.name}</b>
+                {h.source?.link && <p>{h.source.link}</p>}
+                {h.analysis && <details>
+                  <summary>Đánh giá trước khi từ chối</summary>
+                  {rooms.analysis.fields.map(([key, label]) => (
+                    <p key={key}>{label} · {h.analysis?.[key]}</p>
+                  ))}
+                </details>}
+              </div>
+            )}
             <div className="whitespace-pre-wrap">
               {h.action === "save" ? roomName(h.note) : h.note}
             </div>

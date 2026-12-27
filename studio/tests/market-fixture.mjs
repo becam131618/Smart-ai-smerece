@@ -5,25 +5,72 @@ if (
   !process.argv.includes("127.0.0.1")
 )
   throw Error("Chỉ dùng trên máy kiểm thử riêng");
+import sharp from "sharp";
+let tikiChecks = 0;
 const original = globalThis.fetch;
 globalThis.fetch = async (input, options) => {
   const url = new URL(input.url || input);
+  if (url.href === "https://tiki.vn/test-p37.html") {
+    const product = {
+      "@type": "Product", url: url.href,
+      offers: { priceCurrency: "VND", price: 300000 },
+    };
+    const data = { id: 37, price: 300000, inventory_status: tikiChecks++ === 0 ? "out_of_stock" : "available" };
+    const productData = { response: { data } };
+    const state = { props: { initialState: { productv2: { productData } } } };
+    return new Response(
+      '<script type="application/ld+json">' + JSON.stringify(product) + '</script>' +
+      '<script type="application/json" id="__NEXT_DATA__">' + JSON.stringify(state) + '</script>',
+    );
+  }
+  if (url.href === "https://salt.tikicdn.com/test.png") {
+    const bytes = await sharp({
+      create: { width: 64, height: 64, channels: 3, background: "white" },
+    }).png().toBuffer();
+    return new Response(bytes, { headers: { "content-type": "image/png" } });
+  }
   if (url.origin === "https://tiki.vn" && url.pathname === "/api/v2/products") {
     if (url.searchParams.get("q") !== "kiểm thử")
       return new Response(null, { status: 429 });
     return Response.json({
       data: [
         {
+          id: 38,
+          name: "Tai nghe giá thấp",
+          price: 90000,
+          url_path: "/test-p38.html",
+          thumbnail_url: "https://salt.tikicdn.com/test.png",
+          rating_average: 5,
+        },
+        {
           id: 37,
           name: "Tai nghe · Dữ liệu kiểm thử",
           price: 300000,
           url_path: "/test-p37.html",
-          thumbnail_url: "https://salt.tikicdn.com/test.svg",
+          thumbnail_url: "https://salt.tikicdn.com/test.png",
           rating_average: 4.5,
           quantity_sold: { value: 23 },
         },
       ],
     });
+  }
+  if (url.hostname === "shopee.vn" || url.hostname === "www.lazada.vn") {
+    if (!url.search.includes("ki%E1%BB%83m")) return new Response("Đăng nhập");
+    const lazada = url.hostname === "www.lazada.vn";
+    const item = {
+      "@type": "Product",
+      url: lazada ? "/products/thu-i123-s432.html" : "/thu-i.12.34",
+      name: "Dữ liệu kiểm thử · " + url.hostname,
+      image: lazada
+        ? "https://vn-live.slatic.net/fixture.svg"
+        : "https://down-vn.img.susercontent.com/fixture.svg",
+      offers: { price: "320000", priceCurrency: "VND" },
+    };
+    return new Response(
+      '<script type="application/ld+json">' +
+        JSON.stringify(item) +
+        "</script>",
+    );
   }
   return original(input, options);
 };

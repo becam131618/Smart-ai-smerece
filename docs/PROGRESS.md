@@ -79,3 +79,149 @@ Nhánh studio/03-discovery phụ thuộc [PR 02B](https://github.com/becam131618
 - Kiểm thử nguồn dùng phản hồi cô lập, không khẳng định đã kết nối sàn hoặc chạy mô hình thật. Chỉ dùng tests/market-fixture.mjs trong cụm kiểm thử riêng theo CI. Không dùng trình nạp này khi chạy ứng dụng.
 
 Đã chạy migration 003 hai lần trên nền 002, lint, kiểm tra kiểu, build và 13 kiểm thử Studio. Chromium đã kiểm tra lưu và tải lại đề xuất, giữ kết quả khi gặp HTTP 429, chuyển đúng liên kết sang trạng thái chờ duyệt tại 360 px và điền mẫu sau duyệt. Bộ kiểm tra còn đi qua 29 mục và 11 phiếu, 4 kích thước sáng/tối. Vite đạt lại lint, build, 382 kiểm thử và 12 kiểm thử máy chủ. [Ảnh kiểm thử nguồn hàng](screenshots/hunt-03-mobile.png).
+
+## 03B · Kiểm tra nguồn hàng công khai
+
+Nhánh studio/03b-market-check dựa trên [PR 03](https://github.com/becam131618/Smart-ai-smerece/pull/4). Không đổi schema so với 03. Chạy npm ci trong studio để cập nhật bộ đọc HTML và công cụ kiểm tra ảnh.
+
+Trong văn phòng, vào **Nguồn**, chọn **Shopee công khai** hoặc **Lazada**, nhập từ khóa rồi bấm **Tìm và xếp hạng**. Hai lựa chọn này đọc trang tìm kiếm công khai từ máy chủ, không gửi cookie, không đăng nhập, không dùng khóa Affiliate và không chạy JavaScript của trang. Bộ đọc chỉ chấp nhận sản phẩm có liên kết khớp sàn và mã, ảnh HTTPS từ miền nguồn, giá hợp lệ. Đọc JSON-LD và dữ liệu JSON nhúng của Lazada nếu có. Không suy ra lượt bán từ số đánh giá. Nếu sàn yêu cầu đăng nhập, chuyển hướng, giới hạn truy cập hoặc chỉ hiện sản phẩm sau khi chạy JavaScript, Studio báo lỗi và giữ báo cáo cũ. **Shopee Affiliate** vẫn là lựa chọn riêng, cần ghép nối cho văn phòng cụ thể.
+
+### Nghiệm thu trực tiếp
+
+Chạy từ studio với Node 24 bản cập nhật mới và mạng có quyền truy cập ba sàn.
+
+```sh
+npm run check:markets -- "tai nghe"
+```
+
+Lệnh này gửi từ khóa tới cả ba nguồn công khai, không dùng tài khoản, không ghi PostgreSQL, không sử dụng bộ dữ liệu kiểm thử. Kiểm tra đề xuất đầu tiên của từng nguồn, đối chiếu mã và giá trên trang chi tiết rồi tải và giải mã ảnh. Không theo chuyển hướng. Mỗi nguồn có kết quả riêng, lệnh trả mã lỗi khi bất kỳ nguồn nào chưa đạt. Kết quả chỉ có giá trị cho truy vấn và thời điểm kiểm tra. Trong ứng dụng, thao tác tìm chỉ truy vấn sàn đã chọn. Người dùng vẫn cần đối chiếu phân loại, giá, hàng tồn và hoa hồng trước khi duyệt.
+
+Tại Cloud, yêu cầu đọc cả ba tên miền đều bị proxy từ chối khi mở kết nối (HTTP 403). Chưa xác nhận được sản phẩm thật. Cần cấp quyền cho shopee.vn, www.lazada.vn, tiki.vn và tên miền ảnh thực sự được nguồn trả về. Nếu có mã sản phẩm nhưng chưa đối chiếu được chi tiết hoặc giải mã ảnh, chưa tính là đạt. CI dùng trang mô phỏng tách biệt, không thay thế kiểm tra trực tiếp.
+
+Đã chạy lint, typecheck, build, 17 kiểm thử Studio và 394 kiểm thử hồi quy Vite/máy chủ. Bài kiểm tra trình duyệt dùng dữ liệu cô lập để thử cả ba nguồn ở 360 px, thao tác lại sau lỗi, kiểm tra đường dẫn sau tải lại và dừng ở bước chờ duyệt. Tách biệt hoàn toàn kiểm thử này với lệnh check:markets.
+
+### 03B · Đối chiếu Tiki khi JSON-LD thiếu spid
+
+Nếu URL trong JSON-LD thiếu spid, công cụ check:markets đọc thêm dữ liệu sản phẩm đang xem trong __NEXT_DATA__. Mã sản phẩm phải khớp đường dẫn, current_seller.product_id phải khớp spid từ tìm kiếm và cả giá sản phẩm, giá nhà bán lẫn giá JSON-LD phải khớp giá tìm kiếm. Không dùng dữ liệu đánh giá hay sản phẩm liên quan. Nếu URL có spid khác, vẫn từ chối.
+
+Lần kiểm tra tiếp theo với “tai nghe” xác nhận Tiki TK-272420799-272420800, 434.000 đồng, ảnh 280×280. Với “chuột máy tính”, trang chi tiết thiếu dữ liệu có cấu trúc hợp lệ. Shopee không đọc được phản hồi và Lazada thiếu dữ liệu công khai khi tìm cả hai từ khóa. Chưa nghiệm thu toàn bộ ba sàn.
+
+### 03B · Phân biệt hết hàng và trang kiểm tra truy cập
+
+Kiểm tra lại đề xuất đầu tiên trên Tiki xác nhận “tai nghe” (TK-272420799-272420800, 434.000 đồng) và “bàn phím” (TK-275197306-276390027, 470.000 đồng), cả hai ảnh 280×280. Với “chuột máy tính”, trang MK500 (275216729) báo hết hàng trong cả JSON-LD và dữ liệu sản phẩm. Công cụ báo hết hàng khi mã khớp và vẫn trả lỗi, không chuyển sang sản phẩm khác.
+
+Cả ba truy vấn Lazada nhận trang kiểm tra truy cập HTTP 200, nay được phân loại là từ chối truy cập. Shopee vẫn không đọc được phản hồi. Chưa đạt nghiệm thu ba nguồn. Lint, typecheck, build và 19 kiểm thử Studio đạt sau hai lượt migrate trên cụm PostgreSQL tạm.
+
+### 03B · Kiểm tra riêng Shopee Affiliate
+
+Trong studio chạy `npm run check:affiliate -- "tai nghe"` trên cùng máy với gateway. Xem [GATEWAY.md](../GATEWAY.md) để cấu hình gateway tại 127.0.0.1:4318. Chỉ gateway nhận SHOPEE_APP_ID và SHOPEE_APP_SECRET. Tiến trình kiểm tra cần APP_ORIGIN và PAIR_TOKEN trùng gateway cùng STUDIO_SHOPEE_OFFICE của văn phòng đã được cấp quyền. Không gửi khóa qua chat hoặc lưu vào Git.
+
+Lệnh tìm ưu đãi, lấy đề xuất đầu tiên, truy vấn lại qua cùng API bằng shopId và itemId, đối chiếu giá tối thiểu và giải mã ảnh của đề xuất. Hai truy vấn dùng hạn mức API. Không kiểm tra giá thanh toán, tồn kho hoặc hoa hồng. Lệnh check:markets vẫn chỉ dùng ba nguồn công khai.
+
+Lần chạy Cloud thiếu cấu hình ghép nối nên chưa truy vấn được Affiliate thật. Kiểm thử mô phỏng kiểm tra mã shop, sản phẩm, giá, số kết quả và việc tách mã ghép nối khỏi yêu cầu ảnh. [Lazada Open Platform](https://open.lazada.com/apps/doc/doc.htm?nodeId=10777) trả trang đăng nhập trong môi trường này. Chưa xác minh API tìm ưu đãi theo từ khóa và phạm vi quyền tại Việt Nam, chưa tích hợp API Lazada.
+
+### 03B · Nhập tay từ liên kết và lọc tồn kho Tiki
+
+Quản lý mở **Nguồn → Nhập thủ công từ Shopee hoặc Lazada** khi chưa chọn nhiệm vụ. Nếu đang xem nhiệm vụ, chọn **Tìm cho nhiệm vụ mới**. Dán URL HTTPS đầy đủ từ trang sản phẩm (không dùng liên kết rút gọn), nhập tên, nhà bán, giá nguyên dương bằng đồng và URL ảnh HTTPS từ cùng sàn. Chọn **Tạo nhiệm vụ nháp**. Mỗi lần lưu thành công dùng một nhiệm vụ trong hạn mức. Studio tạo nhiệm vụ và lưu phiếu cùng giao dịch, không ghi đè nhiệm vụ cũ.
+
+Studio lấy mã từ đường dẫn và loại bỏ chuỗi truy vấn và phần sau dấu #. Trình duyệt tải ảnh từ nguồn. Thông tin nhập tay chưa được xác minh qua API. Đối chiếu lại phân loại, giá, tồn kho và quyền tiếp thị trước khi trình duyệt ở Giám đốc AI. Không thay đổi schema.
+
+Tìm Tiki bỏ qua kết quả có inventory_status bằng out_of_stock ngay trong phản hồi tìm kiếm. Khi tìm kiếm thiếu trạng thái hoặc khác trang chi tiết, vẫn cần mở trang gốc để kiểm tra trước khi chọn.
+
+Đạt lint, typecheck, build và 22 kiểm thử với PostgreSQL tạm. Chromium 360 px dùng dữ liệu mô phỏng cho cả hai sàn, thử từ chối sai miền, sửa và lưu, tải lại đúng giá và liên kết ở trạng thái nháp. Truy vấn thật “chuột máy tính” vẫn gặp hàng hết ở trang chi tiết.
+
+### 03B · Kiểm tra đề xuất Tiki trước khi trình duyệt
+
+Trong **Nguồn**, ở từng đề xuất Tiki, chọn **Kiểm tra giá, ảnh và tồn kho**. Máy chủ kiểm tra quyền quản lý, nhiệm vụ chưa tạm dừng ở bước tìm nguồn và phiên bản báo cáo. Máy chủ lấy sản phẩm từ báo cáo đã lưu, kiểm tra lại mã và miền trước khi tải trang chi tiết và giải mã ảnh của đề xuất. Nếu giá thay đổi, hãy tìm lại để cập nhật báo cáo.
+
+Chỉ báo còn hàng khi trạng thái sản phẩm là available và đối chiếu được mã cùng giá. Nếu thiếu dữ liệu tồn kho, hãy kiểm tra trực tiếp trên Tiki. Khi báo hết hàng, giao diện ẩn nút chọn cho lần kiểm tra đó. Kết quả chỉ hiện tạm thời, không lưu vào PostgreSQL, không tự trình duyệt và không bắt buộc kiểm tra để chọn. Tải lại trang sẽ xóa kết quả kiểm tra. Không thay đổi schema.
+
+Thử hàm đối chiếu với phản hồi thật cho “tai nghe” và “bàn phím” thấy còn hàng, giá lần lượt 434.000 và 470.000 đồng, ảnh 280×280. Trang chi tiết “chuột máy tính” báo hết hàng.
+
+Đạt lint, typecheck, build, 23 kiểm thử Studio và bộ kiểm thử Chromium. Thao tác kiểm tra Tiki ở 360 px dùng phản hồi mô phỏng trên cụm riêng.
+
+### 03B · Lịch sử Tiki và chặn sản phẩm hết hàng (004)
+
+Thay thế cơ chế hiển thị tạm thời ở trên. Mỗi lần kiểm tra đã lưu ghi thời gian, mã đề xuất, giá trong báo cáo, kết quả đối chiếu và tình trạng tồn kho vào lịch sử nhiệm vụ. Xem **Lịch sử kiểm tra** dưới đề xuất hoặc **Lịch sử nhiệm vụ** ở Giám đốc AI. Giá đã lưu là giá tại lần tìm, không phải giá mới khi hệ thống báo chênh lệch. Hãy tìm lại nếu giá thay đổi.
+
+Trong cùng nhiệm vụ, khi Tiki báo hết hàng, giao diện và PostgreSQL chặn trình duyệt mã đó kể cả sau tải lại hoặc tìm lại. Lỗi mạng hoặc chưa rõ tồn kho không gỡ chặn. Chỉ kết quả kiểm tra thành công báo còn hàng cho cùng mã mới gỡ chặn. Kiểm tra vẫn tùy chọn với mã chưa từng bị chặn. Mỗi lần lưu tăng phiên bản nhiệm vụ, vì vậy tab khác cần tải lại.
+
+Trước khi nâng cấp, sao lưu PostgreSQL cùng vai trò và thử phục hồi trên cụm riêng. Chạy npm run migrate trong studio trước khi khởi động ứng dụng mới. Migration 004 thêm hàm ghi lịch sử và trigger kiểm tra khi chuyển từ bước tìm nguồn sang đánh giá, không sửa dữ liệu cũ hay IndexedDB. Nếu quay về ứng dụng 003, giữ 004 để duy trì chặn, phiên bản cũ không hỗ trợ gỡ chặn qua giao diện. Muốn phục hồi nguyên trạng 003 cần dùng bản sao trước nâng cấp trên cụm riêng và đối chiếu các thay đổi phát sinh.
+
+Đã thử khôi phục bản sao cụm 003 có dữ liệu, chạy migrate hai lần và đối chiếu nhiệm vụ, lịch sử, báo cáo. Đạt lint, typecheck, build, 24 kiểm thử Studio. Chromium dùng dữ liệu mô phỏng ở 360 px để kiểm tra hết hàng, tải lại, xác nhận còn hàng, tải lại lịch sử hai lần kiểm tra và trình duyệt.
+
+### 03B · So sánh sản phẩm trong một lần tìm
+
+Trong **Nguồn**, mở **So sánh sản phẩm** khi báo cáo có ít nhất hai đề xuất. Bảng hiển thị tối đa 10 sản phẩm của cùng nguồn, gồm tên, nhà bán, mã, giá đã lưu, lượt bán, đánh giá và tồn kho. Chọn tên để chuyển đến thẻ sản phẩm. Ở màn hình hẹp, mỗi dòng được trình bày thành hai cột số liệu. Sắp xếp bảng không thay đổi báo cáo, thứ tự thẻ hay quyết định duyệt. Tải lại sẽ trở về thứ tự đề xuất.
+
+Giá Shopee Affiliate là giá thấp nhất. Dữ liệu chưa có được phân biệt với số 0. Với Tiki, bảng dùng lịch sử của đúng mã trong nhiệm vụ và hiển thị thời gian xác nhận theo giờ Việt Nam. Nếu lần kiểm tra mới nhất chưa rõ, bảng giữ chặn khi lần xác nhận trước báo hết hàng. Chọn ưu tiên còn hàng để đưa các mã đã xác nhận còn hàng lên đầu và mã hết hàng xuống cuối. Bảng không tự gọi sàn, không so sánh giữa các nhiệm vụ, không cần migration mới sau 004.
+
+Đạt lint, typecheck, build, 25 kiểm thử Studio. Chromium dùng dữ liệu mô phỏng kiểm tra bảng ở 360 và 1440 px, sáng và tối, bốn lựa chọn sắp xếp, chuyển đến thẻ và cập nhật trạng thái sau tải lại.
+
+### 03B · Tính lợi nhuận dự kiến
+
+Trong **Nguồn**, mở **Tính lợi nhuận dự kiến** trên thẻ đề xuất. Giá bán mặc định lấy từ báo cáo, có thể chỉnh để thử phương án khác. Shopee Affiliate mặc định dùng tiếp thị liên kết. Các nguồn còn lại mặc định tự bán. Nhập tỷ lệ thực tế theo thỏa thuận của bạn, Studio không tự lấy phí hoặc hoa hồng. Mỗi đơn thành công được tính một sản phẩm.
+
+- Tự bán tính lãi mỗi đơn trước quảng cáo bằng giá bán trừ giá vốn, phí sàn và chi phí khác mỗi đơn.
+- Tiếp thị liên kết tính hoa hồng trên giá bán rồi trừ chi phí khác mỗi đơn. Không tính cả giá bán vào thu nhập. Phí và hoa hồng được làm tròn đến đồng theo từng đơn.
+- Lợi nhuận dự kiến bằng lãi mỗi đơn trước quảng cáo nhân số đơn thành công rồi trừ tổng quảng cáo. Khi lãi mỗi đơn dương, số đơn tối thiểu để bù chi phí là tổng quảng cáo chia lãi mỗi đơn và làm tròn lên. Ngân sách quảng cáo tối đa để không lỗ tính theo số đơn đã nhập.
+
+Ví dụ mô phỏng với giá bán 300.000 đồng, vốn 200.000 đồng, phí 10%, chi phí khác 10.000 đồng mỗi đơn, tổng quảng cáo 150.000 đồng. Cần ít nhất 3 đơn để bù chi phí. Bán 4 đơn dự kiến lãi 90.000 đồng.
+
+Chỉ tính các khoản đã nhập. Cần tự dự trù thuế, vận chuyển, hoàn trả và khoản phát sinh nếu có. Số liệu tính tại trình duyệt, mất khi tải lại hoặc thay báo cáo. Không thay đổi giá nguồn, ghi nhận doanh thu, tạo đơn hay tự duyệt. Không cần migration mới sau 004.
+
+Đạt lint, typecheck, build và 29 kiểm thử Studio. Chromium 360 px thử chuyển từ tự bán sang tiếp thị liên kết, tính lãi, lỗ, số đơn hòa vốn và đặt lại trên dữ liệu mô phỏng ở hai chế độ sáng tối.
+
+### 03B · Lưu và so sánh phương án lợi nhuận (005)
+
+Thay đổi cách lưu của mục trên. Trong **Nguồn**, mở **Tính lợi nhuận dự kiến**, nhập số liệu rồi chọn **Lưu phương án**. Quản lý có thể lưu khi nhiệm vụ đang tìm nguồn và chưa tạm dừng. Mỗi nhiệm vụ giữ một phương án mới nhất cho từng nguồn và mã sản phẩm. Lưu lại thay thế phương án cũ và tăng phiên bản nhiệm vụ. Nhật ký ghi thao tác và mã, không lưu các phiên bản chi phí trước. **Đặt lại** phục hồi phương án đã lưu hoặc giá trị ban đầu khi chưa lưu. Thay đổi chưa lưu mất khi tải lại.
+
+Tìm lại cùng mã trên cùng nguồn sẽ hiện lại phương án. Giá dự tính giữ nguyên khi giá báo cáo thay đổi. Kiểm tra cảnh báo giá trước khi lưu lại. Trong **So sánh sản phẩm**, chọn **Lợi nhuận cao nhất** để xếp tổng lãi dự kiến giảm dần, kể cả số âm, sau đó đến sản phẩm chưa lưu. Bảng hiển thị hình thức, số đơn và giá tính. Để so sánh công bằng hãy dùng cùng số đơn và cùng phạm vi chi phí. Số liệu chỉ dùng để lập kế hoạch, không ghi nhận doanh thu hoặc tự duyệt.
+
+Trước khi nâng cấp, sao lưu PostgreSQL và vai trò rồi thử khôi phục trên cụm riêng. Chạy npm run migrate trong studio trước khi dùng bản mới. Migration 005 thêm cột plans mặc định rỗng và hàm lưu, không sửa các báo cáo hoặc định dạng IndexedDB cũ. Có thể chạy lại bản 004 và giữ nguyên cột mới, bản cũ không hiển thị phương án. Đã thử khôi phục cụm 004 có nhiệm vụ mẫu, nâng lên 005 hai lượt và đối chiếu tiêu đề, lịch sử, báo cáo cũ.
+
+Đạt lint, typecheck, build và 31 kiểm thử Studio. Chromium 360 px dùng dữ liệu mô phỏng để lưu, tải lại phương án tiếp thị liên kết, xếp phương án lỗ trước sản phẩm chưa lưu và khôi phục số liệu bằng Đặt lại.
+
+### 03B · Điểm cơ hội kinh doanh
+
+Trong **Nguồn**, mở **Điểm cơ hội** ở từng thẻ để xem lý do. Khi có từ hai đề xuất, chọn **So sánh sản phẩm → Điểm cơ hội cao nhất**. Điểm được tính lại từ phương án đã lưu, số liệu lần tìm và lịch sử Tiki. Việc sắp xếp chỉ đổi vị trí trong bảng. Không tự duyệt, không gọi AI hay sàn, không cần migration mới sau 005.
+
+Thang 100 điểm là quy tắc tham khảo do dự án đặt, chưa kiểm chứng với doanh số thực. Hết hàng đã xác nhận, dự kiến lỗ hoặc hòa vốn được 0 điểm. Nếu chưa lưu phương án và chưa xác nhận hết hàng, sản phẩm hiển thị “Chưa đủ dữ liệu” và xếp cuối khi sắp theo điểm. Với phương án có lãi, cộng các phần sau.
+
+| Tiêu chí | Tối đa | Cách tính |
+| --- | ---: | --- |
+| Lợi nhuận | 40 | Lãi sau quảng cáo chia cho (giá bán dự tính × số đơn). Mỗi 1% được 2 điểm, làm tròn điểm. Cả hai hình thức đều dùng tổng giá trị đơn hàng làm mẫu số. |
+| Lượt bán | 20 | Từ 1, 10, 100, 1.000 lượt bán tích lũy lần lượt được 5, 10, 15, 20 điểm. |
+| Đánh giá | 20 | Số sao nhân 4 và làm tròn. |
+| Tồn kho | 10 | Lần kiểm tra gần nhất trong nhiệm vụ xác nhận còn hàng. |
+| Rủi ro | 10 | 5 điểm nếu giá dự tính khớp báo cáo, 5 điểm nếu vẫn lãi khi chỉ đạt 80% số đơn làm tròn xuống với ngân sách quảng cáo giữ nguyên. |
+
+Thiếu số liệu ở tiêu chí nào thì không cộng phần đó. Nguồn chưa hỗ trợ xác nhận tồn kho sẽ không có điểm tồn kho. Tự đối chiếu giá, ngày kiểm tra, số lượt đánh giá, chi phí và quyền bán trước khi chọn. Không dùng điểm để dự báo tốc độ bán.
+
+Đạt lint, typecheck, build và 35 kiểm thử Studio. Chromium ở 360 px với dữ liệu mô phỏng đã kiểm tra xếp theo điểm, mở giải thích, đổi phương án lỗ sang lãi, hết hàng và có hàng trở lại sau tải lại.
+
+### 03B · Báo cáo đề xuất cho Giám đốc AI
+
+Trong **Nguồn**, chọn **Xem báo cáo tại Giám đốc AI** sau khi có kết quả tìm kiếm. Cũng có thể mở nhiệm vụ ở Giám đốc AI. Báo cáo dùng dữ liệu tìm kiếm, lịch sử kiểm tra Tiki và phương án đã lưu của chính nhiệm vụ. Báo cáo không gọi mô hình AI hay truy vấn lại sàn.
+
+Ở bước tìm nguồn, ưu tiên sản phẩm có điểm cơ hội cao nhất trong nhóm có lãi, điểm dương và chưa bị chặn vì hết hàng. Khi bằng điểm, giữ thứ tự trong báo cáo tìm kiếm. Nếu chưa có ứng viên, xem lý do và trở lại Nguồn để kiểm tra hoặc điều chỉnh phương án. Chưa xác nhận tồn kho vẫn có thể được đề xuất kèm cảnh báo. Mở **Cơ sở đánh giá** để xem điểm thành phần, mức lãi và tác động nếu số đơn giảm. Đối chiếu giá tính, số đơn, phí và quyền tiếp thị trước khi trình.
+
+Quản lý chọn **Trình quản lý duyệt** để thay sản phẩm nháp và chuyển sang bước đánh giá. Máy chủ kiểm tra quyền, phiên bản và trạng thái nhiệm vụ, lấy sản phẩm từ báo cáo đã lưu và áp dụng chặn hết hàng của PostgreSQL. Tại Giám đốc AI, báo cáo chờ duyệt theo đúng mã đã trình, kể cả khi chọn sản phẩm khác trong Nguồn. Duyệt sản phẩm là thao tác riêng. Không tự duyệt hoặc gửi thông báo ra ngoài. Không cần migration sau 005.
+
+Đạt lint, typecheck, build và 37 kiểm thử Studio. Chromium ở 360 px sáng và tối dùng dữ liệu mô phỏng để xem điểm, lợi nhuận, lý do, trình sản phẩm và xác nhận bước chờ duyệt riêng.
+
+### 03B · Trả sản phẩm về Nguồn để tìm phương án thay thế (006)
+
+Ở **Giám đốc AI**, quản lý mở nhiệm vụ đang chờ duyệt sản phẩm, chọn **Từ chối và yêu cầu tìm sản phẩm khác**, nhập lý do và tiêu chí thay thế (1–500 ký tự), rồi bấm **Xác nhận từ chối**. Không nhập bí mật hoặc thông tin cá nhân. Nhiệm vụ tạm dừng hoặc đã qua bước duyệt sản phẩm không thể bị trả lại bằng thao tác này.
+
+Cùng nhiệm vụ trở về **Nguồn** và hiện yêu cầu mới nhất. Phiếu sản phẩm và đánh giá hiện tại được chuyển vào lịch sử kèm lý do, thời gian và mã người thao tác. Báo cáo tìm kiếm, phương án lợi nhuận, lịch sử Tiki và phiếu thị trường vẫn còn. Không tạo nhiệm vụ mới, không gửi tin và không tự chạy tìm kiếm.
+
+Chọn sản phẩm khác trong kết quả, tìm lại hoặc lưu phiếu nguồn mới rồi trình ở Giám đốc AI. Sau lần từ chối, chỉ nhập ghi chú sẽ không đủ để trình lại. Mã hoặc liên kết trùng chính xác với sản phẩm đã từ chối trong cùng nhiệm vụ bị loại khỏi đề xuất ưu tiên và bị chặn khi trình lại. Không nhận diện mọi biến thể URL thủ công hoặc liên kết rút gọn. Mỗi lần trình lại vẫn cần duyệt riêng.
+
+Trước khi nâng cấp, sao lưu PostgreSQL và vai trò, thử khôi phục trên cụm riêng. Chạy npm run migrate trong studio trước khi khởi động phiên bản mới. Migration 006 thêm hàm từ chối và trigger kiểm tra thay thế, không sửa các hàng cũ hay IndexedDB. Đã thử khôi phục bản sao cụm 005 có nhiệm vụ mẫu, chạy migrate hai lần và đối chiếu dữ liệu. Nếu quay về ứng dụng 005, giữ migration 006 để duy trì chặn và lịch sử. Giao diện 005 không hiển thị đầy đủ sự kiện từ chối và nhãn các lần trình lại.
+
+Đạt lint, typecheck, build, 39 kiểm thử Studio và bộ Chromium. Ở 360 px với dữ liệu mô phỏng, đã từ chối TK-37, tải lại yêu cầu, trình TK-38 và xác nhận lịch sử còn lý do cùng hai lần trình.
+
+### Tổng kiểm tra 03B · 27/12/2026
+
+[Báo cáo nghiệm thu 03B](ACCEPTANCE-03B.md) ghi kết quả trên mã 80c220f. Đã sửa trường hợp Tiki trả mã chào bán khác khi báo hết hàng. Đạt 39 kiểm thử Studio, 382 kiểm thử Vite, 12 kiểm thử máy chủ và Chromium trên cụm riêng. Thử phục hồi 003 và nâng lên 006 thành công. Chưa đạt nghiệm thu kết nối ba sàn vì Shopee công khai và Lazada vẫn bị chặn, Affiliate chưa ghép nối. Giữ PR #5 mở.

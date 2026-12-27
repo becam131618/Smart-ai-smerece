@@ -1,9 +1,10 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { transaction, type Task } from "./db";
-import { discover, request } from "./discovery";
-import { money } from "./rooms";
+import { discover, request, manualSource } from "./discovery";
+import { money, parseSheet } from "./rooms";
 
 function ref(form: FormData) {
   return {
@@ -11,9 +12,9 @@ function ref(form: FormData) {
     version: z.coerce.number().int().nonnegative().parse(form.get("version")),
   };
 }
-export async function scan(form: FormData) {
+export async function scan(_previous: string, form: FormData): Promise<string> {
   const parsed = request.safeParse(Object.fromEntries(form));
-  if (!parsed.success) redirect("/office?m=source&status=badQuery");
+  if (!parsed.success) return "badQuery";
   const input = parsed.data;
   const target = form.has("id") ? ref(form) : null;
   const back = "/office?m=source" + (target ? "&id=" + target.id : "");
@@ -34,12 +35,21 @@ export async function scan(form: FormData) {
   if (!office) redirect(back + "&status=stale");
   // Don't keep a database connection open while waiting for the marketplace.
   const report = await discover(input, office).catch((e) =>
-    ["limited", "unpaired", "invalidSource"].includes(e.message)
+    [
+      "limited",
+      "unpaired",
+      "invalidSource",
+      "keywordRequired",
+      "noStructuredData",
+      "denied",
+      "redirected",
+      "tooLarge",
+    ].includes(e.message)
       ? String(e.message)
       : "offline",
   );
-  if (typeof report === "string") redirect(back + "&status=" + report);
-  if (!target && !report.items.length) redirect(back + "&status=noMatches");
+  if (typeof report === "string") return report;
+  if (!target && !report.items.length) return "noMatches";
   const result = await transaction(async (db, u) => {
     if (u?.office_id !== office || u.role !== "manager") throw Error();
     const id =
@@ -82,15 +92,10 @@ export async function nominate(form: FormData) {
       version + 1,
       "Trình duyệt " + code + " · " + name + " · " + money(Number(price)),
     ]);
-    return true;
-  }).catch(() => false);
-  redirect(
-    "/office?m=" +
-      (ok ? "analysis" : "source") +
-      "&id=" +
-      id +
-      (ok ? "" : "&status=stale"),
-  );
+    return "ok";
+  }).catch((e) => ["soldOut", "replacement"].includes(e.message) ? String(e.message) : "stale");
+  redirect(ok === "ok" ? "/office?m=analysis&id=" + id
+    : "/office?m=source&id=" + id + "&status=" + ok);
 }
 
 import { generate, localModel, templates } from "./drafting";
@@ -120,4 +125,86 @@ export async function draft(
   const model = localModel();
   if (!model) return null;
   return generate(room, source, model).catch(() => null);
+}
+
+export async function importSource(_previous: string, form: FormData) {
+  let source;
+  try {
+    source = manualSource(parseSheet("source", form));
+  } catch {
+    return "Kiểm tra liên kết đầy đủ của sản phẩm, ảnh HTTPS từ cùng sàn và giá nguyên dương.";
+  }
+  const id = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    const title = "Nhập tay · " + source.code + " · " + source.name;
+    const result = await db.query("select studio.task_action('create',null,null,$1) id", [title]);
+    const task = result.rows[0].id;
+    await db.query("select studio.save_sheet($1,0,'source',$2)", [task, source]);
+    return String(task);
+  }).catch((error) => error.message === "quota" ? "quota" : null);
+  if (id === "quota") return "Văn phòng đã hết hạn mức nhiệm vụ.";
+  if (!id) return "Không thể tạo nhiệm vụ. Kiểm tra quyền quản lý.";
+  redirect("/office?m=source&id=" + id + "#source-sheet");
+}
+
+import { verifySavedTiki } from "../scripts/verify.mjs";
+
+export async function checkTiki(id: string, version: number, code: string) {
+  const item = await transaction(async (db, user) => {
+    if (user?.role !== "manager") return;
+    const result = await db.query<Task>(
+      "select discovery from studio.tasks where id=$1 and version=$2 and stage=0 and not paused",
+      [z.uuid().parse(id), z.number().int().nonnegative().parse(version)],
+    );
+    const report = result.rows[0]?.discovery;
+    if (report?.market === "Tiki")
+      return report.items.find((entry) => entry.code === code);
+  });
+  const stale = "Nhiệm vụ đã thay đổi hoặc bạn không có quyền. Hãy tải lại.";
+  if (!item) return stale;
+  const result = await verifySavedTiki(item);
+  const stock = result.soldOut ? "sold" : result.available ? "available" : "unknown";
+  const message = result.ok
+    ? (result.available ? "Tiki báo còn hàng" : "Chưa xác nhận tồn kho") +
+      " · Giá khớp " + money(Number(item.price)) + " · Ảnh " + result.size
+    : result.phase + " · " + result.error;
+  const saved = await transaction(async (db) => {
+    await db.query("select studio.record_tiki_check($1,$2,$3,$4,$5)", [
+      id, version, code, stock, message,
+    ]);
+    return true;
+  }).catch(() => false);
+  if (!saved) return "Chưa lưu được kết quả. Hãy tải lại và kiểm tra lại.";
+  revalidatePath("/office");
+  return "";
+}
+
+import { estimate } from "./profit";
+
+const planFields = z.strictObject({
+  affiliate: z.boolean(),
+  price: z.string().max(12),
+  cost: z.string().max(12),
+  rate: z.string().max(6),
+  other: z.string().max(12),
+  ads: z.string().max(12),
+  orders: z.string().max(6),
+});
+
+export async function savePlan(id: string, version: number, code: string, input: unknown) {
+  const parsed = planFields.safeParse(input);
+  if (!parsed.success || !estimate(parsed.data)) return "Kiểm tra lại số liệu.";
+  const scenario = parsed.data;
+  if (scenario.affiliate) scenario.cost = "";
+  const saved = await transaction(async (db, user) => {
+    if (user?.role !== "manager") return false;
+    await db.query("select studio.save_plan($1,$2,$3,$4)", [
+      z.uuid().parse(id), z.number().int().nonnegative().parse(version),
+      z.string().min(1).max(80).parse(code), scenario,
+    ]);
+    return true;
+  }).catch(() => false);
+  if (!saved) return "Chưa lưu được. Kiểm tra quyền hoặc tải lại nhiệm vụ.";
+  revalidatePath("/office");
+  return "";
 }
