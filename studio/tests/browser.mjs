@@ -221,6 +221,15 @@ try {
           assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
         } else assert.equal(await form.locator("[name=ads]").inputValue(), "10000");
       }
+      if (room === "sales") {
+        await form.getByText("Tư vấn theo nhu cầu và xử lý từ chối").click();
+        await form.getByLabel("Chọn băn khoăn").selectOption("returns");
+        await form.locator("[name=answer]").fill("Giữ lời tư vấn");
+        await form.getByText("Điền tình huống vào ô trống").click();
+        assert.match(await form.locator("[name=question]").inputValue(), /Tai nghe/);
+        assert.equal(await form.locator("[name=answer]").inputValue(), "Giữ lời tư vấn");
+        assert.match(await form.locator("[name=reply]").inputValue(), /đổi trả/);
+      }
       if (["strategy", "sales", "content"].includes(room)) {
         await form.getByText("Soạn theo mẫu").click();
         await form.getByText("Điền vào ô trống").click();
@@ -353,8 +362,54 @@ try {
         await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
       }
       if (room === "campaign") assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
-      if (room === "sales")
+      if (room === "sales") {
         await client.locator(".chat .reply").first().waitFor();
+        await client.getByText("Thêm khách tiềm năng").click();
+        await form.locator("[name=alias]").fill("Khách B");
+        await form.locator("[name=need]").fill("Học trực tuyến");
+        await form.locator("[name=status]").selectOption("Mới");
+        await form.getByText("Lưu hồ sơ", { exact: true }).click();
+        await client.getByText("Đã lưu thay đổi.", { exact: true }).waitFor();
+        const log = client.locator("#contact-log");
+        await log.getByText("Ghi nhận lần tư vấn", { exact: true }).click();
+        await log.getByLabel("Kết quả trao đổi").selectOption("Quan tâm");
+        await log.getByLabel("Ghi chú tư vấn").fill("Hỏi về tai nghe học trực tuyến");
+        await log.getByText(/Dùng ngày gợi ý/).click();
+        const nextDay = await log.getByLabel("Ngày hẹn mới").inputValue();
+        assert.match(nextDay, /^\d{4}-\d{2}-\d{2}$/);
+        await log.getByText("Lưu lần tư vấn").click();
+        await log.getByText("Lịch sử tư vấn (1)").waitFor();
+        await client.reload();
+        await log.getByText("Lịch sử tư vấn (1)").click();
+        await log.getByText("Hỏi về tai nghe học trực tuyến").waitFor();
+        assert.equal(await form.locator("[name=next]").inputValue(), nextDay);
+        await client.getByText("Mở kịch bản tư vấn").click();
+        await form.locator("[name=answer]").waitFor();
+        assert.equal(await form.locator("[name=answer]").inputValue(), "");
+        const board = client.getByRole("region", { name: "Điều hành bán hàng" });
+        await board.getByText("Danh sách khách (2)").waitFor();
+        await board.getByLabel("Lọc hồ sơ").selectOption("Nóng");
+        await board.getByText("Khách B · Nóng").waitFor();
+        await board.getByText("Danh sách khách (1)").waitFor();
+        await board.getByLabel("Lọc hồ sơ").selectOption("");
+        await board.getByRole("searchbox").fill("khách thử");
+        await board.getByText("Khách thử · Chưa phân loại").waitFor();
+        await board.getByText("Danh sách khách (1)").waitFor();
+        await board.getByText("Chuyển sang Khách thử").click();
+        await form.locator("[name=alias]").waitFor();
+        assert.equal(await form.locator("[name=alias]").inputValue(), "Khách thử");
+        await log.getByText("Chưa ghi nhận lần tư vấn nào.").waitFor();
+        await client.getByText("Mở kịch bản tư vấn").click();
+        await form.locator("[name=answer]").waitFor();
+        assert.equal(await form.locator("[name=answer]").inputValue(), values.answer);
+        const quotes = client.getByRole("region", { name: "Đơn dự kiến" });
+        await quotes.getByText("Lập đơn dự kiến").click();
+        for (const [field, value] of Object.entries({ orders: "2", cost: "200000", rate: "5", other: "10000", ads: "8000" }))
+          await quotes.locator("[name=" + field + "]").fill(value);
+        await quotes.getByText("Lợi nhuận dự kiến 180.000 đ").waitFor();
+        await quotes.getByText("Trình đơn dự kiến").click();
+        await quotes.getByText("Khách thử · Chờ duyệt").waitFor();
+      }
       for (const width of [360, 390, 768, 1440]) {
         await client.setViewportSize({ width, height: 844 });
         await fits(client);
@@ -374,6 +429,30 @@ try {
       }
     }
     await go(client, "/office?m=director&id=" + id);
+    if (i === 3) {
+      const dashboard = client.getByRole("region", { name: "Điều hành kinh doanh" });
+      await dashboard.getByText("0%", { exact: true }).first().waitFor();
+      await dashboard.getByText("Chi tiết theo sản phẩm (1)").click();
+      await dashboard.getByRole("link", { name: /Chờ duyệt 1 đơn/ }).click();
+      const quotes = client.getByRole("region", { name: "Đơn dự kiến" });
+      await quotes.getByText("Lợi nhuận dự kiến 180.000 đ").waitFor();
+      assert.equal(await client.locator("[value=approve]").count(), 0);
+      await quotes.getByLabel("Nhận xét đơn dự kiến").fill("Đã đối chiếu chi phí");
+      await quotes.getByText("Duyệt đơn dự kiến", { exact: true }).click();
+      await quotes.getByText("Khách thử · Đã duyệt dự kiến").waitFor();
+      await client.reload();
+      await quotes.getByText("Ý kiến Giám đốc · Đã đối chiếu chi phí").waitFor();
+      for (const value of ["50%", "640.000 đ", "460.000 đ", "180.000 đ"])
+        await dashboard.getByText(value, { exact: true }).first().waitFor();
+      await dashboard.getByText("Chi tiết theo sản phẩm (1)").click();
+      await dashboard.getByRole("link", { name: /Đang bán hàng/ }).waitFor();
+      for (const width of [360, 390, 768, 1440]) {
+        await client.setViewportSize({ width, height: 844 });
+        await fits(client);
+        await client.locator(".theme").click();
+        await fits(client);
+      }
+    }
     if (i === 2) {
       const summary = client.getByRole("region", { name: "Tổng kết marketing" });
       await summary.getByText("Đề xuất · Điều chỉnh").waitFor();

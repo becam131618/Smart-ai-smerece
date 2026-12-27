@@ -1,4 +1,6 @@
 "use server";
+import { projection } from "./quotes";
+import { outcomes } from "./contacts";
 import { parseMetrics } from "./performance";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -213,4 +215,58 @@ export async function saveMetrics(input: unknown, values: unknown) {
   }
   revalidatePath("/office");
   return "";
+}
+
+export async function switchLead(form: FormData) {
+  const id = z.uuid().parse(form.get("id"));
+  const ok = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    const version = z.int().nonnegative().parse(Number(z.string().min(1).parse(form.get("version"))));
+    const index = z.int().min(-1).parse(Number(z.string().min(1).parse(form.get("index"))));
+    await db.query("select studio.switch_lead($1,$2,$3)", [id, version, index]);
+    return true;
+  }).catch(() => false);
+  redirect("/office?m=customers&id=" + id + (ok ? "#lead-sheet" : "&status=stale"));
+}
+
+export async function recordContact(form: FormData) {
+  const id = z.uuid().parse(form.get("id"));
+  const room = form.get("roomName") === "sales" ? "sales" : "customers";
+  const status = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    const version = z.coerce.number().int().nonnegative().parse(form.get("version"));
+    const outcome = z.enum(outcomes).parse(form.get("outcome"));
+    const detail = z.string().trim().min(1).max(800).parse(form.get("detail"));
+    const next = form.get("appointment");
+    await db.query("select studio.log_contact($1,$2,$3,$4,$5)", [
+      id, version, outcome, detail, next ? z.iso.date().parse(next) : null,
+    ]);
+    return "saved";
+  }).catch(e => e.code === "P0002" ? "stale" : "invalid");
+  if (status === "saved") revalidatePath("/office");
+  redirect("/office?m=" + room + "&id=" + id + "&status=" + status + (status === "saved" ? "#contact-log" : ""));
+}
+
+export async function reviewQuote(form: FormData) {
+  const id = z.uuid().parse(form.get("id"));
+  const decision = z.enum(["pending", "approved", "returned"]).parse(form.get("decision"));
+  const submit = decision === "pending";
+  const status = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    const number = (key: string) => z.coerce.number().int().parse(z.string().min(1).parse(form.get(key)));
+    const affiliate = form.get("affiliate") === "yes";
+    const inputs = submit ? {
+      affiliate, price: String(form.get("price")), orders: String(form.get("orders")),
+      cost: affiliate ? "0" : String(form.get("cost")), ads: String(form.get("ads")),
+      other: String(form.get("other")), rate: String(form.get("rate")),
+    } : null;
+    if (inputs && !projection(inputs)) throw Error();
+    const reason = submit ? null : z.string().trim().min(1).max(500).parse(form.get("reason"));
+    await db.query("select studio.review_quote($1,$2,$3,$4,$5,$6)",
+      [id, number("version"), number("lead"), decision, inputs, reason]);
+    return "saved";
+  }).catch(e => e.code === "P0002" ? "stale" : "invalid");
+  if (status === "saved") revalidatePath("/office");
+  redirect("/office?m=" + (submit ? "sales" : "director") + "&id=" + id + "&status=" + status +
+    (status === "saved" ? "#quotes" : ""));
 }

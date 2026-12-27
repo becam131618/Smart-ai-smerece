@@ -1,3 +1,9 @@
+import { Quotes } from "./quotes";
+import { followUp } from "@/lib/sales";
+import { salesBoard, vietnamDay } from "@/lib/sales-board";
+import { SalesBoard } from "./sales-board";
+import { Leads } from "./leads";
+import { SalesScript } from "./sales-script";
 import { BudgetAdvice } from "./budget-advice";
 import { budgetAdvice } from "@/lib/budget-advice";
 import { ChannelReport } from "./channel-report";
@@ -184,6 +190,7 @@ function Preview({ t, m }: { t: Task; m: string }) {
 }
 function Board({ m, tasks }: { m: string; tasks: Task[] }) {
   const entries = tasks.filter((t) => t.dossier[m]);
+  const today = vietnamDay(new Date().getTime());
   if (m === "source" || m === "analysis")
     return (
       <div className="cards">
@@ -242,15 +249,16 @@ function Board({ m, tasks }: { m: string; tasks: Task[] }) {
       </section>
     );
   }
-  if (m === "customers")
+  if (m === "customers" && entries.some(t => t.stage !== 3))
     return (
       <div className="cards">
-        {entries.map((t) => (
+        {entries.filter(t => t.stage !== 3).map((t) => (
           <Link className="panel stack" href={url(m, t.id)} key={t.id}>
             <UserRound />
             {t.dossier.customers.alias}
             <p>{t.dossier.customers.need}</p>
-            <small>Hẹn lại · {t.dossier.customers.next}</small>
+            <small>{t.dossier.customers.status || "Mới"} · {t.other_leads.length + 1} hồ sơ</small>
+            <small>{followUp(t.dossier.customers, today)}</small>
           </Link>
         ))}
       </div>
@@ -269,6 +277,7 @@ export function Room({
   edit: boolean;
 }) {
   const r = rooms[m];
+  const today = vietnamDay(new Date().getTime());
   const relevant = tasks.filter((t) => t.stage === r.stage);
   const t = id
     ? tasks.find((t) => t.id === id)
@@ -293,6 +302,9 @@ export function Room({
         <MarketingBoard data={boardData(relevant)} initial={new Date().getTime()} />
       )}
       {(m === "calendar" || m === "campaign") && <ChannelReport tasks={tasks} />}
+      {(m === "sales" || m === "customers") && (
+        <SalesBoard rows={salesBoard(relevant, today)} today={today} edit={edit} />
+      )}
       {relevant.length > 0 && (
         <details className="panel">
           <summary>Chọn nhiệm vụ ({relevant.length})</summary>
@@ -305,7 +317,7 @@ export function Room({
       )}
       {t ? (
         <div className="columns">
-          <section id={m === "source" ? "source-sheet" : undefined} className="panel stack" key={t.id + t.version + m}>
+          <section id={m === "source" ? "source-sheet" : m === "customers" ? "lead-sheet" : undefined} className="panel stack" key={t.id + t.version + m}>
             <div>
               <small>{t.title}</small>
               <h3>{r.title}</h3>
@@ -326,12 +338,16 @@ export function Room({
             {m === "sales" && (
               <p>Chỉ ghi kịch bản thử nghiệm. Tránh nhập dữ liệu cá nhân.</p>
             )}
+            {(m === "sales" || m === "customers") && t.stage >= 3 && <Leads t={t} enabled={!!enabled} room={m} />}
             {enabled ? (
               <form action={saveSheet} className="stack">
                 <input type="hidden" name="id" value={t.id} />
                 <input type="hidden" name="version" value={t.version} />
                 <input type="hidden" name="room" value={m} />
                 {advice && m === "strategy" && <BudgetAdvice advice={advice} revision={t.library_version} />}
+                {m === "sales" && t.dossier.source && t.dossier.customers?.status !== "Ngừng liên hệ" && (
+                  <SalesScript source={t.dossier.source} need={t.dossier.customers?.need || ""} />
+                )}
                 {marketing && <MarketingBrief draft={marketing} room={m} />}
                 {m === "strategy" && (
                   <details>
@@ -343,7 +359,7 @@ export function Room({
                 )}
                 {facts && <AnalysisAssistant id={t.id} version={t.version} facts={facts} segment={t.dossier.market?.segment} enabled={!!localModel()} />}
                 {t.dossier.source &&
-                  (m === "strategy" || m === "content" || m === "sales") && (
+                  (m === "strategy" || m === "content" || (m === "sales" && t.dossier.customers?.status !== "Ngừng liên hệ")) && (
                     <Draft
                       id={t.id}
                       version={t.version}
@@ -405,6 +421,7 @@ export function Room({
             {advice && (m === "campaign" || m === "calendar") && (
               <Link className="outlineBtn" href={url("strategy", t.id)}>Rà soát ngân sách chiến dịch</Link>
             )}
+            {m === "sales" && <Quotes t={t} edit={edit} />}
             <Preview m={m} t={t} />
             <Link className="outlineBtn" href={url("director", t.id)}>
               {t.stage === 1

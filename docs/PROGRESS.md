@@ -341,3 +341,55 @@ Trong Giám đốc, mở nhiệm vụ marketing. **Tổng kết marketing** hi�
 Các đề xuất theo quy tắc chỉ hỗ trợ quyết định. Quản lý có thể quay lại Chiến dịch, Lịch hoặc Chiến lược, tạm dừng nhiệm vụ hoặc nhập ghi chú và duyệt chuyển sang bán hàng. Nếu kho nội dung thay đổi sau khi mở báo cáo, quy trình duyệt hủy giao dịch để quản lý xem lại. Sau khi chuyển bước, báo cáo vẫn đọc được, lịch và số liệu marketing không còn cho sửa. Không thay đổi schema.
 
 Đạt lint, typecheck, build, 70 kiểm thử và Chromium trên dữ liệu cô lập. Đã thử báo cáo ở 360 px sáng tối, từ chối duyệt khi tab khác cập nhật số liệu và duyệt lại với báo cáo mới.
+
+## 06 · Tư vấn bán hàng và khách tiềm năng
+
+Nhánh `studio/06-sales` tiếp nối PR #7. Sau khi duyệt marketing, vào Quản lý khách hàng. Dùng bí danh, ghi nhu cầu, kênh tiếp nhận, trạng thái và ngày hẹn nếu có. Nhãn ngày hẹn tính theo ngày Việt Nam khi mở trang. Mở kịch bản tư vấn để kiểm tra sản phẩm, giá tham khảo và chiến dịch đã lưu. Chọn tình huống giá, độ phù hợp, đổi trả hoặc cần thời gian cân nhắc. Gợi ý theo mẫu chỉ điền ô trống. Kiểm tra rồi lưu. Khi ngừng liên hệ, ẩn nút soạn và nhãn hẹn. Không gửi tin hoặc tạo đơn.
+
+Chọn **Thêm khách tiềm năng** để giữ hồ sơ và kịch bản đang lưu rồi mở phiếu trống. Trong **Khách khác của sản phẩm**, chọn hồ sơ để tiếp tục. Hồ sơ đang mở dùng chung cho cả nhiệm vụ. Lưu trước khi chuyển khách vì nội dung chưa lưu không đi theo. Đổi khách tăng phiên bản nhiệm vụ, ngăn tab cũ ghi nhầm. Chỉ quản lý được chuyển khách ở giai đoạn bán hàng đang hoạt động.
+
+Trước khi triển khai, sao lưu PostgreSQL, chạy `npm run migrate` trong studio và dùng mã mới. Migration 010 giữ cặp customers và sales trong dossier, thêm other_leads mặc định rỗng cho các hồ sơ khác. Đã khôi phục bản sao 009 có khách, kịch bản và nội dung marketing rồi chạy migration hai lần, đối chiếu dữ liệu cũ. Khi quay lại phiên bản trước, giữ cột mới và sao lưu toàn bộ hồ sơ vì giao diện cũ chỉ thấy khách đang mở.
+
+Đạt lint, typecheck, build, 73 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Thử cô lập hai khách, mở lại kịch bản, giữ câu trả lời tự nhập, chặn sửa chéo và tab cũ.
+
+### 06 · Điều hành bán hàng
+
+Trong Tư vấn bán hàng hoặc Quản lý khách hàng, xem các hồ sơ khách của nhiệm vụ ở giai đoạn bán hàng. Bảng gồm khách đang mở và các khách khác của từng sản phẩm. Kịch bản chưa gắn hồ sơ không được tính. Tìm theo bí danh, kênh, sản phẩm hoặc nhiệm vụ và lọc theo nhóm hoặc lịch cần chăm sóc.
+
+Quy tắc phân nhóm dựa trên trạng thái đã lưu. Quan tâm thuộc nhóm nóng, Đang tư vấn và Hẹn lại thuộc nhóm ấm, Mới thuộc nhóm lạnh. Hồ sơ chưa chọn trạng thái được giữ riêng. Nhóm không dự báo xác suất mua. Lịch quá hẹn đứng trước lịch hôm nay và lịch tương lai, tính theo ngày Việt Nam lúc mở trang. Khách ngừng liên hệ và nhiệm vụ tạm dừng không tạo nhắc hẹn. Gợi ý chỉ để tham khảo, không tự gửi tin.
+
+Quản lý có thể chuyển khách từ kết quả đã lọc. Lưu trước khi chuyển vì hồ sơ đang mở dùng chung trong nhiệm vụ. Quyền và phiên bản vẫn được kiểm tra trên máy chủ. Không đổi schema.
+
+Đạt lint, typecheck, build, 76 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Đã thử lọc, tìm bí danh, chuyển khách và đối chiếu kịch bản, kiểm tra mốc đổi ngày Việt Nam.
+
+### 06 · Lịch sử tư vấn theo khách
+
+Trong Quản lý khách hàng hoặc Tư vấn bán hàng, lưu hồ sơ khách và kịch bản đang sửa trước khi chọn **Ghi nhận lần tư vấn**. Quản lý chọn kết quả và nhập ghi chú tối đa 800 ký tự, tránh thông tin cá nhân. Khi lưu, hệ thống ghi giờ máy chủ hiển thị theo giờ Việt Nam, cập nhật trạng thái khách và thêm bản ghi mới nhất lên đầu lịch sử. Không gửi tin hoặc gọi dịch vụ AI.
+
+Gợi ý tính từ ngày Việt Nam lúc mở trang. Quan tâm sau 1 ngày, Đang tư vấn sau 3 ngày và Hẹn lại sau 7 ngày. Chọn **Dùng ngày gợi ý** hoặc tự nhập ngày từ hôm nay khi khách đồng ý. Để trống giữ lịch cũ, kể cả lịch quá hạn. Ngừng liên hệ xóa lịch nhắc hiện tại và không cho ghi thêm khi còn trạng thái này. Lịch sử cũ vẫn giữ ngày hẹn tại thời điểm ghi nhận.
+
+Sao lưu PostgreSQL, chạy `npm run migrate` tại studio rồi triển khai ứng dụng mới. Migration 011 thêm contacts mặc định rỗng và cập nhật hàm chuyển khách để lịch sử đi cùng hồ sơ và kịch bản. Không ghép theo bí danh. Đã thử khôi phục bản sao 010 có khách đang mở và khách khác, chạy migration hai lần rồi đối chiếu dữ liệu. Nếu quay về ứng dụng 010, giữ hàm chuyển khách và cột mới để bảo toàn lịch sử. Sao lưu dữ liệu mới trước khi khôi phục bản cũ.
+
+Đạt lint, typecheck, build, 79 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Đã kiểm tra lịch sử hiện sau khi lưu và tải lại, chuyển khách, từ chối tab cũ, giữ lịch cũ và ngừng liên hệ trên dữ liệu thử cô lập.
+
+### 06 · Đơn dự kiến và duyệt nội bộ
+
+Ở Tư vấn bán hàng, chọn khách có hồ sơ đã lưu và chưa ngừng liên hệ. Mở **Lập đơn dự kiến**. Đối chiếu giá sản phẩm. Nếu có phương án khớp nguồn, kiểm tra lại giá vốn, phí hoặc hoa hồng, chi phí khác từ phương án đó. Chi quảng cáo phân bổ cho cả đơn mặc định 0 đồng, chỉnh theo thực tế. Bản bị trả lại điền sẵn số liệu cũ để sửa và trình bản mới.
+
+Doanh thu bán trực tiếp bằng số lượng nhân đơn giá. Lợi nhuận trừ giá vốn, phí bán, chi phí khác và quảng cáo. Tiếp thị liên kết chỉ tính hoa hồng vào doanh thu rồi trừ chi phí khác và quảng cáo. Phí và hoa hồng làm tròn từng sản phẩm. Cả hai cách đều chỉ mô phỏng, không tạo đơn trên sàn, gửi tin, ghi doanh thu thật hoặc thay đổi báo cáo marketing.
+
+Mỗi khách tối đa một đề xuất chờ duyệt. Tại Giám đốc, quản lý xem đề xuất của mọi khách trong nhiệm vụ, nhập nhận xét rồi duyệt hoặc trả lại. Nếu bí danh thay đổi hoặc khách ngừng liên hệ, chỉ có thể trả lại. Cùng quyền quản lý có thể trình và duyệt. Không thể hoàn thành nhiệm vụ khi còn đơn chờ. Chuyển khách vẫn giữ lịch sử đề xuất, kịch bản và lần tư vấn.
+
+Sao lưu PostgreSQL, chạy `npm run migrate` tại studio trước khi triển khai. Migration 012 thêm quotes mặc định rỗng, cập nhật chuyển khách, bổ sung hàm xét duyệt và kiểm tra trước khi hoàn thành. Đã khôi phục bản sao 011 có dữ liệu tư vấn và khách khác, chạy migration hai lần và đối chiếu dữ liệu. Nếu cần quay lại ứng dụng 011, xử lý các đề xuất chờ trước, sao lưu dữ liệu và giữ hàm chuyển khách cùng cột mới.
+
+Đạt lint, typecheck, build, 83 kiểm thử và Chromium sáng tối tại 360, 390, 768 và 1440 px. Thử trên dữ liệu cô lập, kiểm tra lợi nhuận, trình duyệt, trả lại, chuyển khách, chống duyệt lặp và chặn hoàn thành sớm.
+
+### 06 · Điều hành kinh doanh cho Giám đốc
+
+Mở Giám đốc để xem tổng dự kiến khi có nhiệm vụ bán hàng hoặc đã hoàn thành. Bao gồm cả nhiệm vụ tạm dừng. Trong **Chi tiết theo sản phẩm**, các sản phẩm có nhiều đơn chờ duyệt được đưa lên trước. Chọn nhiệm vụ để mở phần xét duyệt. Gộp nguồn khi cùng liên kết, mã sản phẩm và nhà cung cấp. Nếu thiếu liên kết thì giữ riêng theo nhiệm vụ.
+
+Tỷ lệ chuyển đổi dự kiến là số hồ sơ khách có ít nhất một đơn dự kiến đã duyệt chia tổng hồ sơ khách. Mỗi hồ sơ chỉ được tính một lần dù có nhiều đơn. Bí danh không dùng để xác định một người giữa các hồ sơ. Kịch bản chưa gắn hồ sơ không tăng mẫu số. Khi chưa có khách, hiển thị —.
+
+Số lượng, doanh thu, chi phí và lợi nhuận chỉ cộng các đơn dự kiến đã duyệt. Đếm riêng đề xuất chờ duyệt và bị trả lại. Không cộng báo cáo marketing. Bán trực tiếp tính doanh thu theo giá bán, tiếp thị liên kết chỉ tính hoa hồng. Bảng cảnh báo nếu tổng lợi nhuận dự kiến âm. Không ghi nhận giao dịch thật, không đổi schema.
+
+Đạt lint, typecheck, build, 86 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Kiểm tra tỷ lệ trước và sau duyệt, mở chi tiết, đối chiếu tổng tiền, khách cùng bí danh, sản phẩm cùng tên và khoản lỗ trên dữ liệu thử cô lập.

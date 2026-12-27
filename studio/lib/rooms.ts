@@ -131,7 +131,9 @@ export const rooms: Record<string, Room> = {
     fields: [
       ["alias", "Bí danh khách hàng"],
       ["need", "Nhu cầu và ngân sách", "memo"],
-      ["next", "Ngày chăm sóc tiếp theo", "date"],
+      ["status", "Trạng thái tư vấn", "text", ["Mới", "Đang tư vấn", "Hẹn lại", "Quan tâm", "Ngừng liên hệ"], true],
+      ["channel", "Kênh tiếp nhận", "text", channels, true],
+      ["next", "Ngày chăm sóc tiếp theo", "date", undefined, true],
     ],
   },
   sales: {
