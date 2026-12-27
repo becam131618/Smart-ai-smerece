@@ -265,3 +265,13 @@ Nhánh `studio/05-marketing-strategy` dựa trên [PR #6](https://github.com/bec
 Kênh, cách thử nghiệm, ngân sách trong chiến lược và mục tiêu trong chiến dịch là trường tùy chọn của phiếu JSON hiện có. Phiếu cũ không bắt buộc nhập thêm. Sao lưu trước khi quay về ứng dụng cũ vì khi lưu lại ứng dụng cũ có thể bỏ trường mới.
 
 Đạt lint, typecheck, build và 51 kiểm thử Studio với PostgreSQL tạm. Chromium thử chuyển phân tích sang chiến lược, giữ mục tiêu tự nhập, điền kênh và mục tiêu chiến dịch, chuyển ngân sách sang dự toán, kiểm tra sau tải lại ở 360, 390, 768 và 1440 px sáng tối. Dùng dữ liệu thử nghiệm cô lập.
+
+### 05 · Lịch sản xuất và ngân sách theo ngày
+
+Trong Chiến dịch, nhập ngày bắt đầu rồi chọn 7, 14 hoặc 30 ngày để điền ngày kết thúc. Có thể sửa ngày tùy ý trước khi lưu. Chiến dịch và Lịch hiển thị gợi ý theo tuần cho kênh của chiến dịch đã lưu. Ngày cuối dành cho đánh giá. Lịch thủ công được giữ riêng.
+
+Mỗi lần xem, hệ thống chia toàn bộ ngân sách quảng cáo hiện có trong Chiến lược cho số ngày, tính cả hai đầu. Mỗi ngày đầu nhận thêm một đồng cho đến hết phần dư. Bỏ trống ngân sách khác với nhập 0 đồng. Thay đổi Chiến lược có thể làm thay đổi phân bổ. Không ghi sang Tài chính, đặt lịch thật hoặc chi tiền. Không đổi schema.
+
+Chạy lại `npm run check:markets -- "tai nghe"` trên nhánh 05. Tiki đối chiếu được TK-272420799-272420800 giá 434.000 đồng tại thời điểm thử. Shopee trả phản hồi không đọc được, Lazada từ chối truy cập. Lệnh trả mã 1.
+
+Đạt lint, typecheck, build, 54 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px với PostgreSQL tạm và nguồn hàng mô phỏng.

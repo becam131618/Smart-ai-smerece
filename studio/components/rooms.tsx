@@ -1,3 +1,4 @@
+import { CampaignPlan, CampaignPresets } from "./campaign-plan";
 import { MarketingBrief } from "./marketing-brief";
 import { marketingDraft } from "@/lib/marketing";
 import { AnalysisAssistant } from "./analysis-assistant";
@@ -370,6 +371,7 @@ export function Room({
                     </label>
                   );
                 })}
+                {m === "campaign" && <CampaignPresets />}
                 <button className="primary">Lưu hồ sơ</button>
               </form>
             ) : (
@@ -385,6 +387,9 @@ export function Room({
                 <Link className="outlineBtn" href={url("campaign", t.id)}>Lập chiến dịch</Link>
                 <Link className="outlineBtn" href={url("finance", t.id)}>Lập dự toán</Link>
               </div>
+            )}
+            {(m === "campaign" || m === "calendar") && t.dossier.campaign && (
+              <CampaignPlan key={t.id + ":" + t.version} campaign={t.dossier.campaign} ads={t.dossier.strategy?.ads} />
             )}
             <Preview m={m} t={t} />
             <Link className="outlineBtn" href={url("director", t.id)}>

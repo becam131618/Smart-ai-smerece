@@ -211,6 +211,11 @@ try {
       if (room === "campaign" || room === "finance") {
         await form.getByText("Điền kế hoạch vào ô trống").click();
         if (room === "campaign") {
+          await form.locator("[name=start]").fill(values.start);
+          for (const days of [30, 14, 7]) {
+            await form.getByRole("button", { name: days + " ngày", exact: true }).click();
+            assert.equal(await form.locator("[name=end]").inputValue(), "2027-01-" + String(days).padStart(2, "0"));
+          }
           assert.equal(await form.locator("[name=channel]").inputValue(), "TikTok");
           assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
         } else assert.equal(await form.locator("[name=ads]").inputValue(), "10000");
@@ -244,6 +249,10 @@ try {
         await form.getByText("Chọn kênh và cách đo hiệu quả").click();
         assert.match(await form.locator("[name=approach]").inputValue(), /Khảo sát/);
         await client.getByText("Lập dự toán", { exact: true }).first().waitFor();
+      }
+      if (room === "campaign" || room === "calendar") {
+        await client.getByText("Lịch sản xuất gợi ý · 7 ngày").waitFor();
+        await client.getByText("2027-01-01 · 1.429 đ").waitFor();
       }
       if (room === "campaign") assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
       if (room === "sales")
