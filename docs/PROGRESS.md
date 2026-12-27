@@ -418,3 +418,13 @@ Trong Tài chính, chọn nhiệm vụ ở giai đoạn marketing, bán hàng ho
 Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio và triển khai mã mới. Migration 013 thêm bảng ledger có phân quyền theo văn phòng và hàm ghi sổ kiểm tra phiên bản nhiệm vụ. Đã thử khôi phục bản sao 012, chạy migration hai lần và xác nhận dữ liệu cũ nguyên vẹn, sổ mới trống. Khi quay lại ứng dụng cũ giữ nguyên bảng mới và sao lưu sổ trước khi phục hồi dữ liệu.
 
 Đạt lint, typecheck, build, 93 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Dùng PostgreSQL tạm để thử thanh toán một phần, chặn trả vượt số còn nợ, hủy, cô lập văn phòng, tải lại và đối chiếu dự báo.
+
+### 07 · Tài chính toàn văn phòng tại Giám đốc
+
+Khi có bản ghi sổ còn hiệu lực, mở Giám đốc và chọn ngày trong kỳ, sau đó chọn ngày, tuần hoặc tháng. Tuần từ thứ Hai đến Chủ nhật. Kỳ hiện tại tính đến hôm nay theo giờ Việt Nam. Báo cáo dùng sổ nhập tay của văn phòng, bỏ các bản ghi đã hủy kể cả khi xem lại kỳ cũ. Đơn dự kiến và dữ liệu marketing không được cộng vào báo cáo.
+
+Doanh thu và chi phí theo ngày phát sinh. Dòng tiền theo ngày thu hoặc chi, kể cả thanh toán nợ từ kỳ trước. Công nợ tính lũy kế đến ngày chốt. Thanh toán sau ngày chốt không làm giảm số nợ hiển thị ở kỳ trước. Chọn khoản nợ để mở sổ hiện tại của nhiệm vụ.
+
+Vốn đầu kỳ tối thiểu dựa trên mức âm lớn nhất của dòng tiền ròng lũy kế cuối từng ngày trong kỳ. Nhập số dư đầu kỳ để kiểm tra số dư cuối kỳ, ngày và mức thiếu hụt lớn nhất nếu có. Không xét thứ tự thu chi trong ngày. Số dư kiểm tra không được lưu và được xóa khi đổi kỳ. Không thay đổi schema.
+
+Đạt lint, typecheck, build, 96 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra chuyển kỳ, lịch qua năm, công nợ khác kỳ, ngày không có giao dịch và cảnh báo thiếu vốn trên dữ liệu thử cô lập.

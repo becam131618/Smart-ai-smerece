@@ -487,6 +487,21 @@ try {
       }
     }
     if (i === 2) {
+      const financial = client.getByRole("region", { name: "Tài chính toàn văn phòng" });
+      await financial.getByText("Vốn đầu kỳ tối thiểu · 30.000 đ").waitFor();
+      for (const period of ["day", "week", "month"]) {
+        await financial.getByLabel("Kỳ báo cáo").selectOption(period);
+        await financial.getByText(/2 bản ghi trong kỳ/).waitFor();
+      }
+      await financial.getByLabel("Số dư đầu kỳ để kiểm tra (đồng)").fill("10000");
+      await financial.getByText(/Thiếu tối đa 20.000 đ/).waitFor();
+      await financial.getByText("Dòng tiền từng ngày có giao dịch").click();
+      await financial.getByText("Số dư cuối ngày -20.000 đ").waitFor();
+      await financial.getByText(/Khoản còn nợ, kể cả từ kỳ trước/).click();
+      await financial.getByText("Phải trả · 60.000 đ").waitFor();
+      await financial.getByLabel("Ngày trong kỳ").fill("2020-01-01");
+      await financial.getByText(/0 bản ghi trong kỳ/).waitFor();
+      assert.equal(await financial.getByLabel("Số dư đầu kỳ để kiểm tra (đồng)").inputValue(), "");
       const summary = client.getByRole("region", { name: "Tổng kết marketing" });
       await summary.getByText("Đề xuất · Điều chỉnh").waitFor();
       await summary.getByText("300.000 đ", { exact: true }).waitFor();

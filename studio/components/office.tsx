@@ -1,3 +1,4 @@
+import { OfficeFinance } from "./office-finance";
 import { BusinessReport } from "./business-report";
 import { Quotes } from "./quotes";
 import { quoteRows } from "@/lib/quotes";
@@ -289,6 +290,7 @@ export function Office({
   if (m === "director")
     return (
       <div className="stack">
+        <OfficeFinance tasks={tasks} />
         <BusinessReport tasks={tasks} />
         <div className="columns">
         <div className="stack">
