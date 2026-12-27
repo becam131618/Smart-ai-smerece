@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 import { provision } from "../db/owner.mjs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 if (
   process.env.STUDIO_TEST_DB !== "isolated" ||
   !process.env.ADMIN_DATABASE_URL
@@ -20,7 +20,8 @@ const browser = await chromium.launch({
 const errors = [];
 const screens = process.env.STUDIO_SHOTS;
 async function page() {
-  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await context.newPage();
   p.setDefaultTimeout(7000);
   p.on("console", (m) => {
     if (m.type() === "error")
@@ -197,6 +198,29 @@ try {
         assert.equal(await form.locator("[name=strengths]").inputValue(), "Điểm mạnh do quản lý nhập");
         assert.match(await form.locator("[name=audience]").inputValue(), /Khách thử/);
       }
+      if (room === "strategy") {
+        await form.locator("[name=goal]").fill("Mục tiêu tự nhập");
+        await form.getByText("Điền kế hoạch vào ô trống").click();
+        assert.match(await form.locator("[name=audience]").inputValue(), /Khách thử/);
+        assert.match(await form.locator("[name=promise]").inputValue(), /Điểm mạnh do quản lý nhập/);
+        assert.equal(await form.locator("[name=goal]").inputValue(), "Mục tiêu tự nhập");
+        assert.equal(await form.locator("[name=ads]").inputValue(), "");
+        await form.locator("[name=ads]").fill("10000");
+        await form.locator("[name=channel]").selectOption("TikTok");
+        await form.locator("[name=promise]").fill("");
+      }
+      if (room === "campaign" || room === "finance") {
+        await form.getByText("Điền kế hoạch vào ô trống").click();
+        if (room === "campaign") {
+          await form.locator("[name=start]").fill(values.start);
+          for (const days of [30, 14, 7]) {
+            await form.getByRole("button", { name: days + " ngày", exact: true }).click();
+            assert.equal(await form.locator("[name=end]").inputValue(), "2027-01-" + String(days).padStart(2, "0"));
+          }
+          assert.equal(await form.locator("[name=channel]").inputValue(), "TikTok");
+          assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
+        } else assert.equal(await form.locator("[name=ads]").inputValue(), "10000");
+      }
       if (["strategy", "sales", "content"].includes(room)) {
         await form.getByText("Soạn theo mẫu").click();
         await form.getByText("Điền vào ô trống").click();
@@ -222,6 +246,113 @@ try {
         assert.match(await form.locator("[name=approach]").inputValue(), /Khảo sát/);
         await form.getByText("Báo cáo phân tích chuyên sâu").click();
       }
+      if (room === "strategy") {
+        await form.getByText("Chọn kênh và cách đo hiệu quả").click();
+        assert.match(await form.locator("[name=approach]").inputValue(), /Khảo sát/);
+        await client.getByText("Lập dự toán", { exact: true }).first().waitFor();
+      }
+      if (room === "campaign" || room === "calendar") {
+        await client.getByText("Lịch sản xuất gợi ý · 7 ngày").waitFor();
+        await client.getByText("2027-01-01 · 1.429 đ").waitFor();
+      }
+      if (room === "campaign") {
+        const panel = client.locator("details").filter({ hasText: "Soạn nội dung ngày 2027-01-01" });
+        await panel.locator("summary").click();
+        assert.equal(await panel.locator("a[download]").count(), 0);
+        await panel.getByText("Lưu phiên bản").click();
+        await client.getByText("Bài chờ duyệt (1)").waitFor();
+        await panel.getByText("Yêu cầu chỉnh sửa").click();
+        await panel.getByText("Bản 1 · Cần chỉnh sửa").waitFor();
+        await panel.getByLabel("Tiêu đề").fill("Bản chỉnh sửa");
+        assert.equal(await panel.locator("a[download]").count(), 0);
+        await panel.getByText("Lưu phiên bản").click();
+        await panel.getByText("Duyệt bản này").click();
+        await panel.getByText("Bản 2 · Đã duyệt").waitFor();
+        await client.reload();
+        await panel.locator("summary").click();
+        await panel.getByText("Bản 2 · Đã duyệt").waitFor();
+        await client.getByText("Kho nội dung · 2 phiên bản").waitFor();
+        const [file] = await Promise.all([
+          client.waitForEvent("download"),
+          panel.getByRole("link", { name: "Tải bản đã duyệt" }).click(),
+        ]);
+        assert.equal(file.suggestedFilename(), "noi-dung-2027-01-01-v2.txt");
+        assert.match(await readFile(await file.path(), "utf8"), /Bản chỉnh sửa/);
+        assert.equal(await client.getByText("Soạn nội dung ngày 2027-01-07").count(), 0);
+        await client.getByText(/Lên lịch · TikTok · Bản chỉnh sửa/).click();
+        await client.getByLabel("Ngày đăng", { exact: true }).fill("2027-01-03");
+        await client.getByLabel("Giờ đăng", { exact: true }).fill("09:30");
+        await client.getByText("Lưu lịch đăng", { exact: true }).click();
+        await client.getByText("2027-01-03 · 09:30 · TikTok · Đã lên lịch").waitFor();
+        await client.reload();
+        await client.getByText("Đánh dấu đã đăng").click();
+        await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
+        await client.getByText("Nhập số liệu bài đăng").click();
+        const metrics = client.locator("form:has([name=adRevenue])");
+        for (const [key, value] of Object.entries({ views: "100", clicks: "20", orders: "2",
+          ads: "100000", other: "200000", revenue: "600000", adRevenue: "400000" }))
+          await metrics.locator("[name=" + key + "]").fill(value);
+        await metrics.getByText("Lưu số liệu").click();
+        await metrics.getByText("Đã lưu số liệu bài đăng.").waitFor();
+        await client.reload();
+        await client.getByText("Số liệu đã lưu", { exact: true }).click();
+        assert.equal(await metrics.locator("[name=views]").inputValue(), "100");
+        await metrics.locator("[name=ads]").fill("5000");
+        await metrics.locator("[name=other]").fill("600000");
+        await metrics.getByText("Lưu số liệu").click();
+        await metrics.getByText("Đã lưu số liệu bài đăng.").waitFor();
+        await client.getByText(/Lỗ 5.000 đ/).waitFor();
+        await client.getByText("Rà soát ngân sách chiến dịch").click();
+        const apply = form.getByText("Điền ngân sách đề xuất");
+        await apply.waitFor();
+        const ads = form.locator("[name=ads]");
+        await ads.fill("8000");
+        await apply.click();
+        assert.equal(await ads.inputValue(), "8000");
+        await ads.fill("10000");
+        await apply.click();
+        assert.equal(await ads.inputValue(), "5000");
+        await client.reload();
+        assert.equal(await ads.inputValue(), "10000");
+        const staleReport = await client.context().newPage();
+        await go(staleReport, "/office?m=director&id=" + id);
+        await staleReport.getByText("Đề xuất · Tạm dừng chi quảng cáo").waitFor({ timeout: 7000 });
+        await staleReport.locator("form:has([value=approve]) textarea").fill("Kiểm thử báo cáo cũ");
+        const review = await client.context().newPage();
+        await go(review, "/office?m=strategy&id=" + id);
+        await review.getByText("Điền ngân sách đề xuất").click();
+        await go(client, "/office?m=campaign&id=" + id);
+        await client.getByText("Số liệu đã lưu", { exact: true }).click();
+        await metrics.locator("[name=ads]").fill("100000");
+        await metrics.locator("[name=other]").fill("200000");
+        await metrics.getByText("Lưu số liệu").click();
+        await metrics.getByText("Đã lưu số liệu bài đăng.").waitFor();
+        await review.getByText("Lưu hồ sơ", { exact: true }).click();
+        await review.getByText(/Hồ sơ đã thay đổi hoặc đang tạm dừng/).waitFor({ timeout: 7000 });
+        await review.reload();
+        assert.equal(await review.locator("form:has([name=room]) [name=ads]").inputValue(), "10000");
+        await review.close();
+        await staleReport.locator("[value=approve]").click();
+        await staleReport.getByText(/Hồ sơ đã thay đổi hoặc đang tạm dừng/).waitFor({ timeout: 7000 });
+        await staleReport.getByText("Đề xuất · Điều chỉnh").waitFor({ timeout: 7000 });
+        assert.equal(await staleReport.getByText("Kiểm thử báo cáo cũ", { exact: true }).count(), 0);
+        await staleReport.close();
+      }
+      if (room === "calendar") {
+        const report = client.getByRole("region", { name: "Hiệu quả theo kênh" });
+        await report.getByText("100,00%", { exact: true }).waitFor();
+        await report.getByText("4,00×", { exact: true }).waitFor();
+        const board = client.getByRole("region", { name: "Điều hành marketing" });
+        await board.getByLabel("Chọn ngày trong tuần").fill("2027-01-03");
+        await board.getByText("2027-01-03 09:30 · Đã đăng").waitFor();
+        await board.getByText("Tiến 7 ngày").click();
+        await board.getByText("2027-01-04 – 2027-01-10").waitFor();
+        await board.getByText("Lùi 7 ngày").click();
+        await board.getByText("Tiến độ đăng theo chiến dịch").click();
+        await board.getByText("Đã đăng 1/1 bài").waitFor();
+        await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
+      }
+      if (room === "campaign") assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
       if (room === "sales")
         await client.locator(".chat .reply").first().waitFor();
       for (const width of [360, 390, 768, 1440]) {
@@ -243,6 +374,15 @@ try {
       }
     }
     await go(client, "/office?m=director&id=" + id);
+    if (i === 2) {
+      const summary = client.getByRole("region", { name: "Tổng kết marketing" });
+      await summary.getByText("Đề xuất · Điều chỉnh").waitFor();
+      await summary.getByText("300.000 đ", { exact: true }).waitFor();
+      await client.setViewportSize({ width: 360, height: 844 });
+      await fits(client);
+      await client.locator(".theme").click();
+      await fits(client);
+    }
 
     await client
       .locator("form:has([value=approve]) textarea")

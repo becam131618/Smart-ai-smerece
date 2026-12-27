@@ -251,3 +251,93 @@ Có thể bấm **Phân tích bằng AI cục bộ** để bổ sung nhận xét
 Chọn **Điền các mục báo cáo còn trống**, sửa nội dung, tự chấm điểm và **Lưu hồ sơ**. Muốn thay một mục, xóa riêng nội dung đó rồi điền lại. Các mục đã lưu có thể xem ở hồ sơ liên quan và lịch sử khi từ chối. Không tự chuyển sang chiến dịch hoặc đăng bài. Dùng JSON của phiếu phân tích hiện có, không cần migration sau 006. Bản ứng dụng cũ không biết bốn mục mới và có thể bỏ chúng khi lưu lại phiếu, nên sao lưu trước khi quay về phiên bản cũ.
 
 Đạt lint, typecheck, build và 47 kiểm thử Studio. Chromium kiểm tra hiển thị phiếu ở 360, 390, 768, 1440 px sáng tối, điền ô trống, giữ ghi chú tự nhập và tải lại. Kết quả Ollama trong kiểm thử là mô phỏng, chưa nghiệm thu mô hình thật.
+
+## 05 · Từ phân tích sản phẩm đến kế hoạch marketing
+
+Nhánh `studio/05-marketing-strategy` dựa trên [PR #6](https://github.com/becam131618/Smart-ai-smerece/pull/6) tại 0bd8124. Giữ migration 006. Các gợi ý mới chạy theo quy tắc trên dữ liệu của nhiệm vụ, không gọi mô hình AI hay gửi thông tin ra ngoài.
+
+1. Lưu phiếu phân tích rồi duyệt sản phẩm ở Giám đốc AI. Quản lý mở **Chiến lược marketing** khi nhiệm vụ đang ở bước lập kế hoạch và không tạm dừng. Nếu đã duyệt mà không có phiếu phân tích, vẫn có thể lập chiến lược thủ công hoặc dùng chức năng soạn nháp cũ.
+2. Xem nhóm người mua, thông điệp dự thảo, cách thử nghiệm và các lưu ý về hạn chế, rủi ro. Nếu mã, liên kết, tên, giá nguồn và nhà bán cùng khớp với đề xuất đã chọn, Studio lấy tổng quảng cáo và mục tiêu số đơn từ phương án lợi nhuận đã lưu. Mức 0 đồng khác với chưa có ngân sách. Khi thiếu phương án, công cụ để trống ngân sách và gợi ý theo dõi phản hồi trong 7 ngày. Kiểm tra lại trước khi dùng, đặc biệt nếu phương án chưa có lãi.
+3. Chọn **Điền kế hoạch vào ô trống**, xem **Chọn kênh và cách đo hiệu quả** rồi chọn kênh ưu tiên. Chỉnh các trường, kiểm tra ngân sách và bấm **Lưu hồ sơ**. Không tự chọn kênh hoặc tự duyệt. Số liệu lập kế hoạch không thay đổi phương án lợi nhuận gốc.
+4. **Lập chiến dịch** mở phiếu cùng nhiệm vụ. Dùng nút điền kế hoạch để nhận tên gợi ý, kênh và mục tiêu đã lưu. Tự chọn ngày bắt đầu và kết thúc. **Lập dự toán** mở Tài chính để lấy ngân sách quảng cáo nếu chiến lược đã có số tiền. Nhập chi phí sản xuất và chi phí khác riêng. Lưu từng phiếu để xác nhận.
+5. Khi chiến lược và các phiếu đã lưu khác kênh hoặc ngân sách, xem cảnh báo trong phần lưu ý. Không đồng bộ đè thay đổi thủ công. Xóa riêng ô cần điền lại rồi bấm điền và lưu. Không tự chi tiền, chạy quảng cáo hoặc đăng bài.
+
+Kênh, cách thử nghiệm, ngân sách trong chiến lược và mục tiêu trong chiến dịch là trường tùy chọn của phiếu JSON hiện có. Phiếu cũ không bắt buộc nhập thêm. Sao lưu trước khi quay về ứng dụng cũ vì khi lưu lại ứng dụng cũ có thể bỏ trường mới.
+
+Đạt lint, typecheck, build và 51 kiểm thử Studio với PostgreSQL tạm. Chromium thử chuyển phân tích sang chiến lược, giữ mục tiêu tự nhập, điền kênh và mục tiêu chiến dịch, chuyển ngân sách sang dự toán, kiểm tra sau tải lại ở 360, 390, 768 và 1440 px sáng tối. Dùng dữ liệu thử nghiệm cô lập.
+
+### 05 · Lịch sản xuất và ngân sách theo ngày
+
+Trong Chiến dịch, nhập ngày bắt đầu rồi chọn 7, 14 hoặc 30 ngày để điền ngày kết thúc. Có thể sửa ngày tùy ý trước khi lưu. Chiến dịch và Lịch hiển thị gợi ý theo tuần cho kênh của chiến dịch đã lưu. Ngày cuối dành cho đánh giá. Lịch thủ công được giữ riêng.
+
+Mỗi lần xem, hệ thống chia toàn bộ ngân sách quảng cáo hiện có trong Chiến lược cho số ngày, tính cả hai đầu. Mỗi ngày đầu nhận thêm một đồng cho đến hết phần dư. Bỏ trống ngân sách khác với nhập 0 đồng. Thay đổi Chiến lược có thể làm thay đổi phân bổ. Không ghi sang Tài chính, đặt lịch thật hoặc chi tiền. Không đổi schema.
+
+Chạy lại `npm run check:markets -- "tai nghe"` trên nhánh 05. Tiki đối chiếu được TK-272420799-272420800 giá 434.000 đồng tại thời điểm thử. Shopee trả phản hồi không đọc được, Lazada từ chối truy cập. Lệnh trả mã 1.
+
+Đạt lint, typecheck, build, 54 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px với PostgreSQL tạm và nguồn hàng mô phỏng.
+
+### 05 · Soạn và duyệt nội dung theo ngày
+
+Khi có quyền sửa ở giai đoạn marketing và đã lưu sản phẩm cùng chiến dịch, mở Chiến dịch hoặc Lịch. Chọn **Soạn nội dung** dưới ngày sản xuất. Ngày cuối dành cho đánh giá nên không có bản nháp. Mẫu cục bộ dùng tên sản phẩm, chủ đề tuần, ngày trong tuần và kênh. Kiểm tra và sửa tiêu đề, bài đăng, kịch bản video và lời kêu gọi hành động.
+
+Chọn **Duyệt bản này** rồi **Tải bản đã duyệt** để giữ tệp TXT. Cả bốn phần phải có nội dung. Mỗi lần sửa cần duyệt lại. Đây là bước tự duyệt trong trình duyệt. Chuyển tuần, tải lại hoặc rời trang sẽ mất chỉnh sửa chưa tải. Không lưu trạng thái duyệt vào cơ sở dữ liệu, không ghi đè phiếu Nội dung, không đăng bài hay gửi tin.
+
+Đạt lint, typecheck, build, 56 kiểm thử và Chromium ở bốn kích thước sáng tối. Đã kiểm tra sửa sau duyệt, duyệt lại và đọc nội dung tệp tải về trên dữ liệu thử cô lập.
+
+### 05 · Kho nội dung và lịch sử duyệt
+
+Thay thế bước tự duyệt tạm thời phía trên. Trong Chiến dịch hoặc Lịch, quản lý mở ngày sản xuất rồi chọn **Lưu phiên bản**. Bản mới ở trạng thái **Chờ duyệt**. Quản lý có thể tự duyệt hoặc yêu cầu chỉnh sửa. Sửa và lưu tạo bản kế tiếp. Chỉ bản mới nhất của cùng ngày và cùng thông tin chiến dịch được xét duyệt. Kho giữ cả các bản cũ khi thay đổi chiến dịch. Tải TXT từ bản đã duyệt. Chỉnh sửa chưa lưu sẽ mất khi rời trang. Không tự đăng hay gửi tin.
+
+Trước khi triển khai, sao lưu PostgreSQL, chạy `npm run migrate` trong studio bằng cấu hình quản trị rồi khởi động ứng dụng mới. Migration 007 thêm library và library_version vào nhiệm vụ với giá trị mặc định [] và 0 cùng hàm ghi có kiểm tra quyền, giai đoạn và phiên bản. Nội dung từng chỉ lưu trên trình duyệt không tự chuyển vào kho. Nếu quay lại mã cũ, giữ các cột mới và sao lưu kho trước khi phục hồi dữ liệu cũ.
+
+Đã khôi phục bản sao thử nghiệm 006, chạy migration hai lần, đối chiếu tiêu đề, lịch sử, dữ liệu tìm kiếm và kho trống. Đạt lint, typecheck, build, 58 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Kiểm tra quyền, xung đột phiên bản, từ chối duyệt lặp, yêu cầu sửa, duyệt bản mới, tải lại và tải TXT.
+
+### 05 · Theo dõi lịch đăng của phiên bản đã duyệt
+
+Mở Chiến dịch hoặc Lịch trong nhiệm vụ, tìm **Lịch đăng bài** và chọn **Lên lịch** cho bản đã duyệt. Mỗi phiên bản có một lịch riêng giữ kênh của chiến dịch khi soạn. Chọn ngày từ ngày sản xuất đến hết chiến dịch và nhập giờ Việt Nam. Có thể đổi giờ, đổi ngày, hủy rồi lên lịch lại. Lịch hiển thị theo thứ tự ngày giờ, tách biệt với phiếu Lịch thủ công.
+
+Chỉ chọn **Đánh dấu đã đăng** sau khi tự đăng bên ngoài. Đây là xác nhận thủ công và kết thúc việc sửa lịch của phiên bản đó. Không gửi nội dung đến nền tảng hoặc xác minh bài đăng. Phiên bản mới không thay thế lịch của bản cũ. Hủy lịch cũ nếu chuyển sang bản khác.
+
+Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio rồi triển khai ứng dụng mới. Migration 008 thêm hàm ghi lịch vào trường publication tùy chọn của bản đã duyệt trong library. Không cần chuyển đổi bản cũ. Khi quay lại ứng dụng 007 giữ nguyên kho và sao lưu lịch mới trước khi phục hồi dữ liệu. Đã khôi phục bản sao thử nghiệm 007 có bản duyệt, chạy migration hai lần và đối chiếu dữ liệu.
+
+Đạt lint, typecheck, build, 59 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra lịch sau tải lại, trạng thái giữa hai phòng, ngày giờ sai, bản chưa duyệt, hủy và lên lịch lại trên cụm dữ liệu thử cô lập.
+
+### 05 · Điều hành marketing
+
+Trong Chiến dịch và Lịch, xem các nhiệm vụ đang ở giai đoạn marketing của văn phòng, gồm cả nhiệm vụ tạm dừng có nhãn riêng. Chọn một ngày hoặc chuyển tuần để xem lịch đăng từ thứ Hai đến Chủ nhật theo giờ Việt Nam. Bảng dùng lịch của bản đã duyệt, không tính phiếu Lịch nhập tay. Chọn một bài để mở kế hoạch của nhiệm vụ.
+
+Bài chờ duyệt tính bản mới nhất mỗi ngày của chiến dịch hiện tại. Bài quá hạn là lịch chưa xác nhận đã đăng khi đã qua phút hẹn, kể cả ngoài tuần chọn. Mốc thời gian cập nhật mỗi 30 giây theo đồng hồ thiết bị. Tải lại để nhận thay đổi từ người khác. Tiến độ tính số bài đánh dấu đã đăng trên tổng lịch chưa hủy. Lịch còn hiệu lực của kế hoạch cũ được tách riêng khi thông tin chiến dịch thay đổi. Không thay đổi schema.
+
+Đạt lint, typecheck, build và 61 kiểm thử. Chromium kiểm tra chờ duyệt, chuyển tuần, tiến độ và giao diện sáng tối ở 360, 390, 768 và 1440 px với dữ liệu thử cô lập.
+
+### 05 · Hiệu quả marketing theo kênh
+
+Vào Chiến dịch hoặc Lịch. Trong Lịch đăng bài, quản lý chọn **Nhập số liệu bài đăng** dưới bài đã đánh dấu đăng khi nhiệm vụ còn ở giai đoạn marketing và đang hoạt động. Nhập số lũy kế nguyên không âm cho từng bài, tối đa 12 chữ số mỗi ô. Cập nhật sẽ thay thế số liệu trước. Chỉ quy mỗi đơn, doanh thu và chi phí cho một bài để tránh tính trùng. Dữ liệu do người dùng nhập để phân tích, không tạo đơn hay ghi sổ kế toán.
+
+**Hiệu quả theo kênh** tổng hợp toàn bộ thời gian trong văn phòng, kể cả nhiệm vụ đã qua giai đoạn marketing. Hiển thị số bài có dữ liệu trên tổng bài đã đăng. Chỉ dùng bài có đầy đủ số liệu. Lợi nhuận bằng tổng doanh thu trừ quảng cáo, giá vốn và chi phí khác. ROI bằng lợi nhuận chia tổng chi phí, tính theo phần trăm. ROAS bằng phần doanh thu quy cho quảng cáo chia chi quảng cáo. Doanh thu quảng cáo đã nằm trong tổng doanh thu. Tính các tỷ lệ sau khi cộng theo kênh, hiển thị — nếu mẫu số bằng 0. Không dùng dự toán thay chi phí thực.
+
+Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio và triển khai mã mới. Migration 009 thêm hàm ghi metrics tùy chọn cho bản đã duyệt và đã đăng. Bản cũ thiếu số liệu vẫn giữ nguyên. Nếu quay về ứng dụng 008, giữ kho và sao lưu số liệu mới trước khi phục hồi dữ liệu. Đã thử khôi phục bản sao 008, chạy migration hai lần và đối chiếu kho cũ.
+
+Đạt lint, typecheck, build, 64 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Dùng PostgreSQL thử nghiệm cô lập để kiểm tra quyền, phiên bản, cập nhật, tải lại và đối chiếu ROI, ROAS.
+
+### 05 · Cảnh báo theo kênh và rà soát ngân sách
+
+Trong Chiến dịch hoặc Lịch, xem **Hiệu quả theo kênh** của toàn văn phòng. Phân tích theo quy tắc trên bài đã nhập số liệu. Cảnh báo khi lỗ, giá vốn và chi phí khác vượt doanh thu, có chi quảng cáo nhưng chưa có đơn hoặc chi quảng cáo lớn hơn hay bằng doanh thu từ quảng cáo. Mốc sau tương ứng ROAS không quá 1, chưa tính giá vốn.
+
+Chọn **Rà soát ngân sách chiến dịch** để mở Chiến lược. Chỉ tính bài đã đăng thuộc đúng thông tin chiến dịch hiện tại của nhiệm vụ. Kiểm tra số bài có số liệu, kênh ưu tiên, chi thực tế và ngân sách. Khi đủ số liệu, kênh khớp, có rủi ro và còn ngân sách, hệ thống đề xuất giảm tổng ngân sách về mức đã chi theo báo cáo. Kiểm tra các khoản chưa nhập trước khi quyết định. Không tự tăng ngân sách khi có lãi.
+
+**Điền ngân sách đề xuất** chỉ điền vào phiếu nếu kênh và ngân sách chưa bị chỉnh sửa. Quản lý có thể sửa hoặc bỏ đề xuất. Chọn **Lưu hồ sơ** để xác nhận theo quy trình hiện có. Nếu kho nội dung thay đổi trong lúc xem đề xuất, tải lại rồi đánh giá lại. Ngân sách mới được chia lại cho cả kỳ. Dự toán, số liệu thực tế và quảng cáo bên ngoài giữ nguyên. Không đổi schema.
+
+Đạt lint, typecheck, build, 67 kiểm thử và Chromium sáng tối tại 360, 390, 768 và 1440 px. Thử trên dữ liệu cô lập, giữ chỉnh sửa tay, không tự lưu và từ chối đề xuất cũ khi tab khác thay đổi số liệu.
+
+### 05 · Tổng kết marketing cho Giám đốc
+
+Trong Giám đốc, mở nhiệm vụ marketing. **Tổng kết marketing** hiển thị mục tiêu gốc, kênh, tiến độ, độ đầy đủ của dữ liệu, chi phí và kết quả trên các bài đã đăng của chiến dịch hiện tại. Lịch chưa xử lý của kế hoạch cũ được nhắc riêng. Tỷ lệ không có mẫu số hiển thị —. Mục tiêu nhập tự do cần quản lý tự đối chiếu.
+
+- **Tiếp tục** khi đã có đơn, có lãi, đủ số liệu bài đã đăng, chi trong ngân sách cùng kênh và không còn cảnh báo.
+- **Tạm dừng chi quảng cáo** khi đã có số liệu cho mọi bài đã đăng của chiến dịch và tổng lợi nhuận âm.
+- **Điều chỉnh** trong các trường hợp còn lại, gồm thiếu dữ liệu, hòa vốn, vượt ngân sách, chi quảng cáo cao, còn bản chờ duyệt, cần sửa hoặc lịch chưa xử lý.
+
+Các đề xuất theo quy tắc chỉ hỗ trợ quyết định. Quản lý có thể quay lại Chiến dịch, Lịch hoặc Chiến lược, tạm dừng nhiệm vụ hoặc nhập ghi chú và duyệt chuyển sang bán hàng. Nếu kho nội dung thay đổi sau khi mở báo cáo, quy trình duyệt hủy giao dịch để quản lý xem lại. Sau khi chuyển bước, báo cáo vẫn đọc được, lịch và số liệu marketing không còn cho sửa. Không thay đổi schema.
+
+Đạt lint, typecheck, build, 70 kiểm thử và Chromium trên dữ liệu cô lập. Đã thử báo cáo ở 360 px sáng tối, từ chối duyệt khi tab khác cập nhật số liệu và duyệt lại với báo cáo mới.

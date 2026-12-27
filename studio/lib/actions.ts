@@ -1,4 +1,6 @@
 "use server";
+import { parseMetrics } from "./performance";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
@@ -66,17 +68,20 @@ export async function task(form: FormData) {
       op === "create"
         ? null
         : z.coerce.number().int().nonnegative().parse(form.get("version"));
-    return (
-      await db.query("select studio.task_action($1,$2,$3,$4) id", [
-        op,
-        id,
-        version,
-        note,
-      ])
-    ).rows[0].id as string;
-  }).catch((e) => (["quota", "soldOut", "replacement"].includes(e.message) ? String(e.message) : "error"));
+    const result = await db.query("select studio.task_action($1,$2,$3,$4) id", [
+      op, id, version, note,
+    ]);
+    if (op === "approve") {
+      // Check while task_action still holds the row lock, before committing the transition.
+      const { rows } = await db.query("select stage,library_version from studio.tasks where id=$1", [id]);
+      if (rows[0].stage === 3 && form.get("reportRevision") !== String(rows[0].library_version))
+        throw Error("stale");
+    }
+    return result.rows[0].id as string;
+  }).catch((e) => (["quota", "soldOut", "replacement", "stale"].includes(e.message) ? String(e.message) : "error"));
   redirect(
-    base + (result.length === 36 ? "&id=" + result : "&status=" + result),
+    base + (result.length === 36 ? "&id=" + result : "&status=" + result) +
+      (result === "stale" ? "&id=" + form.get("id") : ""),
   );
 }
 export async function configure(form: FormData) {
@@ -114,6 +119,12 @@ export async function saveSheet(form: FormData) {
       room,
       values,
     ]);
+    // save_sheet holds the row lock. Roll back if new metrics invalidated the preview.
+    if (room === "strategy" && form.has("budgetRevision")) {
+      const revision = z.coerce.number().int().nonnegative().parse(form.get("budgetRevision"));
+      const current = await db.query("select library_version from studio.tasks where id=$1", [id]);
+      if (current.rows[0]?.library_version !== revision) throw Object.assign(new Error(), { code: "P0002" });
+    }
     return "saved";
   }).catch((e) => (e.code === "P0002" ? "stale" : "invalid"));
   redirect("/office?m=" + room + "&id=" + id + "&status=" + status);
@@ -131,4 +142,75 @@ export async function rejectProduct(form: FormData) {
     return true;
   }).catch(() => false);
   redirect(saved ? "/office?m=source&id=" + id + "#replacement" : back + "&status=stale");
+}
+
+export async function editContent(input: unknown) {
+  const field = z.string().trim().min(1).max(4000);
+  const data = z.object({
+    id: z.uuid(), version: z.int().nonnegative(), revision: z.int().nonnegative(),
+    date: z.iso.date(), decision: z.enum(["pending", "approved", "revise"]),
+    draft: z.object({ headline: field, body: field, script: field, cta: field }).optional(),
+  }).safeParse(input);
+  if (!data.success) return "Kiểm tra đủ bốn phần, tối đa 4.000 ký tự mỗi phần.";
+  const { id, version, revision, date, decision, draft } = data.data;
+  try {
+    await transaction(async (db, user) => {
+      if (user?.role !== "manager") throw Error();
+      await db.query("select studio.edit_content($1,$2,$3,$4,$5,$6)",
+        [id, version, revision, date, decision, decision === "pending" ? draft : null]);
+    });
+  } catch (error) {
+    return (error as {code?: string}).code === "P0002"
+      ? "Hồ sơ đã thay đổi. Sao chép chỉnh sửa rồi tải lại trang."
+      : "Không lưu được. Kiểm tra độ dài nội dung và quyền sửa.";
+  }
+  revalidatePath("/office");
+  return "";
+}
+
+export async function planPost(input: unknown) {
+  const parsed = z.object({
+    id: z.uuid(), version: z.int().nonnegative(), revision: z.int().nonnegative(),
+    index: z.int().nonnegative(), command: z.enum(["scheduled", "done", "cancelled"]),
+    day: z.iso.date().optional(), time: z.iso.time({ precision: -1 }).optional(),
+  }).safeParse(input);
+  if (!parsed.success) return "Kiểm tra ngày và giờ đăng.";
+  const { id, version, revision, index, command, day, time } = parsed.data;
+  try {
+    await transaction(async (db, user) => {
+      if (user?.role !== "manager") throw Error();
+      await db.query("select studio.plan_post($1,$2,$3,$4,$5,$6,$7)",
+        [id, version, revision, index, command, day, time]);
+    });
+  } catch (error) {
+    return (error as {code?: string}).code === "P0002"
+      ? "Hồ sơ đã thay đổi. Tải lại trang trước khi sửa lịch."
+      : "Không cập nhật được lịch. Kiểm tra ngày, giờ và quyền sửa.";
+  }
+  revalidatePath("/office");
+  return "";
+}
+
+export async function saveMetrics(input: unknown, values: unknown) {
+  const parsed = z.object({
+    id: z.uuid(), version: z.int().nonnegative(), revision: z.int().nonnegative(),
+    index: z.int().nonnegative(),
+  }).safeParse(input);
+  const metrics = parseMetrics(values);
+  if (!parsed.success || !metrics)
+    return "Nhập số nguyên không âm. Doanh thu từ quảng cáo không được vượt tổng doanh thu.";
+  const { id, version, revision, index } = parsed.data;
+  try {
+    await transaction(async (db, user) => {
+      if (user?.role !== "manager") throw Error();
+      await db.query("select studio.save_metrics($1,$2,$3,$4,$5)",
+        [id, version, revision, index, metrics]);
+    });
+  } catch (error) {
+    return (error as {code?: string}).code === "P0002"
+      ? "Hồ sơ đã thay đổi. Sao chép số liệu và tải lại trang."
+      : "Không lưu được số liệu. Kiểm tra quyền sửa và trạng thái bài.";
+  }
+  revalidatePath("/office");
+  return "";
 }

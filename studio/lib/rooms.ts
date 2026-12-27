@@ -1,5 +1,14 @@
 import { sections } from "./brief.ts";
 import { z } from "zod";
+export const channelGuide = {
+  Facebook: "Thử hai cách giới thiệu trong bài đăng. So sánh số cuộc trò chuyện có nhu cầu thực.",
+  TikTok: "Thử video minh họa cách sử dụng. Theo dõi lượt mở trang sản phẩm và đơn thành công.",
+  Zalo: "Chỉ tư vấn người đã đồng ý nhận tin. Theo dõi số phản hồi và đơn được xác nhận.",
+  YouTube: "Thử video hướng dẫn hoặc so sánh. Đo lượt nhấp từ mô tả và đơn thành công.",
+  Website: "Thử hai tiêu đề trên trang sản phẩm. Đo tỷ lệ từ lượt truy cập đến đơn thành công.",
+};
+
+const channels = Object.keys(channelGuide);
 type Field = [
   string,
   string,
@@ -50,9 +59,12 @@ export const rooms: Record<string, Room> = {
     lead: 4,
     title: "Định hướng tiếp thị",
     fields: [
-      ["audience", "Đối tượng mục tiêu"],
+      ["audience", "Đối tượng mục tiêu", "memo"],
       ["promise", "Thông điệp chính", "memo"],
       ["goal", "Mục tiêu đo lường"],
+      ["approach", "Cách thử nghiệm", "memo", undefined, true],
+      ["channel", "Kênh ưu tiên", "text", channels, true],
+      ["ads", "Ngân sách quảng cáo (đồng)", "money", undefined, true],
     ],
   },
   campaign: {
@@ -65,10 +77,11 @@ export const rooms: Record<string, Room> = {
         "channel",
         "Kênh tiếp thị",
         "text",
-        ["Facebook", "TikTok", "Zalo", "YouTube", "Website"],
+        channels,
       ],
       ["start", "Ngày bắt đầu", "date"],
       ["end", "Ngày kết thúc", "date"],
+      ["goal", "Mục tiêu chiến dịch", "text", undefined, true],
     ],
   },
   content: {
@@ -149,7 +162,7 @@ export function parseSheet(room: string, form: FormData) {
       .string()
       .trim()
       .min(1)
-      .max(optional ? 800 : kind === "memo" || kind === "url" ? 2000 : 160)
+      .max(kind === "memo" && optional ? 800 : kind === "memo" || kind === "url" ? 2000 : 160)
       .parse(raw);
     if (options && !options.includes(value)) throw Error();
     if (kind === "date") z.iso.date().parse(value);
