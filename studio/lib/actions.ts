@@ -224,5 +224,5 @@ export async function switchLead(form: FormData) {
     await db.query("select studio.switch_lead($1,$2,$3)", [id, version, index]);
     return true;
   }).catch(() => false);
-  redirect("/office?m=customers&id=" + id + (ok ? "" : "&status=stale"));
+  redirect("/office?m=customers&id=" + id + (ok ? "#lead-sheet" : "&status=stale"));
 }

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { switchLead } from "@/lib/actions";
 import type { Task } from "@/lib/db";
+import { vietnamDay } from "@/lib/sales-board";
 import { followUp } from "@/lib/sales";
 import { money, safeLink } from "@/lib/rooms";
 
 export function Leads({ t, enabled, room }: { t: Task; enabled: boolean; room: string }) {
   const { source, campaign, customers, sales } = t.dossier;
-  const today = new Date(new Date().getTime() + 7 * 3600000).toISOString().slice(0, 10);
+  const today = vietnamDay(new Date().getTime());
   const link = safeLink(source?.link);
   function change(index: number, label: string) {
     return enabled && <form action={switchLead}>
@@ -26,7 +27,7 @@ export function Leads({ t, enabled, room }: { t: Task; enabled: boolean; room: s
       <h3>{customers?.alias || "Khách chưa có bí danh"}</h3>
       {customers && <>
         <p>{customers.need}</p>
-        <small>{customers.status || "Mới"} · {customers.channel || "Chưa rõ kênh"} · {followUp(customers, today)}</small>
+        <small>{customers.status || "Chưa phân loại"} · {customers.channel || "Chưa rõ kênh"} · {followUp(customers, today)}</small>
       </>}
       <Link href={"?m=" + (room === "sales" ? "customers" : "sales") + "&id=" + t.id}>
         {room === "sales" ? "Mở hồ sơ khách" : "Mở kịch bản tư vấn"}
@@ -37,7 +38,7 @@ export function Leads({ t, enabled, room }: { t: Task; enabled: boolean; room: s
         <summary>Khách khác của sản phẩm ({t.other_leads.length})</summary>
         {t.other_leads.map(({ customers: c, sales: s }, index) => (
           <div className="entry stack" key={index}>
-            <b>{c?.alias || "Chưa có bí danh"} · {c?.status || "Mới"}</b>
+            <b>{c?.alias || "Chưa có bí danh"} · {c?.status || "Chưa phân loại"}</b>
             <p>{c?.need}</p><small>{followUp(c, today)}</small>
             {s && <details><summary>Xem kịch bản đã lưu</summary>
               <p>{s.question}</p><p>{s.answer}</p><p>{s.objection}</p><p>{s.reply}</p>

@@ -373,8 +373,16 @@ try {
         await client.getByText("Mở kịch bản tư vấn").click();
         await form.locator("[name=answer]").waitFor();
         assert.equal(await form.locator("[name=answer]").inputValue(), "");
-        await client.getByText("Khách khác của sản phẩm (1)").click();
-        await client.getByText("Mở hồ sơ Khách thử").click();
+        const board = client.getByRole("region", { name: "Điều hành bán hàng" });
+        await board.getByText("Danh sách khách (2)").waitFor();
+        await board.getByLabel("Lọc hồ sơ").selectOption("Nóng");
+        await board.getByText("Khách B · Nóng").waitFor();
+        await board.getByText("Danh sách khách (1)").waitFor();
+        await board.getByLabel("Lọc hồ sơ").selectOption("");
+        await board.getByRole("searchbox").fill("khách thử");
+        await board.getByText("Khách thử · Chưa phân loại").waitFor();
+        await board.getByText("Danh sách khách (1)").waitFor();
+        await board.getByText("Chuyển sang Khách thử").click();
         await form.locator("[name=alias]").waitFor();
         assert.equal(await form.locator("[name=alias]").inputValue(), "Khách thử");
         await client.getByText("Mở kịch bản tư vấn").click();

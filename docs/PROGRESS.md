@@ -351,3 +351,13 @@ Chọn **Thêm khách tiềm năng** để giữ hồ sơ và kịch bản đang
 Trước khi triển khai, sao lưu PostgreSQL, chạy `npm run migrate` trong studio và dùng mã mới. Migration 010 giữ cặp customers và sales trong dossier, thêm other_leads mặc định rỗng cho các hồ sơ khác. Đã khôi phục bản sao 009 có khách, kịch bản và nội dung marketing rồi chạy migration hai lần, đối chiếu dữ liệu cũ. Khi quay lại phiên bản trước, giữ cột mới và sao lưu toàn bộ hồ sơ vì giao diện cũ chỉ thấy khách đang mở.
 
 Đạt lint, typecheck, build, 73 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Thử cô lập hai khách, mở lại kịch bản, giữ câu trả lời tự nhập, chặn sửa chéo và tab cũ.
+
+### 06 · Điều hành bán hàng
+
+Trong Tư vấn bán hàng hoặc Quản lý khách hàng, xem các hồ sơ khách của nhiệm vụ ở giai đoạn bán hàng. Bảng gồm khách đang mở và các khách khác của từng sản phẩm. Kịch bản chưa gắn hồ sơ không được tính. Tìm theo bí danh, kênh, sản phẩm hoặc nhiệm vụ và lọc theo nhóm hoặc lịch cần chăm sóc.
+
+Quy tắc phân nhóm dựa trên trạng thái đã lưu. Quan tâm thuộc nhóm nóng, Đang tư vấn và Hẹn lại thuộc nhóm ấm, Mới thuộc nhóm lạnh. Hồ sơ chưa chọn trạng thái được giữ riêng. Nhóm không dự báo xác suất mua. Lịch quá hẹn đứng trước lịch hôm nay và lịch tương lai, tính theo ngày Việt Nam lúc mở trang. Khách ngừng liên hệ và nhiệm vụ tạm dừng không tạo nhắc hẹn. Gợi ý chỉ để tham khảo, không tự gửi tin.
+
+Quản lý có thể chuyển khách từ kết quả đã lọc. Lưu trước khi chuyển vì hồ sơ đang mở dùng chung trong nhiệm vụ. Quyền và phiên bản vẫn được kiểm tra trên máy chủ. Không đổi schema.
+
+Đạt lint, typecheck, build, 76 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Đã thử lọc, tìm bí danh, chuyển khách và đối chiếu kịch bản, kiểm tra mốc đổi ngày Việt Nam.

@@ -1,4 +1,6 @@
 import { followUp } from "@/lib/sales";
+import { salesBoard, vietnamDay } from "@/lib/sales-board";
+import { SalesBoard } from "./sales-board";
 import { Leads } from "./leads";
 import { SalesScript } from "./sales-script";
 import { BudgetAdvice } from "./budget-advice";
@@ -187,7 +189,7 @@ function Preview({ t, m }: { t: Task; m: string }) {
 }
 function Board({ m, tasks }: { m: string; tasks: Task[] }) {
   const entries = tasks.filter((t) => t.dossier[m]);
-  const today = new Date(new Date().getTime() + 7 * 3600000).toISOString().slice(0, 10);
+  const today = vietnamDay(new Date().getTime());
   if (m === "source" || m === "analysis")
     return (
       <div className="cards">
@@ -246,10 +248,10 @@ function Board({ m, tasks }: { m: string; tasks: Task[] }) {
       </section>
     );
   }
-  if (m === "customers")
+  if (m === "customers" && entries.some(t => t.stage !== 3))
     return (
       <div className="cards">
-        {entries.map((t) => (
+        {entries.filter(t => t.stage !== 3).map((t) => (
           <Link className="panel stack" href={url(m, t.id)} key={t.id}>
             <UserRound />
             {t.dossier.customers.alias}
@@ -274,6 +276,7 @@ export function Room({
   edit: boolean;
 }) {
   const r = rooms[m];
+  const today = vietnamDay(new Date().getTime());
   const relevant = tasks.filter((t) => t.stage === r.stage);
   const t = id
     ? tasks.find((t) => t.id === id)
@@ -298,6 +301,9 @@ export function Room({
         <MarketingBoard data={boardData(relevant)} initial={new Date().getTime()} />
       )}
       {(m === "calendar" || m === "campaign") && <ChannelReport tasks={tasks} />}
+      {(m === "sales" || m === "customers") && (
+        <SalesBoard rows={salesBoard(relevant, today)} today={today} edit={edit} />
+      )}
       {relevant.length > 0 && (
         <details className="panel">
           <summary>Chọn nhiệm vụ ({relevant.length})</summary>
@@ -310,7 +316,7 @@ export function Room({
       )}
       {t ? (
         <div className="columns">
-          <section id={m === "source" ? "source-sheet" : undefined} className="panel stack" key={t.id + t.version + m}>
+          <section id={m === "source" ? "source-sheet" : m === "customers" ? "lead-sheet" : undefined} className="panel stack" key={t.id + t.version + m}>
             <div>
               <small>{t.title}</small>
               <h3>{r.title}</h3>
