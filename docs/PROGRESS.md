@@ -464,3 +464,11 @@ Khi mở trang, hệ thống tổng hợp theo ngày Việt Nam từ dữ liệu
 Ưu tiên phiếu quá hạn hoặc lịch hẹn trễ, tiếp đến dự báo thiếu vốn, lỗ và đơn có nguy cơ lỗ, rồi phiếu và lịch hẹn hôm nay, phiếu ưu tiên cao còn hạn và đơn dự kiến chờ duyệt. Bỏ qua nhiệm vụ đã kết thúc hoặc tạm dừng, phiếu đã nộp và lịch hẹn của khách ngừng liên hệ. Báo cáo dùng quy tắc, không chạy nền hay tự gửi thông báo. Không đổi cơ sở dữ liệu.
 
 Đạt lint, typecheck, build, 105 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã thử mở hồ sơ từ báo cáo, kiểm tra hiển thị trên điện thoại và xác nhận bỏ cảnh báo sau khi nộp phiếu.
+
+### 08 · Hiệu suất phòng ban tại Giám đốc
+
+Mở **Hiệu suất phòng ban** dưới báo cáo đầu ngày để xem số phiếu đã nộp đúng hạn, nộp trễ, đang chờ và quá hạn theo từng phòng. Các phòng có việc quá hạn được xếp trước. Chọn **Xem phiếu ưu tiên** để xử lý việc đang chờ. Gợi ý cải thiện dựa trên quy tắc và phản ánh tiến độ nộp phiếu, không đánh giá chất lượng nội dung.
+
+Tỷ lệ đúng hạn bằng số phiếu nộp đúng hạn chia cho tổng số phiếu đã nộp theo phân công trong toàn bộ lịch sử, làm tròn đến phần trăm. Chưa nộp phiếu nào thì chưa có tỷ lệ. Chỉ tính lần lưu đầu tiên sau khi giao theo ngày Việt Nam. Giao lại thay yêu cầu chưa nộp. Duyệt hoặc trả lại khép các yêu cầu còn mở và giữ kết quả đã nộp. Nhiệm vụ tạm dừng không tính vào việc chờ. Không đổi cơ sở dữ liệu.
+
+Đạt lint, typecheck, build, 108 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã kiểm tra số phiếu đang chờ và kết quả sau khi nộp.
