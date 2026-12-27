@@ -361,3 +361,13 @@ Quy tắc phân nhóm dựa trên trạng thái đã lưu. Quan tâm thuộc nh�
 Quản lý có thể chuyển khách từ kết quả đã lọc. Lưu trước khi chuyển vì hồ sơ đang mở dùng chung trong nhiệm vụ. Quyền và phiên bản vẫn được kiểm tra trên máy chủ. Không đổi schema.
 
 Đạt lint, typecheck, build, 76 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Đã thử lọc, tìm bí danh, chuyển khách và đối chiếu kịch bản, kiểm tra mốc đổi ngày Việt Nam.
+
+### 06 · Lịch sử tư vấn theo khách
+
+Trong Quản lý khách hàng hoặc Tư vấn bán hàng, lưu hồ sơ khách và kịch bản đang sửa trước khi chọn **Ghi nhận lần tư vấn**. Quản lý chọn kết quả và nhập ghi chú tối đa 800 ký tự, tránh thông tin cá nhân. Khi lưu, hệ thống ghi giờ máy chủ hiển thị theo giờ Việt Nam, cập nhật trạng thái khách và thêm bản ghi mới nhất lên đầu lịch sử. Không gửi tin hoặc gọi dịch vụ AI.
+
+Gợi ý tính từ ngày Việt Nam lúc mở trang. Quan tâm sau 1 ngày, Đang tư vấn sau 3 ngày và Hẹn lại sau 7 ngày. Chọn **Dùng ngày gợi ý** hoặc tự nhập ngày từ hôm nay khi khách đồng ý. Để trống giữ lịch cũ, kể cả lịch quá hạn. Ngừng liên hệ xóa lịch nhắc hiện tại và không cho ghi thêm khi còn trạng thái này. Lịch sử cũ vẫn giữ ngày hẹn tại thời điểm ghi nhận.
+
+Sao lưu PostgreSQL, chạy `npm run migrate` tại studio rồi triển khai ứng dụng mới. Migration 011 thêm contacts mặc định rỗng và cập nhật hàm chuyển khách để lịch sử đi cùng hồ sơ và kịch bản. Không ghép theo bí danh. Đã thử khôi phục bản sao 010 có khách đang mở và khách khác, chạy migration hai lần rồi đối chiếu dữ liệu. Nếu quay về ứng dụng 010, giữ hàm chuyển khách và cột mới để bảo toàn lịch sử. Sao lưu dữ liệu mới trước khi khôi phục bản cũ.
+
+Đạt lint, typecheck, build, 79 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Đã kiểm tra lịch sử hiện sau khi lưu và tải lại, chuyển khách, từ chối tab cũ, giữ lịch cũ và ngừng liên hệ trên dữ liệu thử cô lập.
