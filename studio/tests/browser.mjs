@@ -131,6 +131,27 @@ try {
   await coordination.getByText("Phân công phòng ban",{exact:true}).click();
   await coordination.locator("[name=destination]").selectOption("market");
   await coordination.locator("[name=instruction]").fill("Kiểm chứng nhu cầu tai nghe");
+  if (process.env.CHECK_DISCOVERY === "yes") {
+    const generate = coordination.getByText("Soạn gợi ý bằng AI cục bộ");
+    const instruction = coordination.locator("[name=instruction]");
+    const preview = coordination.getByRole("region", { name: "Bản nháp AI" });
+    await generate.click();
+    await preview.getByText("Bỏ qua").click();
+    assert.equal(await instruction.inputValue(), "Kiểm chứng nhu cầu tai nghe");
+    await generate.click();
+    await preview.waitFor();
+    await coordination.locator("[name=destination]").selectOption("source");
+    await preview.waitFor({ state: "hidden" });
+    await instruction.fill("Đối chiếu giá");
+    await generate.click();
+    await coordination.getByText(/Không lấy được gợi ý/).waitFor();
+    assert.equal(await instruction.inputValue(), "Đối chiếu giá");
+    await coordination.locator("[name=destination]").selectOption("market");
+    await generate.click();
+    await preview.getByText("Dùng gợi ý").click();
+    assert.equal(await instruction.inputValue(), "Mô phỏng kiểm tra nhu cầu theo nhóm khách");
+    await instruction.fill("Kiểm chứng nhu cầu tai nghe");
+  }
   await coordination.locator("[name=urgent]").check();
   await coordination.getByText("Xác nhận giao việc").click();
   await coordination.getByText("Đã nộp 0/1 phiếu được giao").waitFor();

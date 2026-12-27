@@ -14,6 +14,10 @@ globalThis.fetch = async (input, options) => {
   if (url.href === "http://127.0.0.1:11434/api/generate") {
     const data = JSON.parse(options.body);
     const prompt = JSON.parse(data.prompt);
+    if (data.model === "fixture-analysis" && prompt.objective?.startsWith("Xác định nhóm khách"))
+      return Response.json({ done: true, response: JSON.stringify({
+        instruction: "Mô phỏng kiểm tra nhu cầu theo nhóm khách",
+      }) });
     if (data.model !== "fixture-analysis" || prompt.sold !== 23)
       return new Response(null, { status: 400 });
     return Response.json({ done: true, response: JSON.stringify({

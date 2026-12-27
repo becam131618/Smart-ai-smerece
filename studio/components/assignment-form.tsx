@@ -11,21 +11,24 @@ export function AssignmentForm({ id, version, today, choices, ai }: {
 }) {
   const [room, setRoom] = useState(choices[0].room);
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState("");
   const [error, setError] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const chosen = choices.find(c => c.room === room)!;
   async function draft() {
+    setError(false);
     setBusy(true);
     const text = await suggestAssignment(id, version, room).catch(() => null);
     setBusy(false);
     setError(!text);
-    if (text) setDrafts(previous => ({ ...previous, [room]: text }));
+    if (text) setPreview(text);
   }
   return <details>
     <summary>Phân công phòng ban</summary>
     <form action={assignRoom} className="stack">
       <label>Phòng nhận việc
         <select name="destination" value={room} disabled={busy} onChange={event => {
+          setPreview("");
           setRoom(event.target.value);
           setError(false);
         }}>
@@ -42,9 +45,21 @@ export function AssignmentForm({ id, version, today, choices, ai }: {
           value={drafts[room] ?? chosen.brief}
           onChange={event => setDrafts({ ...drafts, [room]: event.target.value })} />
       </label>
-      {ai && <button type="button" className="outlineBtn" disabled={busy} onClick={draft}>
-        {busy ? "Đang soạn…" : "Viết lại yêu cầu bằng AI cục bộ"}
+      {ai && !preview && <button type="button" className="outlineBtn" disabled={busy} onClick={draft}>
+        {busy ? "Đang soạn…" : "Soạn gợi ý bằng AI cục bộ"}
       </button>}
+      {preview && <section className="entry stack" aria-label="Bản nháp AI">
+        <strong>Gợi ý từ hồ sơ đã lưu</strong>
+        <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{preview}</p>
+        <small>Kiểm tra nội dung trước khi thay yêu cầu đang nhập. Bạn vẫn cần xác nhận để giao việc.</small>
+        <div className="row flex-wrap">
+          <button type="button" className="outlineBtn" onClick={() => {
+            setDrafts(previous => ({ ...previous, [room]: preview }));
+            setPreview("");
+          }}>Dùng gợi ý</button>
+          <button type="button" className="outlineBtn" onClick={() => setPreview("")}>Bỏ qua</button>
+        </div>
+      </section>}
       {error && <small role="status">Không lấy được gợi ý. Đã giữ nội dung trước đó.</small>}
       <label>Hạn nộp theo giờ Việt Nam
         <input type="date" name="deadline" required min={today} max="9999-12-31" defaultValue={today} />

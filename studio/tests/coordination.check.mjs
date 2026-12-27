@@ -30,11 +30,13 @@ test("Tổng hợp rủi ro bán hàng không lộ tên khách", () => {
 });
 
 test("Mô phỏng Ollama cục bộ, từ chối liên kết và mô hình đám mây", async () => {
-  const draft = (instruction, model="local") => directorDraft(0,"market",[],model,async url => {
+  const draft = (instruction, model="local", done=true, done_reason="stop") => directorDraft(0,"market",[],model,async url => {
     assert.equal(url,"http://127.0.0.1:11434/api/generate");
-    return Response.json({response:JSON.stringify({instruction})});
+    return Response.json({done, done_reason, response:JSON.stringify({instruction})});
   });
   assert.equal(await draft(job.note), job.note);
+  await assert.rejects(draft(job.note,"local",false));
+  await assert.rejects(draft(job.note,"local",true,"length"));
   await assert.rejects(draft("https://example.org"));
   await assert.rejects(draft(job.note,"test-cloud"));
 });

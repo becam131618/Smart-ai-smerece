@@ -448,3 +448,11 @@ Gợi ý theo quy tắc tổng hợp hồ sơ thiếu, cảnh báo nguồn hàng
 Sao lưu PostgreSQL trước khi chạy npm run migrate. Bản 014 thêm hàm studio.assign_room và dùng lịch sử hiện có, không chuyển đổi bản ghi cũ. Đã thử khôi phục bản sao 013 và chạy nâng cấp hai lần. Nếu quay lại ứng dụng 07, giữ hàm và lịch sử để bảo toàn dữ liệu phân công.
 
 Đạt lint, typecheck, build, 103 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã thử giao việc, tải lại, mở phiếu từ danh sách chờ và xác nhận tiến độ sau khi nộp.
+
+### 08 · Xem trước gợi ý giao việc
+
+Trong Phân công phòng ban, chọn **Soạn gợi ý bằng AI cục bộ** khi đã cấu hình Ollama. Gợi ý dựa trên bước hiện tại, mục tiêu của phòng và tín hiệu từ hồ sơ đã lưu. Nội dung đang nhập không gửi cho mô hình. Chọn **Dùng gợi ý** để thay nội dung, hoặc **Bỏ qua** để giữ nguyên. Sau khi chỉnh sửa, quản lý vẫn phải xác nhận giao việc.
+
+Đổi phòng đóng bản xem trước và giữ riêng nội dung từng phòng trong biểu mẫu đang mở. Phản hồi chưa hoàn tất hoặc bị cắt do giới hạn độ dài sẽ bị từ chối. Không đổi cơ sở dữ liệu. Kiểm thử dùng Ollama mô phỏng vì máy thử chưa chạy dịch vụ cục bộ.
+
+Đạt lint, typecheck, build, 103 kiểm thử và Chromium ở bốn kích thước sáng tối. Đã kiểm tra dùng và bỏ gợi ý, đổi phòng, giữ nội dung khi lỗi và sửa lại trước khi giao.

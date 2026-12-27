@@ -15,6 +15,8 @@ export async function directorDraft(stage: number, room: string, signals: string
     }),
   });
   if (!response.ok) throw Error();
+  const result = await response.json();
+  if (result.done !== true || result.done_reason === "length") throw Error();
   return z.string().trim().min(1).max(500).refine(s => !/https?:|www\./i.test(s))
-    .parse(JSON.parse((await response.json()).response).instruction);
+    .parse(JSON.parse(result.response).instruction);
 }
