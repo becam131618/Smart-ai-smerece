@@ -309,3 +309,13 @@ Trong Chiến dịch và Lịch, xem các nhiệm vụ đang ở giai đoạn ma
 Bài chờ duyệt tính bản mới nhất mỗi ngày của chiến dịch hiện tại. Bài quá hạn là lịch chưa xác nhận đã đăng khi đã qua phút hẹn, kể cả ngoài tuần chọn. Mốc thời gian cập nhật mỗi 30 giây theo đồng hồ thiết bị. Tải lại để nhận thay đổi từ người khác. Tiến độ tính số bài đánh dấu đã đăng trên tổng lịch chưa hủy. Lịch còn hiệu lực của kế hoạch cũ được tách riêng khi thông tin chiến dịch thay đổi. Không thay đổi schema.
 
 Đạt lint, typecheck, build và 61 kiểm thử. Chromium kiểm tra chờ duyệt, chuyển tuần, tiến độ và giao diện sáng tối ở 360, 390, 768 và 1440 px với dữ liệu thử cô lập.
+
+### 05 · Hiệu quả marketing theo kênh
+
+Vào Chiến dịch hoặc Lịch. Trong Lịch đăng bài, quản lý chọn **Nhập số liệu bài đăng** dưới bài đã đánh dấu đăng khi nhiệm vụ còn ở giai đoạn marketing và đang hoạt động. Nhập số lũy kế nguyên không âm cho từng bài, tối đa 12 chữ số mỗi ô. Cập nhật sẽ thay thế số liệu trước. Chỉ quy mỗi đơn, doanh thu và chi phí cho một bài để tránh tính trùng. Dữ liệu do người dùng nhập để phân tích, không tạo đơn hay ghi sổ kế toán.
+
+**Hiệu quả theo kênh** tổng hợp toàn bộ thời gian trong văn phòng, kể cả nhiệm vụ đã qua giai đoạn marketing. Hiển thị số bài có dữ liệu trên tổng bài đã đăng. Chỉ dùng bài có đầy đủ số liệu. Lợi nhuận bằng tổng doanh thu trừ quảng cáo, giá vốn và chi phí khác. ROI bằng lợi nhuận chia tổng chi phí, tính theo phần trăm. ROAS bằng phần doanh thu quy cho quảng cáo chia chi quảng cáo. Doanh thu quảng cáo đã nằm trong tổng doanh thu. Tính các tỷ lệ sau khi cộng theo kênh, hiển thị — nếu mẫu số bằng 0. Không dùng dự toán thay chi phí thực.
+
+Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio và triển khai mã mới. Migration 009 thêm hàm ghi metrics tùy chọn cho bản đã duyệt và đã đăng. Bản cũ thiếu số liệu vẫn giữ nguyên. Nếu quay về ứng dụng 008, giữ kho và sao lưu số liệu mới trước khi phục hồi dữ liệu. Đã thử khôi phục bản sao 008, chạy migration hai lần và đối chiếu kho cũ.
+
+Đạt lint, typecheck, build, 64 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Dùng PostgreSQL thử nghiệm cô lập để kiểm tra quyền, phiên bản, cập nhật, tải lại và đối chiếu ROI, ROAS.

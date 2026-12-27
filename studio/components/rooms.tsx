@@ -1,3 +1,4 @@
+import { ChannelReport } from "./channel-report";
 import { MarketingBoard } from "./marketing-board";
 import { boardData } from "@/lib/marketing-board";
 import { CampaignPlan, CampaignPresets } from "./campaign-plan";
@@ -288,6 +289,7 @@ export function Room({
       {(m === "calendar" || m === "campaign") && (
         <MarketingBoard data={boardData(relevant)} initial={new Date().getTime()} />
       )}
+      {(m === "calendar" || m === "campaign") && <ChannelReport tasks={tasks} />}
       {relevant.length > 0 && (
         <details className="panel">
           <summary>Chọn nhiệm vụ ({relevant.length})</summary>

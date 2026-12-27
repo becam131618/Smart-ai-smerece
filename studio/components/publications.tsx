@@ -1,5 +1,6 @@
 "use client";
 
+import { PostMetrics } from "./post-metrics";
 import { useState, useTransition } from "react";
 import { planPost } from "@/lib/actions";
 import { publicationList, type ContentVersion } from "@/lib/daily-content";
@@ -34,6 +35,7 @@ export function Publications({ library, context, editable }: {
           <div key={index} className="entry stack">
             <strong>{plan.day} · {plan.time} · {item.campaign.channel} · {labels[plan.status]}</strong>
             <span>{item.draft.headline} · {item.campaign.name} · Bản {item.number} ngày {item.date}</span>
+            {plan.status === "done" && <PostMetrics context={context} index={index} saved={item.metrics} editable={editable} />}
             {editable && plan.status === "scheduled" && (
               <div className="row flex-wrap">
                 <button type="button" className="outlineBtn" disabled={busy}

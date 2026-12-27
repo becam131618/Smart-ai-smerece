@@ -186,6 +186,8 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
     await t.test("Hồ sơ chặn sửa chéo và người chỉ xem", async () => {
       const sql = "select studio.save_sheet($1,0,'source','{}')";
       const edit = "select studio.edit_content($1,0,0,'2027-01-01','approved',null)";
+      const metrics = "select studio.save_metrics($1,0,0,0,'{}')";
+      await deny(metrics, [task]);
       await deny(edit, [task]);
       await deny(sql, [task]);
       await query("reset role");
@@ -194,6 +196,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       ]);
       await query("set local role studio_app");
       await deny(sql, [task], "P0002");
+      await deny(metrics, [task], "P0002");
       await deny(edit, [task], "P0002");
       await deny(
         "select studio.record_scan($1,0,$2)",
@@ -261,8 +264,17 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       await query(post, [task, 3, "cancelled", null, null]);
       await deny(post, [task, 4, "done", null, null], "22023");
       await query(post, [task, 4, "scheduled", date, "10:30"]);
+      const save = "select studio.save_metrics($1,3,$2,0,$3)";
+      const sample = { views: "10", clicks: "5", orders: "1", ads: "2", other: "3", revenue: "8", adRevenue: "6" };
+      await deny(save, [task, 5, sample], "22023");
       await query(post, [task, 5, "done", null, null]);
       await deny(post, [task, 6, "cancelled", null, null], "22023");
+      await deny(save, [task, 6, { ...sample, adRevenue: "9" }], "22023");
+      await query(save, [task, 6, sample]);
+      await deny(save, [task, 6, sample], "P0002");
+      await query(save, [task, 7, { ...sample, views: "15" }]);
+      const result = await one("select library from studio.tasks where id=$1", [task]);
+      assert.equal(result.library[0].metrics.views, "15");
       await query("rollback to library_test");
     });
     await t.test("Lưu đúng phiên bản và chặn ghi đè", async () => {

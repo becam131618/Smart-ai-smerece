@@ -286,8 +286,21 @@ try {
         await client.reload();
         await client.getByText("Đánh dấu đã đăng").click();
         await client.getByText("2027-01-03 · 09:30 · TikTok · Đã đăng").waitFor();
+        await client.getByText("Nhập số liệu bài đăng").click();
+        const metrics = client.locator("form:has([name=adRevenue])");
+        for (const [key, value] of Object.entries({ views: "100", clicks: "20", orders: "2",
+          ads: "100000", other: "200000", revenue: "600000", adRevenue: "400000" }))
+          await metrics.locator("[name=" + key + "]").fill(value);
+        await metrics.getByText("Lưu số liệu").click();
+        await metrics.getByText("Đã lưu số liệu bài đăng.").waitFor();
+        await client.reload();
+        await client.getByText("Số liệu đã lưu", { exact: true }).click();
+        assert.equal(await metrics.locator("[name=views]").inputValue(), "100");
       }
       if (room === "calendar") {
+        const report = client.getByRole("region", { name: "Hiệu quả theo kênh" });
+        await report.getByText("100,00%", { exact: true }).waitFor();
+        await report.getByText("4,00×", { exact: true }).waitFor();
         const board = client.getByRole("region", { name: "Điều hành marketing" });
         await board.getByLabel("Chọn ngày trong tuần").fill("2027-01-03");
         await board.getByText("2027-01-03 09:30 · Đã đăng").waitFor();

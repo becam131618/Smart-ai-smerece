@@ -34,6 +34,7 @@ export function dailyContent(product: string, channel: string, theme: string, we
 }
 
 export type ContentVersion = {
+  metrics?: import("./performance").Metrics;
   publication?: { day: string; time: string; status: "scheduled" | "done" | "cancelled" };
   campaign: Record<string, string>;
   date: string;

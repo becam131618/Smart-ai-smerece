@@ -1,4 +1,5 @@
 "use server";
+import { parseMetrics } from "./performance";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -176,6 +177,30 @@ export async function planPost(input: unknown) {
     return (error as {code?: string}).code === "P0002"
       ? "Hồ sơ đã thay đổi. Tải lại trang trước khi sửa lịch."
       : "Không cập nhật được lịch. Kiểm tra ngày, giờ và quyền sửa.";
+  }
+  revalidatePath("/office");
+  return "";
+}
+
+export async function saveMetrics(input: unknown, values: unknown) {
+  const parsed = z.object({
+    id: z.uuid(), version: z.int().nonnegative(), revision: z.int().nonnegative(),
+    index: z.int().nonnegative(),
+  }).safeParse(input);
+  const metrics = parseMetrics(values);
+  if (!parsed.success || !metrics)
+    return "Nhập số nguyên không âm. Doanh thu từ quảng cáo không được vượt tổng doanh thu.";
+  const { id, version, revision, index } = parsed.data;
+  try {
+    await transaction(async (db, user) => {
+      if (user?.role !== "manager") throw Error();
+      await db.query("select studio.save_metrics($1,$2,$3,$4,$5)",
+        [id, version, revision, index, metrics]);
+    });
+  } catch (error) {
+    return (error as {code?: string}).code === "P0002"
+      ? "Hồ sơ đã thay đổi. Sao chép số liệu và tải lại trang."
+      : "Không lưu được số liệu. Kiểm tra quyền sửa và trạng thái bài.";
   }
   revalidatePath("/office");
   return "";
