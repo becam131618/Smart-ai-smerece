@@ -275,3 +275,11 @@ Mỗi lần xem, hệ thống chia toàn bộ ngân sách quảng cáo hiện c�
 Chạy lại `npm run check:markets -- "tai nghe"` trên nhánh 05. Tiki đối chiếu được TK-272420799-272420800 giá 434.000 đồng tại thời điểm thử. Shopee trả phản hồi không đọc được, Lazada từ chối truy cập. Lệnh trả mã 1.
 
 Đạt lint, typecheck, build, 54 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px với PostgreSQL tạm và nguồn hàng mô phỏng.
+
+### 05 · Soạn và duyệt nội dung theo ngày
+
+Khi có quyền sửa ở giai đoạn marketing và đã lưu sản phẩm cùng chiến dịch, mở Chiến dịch hoặc Lịch. Chọn **Soạn nội dung** dưới ngày sản xuất. Ngày cuối dành cho đánh giá nên không có bản nháp. Mẫu cục bộ dùng tên sản phẩm, chủ đề tuần, ngày trong tuần và kênh. Kiểm tra và sửa tiêu đề, bài đăng, kịch bản video và lời kêu gọi hành động.
+
+Chọn **Duyệt bản này** rồi **Tải bản đã duyệt** để giữ tệp TXT. Cả bốn phần phải có nội dung. Mỗi lần sửa cần duyệt lại. Đây là bước tự duyệt trong trình duyệt. Chuyển tuần, tải lại hoặc rời trang sẽ mất chỉnh sửa chưa tải. Không lưu trạng thái duyệt vào cơ sở dữ liệu, không ghi đè phiếu Nội dung, không đăng bài hay gửi tin.
+
+Đạt lint, typecheck, build, 56 kiểm thử và Chromium ở bốn kích thước sáng tối. Đã kiểm tra sửa sau duyệt, duyệt lại và đọc nội dung tệp tải về trên dữ liệu thử cô lập.

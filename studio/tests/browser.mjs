@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 import { provision } from "../db/owner.mjs";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 if (
   process.env.STUDIO_TEST_DB !== "isolated" ||
   !process.env.ADMIN_DATABASE_URL
@@ -253,6 +253,22 @@ try {
       if (room === "campaign" || room === "calendar") {
         await client.getByText("Lịch sản xuất gợi ý · 7 ngày").waitFor();
         await client.getByText("2027-01-01 · 1.429 đ").waitFor();
+      }
+      if (room === "campaign") {
+        const panel = client.locator("details").filter({ hasText: "Soạn nội dung ngày 2027-01-01" });
+        await panel.locator("summary").click();
+        assert.equal(await panel.locator("a[download]").count(), 0);
+        await panel.getByText("Duyệt bản này").click();
+        await panel.getByLabel("Tiêu đề").fill("Bản chỉnh sửa");
+        assert.equal(await panel.locator("a[download]").count(), 0);
+        await panel.getByText("Duyệt bản này").click();
+        const [file] = await Promise.all([
+          client.waitForEvent("download"),
+          panel.getByRole("link", { name: "Tải bản đã duyệt" }).click(),
+        ]);
+        assert.equal(file.suggestedFilename(), "noi-dung-2027-01-01.txt");
+        assert.match(await readFile(await file.path(), "utf8"), /Bản chỉnh sửa/);
+        assert.equal(await client.getByText("Soạn nội dung ngày 2027-01-07").count(), 0);
       }
       if (room === "campaign") assert.equal(await form.locator("[name=goal]").inputValue(), "Lượt xem");
       if (room === "sales")

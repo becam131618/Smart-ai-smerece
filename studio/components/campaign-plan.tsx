@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { dailyContent } from "@/lib/daily-content";
+import { DailyContent } from "./daily-content";
 import { campaignEnd, schedule } from "@/lib/schedule";
 
 export function CampaignPresets() {
@@ -28,7 +30,7 @@ export function CampaignPresets() {
 
 const money = (amount: number) => amount.toLocaleString("vi-VN") + " đ";
 
-export function CampaignPlan({ campaign, ads }: { campaign: Record<string, string>; ads?: string }) {
+export function CampaignPlan({ campaign, ads, product }: { product?: string; campaign: Record<string, string>; ads?: string }) {
   const [week, setWeek] = useState(0);
   const plan = schedule(campaign, ads, week);
   if (!plan) return null;
@@ -41,10 +43,14 @@ export function CampaignPlan({ campaign, ads }: { campaign: Record<string, strin
         "Ngân sách quảng cáo từ Chiến lược " + money(plan.total) + ". Chia đều, phần dư cộng một đồng vào từng ngày đầu."}</p>
       <p>Dựa trên hồ sơ đã lưu. Không tự đăng bài, đặt lịch hoặc chi tiền.</p>
       <h4 aria-live="polite">Tuần {week + 1}/{plan.weeks} · {plan.theme}</h4>
-      {plan.rows.map(row => (
+      {plan.rows.map((row, index) => (
         <div className="entry" key={row.date}>
           <strong>{row.date}{row.budget !== null && " · " + money(row.budget)}</strong>
           <p>{row.action}</p>
+          {product && row.date !== campaign.end && (
+            <DailyContent date={row.date} channel={campaign.channel}
+              initial={dailyContent(product, campaign.channel, plan.theme, index)} />
+          )}
         </div>
       ))}
       {plan.weeks > 1 && <div className="row">
