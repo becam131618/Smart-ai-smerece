@@ -1,3 +1,5 @@
+import { AnalysisAssistant } from "./analysis-assistant";
+import { analysisFacts } from "@/lib/product-analysis";
 import { Draft } from "./draft";
 import { localModel } from "@/lib/drafting";
 import Link from "next/link";
@@ -267,6 +269,7 @@ export function Room({
       : relevant[0];
   const enabled = t && edit && !t.paused && t.stage === r.stage;
   const sheet = t?.dossier[m];
+  const facts = enabled && m === "analysis" ? analysisFacts(t) : null;
   return (
     <div className="stack">
       <div className="row flex-wrap">
@@ -314,6 +317,7 @@ export function Room({
                 <input type="hidden" name="id" value={t.id} />
                 <input type="hidden" name="version" value={t.version} />
                 <input type="hidden" name="room" value={m} />
+                {facts && <AnalysisAssistant id={t.id} version={t.version} facts={facts} enabled={!!localModel()} />}
                 {t.dossier.source &&
                   (m === "strategy" || m === "content" || m === "sales") && (
                     <Draft

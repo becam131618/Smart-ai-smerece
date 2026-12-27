@@ -225,3 +225,15 @@ Trước khi nâng cấp, sao lưu PostgreSQL và vai trò, thử khôi phục t
 ### Tổng kiểm tra 03B · 27/12/2026
 
 [Báo cáo nghiệm thu 03B](ACCEPTANCE-03B.md) ghi kết quả trên mã 80c220f. Đã sửa trường hợp Tiki trả mã chào bán khác khi báo hết hàng. Đạt 39 kiểm thử Studio, 382 kiểm thử Vite, 12 kiểm thử máy chủ và Chromium trên cụm riêng. Thử phục hồi 003 và nâng lên 006 thành công. Chưa đạt nghiệm thu kết nối ba sàn vì Shopee công khai và Lazada vẫn bị chặn, Affiliate chưa ghép nối. Giữ PR #5 mở.
+
+## 04 · Hỗ trợ phân tích sản phẩm trước khi duyệt
+
+Nhánh `studio/04-product-analysis` dựa trên [PR #5](https://github.com/becam131618/Smart-ai-smerece/pull/5) tại 0baf532. Giữ migration 006. Không thay đổi trạng thái [nghiệm thu các nguồn 03B](ACCEPTANCE-03B.md).
+
+1. Trong **Nguồn**, lưu phương án rồi trình sản phẩm. Quản lý mở **Phân tích sản phẩm** khi nhiệm vụ đang chờ duyệt và chưa tạm dừng. Cần có phiếu sản phẩm.
+2. Kiểm tra lượt bán, đánh giá, tồn kho và hai mức lợi nhuận. Kịch bản giảm đơn dùng 80% số đơn dự kiến, làm tròn xuống và giữ nguyên tổng quảng cáo. Ví dụ 4 đơn giảm còn 3, lãi mỗi đơn trước quảng cáo 60.000 đồng và tổng quảng cáo 150.000 đồng thì lãi dự kiến giảm từ 90.000 còn 30.000 đồng. Đây là mô phỏng theo phương án đã lưu.
+3. Chỉ ghép dữ liệu khi mã, URL, tên, giá và nhà bán cùng khớp với đề xuất. Với phiếu thủ công không khớp, Studio nêu thông tin cần bổ sung. Danh sách kiểm tra theo quy tắc vẫn dùng được khi không có AI.
+4. Nếu đã có Ollama và mô hình cục bộ, tắt dịch vụ đám mây của Ollama, đặt OLLAMA_MODEL cho máy chủ Studio và khởi động lại. Chọn **Phân tích bằng AI cục bộ** để lấy nhận xét về nhu cầu, nhà bán, rủi ro và bước kiểm chứng. Máy chủ chỉ gọi 127.0.0.1 cổng 11434, không tự tải mô hình. Dữ liệu gửi gồm tên sản phẩm, nhà bán, giá, sàn, lượt bán, đánh giá, trạng thái và thời gian kiểm tra kho, số đơn, lợi nhuận mô phỏng, hình thức kinh doanh và danh sách kiểm tra. Không dùng ghi chú khách hàng, lịch sử hội thoại hay URL sản phẩm làm đầu vào. Không nhập thông tin nhạy cảm trong tên sản phẩm hoặc nhà bán.
+5. Đọc và xác minh nhận xét. Chọn **Điền điểm cần kiểm tra vào ô trống** để chép danh sách và hai mục rủi ro, bước tiếp theo của AI nếu có. Ô đã có nội dung được giữ nguyên. Quản lý tự chấm ba tiêu chí và bấm **Lưu hồ sơ**. Nhận xét chưa chép vào phiếu chỉ hiện tạm thời. Không tự chấm điểm hoặc duyệt.
+
+Đạt lint, typecheck, build, 43 kiểm thử Studio và Chromium trên cụm riêng. Đã thử phiếu thủ công, kịch bản giảm đơn, nhận xét Ollama mô phỏng, giữ ghi chú và điểm tự chấm. Chưa kiểm tra suy luận thật vì máy thử không có dịch vụ Ollama. Bộ mô phỏng chỉ chạy qua tests/market-fixture.mjs trong quy trình kiểm thử cô lập.
