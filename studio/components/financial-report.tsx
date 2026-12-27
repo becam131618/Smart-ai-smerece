@@ -1,5 +1,6 @@
 "use client";
 
+import { FinanceAdvice } from "./finance-advice";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { financialReport, periodBounds, type Movement, type Period } from "@/lib/financial-report";
@@ -74,6 +75,7 @@ export function FinancialReport({ entries, titles, today }: {
           </div>)}
         </details>}
       </div>
+      <FinanceAdvice entries={entries} titles={titles} data={data} start={start} end={end} opening={opening} />
       <h4>Công nợ đến hết ngày {end}</h4>
       <div className="reportMetrics">
         <div>Còn phải thu<strong>{money(data.receivable)}</strong></div>

@@ -428,3 +428,13 @@ Doanh thu và chi phí theo ngày phát sinh. Dòng tiền theo ngày thu hoặc
 Vốn đầu kỳ tối thiểu dựa trên mức âm lớn nhất của dòng tiền ròng lũy kế cuối từng ngày trong kỳ. Nhập số dư đầu kỳ để kiểm tra số dư cuối kỳ, ngày và mức thiếu hụt lớn nhất nếu có. Không xét thứ tự thu chi trong ngày. Số dư kiểm tra không được lưu và được xóa khi đổi kỳ. Không thay đổi schema.
 
 Đạt lint, typecheck, build, 96 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra chuyển kỳ, lịch qua năm, công nợ khác kỳ, ngày không có giao dịch và cảnh báo thiếu vốn trên dữ liệu thử cô lập.
+
+### 07 · Trợ lý tài chính cho Giám đốc
+
+Trong Tài chính toàn văn phòng, trợ lý dùng quy tắc trên sổ thực tế còn hiệu lực. So sánh chi phí phát sinh với khoảng liền trước có cùng số ngày, kể cả khi kỳ hiện tại chưa kết thúc. Mặc định cảnh báo khi chi phí tăng từ 30%, có thể chọn 10%, 20%, 30%, 50% hoặc 100%. Mức chi kỳ trước bằng 0 thì tách thành chi phí mới, không tính tỷ lệ tăng. Mở danh sách để kiểm tra các nhiệm vụ tăng chi hoặc có chi phí mới. Khoản thanh toán nợ không tính lại vào chi phí. Cảnh báo là gợi ý rà soát chứng từ, không kết luận có sai phạm.
+
+Báo lỗ nếu chi phí vượt doanh thu. Khi có doanh thu và biên lợi nhuận từ 0 đến 10%, mô phỏng doanh thu giảm 10% với chi phí không đổi. Không suy đoán biên lợi nhuận nếu sổ chưa có doanh thu.
+
+Phần chuẩn bị dòng tiền xét dư nợ tại ngày chốt, gồm khoản quá hạn và khoản đến hạn trong 7 ngày tiếp theo. Nhập số dư đầu kỳ để xem mức thiếu và ngày bắt đầu thiếu khi thanh toán nợ đến hạn. Giả định không phát sinh khoản mới và chưa thu thêm tiền. Không tự bù trừ công nợ phải thu. Khi xem kỳ cũ, đây là mô phỏng từ dữ liệu đến ngày chốt, không dùng giao dịch sau đó. Không ghi sổ, chuyển tiền hay gọi dịch vụ bên ngoài. Không thay đổi schema.
+
+Đạt lint, typecheck, build, 99 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Thử đổi ngưỡng, rà soát nhiệm vụ, kỳ chưa có dữ liệu, biên lợi nhuận, công nợ trả một phần và thiếu tiền theo ngày trên dữ liệu thử cô lập.

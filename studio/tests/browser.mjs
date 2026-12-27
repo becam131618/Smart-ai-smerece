@@ -495,12 +495,24 @@ try {
       }
       await financial.getByLabel("Số dư đầu kỳ để kiểm tra (đồng)").fill("10000");
       await financial.getByText(/Thiếu tối đa 20.000 đ/).waitFor();
+      const advice = financial.getByRole("region", { name: "Trợ lý tài chính" });
+      await advice.getByText(/Lỗ trong kỳ 90.000 đ/).waitFor();
+      await advice.getByText(/Cần bổ sung 20.000 đ/).waitFor();
+      await advice.getByLabel("Ngưỡng tăng chi phí").selectOption("50");
+      await advice.getByText(/Nhiệm vụ tăng chi đến ngưỡng/).click();
+      await advice.getByText(/Chi phí mới 90.000 đ/).waitFor();
+      await client.setViewportSize({ width: 360, height: 844 });
+      await fits(client);
+      await client.locator(".theme").click();
+      await fits(client);
       await financial.getByText("Dòng tiền từng ngày có giao dịch").click();
       await financial.getByText("Số dư cuối ngày -20.000 đ").waitFor();
       await financial.getByText(/Khoản còn nợ, kể cả từ kỳ trước/).click();
       await financial.getByText("Phải trả · 60.000 đ").waitFor();
       await financial.getByLabel("Ngày trong kỳ").fill("2020-01-01");
       await financial.getByText(/0 bản ghi trong kỳ/).waitFor();
+      await advice.getByText(/Chưa có giao dịch trong kỳ/).waitFor();
+      assert.equal(await advice.getByText(/Cần bổ sung/).count(), 0);
       assert.equal(await financial.getByLabel("Số dư đầu kỳ để kiểm tra (đồng)").inputValue(), "");
       const summary = client.getByRole("region", { name: "Tổng kết marketing" });
       await summary.getByText("Đề xuất · Điều chỉnh").waitFor();
