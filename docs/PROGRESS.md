@@ -371,3 +371,15 @@ Gợi ý tính từ ngày Việt Nam lúc mở trang. Quan tâm sau 1 ngày, Đa
 Sao lưu PostgreSQL, chạy `npm run migrate` tại studio rồi triển khai ứng dụng mới. Migration 011 thêm contacts mặc định rỗng và cập nhật hàm chuyển khách để lịch sử đi cùng hồ sơ và kịch bản. Không ghép theo bí danh. Đã thử khôi phục bản sao 010 có khách đang mở và khách khác, chạy migration hai lần rồi đối chiếu dữ liệu. Nếu quay về ứng dụng 010, giữ hàm chuyển khách và cột mới để bảo toàn lịch sử. Sao lưu dữ liệu mới trước khi khôi phục bản cũ.
 
 Đạt lint, typecheck, build, 79 kiểm thử và Chromium sáng tối ở 360, 390, 768 và 1440 px. Đã kiểm tra lịch sử hiện sau khi lưu và tải lại, chuyển khách, từ chối tab cũ, giữ lịch cũ và ngừng liên hệ trên dữ liệu thử cô lập.
+
+### 06 · Đơn dự kiến và duyệt nội bộ
+
+Ở Tư vấn bán hàng, chọn khách có hồ sơ đã lưu và chưa ngừng liên hệ. Mở **Lập đơn dự kiến**. Đối chiếu giá sản phẩm. Nếu có phương án khớp nguồn, kiểm tra lại giá vốn, phí hoặc hoa hồng, chi phí khác từ phương án đó. Chi quảng cáo phân bổ cho cả đơn mặc định 0 đồng, chỉnh theo thực tế. Bản bị trả lại điền sẵn số liệu cũ để sửa và trình bản mới.
+
+Doanh thu bán trực tiếp bằng số lượng nhân đơn giá. Lợi nhuận trừ giá vốn, phí bán, chi phí khác và quảng cáo. Tiếp thị liên kết chỉ tính hoa hồng vào doanh thu rồi trừ chi phí khác và quảng cáo. Phí và hoa hồng làm tròn từng sản phẩm. Cả hai cách đều chỉ mô phỏng, không tạo đơn trên sàn, gửi tin, ghi doanh thu thật hoặc thay đổi báo cáo marketing.
+
+Mỗi khách tối đa một đề xuất chờ duyệt. Tại Giám đốc, quản lý xem đề xuất của mọi khách trong nhiệm vụ, nhập nhận xét rồi duyệt hoặc trả lại. Nếu bí danh thay đổi hoặc khách ngừng liên hệ, chỉ có thể trả lại. Cùng quyền quản lý có thể trình và duyệt. Không thể hoàn thành nhiệm vụ khi còn đơn chờ. Chuyển khách vẫn giữ lịch sử đề xuất, kịch bản và lần tư vấn.
+
+Sao lưu PostgreSQL, chạy `npm run migrate` tại studio trước khi triển khai. Migration 012 thêm quotes mặc định rỗng, cập nhật chuyển khách, bổ sung hàm xét duyệt và kiểm tra trước khi hoàn thành. Đã khôi phục bản sao 011 có dữ liệu tư vấn và khách khác, chạy migration hai lần và đối chiếu dữ liệu. Nếu cần quay lại ứng dụng 011, xử lý các đề xuất chờ trước, sao lưu dữ liệu và giữ hàm chuyển khách cùng cột mới.
+
+Đạt lint, typecheck, build, 83 kiểm thử và Chromium sáng tối tại 360, 390, 768 và 1440 px. Thử trên dữ liệu cô lập, kiểm tra lợi nhuận, trình duyệt, trả lại, chuyển khách, chống duyệt lặp và chặn hoàn thành sớm.

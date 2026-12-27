@@ -1,3 +1,5 @@
+import { Quotes } from "./quotes";
+import { quoteRows } from "@/lib/quotes";
 import { MarketingReview } from "./marketing-review";
 import { DirectorReport } from "./director-report";
 import { Hunt } from "./hunt";
@@ -105,6 +107,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
       <Product t={t} />
       <DirectorReport t={t} edit={edit} />
       <MarketingReview t={t} />
+      {t.stage >= 3 && <Quotes t={t} edit={edit} director />}
       {edit && t.stage === 0 && !t.paused && (
         <Link className="primary" href={"?m=source&id=" + t.id}>
           Tìm và xếp hạng sản phẩm <ArrowRight />
@@ -116,7 +119,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
         <p>Đang tạm dừng</p>
       ) : (
         edit &&
-        t.stage < 4 && (
+        t.stage < 4 && !quoteRows(t).some(row => row.quote.status === "pending") && (
           <form className="stack" action={task}>
             {ids}
             <label>

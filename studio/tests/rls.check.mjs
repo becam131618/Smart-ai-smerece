@@ -189,6 +189,8 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       const metrics = "select studio.save_metrics($1,0,0,0,'{}')";
       const change = "select studio.switch_lead($1,0,-1)";
       const log = "select studio.log_contact($1,0,'Quan tâm','test',null)";
+      const quote = "select studio.review_quote($1,0,-1,'approved',null,'test')";
+      await deny(quote, [task]);
       await deny(log, [task]);
       await deny(change, [task]);
       await deny(metrics, [task]);
@@ -200,6 +202,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       ]);
       await query("set local role studio_app");
       await deny(sql, [task], "P0002");
+      await deny(quote, [task], "P0002");
       await deny(log, [task], "P0002");
       await deny(change, [task], "P0002");
       await deny(metrics, [task], "P0002");
@@ -331,6 +334,35 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       assert.equal((await read()).dossier.customers.next, undefined);
       await deny(log, [task, 10, "Quan tâm", "A3", null], "22023");
       await query("rollback to contacts_test");
+    });
+    await t.test("Đơn dự kiến đi theo khách, chặn duyệt lặp và hoàn thành sớm", async () => {
+      await query("savepoint quotes_test");
+      const sql = "select studio.review_quote($1,$2,$3,$4,$5,$6)";
+      const values = { price: "100", cost: "30", other: "0", ads: "5", rate: "2,5", orders: "1", affiliate: false };
+      const change = "select studio.switch_lead($1,$2,$3)";
+      const finish = "select studio.task_action('approve',$1,$2,'test')";
+      await deny(sql, [task, 3, -1, "pending", values, null], "P0002");
+      await query("reset role");
+      await query("update studio.tasks set stage=3,dossier=$2 where id=$1",
+        [task, { customers: { alias: "A" }, source: { name: "B" } }]);
+      await query("set local role studio_app");
+      await deny(sql, [task, 3, -1, "pending", { ...values, orders: "0" }, null], "22023");
+      await query(sql, [task, 3, -1, "pending", values, null]);
+      await deny(sql, [task, 4, -1, "pending", values, null], "22023");
+      await deny(finish, [task, 4], "22023");
+      await query(change, [task, 4, -1]);
+      await deny(finish, [task, 5], "22023");
+      await deny(sql, [task, 4, -1, "approved", null, "test"], "P0002");
+      await deny(sql, [task, 5, 0, "approved", null, " "], "22023");
+      await query(sql, [task, 5, 0, "returned", null, "Sửa phí"]);
+      await query(change, [task, 6, 0]);
+      await query(sql, [task, 7, -1, "pending", { ...values, rate: "3" }, null]);
+      await query(sql, [task, 8, -1, "approved", null, "Đã xem"]);
+      await deny(sql, [task, 9, -1, "approved", null, "test"], "22023");
+      const row = await one("select quotes from studio.tasks where id=$1", [task]);
+      assert.deepEqual(row.quotes.map(q => q.status), ["returned", "approved"]);
+      await query(finish, [task, 9]);
+      await query("rollback to quotes_test");
     });
     await t.test("Lưu đúng phiên bản và chặn ghi đè", async () => {
       const sql = "select studio.save_sheet($1,3,'analysis',$2)";

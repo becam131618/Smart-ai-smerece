@@ -1,3 +1,4 @@
+import { Quotes } from "./quotes";
 import { followUp } from "@/lib/sales";
 import { salesBoard, vietnamDay } from "@/lib/sales-board";
 import { SalesBoard } from "./sales-board";
@@ -420,6 +421,7 @@ export function Room({
             {advice && (m === "campaign" || m === "calendar") && (
               <Link className="outlineBtn" href={url("strategy", t.id)}>Rà soát ngân sách chiến dịch</Link>
             )}
+            {m === "sales" && <Quotes t={t} edit={edit} />}
             <Preview m={m} t={t} />
             <Link className="outlineBtn" href={url("director", t.id)}>
               {t.stage === 1

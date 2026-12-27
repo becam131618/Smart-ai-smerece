@@ -402,6 +402,13 @@ try {
         await client.getByText("Mở kịch bản tư vấn").click();
         await form.locator("[name=answer]").waitFor();
         assert.equal(await form.locator("[name=answer]").inputValue(), values.answer);
+        const quotes = client.getByRole("region", { name: "Đơn dự kiến" });
+        await quotes.getByText("Lập đơn dự kiến").click();
+        for (const [field, value] of Object.entries({ orders: "2", cost: "200000", rate: "5", other: "10000", ads: "8000" }))
+          await quotes.locator("[name=" + field + "]").fill(value);
+        await quotes.getByText("Lợi nhuận dự kiến 180.000 đ").waitFor();
+        await quotes.getByText("Trình đơn dự kiến").click();
+        await quotes.getByText("Khách thử · Chờ duyệt").waitFor();
       }
       for (const width of [360, 390, 768, 1440]) {
         await client.setViewportSize({ width, height: 844 });
@@ -422,6 +429,16 @@ try {
       }
     }
     await go(client, "/office?m=director&id=" + id);
+    if (i === 3) {
+      const quotes = client.getByRole("region", { name: "Đơn dự kiến" });
+      await quotes.getByText("Lợi nhuận dự kiến 180.000 đ").waitFor();
+      assert.equal(await client.locator("[value=approve]").count(), 0);
+      await quotes.getByLabel("Nhận xét đơn dự kiến").fill("Đã đối chiếu chi phí");
+      await quotes.getByText("Duyệt đơn dự kiến", { exact: true }).click();
+      await quotes.getByText("Khách thử · Đã duyệt dự kiến").waitFor();
+      await client.reload();
+      await quotes.getByText("Ý kiến Giám đốc · Đã đối chiếu chi phí").waitFor();
+    }
     if (i === 2) {
       const summary = client.getByRole("region", { name: "Tổng kết marketing" });
       await summary.getByText("Đề xuất · Điều chỉnh").waitFor();
