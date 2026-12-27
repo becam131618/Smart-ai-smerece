@@ -75,12 +75,6 @@ async function runCheck(query, send, env, saved) {
       phase = "Trang chi tiết";
       const html = await readBounded(await get(item.link));
       const product = query.market === "Tiki" ? tikiProduct(html) : undefined;
-      if (product?.inventory_status === "out_of_stock") {
-        if (!Number.isSafeInteger(product.id) ||
-            !new URL(item.link).pathname.endsWith("-p" + product.id + ".html"))
-          throw Error("mismatch");
-        throw Error("outOfStock");
-      }
       if (product) {
         const url = new URL(item.link);
         const spid = url.searchParams.get("spid");
@@ -90,6 +84,11 @@ async function runCheck(query, send, env, saved) {
         if ((product.id != null && !sameProduct) ||
             (spid && seller?.product_id != null && seller.product_id !== spid))
           throw Error("mismatch");
+        // Chỉ ghi nhận hết hàng sau khi loại trừ mã chào bán khác.
+        if (product.inventory_status === "out_of_stock") {
+          if (!sameProduct) throw Error("mismatch");
+          throw Error("outOfStock");
+        }
         if ([product.price, seller?.price].some(
           (price) => price != null && Number(price) !== Number(item.price)
         )) throw Error("priceChanged");

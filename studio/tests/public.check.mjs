@@ -172,6 +172,11 @@ test("Tiki thiếu spid chỉ đạt khi dữ liệu sản phẩm và nhà bán 
     (await check({ ...soldOut, id: 124 })).error,
     "Chưa đối chiếu được mã và giá",
   );
+  const otherSeller = await check({
+    ...soldOut, current_seller: { product_id: "457", price },
+  });
+  assert.equal(otherSeller.error, "Chưa đối chiếu được mã và giá");
+  assert.equal(otherSeller.soldOut, false);
   assert.ok((await check(null, url + "?spid=456")).ok);
   for (const product of [
     null,
