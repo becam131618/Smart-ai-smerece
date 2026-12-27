@@ -1,9 +1,11 @@
+import { sections } from "./brief.ts";
 import { z } from "zod";
 type Field = [
   string,
   string,
   ("text" | "memo" | "money" | "date" | "url" | "score" | "time" | "email")?,
   string[]?,
+  boolean?,
 ];
 type Room = { stage: number; lead: number; title: string; fields: Field[] };
 export const rooms: Record<string, Room> = {
@@ -39,6 +41,8 @@ export const rooms: Record<string, Room> = {
       ["quality", "Độ tin cậy của nguồn", "score"],
       ["fit", "Phù hợp với khách hàng", "score"],
       ["risk", "Điểm cần kiểm tra", "memo"],
+      ...Object.entries(sections).map(([key, label]): Field =>
+        [key, label, "memo", undefined, true]),
     ],
   },
   strategy: {
@@ -138,13 +142,15 @@ export function safeLink(value?: string) {
 export function parseSheet(room: string, form: FormData) {
   if (!Object.hasOwn(rooms, room)) throw Error();
   const values: Record<string, string> = {};
-  for (const [key, , kind, options] of rooms[room].fields) {
+  for (const [key, , kind, options, optional] of rooms[room].fields) {
+    const raw = form.get(key);
+    if (optional && (raw === null || (typeof raw === "string" && !raw.trim()))) continue;
     const value = z
       .string()
       .trim()
       .min(1)
-      .max(kind === "memo" || kind === "url" ? 2000 : 160)
-      .parse(form.get(key));
+      .max(optional ? 800 : kind === "memo" || kind === "url" ? 2000 : 160)
+      .parse(raw);
     if (options && !options.includes(value)) throw Error();
     if (kind === "date") z.iso.date().parse(value);
     if (kind === "time") z.iso.time({ precision: -1 }).parse(value);

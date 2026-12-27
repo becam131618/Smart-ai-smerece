@@ -60,3 +60,45 @@ test("Chặn mô hình cloud, kết quả thiếu trường, thêm số liệu, 
   await assert.rejects(analyzeLocal(facts, "local", async () =>
     Response.json({ done: false, response: JSON.stringify(insight) })));
 });
+
+import { productBrief } from "../lib/brief.ts";
+import { parseSheet } from "../lib/rooms.ts";
+
+test("Báo cáo dùng nhóm khách hàng trong phiếu và tách dữ liệu khỏi gợi ý AI", () => {
+  const brief = productBrief(facts, "Nhân viên văn phòng", { ...insight, audience: "Giả thuyết khác" });
+  assert.match(brief[0].text, /Nhân viên văn phòng/);
+  assert.equal(brief[0].suggestion, "Giả thuyết khác");
+  assert.match(brief[1].text, /23 lượt bán/);
+  assert.match(brief[2].text, /số người đánh giá/);
+  assert.match(brief[3].text, /quy mô nhỏ/);
+  const manual = productBrief(analysisFacts({ ...task, discovery: null }));
+  assert.match(manual[0].text, /Giả thuyết/);
+  assert.match(manual[1].text, /Chưa đủ/);
+  assert.match(manual[3].text, /Khảo sát/);
+});
+
+test("Chiến lược bám theo lợi nhuận, mức giảm đơn và hình thức kinh doanh", () => {
+  const approach = (change) => productBrief({
+    ...facts, scenario: { ...facts.scenario, ...change },
+  })[3].text;
+  assert.match(approach({ profitVND: "-1" }), /Tạm hoãn/);
+  assert.match(approach({ reducedProfitVND: "0" }), /tự nhiên/);
+  assert.match(approach({ mode: "Tiếp thị liên kết" }), /hoa hồng/);
+});
+
+test("Phiếu phân tích cũ không cần trường mới và giới hạn 800 ký tự mỗi mục", () => {
+  const form = new FormData();
+  const old = { demand: "3", quality: "4", fit: "5", risk: "Kiểm tra" };
+  for (const [key, value] of Object.entries(old)) form.set(key, value);
+  assert.deepEqual(parseSheet("analysis", form), old);
+  form.set("approach", "Thử bán");
+  assert.equal(parseSheet("analysis", form).approach, "Thử bán");
+  form.set("audience", "a".repeat(801));
+  assert.throws(() => parseSheet("analysis", form));
+});
+
+test("Kiểm tra trường bổ sung từ AI như các nhận xét ban đầu", async () => {
+  await assert.rejects(analyzeLocal(facts, "local", async () => Response.json({
+    done: true, response: JSON.stringify({ ...insight, approach: "https://example.org" }),
+  })));
+});

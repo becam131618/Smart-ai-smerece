@@ -237,3 +237,17 @@ Nhánh `studio/04-product-analysis` dựa trên [PR #5](https://github.com/becam
 5. Đọc và xác minh nhận xét. Chọn **Điền điểm cần kiểm tra vào ô trống** để chép danh sách và hai mục rủi ro, bước tiếp theo của AI nếu có. Ô đã có nội dung được giữ nguyên. Quản lý tự chấm ba tiêu chí và bấm **Lưu hồ sơ**. Nhận xét chưa chép vào phiếu chỉ hiện tạm thời. Không tự chấm điểm hoặc duyệt.
 
 Đạt lint, typecheck, build, 43 kiểm thử Studio và Chromium trên cụm riêng. Đã thử phiếu thủ công, kịch bản giảm đơn, nhận xét Ollama mô phỏng, giữ ghi chú và điểm tự chấm. Chưa kiểm tra suy luận thật vì máy thử không có dịch vụ Ollama. Bộ mô phỏng chỉ chạy qua tests/market-fixture.mjs trong quy trình kiểm thử cô lập.
+
+### 04 · Báo cáo phân tích chuyên sâu
+
+Ở bước chờ duyệt, mở **Phân tích sản phẩm → Báo cáo phân tích chuyên sâu**. Báo cáo có bốn mục tùy chọn, mỗi mục tối đa 800 ký tự. Phiếu cũ vẫn lưu được chỉ với ba điểm tự chấm và ghi chú rủi ro.
+
+- **Khách hàng mục tiêu** dùng nhóm người mua trong phiếu thị trường của nhiệm vụ. Nếu để trống, báo cáo đưa ra giả thuyết và câu hỏi để kiểm chứng. Khi đổi sản phẩm, kiểm tra lại nhóm người mua vì phiếu thị trường được giữ theo nhiệm vụ.
+- **Điểm mạnh** dùng tín hiệu bán hàng tích lũy, mức từ 4 sao và khả năng duy trì lãi khi số đơn giảm. **Hạn chế** nêu dữ liệu còn thiếu, rủi ro giá, tồn kho và lợi nhuận. Không suy ra độ bền, chất lượng hoặc tốc độ bán từ các số liệu này.
+- **Chiến lược bán hàng** gợi ý khảo sát khi chưa có phương án, rà soát chi phí khi chưa có lãi, thử nội dung tự nhiên khi dễ lỗ hoặc thử bán quy mô nhỏ. Với phương án tiếp thị liên kết còn lãi sau khi giảm đơn, theo dõi lượt nhấp và hoa hồng thực nhận.
+
+Có thể bấm **Phân tích bằng AI cục bộ** để bổ sung nhận xét nếu đã cấu hình Ollama. Các gợi ý AI được ghi riêng và cần kiểm chứng. Nhóm khách hàng và ghi chú từ phiếu thị trường không được chuyển sang mô hình. Phản hồi theo cấu trúc bốn trường cũ vẫn được chấp nhận.
+
+Chọn **Điền các mục báo cáo còn trống**, sửa nội dung, tự chấm điểm và **Lưu hồ sơ**. Muốn thay một mục, xóa riêng nội dung đó rồi điền lại. Các mục đã lưu có thể xem ở hồ sơ liên quan và lịch sử khi từ chối. Không tự chuyển sang chiến dịch hoặc đăng bài. Dùng JSON của phiếu phân tích hiện có, không cần migration sau 006. Bản ứng dụng cũ không biết bốn mục mới và có thể bỏ chúng khi lưu lại phiếu, nên sao lưu trước khi quay về phiên bản cũ.
+
+Đạt lint, typecheck, build và 47 kiểm thử Studio. Chromium kiểm tra hiển thị phiếu ở 360, 390, 768, 1440 px sáng tối, điền ô trống, giữ ghi chú tự nhập và tải lại. Kết quả Ollama trong kiểm thử là mô phỏng, chưa nghiệm thu mô hình thật.

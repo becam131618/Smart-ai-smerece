@@ -40,7 +40,7 @@ export function Records({ t }: { t: Task }) {
         .map(([k, s]) => (
           <details key={k}>
             <summary>{roomName(k)}</summary>
-            {rooms[k].fields.map(([field, label, type]) => (
+            {rooms[k].fields.filter(([key]) => s[key]).map(([field, label, type]) => (
               <div className="entry" key={field}>
                 <small>{label}</small>
                 <div className="whitespace-pre-wrap">
@@ -317,7 +317,7 @@ export function Room({
                 <input type="hidden" name="id" value={t.id} />
                 <input type="hidden" name="version" value={t.version} />
                 <input type="hidden" name="room" value={m} />
-                {facts && <AnalysisAssistant id={t.id} version={t.version} facts={facts} enabled={!!localModel()} />}
+                {facts && <AnalysisAssistant id={t.id} version={t.version} facts={facts} segment={t.dossier.market?.segment} enabled={!!localModel()} />}
                 {t.dossier.source &&
                   (m === "strategy" || m === "content" || m === "sales") && (
                     <Draft
@@ -327,17 +327,17 @@ export function Room({
                       ai={!!localModel()}
                     />
                   )}
-                {r.fields.map(([key, label, type = "text", options]) => {
+                {r.fields.map(([key, label, type = "text", options, optional]) => {
                   const props = {
                     name: key,
-                    required: true,
+                    required: !optional,
                     defaultValue: sheet?.[key] || "",
                   };
                   return (
                     <label key={key}>
-                      {label}
+                      {label}{optional && " (tùy chọn)"}
                       {type === "memo" ? (
-                        <textarea {...props} maxLength={2000} />
+                        <textarea {...props} maxLength={optional ? 800 : 2000} />
                       ) : options || type === "score" ? (
                         <select {...props}>
                           <option value="">Chọn</option>

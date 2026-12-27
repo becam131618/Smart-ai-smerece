@@ -18,6 +18,10 @@ globalThis.fetch = async (input, options) => {
       return new Response(null, { status: 400 });
     return Response.json({ done: true, response: JSON.stringify({
       demand: "Dữ liệu mô phỏng về nhu cầu.", supplier: "Đọc đánh giá gần đây.",
+      audience: "Người cần nghe khi di chuyển.",
+      strengths: "Có tín hiệu giao dịch.",
+      weaknesses: "Chưa rõ độ bền.",
+      approach: "Thử nội dung so sánh và đo phản hồi.",
       risk: "Cần kiểm tra phí giao hàng.", next: "Hỏi nhà bán về đổi trả.",
     }) });
   }

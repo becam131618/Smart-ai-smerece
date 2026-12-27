@@ -163,7 +163,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
                 {h.source?.link && <p>{h.source.link}</p>}
                 {h.analysis && <details>
                   <summary>Đánh giá trước khi từ chối</summary>
-                  {rooms.analysis.fields.map(([key, label]) => (
+                  {rooms.analysis.fields.filter(([key]) => h.analysis?.[key]).map(([key, label]) => (
                     <p key={key}>{label} · {h.analysis?.[key]}</p>
                   ))}
                 </details>}

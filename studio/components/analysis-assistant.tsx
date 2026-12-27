@@ -1,18 +1,20 @@
 "use client";
 
+import { productBrief } from "@/lib/brief";
 import { useState } from "react";
 import type { Facts, Insight } from "@/lib/product-analysis";
 import { analyzeProduct } from "@/lib/hunt";
 
 const dong = (value: string) => BigInt(value).toLocaleString("vi-VN") + " ₫";
 
-export function AnalysisAssistant({ id, version, facts, enabled }: {
-  id: string; version: number; facts: Facts; enabled: boolean;
+export function AnalysisAssistant({ id, version, facts, segment, enabled }: {
+  id: string; version: number; facts: Facts; segment?: string; enabled: boolean;
 }) {
   const [insight, setInsight] = useState<Insight | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const plan = facts.scenario;
+  const brief = productBrief(facts, segment, insight);
   async function analyze() {
     setBusy(true);
     setInsight(null);
@@ -63,6 +65,28 @@ export function AnalysisAssistant({ id, version, facts, enabled }: {
           <p>Bước tiếp theo · {insight.next}</p>
         </div>
       )}
+      <details>
+        <summary>Báo cáo phân tích chuyên sâu</summary>
+        <small>Gợi ý theo quy tắc từ dữ liệu đã lưu. Kiểm chứng trước khi sử dụng.</small>
+        {brief.map(({ field, title, text, suggestion }) => (
+          <div key={field} className="entry">
+            <b>{title}</b>
+            <p>{text}</p>
+            {suggestion && <p>Gợi ý AI cần kiểm chứng · {suggestion}</p>}
+          </div>
+        ))}
+        <button type="button" className="outlineBtn" disabled={busy} onClick={e => {
+          let count = 0;
+          for (const { field, text, suggestion } of brief) {
+            const input = e.currentTarget.form?.elements.namedItem(field);
+            if (!(input instanceof HTMLTextAreaElement) || input.value.trim()) continue;
+            input.value = suggestion ? text + "\nGợi ý AI cần kiểm chứng · " + suggestion : text;
+            count++;
+          }
+          setMessage(count ? "Đã điền " + count + " mục. Kiểm tra rồi lưu hồ sơ."
+            : "Đã giữ nguyên nội dung bạn nhập.");
+        }}>Điền các mục báo cáo còn trống</button>
+      </details>
       <button type="button" className="outlineBtn" disabled={busy} onClick={e => {
         const risk = e.currentTarget.form?.elements.namedItem("risk");
         if (!(risk instanceof HTMLTextAreaElement)) return;
