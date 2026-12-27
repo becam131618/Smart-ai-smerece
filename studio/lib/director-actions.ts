@@ -1,4 +1,5 @@
 "use server";
+import { validateSelection } from "./day-plan";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -36,4 +37,25 @@ export async function suggestAssignment(id: string, version: number, room: strin
     const signals = recommendations(t, vietnamDay(Date.now())).map(item => item.text);
     return await directorDraft(t.stage, room, signals, model);
   } catch { return null; }
+}
+
+export async function approveDayPlan(id: string, version: number, day: string, form: FormData) {
+  z.uuid().parse(id);
+  const status = await transaction(async (db, user) => {
+    if (user?.role !== "manager") throw Error();
+    if (day !== vietnamDay(Date.now())) return "stale";
+    const task = (await db.query<Task>("select * from studio.tasks where id=$1 and version=$2",
+      [id, z.int().nonnegative().parse(version)])).rows[0];
+    if (!task || task.paused || task.stage >= 4) return "stale";
+    const selected = z.array(z.string()).parse(form.getAll("pick"));
+    validateSelection(task, day, selected);
+    for (const [index, room] of selected.entries()) {
+      const note = z.string().trim().min(1).max(500).parse(form.get("note-" + room));
+      await db.query("select studio.assign_room($1,$2,$3,$4,$5,$6)",
+        [id, version + index, room, note, day, form.has("urgent-" + room)]);
+    }
+    return "saved";
+  }).catch(e => e.code === "P0002" ? "stale" : "invalid");
+  if (status === "saved") revalidatePath("/office");
+  redirect("/office?m=director&id=" + id + "&status=" + status + (status === "saved" ? "#coordination" : ""));
 }

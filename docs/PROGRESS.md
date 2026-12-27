@@ -472,3 +472,13 @@ Mở **Hiệu suất phòng ban** dưới báo cáo đầu ngày để xem số 
 Tỷ lệ đúng hạn bằng số phiếu nộp đúng hạn chia cho tổng số phiếu đã nộp theo phân công trong toàn bộ lịch sử, làm tròn đến phần trăm. Chưa nộp phiếu nào thì chưa có tỷ lệ. Chỉ tính lần lưu đầu tiên sau khi giao theo ngày Việt Nam. Giao lại thay yêu cầu chưa nộp. Duyệt hoặc trả lại khép các yêu cầu còn mở và giữ kết quả đã nộp. Nhiệm vụ tạm dừng không tính vào việc chờ. Không đổi cơ sở dữ liệu.
 
 Đạt lint, typecheck, build, 108 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã kiểm tra số phiếu đang chờ và kết quả sau khi nộp.
+
+### 08 · Đề xuất kế hoạch kinh doanh hằng ngày
+
+Tại Giám đốc, quản lý mở **Kế hoạch hôm nay** để xem các phòng cần nộp phiếu hoặc rà soát cảnh báo theo từng nhiệm vụ. Đề xuất được tính bằng quy tắc khi mở trang. Ưu tiên cảnh báo về nguồn hàng, phân tích, tài chính và lịch hẹn khách. Không đề xuất lại phòng đã được giao trong vòng duyệt hiện tại, kể cả khi đã nộp. Bỏ qua nhiệm vụ tạm dừng và đã hoàn tất.
+
+Không chọn sẵn phòng. Chọn một hoặc nhiều phòng trong cùng nhiệm vụ, sửa yêu cầu và mức ưu tiên rồi bấm **Duyệt và giao**. Hạn nộp là hôm nay theo giờ Việt Nam. Muốn chọn ngày khác, dùng Phân công phòng ban. Bản chỉnh chưa duyệt chỉ tồn tại trong biểu mẫu đang mở. Không chạy nền hoặc tự giao.
+
+Máy chủ kiểm tra quyền quản lý, văn phòng, ngày, phiên bản và danh sách phòng hợp lệ. Cả nhóm phân công của một nhiệm vụ được lưu trong một giao dịch với hàm studio.assign_room hiện có. Nếu một yêu cầu thất bại, cả nhóm không được ghi. Không đổi cơ sở dữ liệu.
+
+Đạt lint, typecheck, build, 111 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã thử sửa yêu cầu, duyệt hai phòng, tải lại và kiểm tra các phòng còn lại.

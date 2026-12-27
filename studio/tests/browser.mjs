@@ -575,6 +575,22 @@ try {
       .fill("Ghi chú kiểm thử " + i);
     await client.locator("[value=approve]").click();
     await client.getByText("Ghi chú kiểm thử " + i, { exact: true }).waitFor();
+    if (i === 1) {
+      const plan = client.getByRole("region", { name: "Kế hoạch hôm nay" });
+      await plan.locator("summary").click();
+      assert.ok(await plan.getByRole("button").isDisabled());
+      await plan.locator('[name=pick][value=strategy]').check();
+      await plan.locator('[name=pick][value=finance]').check();
+      await plan.locator('[name=note-finance]').fill("Kiểm tra ngân sách hôm nay");
+      await client.setViewportSize({ width: 360, height: 900 });
+      await fits(client);
+      await plan.getByText("Duyệt và giao cho 2 phòng").click();
+      await coordination.getByText("Đã nộp 0/2 phiếu được giao").waitFor();
+      await client.reload();
+      await coordination.getByText("Kiểm tra ngân sách hôm nay").waitFor();
+      assert.equal(await plan.locator('[name=pick][value=finance]').count(), 0);
+      assert.equal(await plan.locator('[name=pick][value=content]').count(), 1);
+    }
   }
   await client.locator("[value=approve]").waitFor({ state: "detached" });
   if (process.env.CHECK_DISCOVERY === "yes") {
