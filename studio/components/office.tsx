@@ -1,3 +1,4 @@
+import { OllamaCheck } from "./ollama-check";
 import { EveningReport } from "./evening";
 import { Daily } from "./daily";
 import { RoomPerformance } from "./room-performance";
@@ -364,6 +365,7 @@ export function Office({
     return <Room m={m} id={id} tasks={tasks} edit={edit} />;
   return (
     <div className="cards">
+      <OllamaCheck edit={edit} />
       {[
         ["Shopee Affiliate", "https://affiliate.shopee.vn/"],
         ["Lazada", "https://www.lazada.vn/"],

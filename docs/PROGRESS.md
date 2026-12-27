@@ -490,3 +490,13 @@ Mở **Tổng kết cuối ngày** để xem các phiếu được nộp trong n
 Phần đề xuất ngày mai liệt kê phiếu quá hạn, phiếu đến hạn hôm nay chưa nộp và phiếu đến hạn ngày mai. Chọn từng mục để mở phần điều phối của nhiệm vụ. Bỏ qua việc tạm dừng và phân công đã khép. Danh sách cập nhật khi mở lại trang, không tự đổi hạn, giao lại hay lưu bản chốt ngày. Không đổi cơ sở dữ liệu.
 
 Đạt lint, typecheck, build, 113 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã kiểm tra liên kết điều phối, việc tồn trước khi nộp và kết quả sau khi nộp.
+
+### 09 · Kiểm tra Ollama trong Tích hợp công cụ
+
+Tiếp nối PR #10 trên nhánh studio/09-tools. Quản lý mở **Tích hợp công cụ** và chọn **Kiểm tra Ollama**. Cấu hình OLLAMA_MODEL trên máy chủ Studio theo tên mô hình cục bộ trong ollama list rồi khởi động lại Studio nếu đổi biến môi trường.
+
+Thao tác kiểm tra gọi /api/show tại 127.0.0.1 cổng 11434, từ chối mô hình khai báo chạy từ xa và không theo chuyển hướng. Khi nhận đúng thông tin mô hình, Studio dùng /api/generate với một câu thử cố định, không gửi hồ sơ hay dữ liệu khách. Không tự tải mô hình hoặc lưu kết quả. Tài khoản chỉ xem không được chạy kiểm tra. Không đổi cơ sở dữ liệu.
+
+Máy thử không có Ollama lắng nghe tại cổng 11434. Đã xác nhận trạng thái mất kết nối bằng adapter thực với tên mô hình thử. Phản hồi thành công trong Chromium dùng mô phỏng. Chưa xác minh suy luận trên mô hình thật.
+
+Đạt lint, typecheck, build, 117 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px, gồm màn hình Tích hợp công cụ.

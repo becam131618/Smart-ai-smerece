@@ -113,6 +113,14 @@ try {
   await denied(client, "/owner");
   await go(client, "/office");
   await navigation(client, 16);
+  if (process.env.CHECK_DISCOVERY === "yes") {
+    await go(client, "/office?m=tools");
+    const localAI = client.getByRole("region", {name:"Ollama cục bộ"});
+    await localAI.getByText("Kiểm tra Ollama").click();
+    await localAI.getByText(/đã tạo phản hồi thử thành công/).waitFor();
+    await matrix(client, "tools");
+    await go(client, "/office");
+  }
   await client.getByLabel("Tìm chức năng").click();
   await client.fill("[type=search]", "giam doc");
   await client.locator(".pop a").click();
