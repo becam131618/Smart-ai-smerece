@@ -456,3 +456,11 @@ Trong Phân công phòng ban, chọn **Soạn gợi ý bằng AI cục bộ** kh
 Đổi phòng đóng bản xem trước và giữ riêng nội dung từng phòng trong biểu mẫu đang mở. Phản hồi chưa hoàn tất hoặc bị cắt do giới hạn độ dài sẽ bị từ chối. Không đổi cơ sở dữ liệu. Kiểm thử dùng Ollama mô phỏng vì máy thử chưa chạy dịch vụ cục bộ.
 
 Đạt lint, typecheck, build, 103 kiểm thử và Chromium ở bốn kích thước sáng tối. Đã kiểm tra dùng và bỏ gợi ý, đổi phòng, giữ nội dung khi lỗi và sửa lại trước khi giao.
+
+### 08 · Báo cáo đầu ngày tại Giám đốc
+
+Khi mở trang, hệ thống tổng hợp theo ngày Việt Nam từ dữ liệu văn phòng hiện tại. Mỗi nhiệm vụ xuất hiện một lần, kèm các lý do và liên kết đến phần xử lý ưu tiên nhất. Ba nhiệm vụ đầu hiển thị sẵn. Chọn Xem thêm để đọc phần còn lại.
+
+Ưu tiên phiếu quá hạn hoặc lịch hẹn trễ, tiếp đến dự báo thiếu vốn, lỗ và đơn có nguy cơ lỗ, rồi phiếu và lịch hẹn hôm nay, phiếu ưu tiên cao còn hạn và đơn dự kiến chờ duyệt. Bỏ qua nhiệm vụ đã kết thúc hoặc tạm dừng, phiếu đã nộp và lịch hẹn của khách ngừng liên hệ. Báo cáo dùng quy tắc, không chạy nền hay tự gửi thông báo. Không đổi cơ sở dữ liệu.
+
+Đạt lint, typecheck, build, 105 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã thử mở hồ sơ từ báo cáo, kiểm tra hiển thị trên điện thoại và xác nhận bỏ cảnh báo sau khi nộp phiếu.

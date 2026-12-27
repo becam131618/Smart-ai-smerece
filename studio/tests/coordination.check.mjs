@@ -1,3 +1,4 @@
+import { morningReport } from "../lib/morning.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { assignments, recommendations, workQueue } from "../lib/coordination.ts";
@@ -39,4 +40,28 @@ test("Mô phỏng Ollama cục bộ, từ chối liên kết và mô hình đám
   await assert.rejects(draft(job.note,"local",true,"length"));
   await assert.rejects(draft("https://example.org"));
   await assert.rejects(draft(job.note,"test-cloud"));
+});
+
+test("Đầu ngày gom nhiệm vụ, ưu tiên trễ hẹn rồi đến rủi ro, bỏ phiếu đã nộp", () => {
+  const t = { id:"a", title:"A", stage:0, history:[job] };
+  const sales = { ...t, id:"b", stage:3, history:[], other_leads:[],
+    dossier:{customers:{alias:"Riêng tư",status:"Quan tâm",next:"2027-01-01"}},
+    quotes:[{alias:"Riêng tư",status:"pending",inputs:{price:"10",cost:"20",affiliate:false,other:"0",ads:"0",rate:"0",orders:"1"}}] };
+  const loss = {...sales,id:"c",dossier:{}};
+  const rows = morningReport([t,loss,sales,{...t,paused:true},{...t,stage:4},
+    {...t,history:[job,save]},{...t,history:[{...job,due:"2027-01-03"}]}],today);
+  assert.deepEqual(rows.map(r => r.id),["b","c","a"]);
+  assert.equal(rows[0].reasons.length,2);
+  assert.ok(!JSON.stringify(rows).includes("Riêng tư"));
+  assert.match(rows[0].href,/customers&id=b#lead-sheet/);
+  assert.match(rows[1].href,/#quotes/);
+  assert.match(rows[2].href,/#coordination/);
+});
+
+test("Dự toán thiếu vốn và lỗ cùng xuất hiện trong một cảnh báo", () => {
+  const finance = { mode:"Bán trực tiếp",price:"10",cost:"20",rate:"0",variable:"0",
+    quantity:"1",opening:"0",ads:"0",production:"0",other:"0",payDay:today,receiveDay:"2027-01-03" };
+  const rows = morningReport([{stage:2,history:[],dossier:{finance}}],today);
+  assert.equal(rows[0].priority,1);
+  assert.equal(rows[0].reasons.length,2);
 });

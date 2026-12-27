@@ -155,6 +155,13 @@ try {
   await coordination.locator("[name=urgent]").check();
   await coordination.getByText("Xác nhận giao việc").click();
   await coordination.getByText("Đã nộp 0/1 phiếu được giao").waitFor();
+  const morning = client.getByRole("region", { name: "Báo cáo đầu ngày" });
+  await morning.getByText("1 nhiệm vụ cần xem").waitFor();
+  await morning.getByRole("link").click();
+  await client.waitForURL("**/office?m=director&id=" + id + "#coordination");
+  await client.setViewportSize({ width: 360, height: 900 });
+  await fits(client);
+  await client.setViewportSize({ width: 1440, height: 900 });
   await client.reload();
   await client.getByText("Mở phiếu",{exact:true}).click();
   await client.getByRole("region",{name:"Yêu cầu của Giám đốc"}).getByText("Kiểm chứng nhu cầu tai nghe").waitFor();
@@ -494,6 +501,7 @@ try {
     }
     await go(client, "/office?m=director&id=" + id);
     if (i === 0) await coordination.getByText("Đã nộp 1/1 phiếu được giao").waitFor();
+    if (i === 0) await morning.getByText(/Chưa có việc ưu tiên/).waitFor();
     if (i === 3) {
       const dashboard = client.getByRole("region", { name: "Điều hành kinh doanh" });
       await dashboard.getByText("0%", { exact: true }).first().waitFor();

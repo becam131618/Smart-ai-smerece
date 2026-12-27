@@ -1,3 +1,4 @@
+import { MorningReport } from "./morning";
 import { Coordination, WorkQueue } from "./coordination";
 import { OfficeFinance } from "./office-finance";
 import { BusinessReport } from "./business-report";
@@ -292,6 +293,7 @@ export function Office({
   if (m === "director")
     return (
       <div className="stack">
+        <MorningReport tasks={tasks} />
         <WorkQueue tasks={tasks} />
         <OfficeFinance tasks={tasks} />
         <BusinessReport tasks={tasks} />
