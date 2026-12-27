@@ -68,17 +68,20 @@ export async function task(form: FormData) {
       op === "create"
         ? null
         : z.coerce.number().int().nonnegative().parse(form.get("version"));
-    return (
-      await db.query("select studio.task_action($1,$2,$3,$4) id", [
-        op,
-        id,
-        version,
-        note,
-      ])
-    ).rows[0].id as string;
-  }).catch((e) => (["quota", "soldOut", "replacement"].includes(e.message) ? String(e.message) : "error"));
+    const result = await db.query("select studio.task_action($1,$2,$3,$4) id", [
+      op, id, version, note,
+    ]);
+    if (op === "approve") {
+      // Check while task_action still holds the row lock, before committing the transition.
+      const { rows } = await db.query("select stage,library_version from studio.tasks where id=$1", [id]);
+      if (rows[0].stage === 3 && form.get("reportRevision") !== String(rows[0].library_version))
+        throw Error("stale");
+    }
+    return result.rows[0].id as string;
+  }).catch((e) => (["quota", "soldOut", "replacement", "stale"].includes(e.message) ? String(e.message) : "error"));
   redirect(
-    base + (result.length === 36 ? "&id=" + result : "&status=" + result),
+    base + (result.length === 36 ? "&id=" + result : "&status=" + result) +
+      (result === "stale" ? "&id=" + form.get("id") : ""),
   );
 }
 export async function configure(form: FormData) {

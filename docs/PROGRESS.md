@@ -329,3 +329,15 @@ Chọn **Rà soát ngân sách chiến dịch** để mở Chiến lược. Ch�
 **Điền ngân sách đề xuất** chỉ điền vào phiếu nếu kênh và ngân sách chưa bị chỉnh sửa. Quản lý có thể sửa hoặc bỏ đề xuất. Chọn **Lưu hồ sơ** để xác nhận theo quy trình hiện có. Nếu kho nội dung thay đổi trong lúc xem đề xuất, tải lại rồi đánh giá lại. Ngân sách mới được chia lại cho cả kỳ. Dự toán, số liệu thực tế và quảng cáo bên ngoài giữ nguyên. Không đổi schema.
 
 Đạt lint, typecheck, build, 67 kiểm thử và Chromium sáng tối tại 360, 390, 768 và 1440 px. Thử trên dữ liệu cô lập, giữ chỉnh sửa tay, không tự lưu và từ chối đề xuất cũ khi tab khác thay đổi số liệu.
+
+### 05 · Tổng kết marketing cho Giám đốc
+
+Trong Giám đốc, mở nhiệm vụ marketing. **Tổng kết marketing** hiển thị mục tiêu gốc, kênh, tiến độ, độ đầy đủ của dữ liệu, chi phí và kết quả trên các bài đã đăng của chiến dịch hiện tại. Lịch chưa xử lý của kế hoạch cũ được nhắc riêng. Tỷ lệ không có mẫu số hiển thị —. Mục tiêu nhập tự do cần quản lý tự đối chiếu.
+
+- **Tiếp tục** khi đã có đơn, có lãi, đủ số liệu bài đã đăng, chi trong ngân sách cùng kênh và không còn cảnh báo.
+- **Tạm dừng chi quảng cáo** khi đã có số liệu cho mọi bài đã đăng của chiến dịch và tổng lợi nhuận âm.
+- **Điều chỉnh** trong các trường hợp còn lại, gồm thiếu dữ liệu, hòa vốn, vượt ngân sách, chi quảng cáo cao, còn bản chờ duyệt, cần sửa hoặc lịch chưa xử lý.
+
+Các đề xuất theo quy tắc chỉ hỗ trợ quyết định. Quản lý có thể quay lại Chiến dịch, Lịch hoặc Chiến lược, tạm dừng nhiệm vụ hoặc nhập ghi chú và duyệt chuyển sang bán hàng. Nếu kho nội dung thay đổi sau khi mở báo cáo, quy trình duyệt hủy giao dịch để quản lý xem lại. Sau khi chuyển bước, báo cáo vẫn đọc được, lịch và số liệu marketing không còn cho sửa. Không thay đổi schema.
+
+Đạt lint, typecheck, build, 70 kiểm thử và Chromium trên dữ liệu cô lập. Đã thử báo cáo ở 360 px sáng tối, từ chối duyệt khi tab khác cập nhật số liệu và duyệt lại với báo cáo mới.

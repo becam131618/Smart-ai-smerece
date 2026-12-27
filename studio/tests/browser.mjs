@@ -314,6 +314,10 @@ try {
         assert.equal(await ads.inputValue(), "5000");
         await client.reload();
         assert.equal(await ads.inputValue(), "10000");
+        const staleReport = await client.context().newPage();
+        await go(staleReport, "/office?m=director&id=" + id);
+        await staleReport.getByText("Đề xuất · Tạm dừng chi quảng cáo").waitFor({ timeout: 7000 });
+        await staleReport.locator("form:has([value=approve]) textarea").fill("Kiểm thử báo cáo cũ");
         const review = await client.context().newPage();
         await go(review, "/office?m=strategy&id=" + id);
         await review.getByText("Điền ngân sách đề xuất").click();
@@ -328,6 +332,11 @@ try {
         await review.reload();
         assert.equal(await review.locator("form:has([name=room]) [name=ads]").inputValue(), "10000");
         await review.close();
+        await staleReport.locator("[value=approve]").click();
+        await staleReport.getByText(/Hồ sơ đã thay đổi hoặc đang tạm dừng/).waitFor({ timeout: 7000 });
+        await staleReport.getByText("Đề xuất · Điều chỉnh").waitFor({ timeout: 7000 });
+        assert.equal(await staleReport.getByText("Kiểm thử báo cáo cũ", { exact: true }).count(), 0);
+        await staleReport.close();
       }
       if (room === "calendar") {
         const report = client.getByRole("region", { name: "Hiệu quả theo kênh" });
@@ -365,6 +374,15 @@ try {
       }
     }
     await go(client, "/office?m=director&id=" + id);
+    if (i === 2) {
+      const summary = client.getByRole("region", { name: "Tổng kết marketing" });
+      await summary.getByText("Đề xuất · Điều chỉnh").waitFor();
+      await summary.getByText("300.000 đ", { exact: true }).waitFor();
+      await client.setViewportSize({ width: 360, height: 844 });
+      await fits(client);
+      await client.locator(".theme").click();
+      await fits(client);
+    }
 
     await client
       .locator("form:has([value=approve]) textarea")

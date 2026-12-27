@@ -1,3 +1,4 @@
+import { MarketingReview } from "./marketing-review";
 import { DirectorReport } from "./director-report";
 import { Hunt } from "./hunt";
 import { paired } from "@/lib/discovery";
@@ -69,6 +70,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
     <>
       <input type="hidden" name="id" value={t.id} />
       <input type="hidden" name="version" value={t.version} />
+      {t.stage === 2 && <input type="hidden" name="reportRevision" value={t.library_version} />}
     </>
   );
   const history = reviewHistory(t);
@@ -102,6 +104,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
       <Flow stage={t.stage} id={t.id} />
       <Product t={t} />
       <DirectorReport t={t} edit={edit} />
+      <MarketingReview t={t} />
       {edit && t.stage === 0 && !t.paused && (
         <Link className="primary" href={"?m=source&id=" + t.id}>
           Tìm và xếp hạng sản phẩm <ArrowRight />
