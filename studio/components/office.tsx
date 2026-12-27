@@ -1,3 +1,4 @@
+import { BusinessReport } from "./business-report";
 import { Quotes } from "./quotes";
 import { quoteRows } from "@/lib/quotes";
 import { MarketingReview } from "./marketing-review";
@@ -77,7 +78,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
   );
   const history = reviewHistory(t);
   return (
-    <article className="panel stack">
+    <article id="task-review" className="panel stack">
       <div className="row flex-wrap">
         <h3 className="mr-auto">{t.title}</h3>
         {edit && t.stage < 4 && (
@@ -287,7 +288,9 @@ export function Office({
     );
   if (m === "director")
     return (
-      <div className="columns">
+      <div className="stack">
+        <BusinessReport tasks={tasks} />
+        <div className="columns">
         <div className="stack">
           {edit && (
             <form className="panel stack" action={task}>
@@ -328,6 +331,7 @@ export function Office({
         <div className="stack">
           {quota}
           <Team />
+        </div>
         </div>
       </div>
     );

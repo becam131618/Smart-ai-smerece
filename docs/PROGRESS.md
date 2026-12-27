@@ -383,3 +383,13 @@ Mỗi khách tối đa một đề xuất chờ duyệt. Tại Giám đốc, qu�
 Sao lưu PostgreSQL, chạy `npm run migrate` tại studio trước khi triển khai. Migration 012 thêm quotes mặc định rỗng, cập nhật chuyển khách, bổ sung hàm xét duyệt và kiểm tra trước khi hoàn thành. Đã khôi phục bản sao 011 có dữ liệu tư vấn và khách khác, chạy migration hai lần và đối chiếu dữ liệu. Nếu cần quay lại ứng dụng 011, xử lý các đề xuất chờ trước, sao lưu dữ liệu và giữ hàm chuyển khách cùng cột mới.
 
 Đạt lint, typecheck, build, 83 kiểm thử và Chromium sáng tối tại 360, 390, 768 và 1440 px. Thử trên dữ liệu cô lập, kiểm tra lợi nhuận, trình duyệt, trả lại, chuyển khách, chống duyệt lặp và chặn hoàn thành sớm.
+
+### 06 · Điều hành kinh doanh cho Giám đốc
+
+Mở Giám đốc để xem tổng dự kiến khi có nhiệm vụ bán hàng hoặc đã hoàn thành. Bao gồm cả nhiệm vụ tạm dừng. Trong **Chi tiết theo sản phẩm**, các sản phẩm có nhiều đơn chờ duyệt được đưa lên trước. Chọn nhiệm vụ để mở phần xét duyệt. Gộp nguồn khi cùng liên kết, mã sản phẩm và nhà cung cấp. Nếu thiếu liên kết thì giữ riêng theo nhiệm vụ.
+
+Tỷ lệ chuyển đổi dự kiến là số hồ sơ khách có ít nhất một đơn dự kiến đã duyệt chia tổng hồ sơ khách. Mỗi hồ sơ chỉ được tính một lần dù có nhiều đơn. Bí danh không dùng để xác định một người giữa các hồ sơ. Kịch bản chưa gắn hồ sơ không tăng mẫu số. Khi chưa có khách, hiển thị —.
+
+Số lượng, doanh thu, chi phí và lợi nhuận chỉ cộng các đơn dự kiến đã duyệt. Đếm riêng đề xuất chờ duyệt và bị trả lại. Không cộng báo cáo marketing. Bán trực tiếp tính doanh thu theo giá bán, tiếp thị liên kết chỉ tính hoa hồng. Bảng cảnh báo nếu tổng lợi nhuận dự kiến âm. Không ghi nhận giao dịch thật, không đổi schema.
+
+Đạt lint, typecheck, build, 86 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Kiểm tra tỷ lệ trước và sau duyệt, mở chi tiết, đối chiếu tổng tiền, khách cùng bí danh, sản phẩm cùng tên và khoản lỗ trên dữ liệu thử cô lập.

@@ -430,6 +430,10 @@ try {
     }
     await go(client, "/office?m=director&id=" + id);
     if (i === 3) {
+      const dashboard = client.getByRole("region", { name: "Điều hành kinh doanh" });
+      await dashboard.getByText("0%", { exact: true }).first().waitFor();
+      await dashboard.getByText("Chi tiết theo sản phẩm (1)").click();
+      await dashboard.getByRole("link", { name: /Chờ duyệt 1 đơn/ }).click();
       const quotes = client.getByRole("region", { name: "Đơn dự kiến" });
       await quotes.getByText("Lợi nhuận dự kiến 180.000 đ").waitFor();
       assert.equal(await client.locator("[value=approve]").count(), 0);
@@ -438,6 +442,16 @@ try {
       await quotes.getByText("Khách thử · Đã duyệt dự kiến").waitFor();
       await client.reload();
       await quotes.getByText("Ý kiến Giám đốc · Đã đối chiếu chi phí").waitFor();
+      for (const value of ["50%", "640.000 đ", "460.000 đ", "180.000 đ"])
+        await dashboard.getByText(value, { exact: true }).first().waitFor();
+      await dashboard.getByText("Chi tiết theo sản phẩm (1)").click();
+      await dashboard.getByRole("link", { name: /Đang bán hàng/ }).waitFor();
+      for (const width of [360, 390, 768, 1440]) {
+        await client.setViewportSize({ width, height: 844 });
+        await fits(client);
+        await client.locator(".theme").click();
+        await fits(client);
+      }
     }
     if (i === 2) {
       const summary = client.getByRole("region", { name: "Tổng kết marketing" });
