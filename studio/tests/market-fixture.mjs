@@ -6,10 +6,25 @@ if (
 )
   throw Error("Chỉ dùng trên máy kiểm thử riêng");
 import sharp from "sharp";
+process.env.OLLAMA_MODEL = "fixture-analysis";
 let tikiChecks = 0;
 const original = globalThis.fetch;
 globalThis.fetch = async (input, options) => {
   const url = new URL(input.url || input);
+  if (url.href === "http://127.0.0.1:11434/api/generate") {
+    const data = JSON.parse(options.body);
+    const prompt = JSON.parse(data.prompt);
+    if (data.model !== "fixture-analysis" || prompt.sold !== 23)
+      return new Response(null, { status: 400 });
+    return Response.json({ done: true, response: JSON.stringify({
+      demand: "Dữ liệu mô phỏng về nhu cầu.", supplier: "Đọc đánh giá gần đây.",
+      audience: "Người cần nghe khi di chuyển.",
+      strengths: "Có tín hiệu giao dịch.",
+      weaknesses: "Chưa rõ độ bền.",
+      approach: "Thử nội dung so sánh và đo phản hồi.",
+      risk: "Cần kiểm tra phí giao hàng.", next: "Hỏi nhà bán về đổi trả.",
+    }) });
+  }
   if (url.href === "https://tiki.vn/test-p37.html") {
     const product = {
       "@type": "Product", url: url.href,

@@ -208,3 +208,20 @@ export async function savePlan(id: string, version: number, code: string, input:
   revalidatePath("/office");
   return "";
 }
+
+import { analysisFacts, analyzeLocal } from "./product-analysis";
+
+export async function analyzeProduct(id: string, version: number) {
+  const model = localModel();
+  if (!model) return null;
+  const facts = await transaction(async (db, user) => {
+    if (user?.role !== "manager") return null;
+    const { rows } = await db.query<Task>(
+      "select discovery, history, plans, dossier from studio.tasks where id=$1 and version=$2 and stage=1 and not paused",
+      [z.uuid().parse(id), z.number().int().nonnegative().parse(version)],
+    );
+    return rows[0] ? analysisFacts(rows[0]) : null;
+  });
+  if (!facts) return null;
+  return analyzeLocal(facts, model).catch(() => null);
+}

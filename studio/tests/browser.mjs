@@ -187,6 +187,16 @@ try {
     for (const [room, values] of Object.entries(sheets[i])) {
       await go(client, "/office?m=" + room + "&id=" + id);
       const form = client.locator("form:has([name=room])");
+      if (room === "analysis") {
+        await form.getByText("Chưa có phương án lợi nhuận khớp với sản phẩm.").waitFor();
+        await form.getByText("Điền điểm cần kiểm tra vào ô trống").click();
+        assert.match(await form.locator("[name=risk]").inputValue(), /Đối chiếu/);
+        await form.getByText("Báo cáo phân tích chuyên sâu").click();
+        await form.locator("[name=strengths]").fill("Điểm mạnh do quản lý nhập");
+        await form.getByText("Điền các mục báo cáo còn trống").click();
+        assert.equal(await form.locator("[name=strengths]").inputValue(), "Điểm mạnh do quản lý nhập");
+        assert.match(await form.locator("[name=audience]").inputValue(), /Khách thử/);
+      }
       if (["strategy", "sales", "content"].includes(room)) {
         await form.getByText("Soạn theo mẫu").click();
         await form.getByText("Điền vào ô trống").click();
@@ -206,8 +216,12 @@ try {
         await form.locator("[name=" + first + "]").inputValue(),
         values[first],
       );
-      if (room === "analysis")
+      if (room === "analysis") {
         await client.getByText("Tự chấm · 12/15").first().waitFor();
+        assert.match(await form.locator("[name=audience]").inputValue(), /Khách thử/);
+        assert.match(await form.locator("[name=approach]").inputValue(), /Khảo sát/);
+        await form.getByText("Báo cáo phân tích chuyên sâu").click();
+      }
       if (room === "sales")
         await client.locator(".chat .reply").first().waitFor();
       for (const width of [360, 390, 768, 1440]) {
@@ -360,6 +374,21 @@ try {
     assert.ok(
       await client.locator('a[href="https://tiki.vn/test-p37.html"]').count(),
     );
+    const assistant = client.getByRole("region", { name: "Hỗ trợ phân tích sản phẩm" });
+    await assistant.getByText("30.000 ₫", { exact: true }).waitFor();
+    await assistant.getByText("Phân tích bằng AI cục bộ").click();
+    await assistant.getByText(/Dữ liệu mô phỏng về nhu cầu/).waitFor();
+    await assistant.getByText("Báo cáo phân tích chuyên sâu").click();
+    await assistant.getByText("Điền các mục báo cáo còn trống").click();
+    assert.match(await client.inputValue("[name=approach]"), /Thử nội dung so sánh/);
+    assert.match(await client.inputValue("[name=weaknesses]"), /Chưa rõ độ bền/);
+    await assistant.getByText("Điền điểm cần kiểm tra vào ô trống").click();
+    assert.match(await client.inputValue("[name=risk]"), /Cần kiểm tra phí giao hàng/);
+    assert.equal(await client.inputValue("[name=demand]"), "");
+    await client.fill("[name=risk]", "Ghi chú tự nhập");
+    await assistant.getByText("Điền điểm cần kiểm tra vào ô trống").click();
+    assert.equal(await client.inputValue("[name=risk]"), "Ghi chú tự nhập");
+    await fits(client);
     await client.goto(directorUrl);
     await director.getByText("Sản phẩm đang chờ duyệt").waitFor();
     assert.equal(await director.getByText("Trình quản lý duyệt").count(), 0);
