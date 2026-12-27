@@ -3,10 +3,7 @@ import { workQueue } from "./coordination.ts";
 import { vietnamDay } from "./sales-board.ts";
 import { rooms } from "./rooms.ts";
 
-export function roomPerformance(tasks: Task[], today: string) {
-  const stats = new Map(Object.keys(rooms).map(room => [room, {
-    room, onTime: 0, late: 0, pending: 0, overdue: 0, nextId: "",
-  }]));
+export function* submissions(tasks: Task[]) {
   for (const task of tasks) {
     const open = new Map<string, string>();
     for (const event of task.history) {
@@ -15,14 +12,24 @@ export function roomPerformance(tasks: Task[], today: string) {
         open.set(event.room, event.due);
       if (event.action !== "save") continue;
       const due = open.get(event.note);
-      const row = stats.get(event.note);
-      if (!due || !row) continue;
+
+      if (!due || !Object.hasOwn(rooms, event.note)) continue;
       open.delete(event.note);
       const time = Date.parse(event.at);
       if (!Number.isFinite(time)) continue;
-      if (vietnamDay(time) <= due) row.onTime++;
-      else row.late++;
+      yield { room: event.note, day: vietnamDay(time), due, title: task.title };
     }
+  }
+}
+
+export function roomPerformance(tasks: Task[], today: string) {
+  const stats = new Map(Object.keys(rooms).map(room => [room, {
+    room, onTime: 0, late: 0, pending: 0, overdue: 0, nextId: "",
+  }]));
+  for (const entry of submissions(tasks)) {
+    const row = stats.get(entry.room)!;
+    if (entry.day <= entry.due) row.onTime++;
+    else row.late++;
   }
   for (const job of workQueue(tasks, today)) {
     const row = stats.get(job.room);

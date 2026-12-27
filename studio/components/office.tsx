@@ -1,3 +1,4 @@
+import { EveningReport } from "./evening";
 import { Daily } from "./daily";
 import { RoomPerformance } from "./room-performance";
 import { MorningReport } from "./morning";
@@ -297,6 +298,7 @@ export function Office({
       <div className="stack">
         <MorningReport tasks={tasks} />
         {edit && <Daily tasks={tasks} />}
+        <EveningReport tasks={tasks} />
         <RoomPerformance tasks={tasks} />
         <WorkQueue tasks={tasks} />
         <OfficeFinance tasks={tasks} />

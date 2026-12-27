@@ -161,6 +161,11 @@ try {
   await morning.getByRole("link").click();
   await client.waitForURL("**/office?m=director&id=" + id + "#coordination");
   await performancePanel.locator("summary").click();
+  const evening = client.getByRole("region", { name: "Tổng kết cuối ngày" });
+  await evening.locator("summary").click();
+  await evening.getByText(/Còn tồn 1 · Đến hạn ngày mai 0/).waitFor();
+  await evening.getByRole("link").click();
+  await client.waitForURL("**/office?m=director&id=" + id + "#coordination");
   await performancePanel.getByText(/Đang chờ 1 · Quá hạn 0/).waitFor();
   await client.setViewportSize({ width: 360, height: 900 });
   await fits(client);
@@ -505,6 +510,9 @@ try {
     await go(client, "/office?m=director&id=" + id);
     if (i === 0) await coordination.getByText("Đã nộp 1/1 phiếu được giao").waitFor();
     if (i === 0) {
+      await evening.locator("summary").click();
+      await evening.getByText(/Nộp đúng hạn 1 · Nộp trễ 0/).waitFor();
+      await evening.getByText(/Còn tồn 0 · Đến hạn ngày mai 0/).waitFor();
       await performancePanel.locator("summary").click();
       await performancePanel.getByText(/Đúng hạn 1\/1 · Nộp trễ 0/).waitFor();
     }

@@ -482,3 +482,11 @@ Không chọn sẵn phòng. Chọn một hoặc nhiều phòng trong cùng nhi�
 Máy chủ kiểm tra quyền quản lý, văn phòng, ngày, phiên bản và danh sách phòng hợp lệ. Cả nhóm phân công của một nhiệm vụ được lưu trong một giao dịch với hàm studio.assign_room hiện có. Nếu một yêu cầu thất bại, cả nhóm không được ghi. Không đổi cơ sở dữ liệu.
 
 Đạt lint, typecheck, build, 111 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã thử sửa yêu cầu, duyệt hai phòng, tải lại và kiểm tra các phòng còn lại.
+
+### 08 · Tổng kết cuối ngày tại Giám đốc
+
+Mở **Tổng kết cuối ngày** để xem các phiếu được nộp trong ngày Việt Nam, phòng phụ trách, nhiệm vụ, hạn gốc và kết quả đúng hạn hoặc trễ. Báo cáo dùng chung cách tính với hiệu suất phòng ban. Chỉ tính lần lưu đầu sau mỗi lần giao, giữ kết quả khi đã chuyển bước.
+
+Phần đề xuất ngày mai liệt kê phiếu quá hạn, phiếu đến hạn hôm nay chưa nộp và phiếu đến hạn ngày mai. Chọn từng mục để mở phần điều phối của nhiệm vụ. Bỏ qua việc tạm dừng và phân công đã khép. Danh sách cập nhật khi mở lại trang, không tự đổi hạn, giao lại hay lưu bản chốt ngày. Không đổi cơ sở dữ liệu.
+
+Đạt lint, typecheck, build, 113 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã kiểm tra liên kết điều phối, việc tồn trước khi nộp và kết quả sau khi nộp.
