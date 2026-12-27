@@ -190,6 +190,8 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       const change = "select studio.switch_lead($1,0,-1)";
       const log = "select studio.log_contact($1,0,'Quan tâm','test',null)";
       const quote = "select studio.review_quote($1,0,-1,'approved',null,'test')";
+      const ledger = "select studio.post_ledger($1,0,'expense',50,current_date,null,null,'test')";
+      await deny(ledger, [task]);
       await deny(quote, [task]);
       await deny(log, [task]);
       await deny(change, [task]);
@@ -202,6 +204,7 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       ]);
       await query("set local role studio_app");
       await deny(sql, [task], "P0002");
+      await deny(ledger, [task], "P0002");
       await deny(quote, [task], "P0002");
       await deny(log, [task], "P0002");
       await deny(change, [task], "P0002");
@@ -363,6 +366,31 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       assert.deepEqual(row.quotes.map(q => q.status), ["returned", "approved"]);
       await query(finish, [task, 9]);
       await query("rollback to quotes_test");
+    });
+    await t.test("Sổ tài chính cô lập văn phòng, chống thanh toán vượt nợ và hủy trùng", async () => {
+      await query("savepoint ledger_test");
+      const post = "select studio.post_ledger($1,$2,$3,$4,'2025-05-02',$5,$6,'test')";
+      await deny(post, [task, 3, "expense", 1, null, null], "P0002");
+      await query("reset role");
+      await query("update studio.tasks set stage=2 where id=$1", [task]);
+      await query("set local role studio_app");
+      await deny(post, [task, 3, "payable", 500, "2025-05-01", null], "22023");
+      await query(post, [task, 3, "payable", 500, "2025-05-03", null]);
+      const { id } = await one("select id from studio.ledger where task_id=$1", [task]);
+      await deny(post, [task, 3, "expense", 1, null, null], "P0002");
+      await deny("delete from studio.ledger where id=$1", [id]);
+      await setToken(b.token);
+      assert.equal((await query("select * from studio.ledger where task_id=$1", [task])).rowCount, 0);
+      await setToken(a.token);
+      await query(post, [task, 4, "payment", 200, null, id]);
+      await deny(post, [task, 5, "payment", 301, null, id], "22023");
+      await deny(post, [task, 5, "void", null, null, id], "22023");
+      const part = await one("select id from studio.ledger where parent=$1", [id]);
+      await query(post, [task, 5, "void", null, null, part.id]);
+      await deny(post, [task, 6, "void", null, null, part.id], "P0002");
+      await query(post, [task, 6, "void", null, null, id]);
+      await deny(post, [task, 7, "payment", 1, null, id], "P0002");
+      await query("rollback to ledger_test");
     });
     await t.test("Lưu đúng phiên bản và chặn ghi đè", async () => {
       const sql = "select studio.save_sheet($1,3,'analysis',$2)";

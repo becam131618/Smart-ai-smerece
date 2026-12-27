@@ -172,7 +172,9 @@ try {
       },
       calendar: { day: "2027-01-05", time: "09:35", channel: "TikTok" },
       website: { title: "Trang thử", copy: "Mô tả thử", button: "Mở sản phẩm" },
-      finance: { ads: "10000", production: "5000", other: "0" },
+      finance: { ads: "10000", production: "5000", other: "0", mode: "Bán trực tiếp",
+        cost: "200000", rate: "5", variable: "4000", quantity: "2", opening: "100000",
+        payDay: "2027-01-01", receiveDay: "2027-01-10" },
     },
     {
       customers: { alias: "Khách thử", need: "Tai nghe", next: "2027-01-07" },
@@ -235,6 +237,12 @@ try {
         await form.getByText("Điền vào ô trống").click();
         assert.ok(await form.locator("textarea").first().inputValue());
       }
+      if (room === "finance") {
+        await form.getByLabel("Dự báo lợi nhuận và dòng tiền").check();
+        assert.equal(await form.locator("[name=price]").inputValue(), "320000");
+        await form.locator("[name=mode]").selectOption("Tiếp thị liên kết");
+        assert.equal(await form.locator("[name=cost]").count(), 0);
+      }
       for (const [name, value] of Object.entries(values)) {
         const field = form.locator("[name=" + name + "]");
         if (await field.evaluate((el) => el.tagName === "SELECT"))
@@ -244,6 +252,31 @@ try {
       await form.getByText("Lưu hồ sơ", { exact: true }).click();
       await client.getByText("Đã lưu thay đổi.", { exact: true }).waitFor();
       await client.reload();
+      if (room === "finance") {
+        const forecast = client.getByRole("region", { name: "Dự báo tài chính" });
+        await forecast.getByText("Dự toán cố định · 15.000 đ").waitFor();
+        await forecast.getByText("185.000 đ", { exact: true }).waitFor();
+        await forecast.getByText("Thiếu vốn tạm thời · 355.000 đ").waitFor();
+        await forecast.getByText("Cuối kỳ · 285.000 đ").waitFor();
+        const ledger = client.getByRole("region", { name: "Sổ thu chi và công nợ" });
+        const record = async (label, amount, detail) => {
+          const panel = ledger.locator("details").filter({ has: client.getByText(label, { exact: true }) });
+          await panel.locator("summary").click();
+          await panel.locator("[name=amount]").fill(amount);
+          if (label === "Phải trả") await panel.locator("[name=due]").fill("2099-01-01");
+          await panel.locator("[name=detail]").fill(detail);
+          await panel.locator("[name=confirm]").check();
+          await panel.getByText("Xác nhận ghi sổ").click();
+          await ledger.getByText(detail, { exact: true }).waitFor();
+        };
+        await record("Phải trả", "90000", "Chi phí thử nghiệm");
+        await record("Thanh toán công nợ", "30000", "Thanh toán thử nghiệm");
+        await client.reload();
+        await ledger.getByText("Còn nợ · 60.000 đ").waitFor();
+        await ledger.getByText("Chi phí thực tế · 90.000 đ").waitFor();
+        await ledger.getByText("Dự báo 455.000 đ · Chênh lệch -365.000 đ").waitFor();
+        await forecast.getByText("Cuối kỳ · 285.000 đ").waitFor();
+      }
       const first = Object.keys(values)[0];
       assert.equal(
         await form.locator("[name=" + first + "]").inputValue(),
@@ -454,6 +487,33 @@ try {
       }
     }
     if (i === 2) {
+      const financial = client.getByRole("region", { name: "Tài chính toàn văn phòng" });
+      await financial.getByText("Vốn đầu kỳ tối thiểu · 30.000 đ").waitFor();
+      for (const period of ["day", "week", "month"]) {
+        await financial.getByLabel("Kỳ báo cáo").selectOption(period);
+        await financial.getByText(/2 bản ghi trong kỳ/).waitFor();
+      }
+      await financial.getByLabel("Số dư đầu kỳ để kiểm tra (đồng)").fill("10000");
+      await financial.getByText(/Thiếu tối đa 20.000 đ/).waitFor();
+      const advice = financial.getByRole("region", { name: "Trợ lý tài chính" });
+      await advice.getByText(/Lỗ trong kỳ 90.000 đ/).waitFor();
+      await advice.getByText(/Cần bổ sung 20.000 đ/).waitFor();
+      await advice.getByLabel("Ngưỡng tăng chi phí").selectOption("50");
+      await advice.getByText(/Nhiệm vụ tăng chi đến ngưỡng/).click();
+      await advice.getByText(/Chi phí mới 90.000 đ/).waitFor();
+      await client.setViewportSize({ width: 360, height: 844 });
+      await fits(client);
+      await client.locator(".theme").click();
+      await fits(client);
+      await financial.getByText("Dòng tiền từng ngày có giao dịch").click();
+      await financial.getByText("Số dư cuối ngày -20.000 đ").waitFor();
+      await financial.getByText(/Khoản còn nợ, kể cả từ kỳ trước/).click();
+      await financial.getByText("Phải trả · 60.000 đ").waitFor();
+      await financial.getByLabel("Ngày trong kỳ").fill("2020-01-01");
+      await financial.getByText(/0 bản ghi trong kỳ/).waitFor();
+      await advice.getByText(/Chưa có giao dịch trong kỳ/).waitFor();
+      assert.equal(await advice.getByText(/Cần bổ sung/).count(), 0);
+      assert.equal(await financial.getByLabel("Số dư đầu kỳ để kiểm tra (đồng)").inputValue(), "");
       const summary = client.getByRole("region", { name: "Tổng kết marketing" });
       await summary.getByText("Đề xuất · Điều chỉnh").waitFor();
       await summary.getByText("300.000 đ", { exact: true }).waitFor();

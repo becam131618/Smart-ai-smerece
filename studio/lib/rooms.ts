@@ -1,3 +1,4 @@
+import { forecast, forecastKeys } from "./finance.ts";
 import { sections } from "./brief.ts";
 import { z } from "zod";
 export const channelGuide = {
@@ -122,6 +123,15 @@ export const rooms: Record<string, Room> = {
       ["ads", "Ngân sách quảng cáo (đồng)", "money"],
       ["production", "Chi phí sản xuất (đồng)", "money"],
       ["other", "Chi phí khác (đồng)", "money"],
+      ["mode", "Hình thức bán", "text", ["Bán trực tiếp", "Tiếp thị liên kết"], true],
+      ["price", "Đơn giá (đồng)", "money", undefined, true],
+      ["cost", "Giá vốn mỗi sản phẩm (đồng)", "money", undefined, true],
+      ["rate", "Phí hoặc hoa hồng (%)", "text", undefined, true],
+      ["variable", "Chi phí biến đổi khác mỗi sản phẩm (đồng)", "money", undefined, true],
+      ["quantity", "Sản lượng dự kiến", "text", undefined, true],
+      ["opening", "Số dư đầu kỳ (đồng)", "money", undefined, true],
+      ["payDay", "Ngày chi dự kiến", "date", undefined, true],
+      ["receiveDay", "Ngày thu dự kiến", "date", undefined, true],
     ],
   },
   customers: {
@@ -175,6 +185,10 @@ export function parseSheet(room: string, form: FormData) {
     values[key] = value;
   }
   if (room === "campaign" && values.end < values.start) throw Error();
+  if (room === "finance" && forecastKeys.some(key => values[key])) {
+    if (values.mode === "Tiếp thị liên kết") delete values.cost;
+    if (!forecast(values)) throw Error();
+  }
   return values;
 }
 export const money = (value: number) => value.toLocaleString("vi-VN") + " ₫";

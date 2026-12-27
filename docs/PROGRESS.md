@@ -393,3 +393,48 @@ Tỷ lệ chuyển đổi dự kiến là số hồ sơ khách có ít nhất m�
 Số lượng, doanh thu, chi phí và lợi nhuận chỉ cộng các đơn dự kiến đã duyệt. Đếm riêng đề xuất chờ duyệt và bị trả lại. Không cộng báo cáo marketing. Bán trực tiếp tính doanh thu theo giá bán, tiếp thị liên kết chỉ tính hoa hồng. Bảng cảnh báo nếu tổng lợi nhuận dự kiến âm. Không ghi nhận giao dịch thật, không đổi schema.
 
 Đạt lint, typecheck, build, 86 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Kiểm tra tỷ lệ trước và sau duyệt, mở chi tiết, đối chiếu tổng tiền, khách cùng bí danh, sản phẩm cùng tên và khoản lỗ trên dữ liệu thử cô lập.
+
+## 07 · Dự báo tài chính theo nhiệm vụ
+
+Nhánh `studio/07-finance` tiếp nối PR #8. Trong Tài chính, quản lý có thể lưu riêng ba khoản dự toán cố định như trước hoặc bật **Dự báo lợi nhuận và dòng tiền** ở giai đoạn marketing. Xem lại từ danh sách nhiệm vụ sau khi chuyển sang bán hàng hoặc hoàn thành. Giá ban đầu lấy từ nguồn đã chọn. Chỉ dùng phương án có thông tin khớp để gợi ý giá vốn, tỷ lệ, sản lượng và chi phí biến đổi. Đối chiếu các giá trị trước khi lưu. Bỏ chọn và lưu sẽ xóa riêng phần dự báo.
+
+- Dự toán cố định gồm quảng cáo, sản xuất và chi phí khác cho cả kỳ. Không nhập trùng vào chi phí biến đổi mỗi sản phẩm. Tiền tính bằng đồng. Tỷ lệ phí hoặc hoa hồng tối đa hai chữ số thập phân, làm tròn tiền trên từng sản phẩm.
+- Bán trực tiếp tính doanh thu theo giá bán, trừ giá vốn, phí bán và chi phí biến đổi khác. Tiếp thị liên kết chỉ tính hoa hồng, trừ chi phí biến đổi khác. Lợi nhuận bằng lãi góp mỗi sản phẩm nhân sản lượng rồi trừ dự toán cố định. Điểm hòa vốn làm tròn lên số sản phẩm cần bán.
+- Dòng tiền giả định thu một lần và chi một lần, cùng ngày thì chi trước. Mức thiếu vốn là số tiền cần bổ sung để số dư dự kiến không âm ở bất kỳ mốc nào. Số dư đầu kỳ không tính vào lợi nhuận. Dữ liệu là mô phỏng, không tạo giao dịch, không cộng đơn dự kiến hay số liệu marketing vào dòng tiền.
+
+Không đổi schema. Dự báo dùng các trường tùy chọn của phiếu JSON. Phiếu cũ ba khoản vẫn hợp lệ. Sao lưu trước khi quay về phiên bản cũ vì phiên bản đó cộng tất cả các trường khi tính tổng và có thể bỏ trường mới khi lưu.
+
+Đạt lint, typecheck, build, 90 kiểm thử và Chromium sáng tối tại 360, 390, 768, 1440 px. Đã kiểm tra chuyển hình thức bán, lưu và tải lại, dự báo lỗ, số dư âm tạm thời, ngày thu trước hoặc trùng ngày chi, hòa vốn và tương thích phiếu cũ.
+
+### 07 · Sổ thu chi và công nợ
+
+Trong Tài chính, chọn nhiệm vụ ở giai đoạn marketing, bán hàng hoặc đã hoàn thành. Quản lý ghi sổ khi nhiệm vụ không tạm dừng. Dự toán chỉ sửa ở giai đoạn marketing. Lưu dự toán đang sửa trước khi ghi sổ. Kiểm tra chứng từ và xác nhận từng lần ghi. Sổ do người dùng nhập, không kết nối ngân hàng, không lấy đơn dự kiến hoặc số liệu marketing làm giao dịch thực tế.
+
+- Ghi bán hàng đã thu hoặc chi phí đã trả nếu dòng tiền phát sinh ngay. Khi bán liên kết chỉ nhập phần hoa hồng. Nếu chưa thanh toán, ghi phải thu hoặc phải trả kèm hạn thanh toán.
+- Thanh toán một phần hoặc toàn bộ tại khoản gốc. Không ghi thêm một khoản thu chi độc lập cho cùng giao dịch. Tiền đã thanh toán làm giảm số nợ còn lại. Đánh dấu quá hạn khi còn dư nợ sau ngày đến hạn theo giờ Việt Nam.
+- Hủy bản ghi sai kèm lý do rồi nhập lại nếu cần. Hủy các lần thanh toán trước khi hủy nợ gốc. Giữ lịch sử và loại bản ghi hủy khỏi tổng.
+- Dòng tiền ròng bằng đã thu trừ đã chi. Doanh thu gồm đã thu và còn phải thu. Chi phí gồm đã chi và còn phải trả. Lợi nhuận bằng doanh thu trừ chi phí. So sánh lũy kế từng nhiệm vụ với dự báo cả kỳ đang lưu, chênh lệch bằng thực tế trừ dự báo.
+
+Sao lưu PostgreSQL trước khi chạy `npm run migrate` trong studio và triển khai mã mới. Migration 013 thêm bảng ledger có phân quyền theo văn phòng và hàm ghi sổ kiểm tra phiên bản nhiệm vụ. Đã thử khôi phục bản sao 012, chạy migration hai lần và xác nhận dữ liệu cũ nguyên vẹn, sổ mới trống. Khi quay lại ứng dụng cũ giữ nguyên bảng mới và sao lưu sổ trước khi phục hồi dữ liệu.
+
+Đạt lint, typecheck, build, 93 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Dùng PostgreSQL tạm để thử thanh toán một phần, chặn trả vượt số còn nợ, hủy, cô lập văn phòng, tải lại và đối chiếu dự báo.
+
+### 07 · Tài chính toàn văn phòng tại Giám đốc
+
+Khi có bản ghi sổ còn hiệu lực, mở Giám đốc và chọn ngày trong kỳ, sau đó chọn ngày, tuần hoặc tháng. Tuần từ thứ Hai đến Chủ nhật. Kỳ hiện tại tính đến hôm nay theo giờ Việt Nam. Báo cáo dùng sổ nhập tay của văn phòng, bỏ các bản ghi đã hủy kể cả khi xem lại kỳ cũ. Đơn dự kiến và dữ liệu marketing không được cộng vào báo cáo.
+
+Doanh thu và chi phí theo ngày phát sinh. Dòng tiền theo ngày thu hoặc chi, kể cả thanh toán nợ từ kỳ trước. Công nợ tính lũy kế đến ngày chốt. Thanh toán sau ngày chốt không làm giảm số nợ hiển thị ở kỳ trước. Chọn khoản nợ để mở sổ hiện tại của nhiệm vụ.
+
+Vốn đầu kỳ tối thiểu dựa trên mức âm lớn nhất của dòng tiền ròng lũy kế cuối từng ngày trong kỳ. Nhập số dư đầu kỳ để kiểm tra số dư cuối kỳ, ngày và mức thiếu hụt lớn nhất nếu có. Không xét thứ tự thu chi trong ngày. Số dư kiểm tra không được lưu và được xóa khi đổi kỳ. Không thay đổi schema.
+
+Đạt lint, typecheck, build, 96 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra chuyển kỳ, lịch qua năm, công nợ khác kỳ, ngày không có giao dịch và cảnh báo thiếu vốn trên dữ liệu thử cô lập.
+
+### 07 · Trợ lý tài chính cho Giám đốc
+
+Trong Tài chính toàn văn phòng, trợ lý dùng quy tắc trên sổ thực tế còn hiệu lực. So sánh chi phí phát sinh với khoảng liền trước có cùng số ngày, kể cả khi kỳ hiện tại chưa kết thúc. Mặc định cảnh báo khi chi phí tăng từ 30%, có thể chọn 10%, 20%, 30%, 50% hoặc 100%. Mức chi kỳ trước bằng 0 thì tách thành chi phí mới, không tính tỷ lệ tăng. Mở danh sách để kiểm tra các nhiệm vụ tăng chi hoặc có chi phí mới. Khoản thanh toán nợ không tính lại vào chi phí. Cảnh báo là gợi ý rà soát chứng từ, không kết luận có sai phạm.
+
+Báo lỗ nếu chi phí vượt doanh thu. Khi có doanh thu và biên lợi nhuận từ 0 đến 10%, mô phỏng doanh thu giảm 10% với chi phí không đổi. Không suy đoán biên lợi nhuận nếu sổ chưa có doanh thu.
+
+Phần chuẩn bị dòng tiền xét dư nợ tại ngày chốt, gồm khoản quá hạn và khoản đến hạn trong 7 ngày tiếp theo. Nhập số dư đầu kỳ để xem mức thiếu và ngày bắt đầu thiếu khi thanh toán nợ đến hạn. Giả định không phát sinh khoản mới và chưa thu thêm tiền. Không tự bù trừ công nợ phải thu. Khi xem kỳ cũ, đây là mô phỏng từ dữ liệu đến ngày chốt, không dùng giao dịch sau đó. Không ghi sổ, chuyển tiền hay gọi dịch vụ bên ngoài. Không thay đổi schema.
+
+Đạt lint, typecheck, build, 99 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Thử đổi ngưỡng, rà soát nhiệm vụ, kỳ chưa có dữ liệu, biên lợi nhuận, công nợ trả một phần và thiếu tiền theo ngày trên dữ liệu thử cô lập.
