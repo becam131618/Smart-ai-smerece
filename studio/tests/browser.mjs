@@ -172,7 +172,9 @@ try {
       },
       calendar: { day: "2027-01-05", time: "09:35", channel: "TikTok" },
       website: { title: "Trang thử", copy: "Mô tả thử", button: "Mở sản phẩm" },
-      finance: { ads: "10000", production: "5000", other: "0" },
+      finance: { ads: "10000", production: "5000", other: "0", mode: "Bán trực tiếp",
+        cost: "200000", rate: "5", variable: "4000", quantity: "2", opening: "100000",
+        payDay: "2027-01-01", receiveDay: "2027-01-10" },
     },
     {
       customers: { alias: "Khách thử", need: "Tai nghe", next: "2027-01-07" },
@@ -235,6 +237,12 @@ try {
         await form.getByText("Điền vào ô trống").click();
         assert.ok(await form.locator("textarea").first().inputValue());
       }
+      if (room === "finance") {
+        await form.getByLabel("Dự báo lợi nhuận và dòng tiền").check();
+        assert.equal(await form.locator("[name=price]").inputValue(), "320000");
+        await form.locator("[name=mode]").selectOption("Tiếp thị liên kết");
+        assert.equal(await form.locator("[name=cost]").count(), 0);
+      }
       for (const [name, value] of Object.entries(values)) {
         const field = form.locator("[name=" + name + "]");
         if (await field.evaluate((el) => el.tagName === "SELECT"))
@@ -244,6 +252,13 @@ try {
       await form.getByText("Lưu hồ sơ", { exact: true }).click();
       await client.getByText("Đã lưu thay đổi.", { exact: true }).waitFor();
       await client.reload();
+      if (room === "finance") {
+        const forecast = client.getByRole("region", { name: "Dự báo tài chính" });
+        await forecast.getByText("Dự toán cố định · 15.000 đ").waitFor();
+        await forecast.getByText("185.000 đ", { exact: true }).waitFor();
+        await forecast.getByText("Thiếu vốn tạm thời · 355.000 đ").waitFor();
+        await forecast.getByText("Cuối kỳ · 285.000 đ").waitFor();
+      }
       const first = Object.keys(values)[0];
       assert.equal(
         await form.locator("[name=" + first + "]").inputValue(),

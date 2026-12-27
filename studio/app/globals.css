@@ -863,3 +863,5 @@ progress {
 }
 .reportMetrics div { background: var(--card); padding: 12px; border-radius: 12px; }
 .reportMetrics strong { display: block; font-size: 18px; }
+
+.forecast { min-inline-size: 0; padding: 0; border: 0; margin: 0; }

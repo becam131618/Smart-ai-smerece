@@ -1,3 +1,4 @@
+import { FinancialPlan, ForecastFields } from "./finance";
 import { Quotes } from "./quotes";
 import { followUp } from "@/lib/sales";
 import { salesBoard, vietnamDay } from "@/lib/sales-board";
@@ -13,7 +14,7 @@ import { CampaignPlan, CampaignPresets } from "./campaign-plan";
 import { MarketingBrief } from "./marketing-brief";
 import { marketingDraft } from "@/lib/marketing";
 import { AnalysisAssistant } from "./analysis-assistant";
-import { analysisFacts } from "@/lib/product-analysis";
+import { analysisFacts, matchedOffer } from "@/lib/product-analysis";
 import { Draft } from "./draft";
 import { localModel } from "@/lib/drafting";
 import Link from "next/link";
@@ -179,13 +180,7 @@ function Preview({ t, m }: { t: Task; m: string }) {
         )}
       </article>
     );
-  if (m === "finance")
-    return (
-      <article className="banner">
-        <p>Tổng dự toán · Chưa chi</p>
-        <h2>{money(Object.values(s).reduce((a, b) => a + Number(b), 0))}</h2>
-      </article>
-    );
+  if (m === "finance") return <FinancialPlan sheet={s} />;
   return null;
 }
 function Board({ m, tasks }: { m: string; tasks: Task[] }) {
@@ -278,12 +273,12 @@ export function Room({
 }) {
   const r = rooms[m];
   const today = vietnamDay(new Date().getTime());
-  const relevant = tasks.filter((t) => t.stage === r.stage);
+  const relevant = tasks.filter(t => t.stage === r.stage || (m === "finance" && t.dossier.finance));
   const t = id
     ? tasks.find((t) => t.id === id)
     : m === "source"
       ? undefined
-      : relevant[0];
+      : relevant.find(task => task.stage === r.stage) ?? relevant[0];
   const enabled = t && edit && !t.paused && t.stage === r.stage;
   const sheet = t?.dossier[m];
   const advice = t && enabled ? budgetAdvice(t) : null;
@@ -310,7 +305,7 @@ export function Room({
           <summary>Chọn nhiệm vụ ({relevant.length})</summary>
           {relevant.map((x) => (
             <Link className="line" key={x.id} href={url(m, x.id)}>
-              {x.title}
+              {x.title}{m === "finance" && x.stage !== r.stage ? " · Chỉ xem" : ""}
             </Link>
           ))}
         </details>
@@ -367,7 +362,7 @@ export function Room({
                       ai={!!localModel()}
                     />
                   )}
-                {r.fields.map(([key, label, type = "text", options, optional]) => {
+                {(m === "finance" ? r.fields.filter(field => !field[4]) : r.fields).map(([key, label, type = "text", options, optional]) => {
                   const props = {
                     name: key,
                     required: !optional,
@@ -398,6 +393,7 @@ export function Room({
                     </label>
                   );
                 })}
+                {m === "finance" && <ForecastFields sheet={sheet} plan={matchedOffer(t).plan} price={t.dossier.source?.price} />}
                 {m === "campaign" && <CampaignPresets />}
                 <button className="primary">Lưu hồ sơ</button>
               </form>

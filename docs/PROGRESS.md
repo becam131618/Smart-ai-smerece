@@ -393,3 +393,15 @@ Tỷ lệ chuyển đổi dự kiến là số hồ sơ khách có ít nhất m�
 Số lượng, doanh thu, chi phí và lợi nhuận chỉ cộng các đơn dự kiến đã duyệt. Đếm riêng đề xuất chờ duyệt và bị trả lại. Không cộng báo cáo marketing. Bán trực tiếp tính doanh thu theo giá bán, tiếp thị liên kết chỉ tính hoa hồng. Bảng cảnh báo nếu tổng lợi nhuận dự kiến âm. Không ghi nhận giao dịch thật, không đổi schema.
 
 Đạt lint, typecheck, build, 86 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Kiểm tra tỷ lệ trước và sau duyệt, mở chi tiết, đối chiếu tổng tiền, khách cùng bí danh, sản phẩm cùng tên và khoản lỗ trên dữ liệu thử cô lập.
+
+## 07 · Dự báo tài chính theo nhiệm vụ
+
+Nhánh `studio/07-finance` tiếp nối PR #8. Trong Tài chính, quản lý có thể lưu riêng ba khoản dự toán cố định như trước hoặc bật **Dự báo lợi nhuận và dòng tiền** ở giai đoạn marketing. Xem lại từ danh sách nhiệm vụ sau khi chuyển sang bán hàng hoặc hoàn thành. Giá ban đầu lấy từ nguồn đã chọn. Chỉ dùng phương án có thông tin khớp để gợi ý giá vốn, tỷ lệ, sản lượng và chi phí biến đổi. Đối chiếu các giá trị trước khi lưu. Bỏ chọn và lưu sẽ xóa riêng phần dự báo.
+
+- Dự toán cố định gồm quảng cáo, sản xuất và chi phí khác cho cả kỳ. Không nhập trùng vào chi phí biến đổi mỗi sản phẩm. Tiền tính bằng đồng. Tỷ lệ phí hoặc hoa hồng tối đa hai chữ số thập phân, làm tròn tiền trên từng sản phẩm.
+- Bán trực tiếp tính doanh thu theo giá bán, trừ giá vốn, phí bán và chi phí biến đổi khác. Tiếp thị liên kết chỉ tính hoa hồng, trừ chi phí biến đổi khác. Lợi nhuận bằng lãi góp mỗi sản phẩm nhân sản lượng rồi trừ dự toán cố định. Điểm hòa vốn làm tròn lên số sản phẩm cần bán.
+- Dòng tiền giả định thu một lần và chi một lần, cùng ngày thì chi trước. Mức thiếu vốn là số tiền cần bổ sung để số dư dự kiến không âm ở bất kỳ mốc nào. Số dư đầu kỳ không tính vào lợi nhuận. Dữ liệu là mô phỏng, không tạo giao dịch, không cộng đơn dự kiến hay số liệu marketing vào dòng tiền.
+
+Không đổi schema. Dự báo dùng các trường tùy chọn của phiếu JSON. Phiếu cũ ba khoản vẫn hợp lệ. Sao lưu trước khi quay về phiên bản cũ vì phiên bản đó cộng tất cả các trường khi tính tổng và có thể bỏ trường mới khi lưu.
+
+Đạt lint, typecheck, build, 90 kiểm thử và Chromium sáng tối tại 360, 390, 768, 1440 px. Đã kiểm tra chuyển hình thức bán, lưu và tải lại, dự báo lỗ, số dư âm tạm thời, ngày thu trước hoặc trùng ngày chi, hòa vốn và tương thích phiếu cũ.
