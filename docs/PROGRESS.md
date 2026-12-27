@@ -438,3 +438,13 @@ Báo lỗ nếu chi phí vượt doanh thu. Khi có doanh thu và biên lợi nh
 Phần chuẩn bị dòng tiền xét dư nợ tại ngày chốt, gồm khoản quá hạn và khoản đến hạn trong 7 ngày tiếp theo. Nhập số dư đầu kỳ để xem mức thiếu và ngày bắt đầu thiếu khi thanh toán nợ đến hạn. Giả định không phát sinh khoản mới và chưa thu thêm tiền. Không tự bù trừ công nợ phải thu. Khi xem kỳ cũ, đây là mô phỏng từ dữ liệu đến ngày chốt, không dùng giao dịch sau đó. Không ghi sổ, chuyển tiền hay gọi dịch vụ bên ngoài. Không thay đổi schema.
 
 Đạt lint, typecheck, build, 99 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Thử đổi ngưỡng, rà soát nhiệm vụ, kỳ chưa có dữ liệu, biên lợi nhuận, công nợ trả một phần và thiếu tiền theo ngày trên dữ liệu thử cô lập.
+
+### 08 · Giám đốc AI điều phối phòng ban
+
+Tiếp nối PR #9 trên nhánh studio/08-director. Quản lý chọn nhiệm vụ tại Giám đốc, mở Phân công phòng ban, chỉnh yêu cầu, hạn nộp theo giờ Việt Nam và mức ưu tiên rồi xác nhận. Danh sách việc chờ ưu tiên việc quá hạn và bỏ qua nhiệm vụ tạm dừng. Mỗi phòng nhận yêu cầu tại phiếu tương ứng. Chỉ lần lưu phiếu sau lần giao gần nhất mới được tính. Duyệt hoặc trả lại sẽ khép vòng phân công và giữ lịch sử.
+
+Gợi ý theo quy tắc tổng hợp hồ sơ thiếu, cảnh báo nguồn hàng, hiệu quả tiếp thị, rủi ro tài chính, lịch hẹn và đơn dự kiến chờ duyệt theo từng bước. Khi có Ollama cục bộ, quản lý có thể yêu cầu viết lại chỉ dẫn và chỉnh trước khi giao. Không tự duyệt hay liên hệ khách. Kiểm thử AI dùng phản hồi mô phỏng.
+
+Sao lưu PostgreSQL trước khi chạy npm run migrate. Bản 014 thêm hàm studio.assign_room và dùng lịch sử hiện có, không chuyển đổi bản ghi cũ. Đã thử khôi phục bản sao 013 và chạy nâng cấp hai lần. Nếu quay lại ứng dụng 07, giữ hàm và lịch sử để bảo toàn dữ liệu phân công.
+
+Đạt lint, typecheck, build, 103 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã thử giao việc, tải lại, mở phiếu từ danh sách chờ và xác nhận tiến độ sau khi nộp.

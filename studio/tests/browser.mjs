@@ -127,6 +127,16 @@ try {
   await matrix(client, "office");
   const id = new URL(client.url()).searchParams.get("id");
   assert.ok(id);
+  const coordination = client.getByRole("region",{name:"Điều phối phòng ban"});
+  await coordination.getByText("Phân công phòng ban",{exact:true}).click();
+  await coordination.locator("[name=destination]").selectOption("market");
+  await coordination.locator("[name=instruction]").fill("Kiểm chứng nhu cầu tai nghe");
+  await coordination.locator("[name=urgent]").check();
+  await coordination.getByText("Xác nhận giao việc").click();
+  await coordination.getByText("Đã nộp 0/1 phiếu được giao").waitFor();
+  await client.reload();
+  await client.getByText("Mở phiếu",{exact:true}).click();
+  await client.getByRole("region",{name:"Yêu cầu của Giám đốc"}).getByText("Kiểm chứng nhu cầu tai nghe").waitFor();
   await client.route("https://example.org/test.svg", (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
@@ -462,6 +472,7 @@ try {
       }
     }
     await go(client, "/office?m=director&id=" + id);
+    if (i === 0) await coordination.getByText("Đã nộp 1/1 phiếu được giao").waitFor();
     if (i === 3) {
       const dashboard = client.getByRole("region", { name: "Điều hành kinh doanh" });
       await dashboard.getByText("0%", { exact: true }).first().waitFor();

@@ -63,8 +63,10 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
         await one("select studio.task_action('create',null,null,'test') id")
       ).id;
     });
+    const assign = "select studio.assign_room($1,0,'market','test',date '2099-01-01',true)";
     await t.test("Tách dữ liệu và chặn sửa chéo", async () => {
       await setToken(b.token);
+      await deny(assign,[task],"P0002");
       assert.equal((await query("select * from studio.tasks")).rowCount, 0);
       assert.equal((await query("select id from studio.accounts")).rowCount, 1);
       await deny(
@@ -78,6 +80,22 @@ test("PostgreSQL · RLS, vai trò, hạn mức, kiểm duyệt và thu hồi phi
       ]);
       await query("set local role studio_app");
       await deny("select studio.task_action('create',null,null,'test')");
+      await deny(assign,[task]);
+    });
+    await t.test("Phân công đúng phòng, hạn và phiên bản", async () => {
+      await query("savepoint assignment_test");
+      await setToken(a.token);
+      await deny(assign.replace("market","analysis"),[task],"P0002");
+      await deny(assign.replace("2099","2000"),[task],"22023");
+      await deny(assign.replace("test"," "),[task],"22023");
+      await query(assign,[task]);
+      const row = await one("select history,version from studio.tasks where id=$1",[task]);
+      assert.equal(row.version,1);
+      assert.equal(row.history.at(-1).room,"market");
+      await deny(assign,[task],"P0002");
+      await query("select studio.task_action('pause',$1,1,'')",[task]);
+      await deny(assign.replace("$1,0","$1,2"),[task],"P0002");
+      await query("rollback to assignment_test");
     });
     await t.test(
       "Kết quả săn hàng chỉ ghi tại bước tìm nguồn, đúng văn phòng và phiên bản",
