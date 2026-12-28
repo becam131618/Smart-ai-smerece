@@ -1,3 +1,4 @@
+import { PrimaryButton } from "@/components/ui/primary-button";
 import { queues } from "@/lib/overview";
 import { Overview, ReviewList } from "./overview";
 import { MarketCheck } from "./market-check";
@@ -143,10 +144,10 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
                 placeholder={prompts[t.stage]}
               />
             </label>
-            <button name="op" value="approve" className="primary">
+            <PrimaryButton name="op" value="approve">
               {labels[t.stage]}
               <ArrowRight />
-            </button>
+            </PrimaryButton>
           </form>
         )
       )}
@@ -325,10 +326,10 @@ export function Office({
                 <p className="mr-auto">
                   Tạo nhiệm vụ rồi chọn nguồn để tìm hàng
                 </p>
-                <button className="primary" name="op" value="create">
+                <PrimaryButton name="op" value="create">
                   <Plus />
                   Tạo nhiệm vụ
-                </button>
+                </PrimaryButton>
               </div>
             </form>
           )}

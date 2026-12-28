@@ -1,6 +1,12 @@
 # AI Business Studio
 
-## 01B · Chuẩn hóa giao diện — chờ nghiệm thu
+## 01C · Nền tảng frontend và quản lý phụ thuộc — chờ nghiệm thu
+
+- Nền bdc2208 trên studio/09-tools. Chủ dự án đã nghiệm thu kỹ thuật 01B theo UI_SPEC với các ngoại lệ trong báo cáo.
+- Chuyển hai package hiện có sang pnpm 11.25.0 và một khóa chung. Tái sử dụng PrimaryButton, giữ token và logic 01B. Cập nhật CI, [hướng dẫn](PACKAGES.md) và [khôi phục](ROLLBACK_01C.md).
+- Local đạt 517 bài và Chromium trên cả npm khôi phục và pnpm. [Báo cáo và 12 ảnh](reports/01C.md) ghi sáu cảnh báo domutils còn mở và phân biệt CI GitHub với kiểm thử local. Chưa sang 01D.
+
+## 01B · Chuẩn hóa giao diện — đã nghiệm thu kỹ thuật
 
 - Chủ dự án đã nghiệm thu 01A trong phạm vi thử nghiệm. Nền `794bd825edadb8ee251acce40bc9beed9a917d18` trên `studio/09-tools`.
 - Đồng bộ ba cổng, mặc định tối, lưu lựa chọn sáng, sidebar 252 px, bốn nhóm và 15 mục, bảo toàn URL cũ. Chín khối tổng quan dùng dữ liệu được phép đọc, giao việc bằng cơ chế hiện có.

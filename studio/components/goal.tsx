@@ -1,4 +1,5 @@
 "use client";
+import { PrimaryButton } from "@/components/ui/primary-button";
 import { useFormStatus } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { task } from "@/lib/actions";
@@ -6,9 +7,9 @@ import { task } from "@/lib/actions";
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <button className="primary" disabled={pending} aria-busy={pending}>
+    <PrimaryButton disabled={pending} aria-busy={pending}>
       {pending ? "Đang giao nhiệm vụ…" : "Giao nhiệm vụ"} <ArrowRight />
-    </button>
+    </PrimaryButton>
   );
 }
 

@@ -1,3 +1,4 @@
+import { PrimaryButton } from "@/components/ui/primary-button";
 import Link from "next/link";
 import { configure } from "@/lib/actions";
 import type { Space } from "@/lib/db";
@@ -124,7 +125,7 @@ export function Admin({ data, m }: { data: Space; m: string }) {
                   defaultValue={o.task_limit ?? ""}
                 />
               </label>
-              <button className="primary">Lưu thay đổi</button>
+              <PrimaryButton>Lưu thay đổi</PrimaryButton>
             </div>
           </form>
         ))}

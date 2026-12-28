@@ -1,6 +1,7 @@
+import path from "node:path";
 const config = {
   devIndicators: false,
-  outputFileTracingRoot: process.cwd(),
+  outputFileTracingRoot: path.resolve(process.cwd(), ".."),
   experimental: { cpus: 2 },
 };
 export default config;

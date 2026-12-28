@@ -1,3 +1,4 @@
+import { PrimaryButton } from "@/components/ui/primary-button";
 import { RoomAssignment } from "./coordination";
 import { assignments } from "@/lib/coordination";
 import { Ledger } from "./ledger";
@@ -399,7 +400,7 @@ export function Room({
                 })}
                 {m === "finance" && <ForecastFields sheet={sheet} plan={matchedOffer(t).plan} price={t.dossier.source?.price} />}
                 {m === "campaign" && <CampaignPresets />}
-                <button className="primary">Lưu hồ sơ</button>
+                <PrimaryButton>Lưu hồ sơ</PrimaryButton>
               </form>
             ) : (
               <p>

@@ -1,5 +1,7 @@
 # Smart AI Commerce 8.50.0
 
+Trên nhánh `studio/09-tools`, dùng Node 24 và pnpm 11.25.0. Xem [hướng dẫn cài đặt](docs/PACKAGES.md).
+
 ## Kiểm tra khả năng đọc sàn trên điện thoại
 
 Mở [Kiểm tra trực tiếp](https://becam131618.github.io/Smart-ai-smerece/#kiem-tra-san) và bấm **Kiểm tra hai sàn**. Trình duyệt tìm “tai nghe” trên Shopee và Lazada, thử đọc trang chi tiết của một kết quả mỗi sàn và tải ảnh nguồn. Báo cáo tách tình trạng ảnh khỏi kết quả đối chiếu mã và giá. Cần tự kiểm tra phân loại, tính chính xác của ảnh và quyền nhận hoa hồng.
@@ -615,7 +617,7 @@ Nếu giá hoặc liên kết thay đổi, hãy tạo bộ mới. Dữ liệu c�
 Mở [Văn phòng AI](https://becam131618.github.io/Smart-ai-smerece/#van-phong) → **Công việc theo sản phẩm** → chọn mã → **Xem phân công** → **Bắt đầu giao việc**. Trong từng bước chọn **Giao việc cho trợ lý AI**. Nhập mục tiêu, xem yêu cầu và kiểm tra nội dung trước khi gửi.
 
 - Trên GitHub Pages, chọn **Sao chép yêu cầu**, chuyển sang ứng dụng AI bạn tin dùng và dán kết quả trở lại. Loại thông tin riêng tư trước khi gửi đi. Không tự gọi dịch vụ AI.
-- Trên máy riêng, thiết lập Ollama theo mục bên dưới, dùng mô hình cục bộ đã tải. Chạy `npm run ai` trên laptop hoặc `npm run ai:phone` với Tailscale cho điện thoại. Mở địa chỉ riêng do chương trình in ra và nhập mã ghép nối trong phiên. Chọn **Chạy với Ollama**. Bản riêng và GitHub Pages lưu dữ liệu riêng theo địa chỉ, cần sao lưu và nhập lại khi chuyển.
+- Trên máy riêng, thiết lập Ollama theo mục bên dưới, dùng mô hình cục bộ đã tải. Chạy `pnpm run ai` trên laptop hoặc `pnpm run ai:phone` với Tailscale cho điện thoại. Mở địa chỉ riêng do chương trình in ra và nhập mã ghép nối trong phiên. Chọn **Chạy với Ollama**. Bản riêng và GitHub Pages lưu dữ liệu riêng theo địa chỉ, cần sao lưu và nhập lại khi chuyển.
 - Kiểm tra đề xuất và chọn **Lưu kết quả chờ duyệt**. Việc này thay kết quả hiện tại, không ghi đè bản nháp, không đăng bài. Chỉ khi duyệt, bước sau mới nhận bàn giao. Quy trình bảy bước vẫn theo thứ tự cố định, mỗi bước chạy khi người dùng yêu cầu.
 
 Máy chủ nhận yêu cầu POST tại `/api/team` với cùng điều kiện ghép nối như trình biên tập. Dữ liệu gửi gồm yêu cầu, một số trường sản phẩm, tối đa 450 ký tự mỗi kết quả trước đã duyệt và bước hiện tại, cùng phản hồi sửa. Bỏ trường ảnh, liên kết mua hàng và dữ liệu hồ sơ khách hàng. Văn bản do người dùng nhập vẫn có thể chứa thông tin riêng. Yêu cầu và phản hồi giới hạn 6.000 ký tự.
@@ -714,7 +716,7 @@ Kiểm tra trên màn hình 360 px bằng `python tests/consulting.py` với b�
 4. Khi đến vai trò sản xuất nội dung, mở từng bản nháp Facebook và TikTok trong **Bản nháp của quy trình**. Duyệt bài riêng trong Xưởng nội dung rồi quay lại bằng **← Văn phòng AI**. Chỉnh kết quả nhiệm vụ không sửa nội dung bài. Duyệt đủ 7 bước không tự đăng, gửi tin hay tạo đơn. Hoa hồng chỉ là ước tính.
 5. Để tiếp tục sau khi tải lại trang, mở **Văn phòng AI → Công việc theo sản phẩm** hoặc chạm nhiệm vụ trong **Việc hôm nay**. Khi thông tin hàng như giá hoặc liên kết đổi, ứng dụng dừng bàn giao. Đối chiếu với kho, đóng quy trình cũ và tạo lại nếu cần. Đóng quy trình loại nhiệm vụ đang chờ và giữ bản nháp, nhiệm vụ đã duyệt cùng lịch sử từng nhân viên.
 
-Vẫn dùng định dạng sao lưu 1. Khi mở dữ liệu cũ, ứng dụng khởi tạo danh sách quy trình rỗng nếu thiếu trường `teams`. Mỗi quy trình lưu thông tin hàng tại thời điểm giao việc (trừ ảnh), mã nhiệm vụ, mã bản nháp và yêu cầu chỉnh sửa nếu có. Bản sao lưu có thể chứa liên kết tiếp thị. Giữ tệp riêng tư và đóng phiên bản cũ trước khi mở bản mới. Kiểm thử tính tương thích bằng `npm test` và kiểm tra luồng chạm bằng `python tests/handoff.py` khi đang chạy bản xem trước cổng 4173.
+Vẫn dùng định dạng sao lưu 1. Khi mở dữ liệu cũ, ứng dụng khởi tạo danh sách quy trình rỗng nếu thiếu trường `teams`. Mỗi quy trình lưu thông tin hàng tại thời điểm giao việc (trừ ảnh), mã nhiệm vụ, mã bản nháp và yêu cầu chỉnh sửa nếu có. Bản sao lưu có thể chứa liên kết tiếp thị. Giữ tệp riêng tư và đóng phiên bản cũ trước khi mở bản mới. Kiểm thử tính tương thích bằng `pnpm test` và kiểm tra luồng chạm bằng `python tests/handoff.py` khi đang chạy bản xem trước cổng 4173.
 
 ## Shopee Affiliate trên iPhone
 
@@ -756,22 +758,22 @@ Trong JSON, `weeklySales` là một đối tượng. Số bán phải là số n
 
 ## Cài và chạy
 
-Dùng Node.js 24 và npm trên Windows, Linux hoặc macOS. Mở terminal tại thư mục chứa package.json.
+Dùng Node.js 24 và pnpm trên Windows, Linux hoặc macOS. Mở terminal tại thư mục chứa package.json.
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
-Mở địa chỉ Local mà Vite in ra. Nếu Windows chặn npm.ps1, dùng npm.cmd trong PowerShell hoặc dùng Command Prompt.
+Mở địa chỉ Local mà Vite in ra. Nếu Windows chặn pnpm.ps1, dùng pnpm.cmd trong PowerShell hoặc dùng Command Prompt.
 
 ### Thử trên điện thoại
 
 Trên máy tính cùng Wi-Fi riêng với điện thoại, trong thư mục dự án đã cài thư viện, chạy
 
 ```sh
-npm run build
-npm run preview -- --host 0.0.0.0 --port 4173 --strictPort
+pnpm run build
+pnpm run preview --host 0.0.0.0 --port 4173 --strictPort
 ```
 
 Mở địa chỉ Network của Vite trên điện thoại, ví dụ http://192.168.1.20:4173 với IP thực của máy tính. Chỉ cho phép qua tường lửa mạng riêng. Không dùng localhost trên điện thoại. Dừng bằng Ctrl+C. Máy đám mây không nằm trên Wi-Fi của bạn.
@@ -807,10 +809,10 @@ Với liên kết rút gọn dạng `https://vn.shp.ee/MÃ`, có thể mở ứn
 ## Kiểm tra và triển khai
 
 ```sh
-npm run typecheck
-npm run lint
-npm test
-npm run build
+pnpm run typecheck
+pnpm run lint
+pnpm test
+pnpm run build
 ```
 
 Kiểm thử trình duyệt tùy chọn dùng Python 3, chạy pip install playwright và python -m playwright install chromium. Giữ máy chủ preview ở cổng 4173 rồi chạy python tests/mobile.py trong terminal khác. Bài thử dùng hồ sơ trình duyệt tạm.
@@ -827,7 +829,7 @@ Có thể phục vụ thư mục dist ở gốc máy chủ tĩnh HTTPS trên Doc
 
 Trang thử nghiệm công khai dùng nhánh gh-pages, thư mục gốc. Chỉ đưa nội dung dist và tệp .nojekyll lên nhánh này. Vite dùng đường dẫn tương đối để tải tài nguyên dưới tên kho. Không đưa tệp sao lưu, cấu hình cá nhân hoặc khóa dịch vụ vào bản phát hành.
 
-Sau khi cập nhật main, chạy npm ci, npm run lint, npm test và npm run build. Kiểm tra bằng npm run preview và bài thử trình duyệt trước khi cập nhật gh-pages. Đẩy main riêng lẻ sẽ không cập nhật trang web. Dữ liệu trên địa chỉ Cloud cũ không tự chuyển sang trang mới.
+Sau khi cập nhật studio/09-tools, chạy pnpm install --frozen-lockfile, pnpm run lint, pnpm test và pnpm run build. Kiểm tra bằng pnpm run preview và bài thử trình duyệt trước khi cập nhật gh-pages. Đẩy main riêng lẻ sẽ không cập nhật trang web. Dữ liệu trên địa chỉ Cloud cũ không tự chuyển sang trang mới.
 
 ## Dùng phiên bản 0.2
 
@@ -906,18 +908,18 @@ Trong Tổng quan hoặc Văn phòng AI, nhập “Lập chiến dịch Facebook
 
 GitHub Pages chỉ phục vụ ứng dụng tĩnh. Không đặt khóa API trong Vite hay kho mã. Chế độ sau dành cho phát triển trên máy cá nhân với Node 24, Ollama và một mô hình đã có sẵn trong máy. Đặt OLLAMA_NO_CLOUD=1 cho tiến trình Ollama và khởi động lại dịch vụ trước khi sử dụng. Chọn đúng tên mô hình cục bộ từ ollama list.
 
-Trong PowerShell, chạy npm ci và npm run build, sau đó đặt biến và khởi động máy chủ như sau.
+Trong PowerShell, chạy pnpm install --frozen-lockfile và pnpm run build, sau đó đặt biến và khởi động máy chủ như sau.
 
 ```powershell
 $env:OLLAMA_MODEL = "ten-mo-hinh-cuc-bo"
-npm run ai
+pnpm run ai
 ```
 
 Mở http://127.0.0.1:4317 trên chính máy đó. Tạo bản nháp trong Xưởng nội dung rồi chọn Biên tập với Ollama. Chỉ khi nhấn nút, ứng dụng gửi phần văn bản đang sửa đến máy chủ cục bộ, không đính kèm kho, hồ sơ khách hoặc chân bài tự sinh. Không nhập thông tin nhạy cảm. Kiểm tra đề xuất, chọn Dùng đề xuất rồi lưu và duyệt lại. Mô hình có thể tạo thông tin sai.
 
 Máy chủ thử nghiệm chỉ nghe loopback, nhận POST cùng nguồn với JSON chứa body tối đa 6.000 ký tự và chỉ gọi Ollama tại 127.0.0.1 cổng 11434. Không mở cổng ra Internet. Chưa có xác thực nhiều người dùng. Để dùng iPhone, xem [hướng dẫn kết nối riêng](PHONE.md). GitHub Pages không gọi mô hình này.
 
-Chạy npm run test:server để thử máy chủ. Khi Ollama đã tắt, dùng OLLAMA_MODEL=mock với npm run ai và chạy python tests/local_ai.py ở terminal khác để thử đầu cuối bằng phản hồi giả lập. Chạy python tests/pwa.py với bản preview ở cổng 4173 để kiểm tra ảnh và tải lại khi mất mạng.
+Chạy pnpm run test:server để thử máy chủ. Khi Ollama đã tắt, dùng OLLAMA_MODEL=mock với pnpm run ai và chạy python tests/local_ai.py ở terminal khác để thử đầu cuối bằng phản hồi giả lập. Chạy python tests/pwa.py với bản preview ở cổng 4173 để kiểm tra ảnh và tải lại khi mất mạng.
 
 ## Dùng hằng ngày trên điện thoại
 

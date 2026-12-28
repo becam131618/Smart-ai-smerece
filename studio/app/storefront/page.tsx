@@ -1,3 +1,4 @@
+import { PrimaryButton } from "@/components/ui/primary-button";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -98,9 +99,9 @@ export default async function Store({
                   autoComplete={reg ? "new-password" : "current-password"}
                 />
               </label>
-              <button className="primary">
+              <PrimaryButton>
                 {reg ? "Tạo văn phòng" : "Đăng nhập"}
-              </button>
+              </PrimaryButton>
               <Link href={reg ? "?auth=login" : "?auth=register"}>
                 {reg ? "Đã có tài khoản? Đăng nhập" : "Đăng ký văn phòng mới"}
               </Link>

@@ -26,7 +26,7 @@
 
 ## Kiểm thử và bàn giao
 
-- Kiểm thử trước khi báo hoàn thành. Với tài liệu, kiểm tra liên kết, nội dung, phạm vi diff và `git diff --cached --check`. Với mã ứng dụng, thêm kiểm thử nghiệp vụ và chạy lint, typecheck, test, build theo dự án. Studio hiện dùng Node 24, `npm ci` và `package-lock.json` đồng bộ cho đến khi chuyển đổi pnpm được duyệt và kiểm chứng.
+- Kiểm thử trước khi báo hoàn thành. Với tài liệu, kiểm tra liên kết, nội dung, phạm vi diff và `git diff --cached --check`. Với mã ứng dụng, thêm kiểm thử nghiệp vụ và chạy lint, typecheck, test, build theo dự án. Dùng Node 24 và pnpm theo packageManager ở gốc. Chạy `pnpm install --frozen-lockfile` từ gốc và giữ một pnpm-lock.yaml cho cả workspace. Xem [cách kiểm thử và khôi phục](docs/PACKAGES.md).
 - Giao diện tiếng Việt, hỗ trợ sáng/tối, kiểm tra PC và điện thoại từ 360 px. Chỉ cho phép thao tác hoạt động, ghi rõ mô phỏng hoặc chưa kết nối. Không trình bày dữ liệu mẫu như dữ liệu thực.
 - Cập nhật [tiến độ](docs/PROGRESS.md) sau mỗi nhiệm vụ. Ghi phạm vi, kết quả kiểm thử và phần chưa xác minh. Kiểm tra diff, chỉ stage thay đổi thuộc nhiệm vụ, commit sau mỗi nhiệm vụ hoàn thành và push lên `origin studio/09-tools` sau khi kiểm thử đạt. Xác minh SHA trên GitHub và báo cáo bằng tiếng Việt.
 - Không force push, viết lại lịch sử, tự xóa nhánh, tự merge main, tự đóng hoặc merge PR #1–#11. Chủ dự án quyết định riêng việc xử lý các PR cũ. Nếu push bị từ chối vì lịch sử khác nhau, kiểm tra khác biệt và bảo toàn cả hai phía.

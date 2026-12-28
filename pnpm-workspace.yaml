@@ -1,0 +1,6 @@
+packages:
+  - studio
+strictPeerDependencies: true
+allowBuilds:
+  esbuild: true
+  sharp: true

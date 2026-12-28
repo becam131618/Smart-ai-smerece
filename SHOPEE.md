@@ -1,5 +1,7 @@
 # Săn hàng với Shopee Affiliate Việt Nam
 
+Trên nhánh `studio/09-tools`, dùng Node 24 và pnpm 11.25.0. Xem [hướng dẫn cài đặt](docs/PACKAGES.md).
+
 ## So sánh giá khi lượt bán tăng
 
 Mục **Đối chiếu giá và lượt bán** hiện trong **Theo dõi lượt bán theo tuần** khi có sản phẩm đạt ngưỡng tăng. Các sản phẩm được xếp theo số lượt tăng tuyệt đối. Bộ lọc **Có giảm** nghĩa là giá thấp nhất giảm ít nhất một lần giữa hai mốc liền nhau, kể cả khi giá sau đó tăng trở lại. **Không giảm** chỉ mô tả ba thời điểm chốt. Không suy ra giá trong các ngày ở giữa.
@@ -84,11 +86,11 @@ Chỉ dùng cách này nếu có nguồn cung cấp **tổng lượt bán tích 
 
 Tính năng thử nghiệm, đã kiểm tra bằng phản hồi mô phỏng. Trước khi dùng, kiểm tra [quyền Open API](https://affiliate.shopee.vn/open_api/list), tài liệu, điều khoản và hạn mức hiện hành với Shopee. Nếu chưa có quyền đọc ưu đãi, dùng tệp hoặc dán sản phẩm. Không cần Ollama cho chức năng này.
 
-1. Cài [Node.js 24](https://nodejs.org/), [tải mã nguồn](https://github.com/becam131618/Smart-ai-smerece/archive/refs/heads/main.zip) và giải nén. Mở PowerShell trong thư mục chứa package.json rồi chạy từng dòng.
+1. Cài [Node.js 24](https://nodejs.org/), [tải mã nguồn](https://github.com/becam131618/Smart-ai-smerece/archive/refs/heads/studio/09-tools.zip) và giải nén. Mở PowerShell trong thư mục chứa package.json rồi chạy từng dòng.
 
 ```powershell
-npm.cmd ci
-npm.cmd run build
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd run build
 notepad .env.shopee
 ```
 
@@ -99,7 +101,7 @@ SHOPEE_APP_ID=
 SHOPEE_APP_SECRET=
 ```
 
-3. Nếu chỉ dùng laptop, chạy `npm.cmd run ai` rồi mở http://127.0.0.1:4317/#shopee-affiliate. Để dùng từ iPhone, cài Tailscale trên hai máy, bật cùng mạng riêng tin cậy. Chạy `npm.cmd run ai:phone`. Trong cửa sổ thứ hai chạy `tailscale serve status` để kiểm tra dịch vụ cũ. Nếu địa chỉ còn trống, chạy `tailscale serve http://127.0.0.1:4317`. Chỉ dùng Serve trong mạng riêng. Xem [lưu ý về HTTPS, chuyển dữ liệu và dừng dịch vụ](PHONE.md). GitHub Pages và địa chỉ riêng lưu hai kho độc lập.
+3. Nếu chỉ dùng laptop, chạy `pnpm.cmd run ai` rồi mở http://127.0.0.1:4317/#shopee-affiliate. Để dùng từ iPhone, cài Tailscale trên hai máy, bật cùng mạng riêng tin cậy. Chạy `pnpm.cmd run ai:phone`. Trong cửa sổ thứ hai chạy `tailscale serve status` để kiểm tra dịch vụ cũ. Nếu địa chỉ còn trống, chạy `tailscale serve http://127.0.0.1:4317`. Chỉ dùng Serve trong mạng riêng. Xem [lưu ý về HTTPS, chuyển dữ liệu và dừng dịch vụ](PHONE.md). GitHub Pages và địa chỉ riêng lưu hai kho độc lập.
 4. Trên iPhone, mở đúng địa chỉ HTTPS đuôi .ts.net mà laptop hiển thị, vào **Săn hàng → Shopee Affiliate** và nhập mã ghép nối từ cửa sổ đầu. Chọn **Bật tìm qua Shopee** rồi bấm **Kiểm tra quyền đọc Shopee**. Khi tìm hàng, để trống hoặc nhập yêu cầu như “tai nghe Shopee dưới 500k hoa hồng từ 10%”. Chỉ khi có thông báo **Đã đọc API Shopee** thì ứng dụng mới nhận được danh sách từ API. Nhấn **Tắt tìm qua Shopee** để ngừng truy vấn. Dừng Serve và ứng dụng bằng Ctrl+C. Khởi động lại sẽ đổi mã ghép nối.
 
 Mỗi lần tìm phù hợp sẽ gửi từ khóa công khai qua máy chủ riêng đến Shopee, truy vấn tối đa 50 ưu đãi đầu tiên theo lượt bán. Các nguồn khác của Tìm hàng vẫn có thể hoạt động. Lọc theo giá thấp nhất và hoa hồng tối đa. Số bán tích lũy không đủ để xác định xu hướng tăng tuần này. Khi chọn riêng Lazada hoặc phân tích tệp, ứng dụng bỏ qua API Shopee. Khi chọn riêng Shopee, tìm tăng trưởng có thể đọc API đã bật để ghi mốc. Nếu truy vấn thất bại, kiểm tra quyền, đồng hồ laptop, hạn mức và tài liệu API. Đừng gửi khóa hay mã ghép nối cho người hỗ trợ.

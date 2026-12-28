@@ -967,6 +967,24 @@ try {
       assert.ok(await client.locator('a[href="' + link + '"]').count());
     }
   }
+  // Tái hiện văn phòng thử bổ sung đã dùng để chụp ảnh Owner 01B.
+  const touch = await page();
+  await touch.setViewportSize({ width: 390, height: 800 });
+  await auth(touch, false, email(), "Nhóm tiếp thị và chăm sóc khách hàng thử nghiệm");
+  const submit = touch.locator(".goal button");
+  await touch.fill(".goal textarea", "Thử trạng thái đang gửi");
+  await touch.route("**/office", async route => {
+    if (route.request().method() === "POST")
+      await new Promise(resolve => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await submit.click();
+  await touch.locator(".goal [aria-busy=true]").waitFor();
+  assert.ok(await submit.isDisabled());
+  await touch.locator("#task-review").waitFor();
+  await go(touch, "/office");
+  assert.deepEqual(await touch.locator(".metrics a strong").allTextContents(), ["1", "0"]);
+  await touch.context().close();
   await auth(admin, true);
   await denied(admin, "/office");
   await go(admin, "/owner");
