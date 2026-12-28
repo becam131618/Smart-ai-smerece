@@ -1,5 +1,15 @@
 # AI Business Studio
 
+## 00B · Quy định phát triển chính thức — chờ nghiệm thu
+
+- Dự án **Văn phòng kinh doanh AI** giữ PRD 1.0 Baseline, mục tiêu, giao diện đã duyệt, ba cổng và hai phòng nghiệp vụ độc lập. Giai đoạn hiện tại là 00.
+- Nhánh duy nhất dùng để tiếp tục công việc là `studio/09-tools`. Commit nền trước 00B là `9b28d2b1eeb095daf53632970f73506ee4901e62`. Không tạo nhánh hoặc PR theo nhiệm vụ. Chủ dự án xử lý riêng PR #1–#11.
+- Cập nhật [AGENTS.md](../AGENTS.md) và nhật ký này. Tạo [kiến trúc](ARCHITECTURE.md), [lộ trình](ROADMAP.md) và [kế hoạch tích hợp](INTEGRATION_PLAN.md). Chỉ thay đổi tài liệu, giữ nguyên mã ứng dụng, dữ liệu và cấu hình.
+- Kiểm tra 00B gồm phạm vi năm file, liên kết nội bộ, thứ tự 00–10 và bảo toàn lịch sử. Studio đạt lint, build, 118 kiểm thử và Chromium sáng/tối trên cụm thử riêng. Các kết nối ngoài trong bài thử trình duyệt dùng mô phỏng.
+- Các nhiệm vụ sau được sửa trực tiếp phần hiện có theo phạm vi đã duyệt. Dừng sau 00B chờ chủ dự án nghiệm thu. Chưa chuyển sang giai đoạn 01.
+
+**Lịch sử trước 00B** — Các số giai đoạn bên dưới thuộc cách đánh số cũ. Dùng lộ trình trong thư mục docs để đối chiếu với PRD.
+
 ## Nền 01B dựng lại
 Tại 2bdf11e không tìm thấy nhánh, PR nhiệm vụ 01 hoặc docs/. Theo lựa chọn của chủ dự án, nhánh studio/01b-foundation thay thế phần nền bị thiếu. Không xác nhận tương đương một đặc tả 01B chưa được cung cấp.
 

@@ -1,0 +1,35 @@
+# Kiến trúc AI Business Studio
+
+PRD 1.0 Baseline giữ nguyên mục tiêu xây dựng Văn phòng kinh doanh AI trên web cho điện thoại và PC, phục vụ bán hàng, Affiliate, marketing, thiết kế website và cho thuê văn phòng AI. Nhiệm vụ 00B chỉ ghi nhận kiến trúc và quy định phát triển.
+
+## Cổng và trách nhiệm
+
+| Đường dẫn | Trách nhiệm |
+|---|---|
+| `/storefront` | Website thương mại, giới thiệu dịch vụ và tiếp nhận khách hàng |
+| `/office` | Văn phòng khách hàng, giao việc, điều hành và thực hiện nghiệp vụ |
+| `/owner` | Quản trị chủ sở hữu, quản lý văn phòng, quyền và hạn mức |
+
+Giám đốc AI trung tâm điều hành hai phòng độc lập. Phòng **Kinh doanh trực tuyến** xử lý chuỗi bán hàng. Phòng **Thiết kế website** nhận yêu cầu dịch vụ riêng, không phụ thuộc việc duyệt sản phẩm bán hàng. Hai phòng có thể dùng chung danh tính, phạm vi văn phòng, công việc, tài chính và nhật ký. Mọi truy cập phải tuân thủ RLS và RBAC.
+
+## Chuyển giao dữ liệu kinh doanh
+
+Nghiên cứu thị trường → Tìm nguồn hàng → Phân tích và lựa chọn sản phẩm → Chiến lược marketing → Sản xuất nội dung → Kiểm duyệt → Đăng bài tiếp thị → Tư vấn và bán hàng → Đo lường và tối ưu.
+
+Giữ liên kết giữa nhiệm vụ, nguồn và sản phẩm được chọn, chiến lược, phiên bản nội dung được duyệt, lịch đăng, kết quả đăng, khách hàng, đơn và số liệu thực tế. Công đoạn sau sử dụng kết quả công đoạn trước. Khi dữ liệu thay đổi, kiểm tra phiên bản và trạng thái duyệt để tránh sử dụng kết quả cũ. Phân biệt dự báo, đơn dự kiến và giao dịch đã ghi nhận.
+
+## Nền tảng và khoảng cách tại 00B
+
+| Đích theo PRD | Hiện trạng tại `9b28d2b` |
+|---|---|
+| pnpm workspace | Gốc và `studio/` đang dùng npm với hai lockfile |
+| Next.js App Router, TypeScript strict, Tailwind CSS, shadcn/ui | Đã có ba thành phần đầu, chưa xác nhận cấu hình shadcn/ui |
+| PostgreSQL, Supabase Auth, RLS và RBAC | Có PostgreSQL, RLS và phân quyền. Tài khoản và phiên hiện do Studio quản lý |
+| Hai phòng độc lập | Phiếu website còn dùng bước lập kế hoạch bán trong `studio/lib/rooms.ts` và hàm SQL lưu, giao phiếu |
+| Giao diện SaaS tiếng Việt theo mẫu đã duyệt | Còn sai lệch về chế độ mặc định, màu, kích thước sidebar, nhóm menu và tổng quan |
+
+Giữ mẫu đã duyệt, mặc định tối, hỗ trợ sáng, không tự thay đổi thiết kế. Các khoảng cách trên cần nhiệm vụ được duyệt riêng. Ưu tiên Script, API, mã nguồn mở và AI cục bộ. Chỉ bổ sung FastAPI, Redis, Celery, n8n, FFmpeg, ComfyUI và Local Agent ở giai đoạn nghiệp vụ tương ứng.
+
+## Bảo toàn hệ thống
+
+Tiếp tục sửa trực tiếp Studio trên `studio/09-tools`. Đánh giá khả năng dùng lại Smart AI Commerce trước khi thay thế. Không dựng bản song song nếu có thể sửa ứng dụng hiện tại. Thực hiện theo [quy định phát triển](../AGENTS.md) và [kế hoạch tích hợp](INTEGRATION_PLAN.md).
