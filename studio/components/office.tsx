@@ -1,3 +1,4 @@
+import { MarketCheck } from "./market-check";
 import { OllamaCheck } from "./ollama-check";
 import { EveningReport } from "./evening";
 import { Daily } from "./daily";
@@ -365,6 +366,7 @@ export function Office({
     return <Room m={m} id={id} tasks={tasks} edit={edit} />;
   return (
     <div className="cards">
+      <MarketCheck edit={edit} />
       <OllamaCheck edit={edit} />
       {[
         ["Shopee Affiliate", "https://affiliate.shopee.vn/"],
@@ -375,7 +377,7 @@ export function Office({
           <small>
             {label === "Shopee Affiliate" && paired(o.id)
               ? "Đã cấu hình · Chưa kiểm tra API"
-              : "Chưa kết nối"}
+              : label === "Lazada" ? "Trang chính thức · Chưa kết nối tài khoản" : "Chưa kết nối"}
           </small>
           <h3>{label}</h3>
           <p>Đăng nhập trên sàn chưa cấp quyền dữ liệu cho Studio.</p>

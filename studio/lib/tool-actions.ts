@@ -1,4 +1,5 @@
 "use server";
+import { checkMarkets } from "./market-check";
 
 import { transaction } from "./db";
 import { checkOllama, messages } from "./ollama-check";
@@ -6,4 +7,10 @@ import { checkOllama, messages } from "./ollama-check";
 export async function probeLocalAI() {
   const allowed = await transaction(async (_, user) => user?.role === "manager");
   return messages[allowed ? await checkOllama() : "denied"];
+}
+
+export async function probeMarkets() {
+  const allowed = await transaction(async (_, user) => user?.role === "manager");
+  if (!allowed) return null;
+  return { rows: await checkMarkets(), at: new Date().toISOString() };
 }

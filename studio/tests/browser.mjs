@@ -118,6 +118,12 @@ try {
     const localAI = client.getByRole("region", {name:"Ollama cục bộ"});
     await localAI.getByText("Kiểm tra Ollama").click();
     await localAI.getByText(/đã tạo phản hồi thử thành công/).waitFor();
+    const markets = client.getByRole("region", {name:"Kiểm tra nguồn hàng"});
+    await markets.getByText("Kiểm tra ba sàn").click();
+    await markets.getByText("Shopee công khai", { exact: true }).waitFor();
+    await markets.getByText("Lazada", { exact: true }).waitFor();
+    await markets.getByText("Tiki", { exact: true }).waitFor();
+    await markets.getByText(/Nguồn đang giới hạn truy cập/).waitFor();
     await matrix(client, "tools");
     await go(client, "/office");
   }

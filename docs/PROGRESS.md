@@ -500,3 +500,11 @@ Thao tác kiểm tra gọi /api/show tại 127.0.0.1 cổng 11434, từ chối m
 Máy thử không có Ollama lắng nghe tại cổng 11434. Đã xác nhận trạng thái mất kết nối bằng adapter thực với tên mô hình thử. Phản hồi thành công trong Chromium dùng mô phỏng. Chưa xác minh suy luận trên mô hình thật.
 
 Đạt lint, typecheck, build, 117 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px, gồm màn hình Tích hợp công cụ.
+
+### 09 · Kiểm tra ba nguồn hàng công khai
+
+Tại **Tích hợp công cụ**, quản lý chọn **Kiểm tra ba sàn**. Máy chủ dùng cùng hàm verify với npm run check:markets -- "tai nghe", chạy riêng từng nguồn Shopee công khai, Lazada và Tiki. Mỗi sàn chỉ đối chiếu một kết quả. Khi thành công, hiển thị mã, giá, kích thước ảnh, tình trạng xác minh tồn kho và liên kết. Khi thất bại, hiển thị bước và lỗi. Không gọi Shopee Affiliate, không tạo nhiệm vụ, không ghi dữ liệu. Kết quả chỉ hiện trong lần mở trang này.
+
+Đã chạy CLI và hàm checkMarkets với dữ liệu thật trên Node 24 có --use-env-proxy. Cả hai xác nhận Tiki TK-272420799-272420800, 434.000 đồng, ảnh 280×280. Trang chi tiết báo còn hàng khi kiểm tra. Shopee công khai không đọc được phản hồi tìm kiếm. Lazada từ chối truy cập ở bước tìm kiếm. Kết quả phụ thuộc mạng và thời điểm. Nếu máy chủ cần proxy môi trường, bật NODE_USE_ENV_PROXY=1 khi khởi động Node 24. Chromium dùng dữ liệu mô phỏng.
+
+Đạt lint, typecheck, build, 118 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra ba kết quả riêng và thông báo giới hạn truy cập trên giao diện.
