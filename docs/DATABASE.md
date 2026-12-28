@@ -1,0 +1,83 @@
+# Dữ liệu AI Business Studio
+
+## Phạm vi kiểm chứng
+
+Đọc tĩnh toàn bộ [studio/db](../studio/db) tại `2f34b47`, gồm 001–014, `migrate.mjs`, `owner.mjs` và đối chiếu [lớp truy cập](../studio/lib/db.ts). Mô hình dưới đây là kết quả theo mã sau 014. Chưa kiểm tra cấu hình, quyền thực cấp hoặc phiên bản trên máy chủ chạy thật. 00C không kết nối hay thay đổi CSDL.
+
+## Bảng và quan hệ hiện tại
+
+PostgreSQL dùng schema `studio` và pgcrypto. Các cột id UUID của bảng nghiệp vụ được tạo bằng `gen_random_uuid()`, mốc thời gian tạo dùng `timestamptz`. Các quan hệ sau thuộc cùng schema trừ khi ghi khác.
+
+| Bảng | Khóa, trường và ràng buộc |
+|---|---|
+| `offices` | PK `id`, `name` dài 1–90 sau trim, `enabled` mặc định true, `task_limit` nguyên 0–100000 hoặc NULL nếu chưa đặt, `created_at` |
+| `accounts` | PK `id`, `email` duy nhất, `password_hash`, FK `office_id → offices.id`, `role` mặc định manager. Chỉ owner có office_id NULL và ngược lại |
+| `sessions` | PK `digest` kiểu bytea, FK `account_id → accounts.id` xóa theo tài khoản, `expires` mặc định sau 12 giờ |
+| `tasks` | PK `id`, FK `office_id → offices.id`, `title` 1–500 ký tự sau trim, `stage` nguyên 0–4, `paused`, `version`, `created_at`, các trường hồ sơ bên dưới |
+| `audit` | PK `id` bigint identity, FK `actor → accounts.id` và `office_id → offices.id`, `event`, `created_at`. Sự kiện cấp văn phòng, không có FK task_id |
+| `ledger` | PK `id`, FK `task_id → tasks.id`, `office_id → offices.id`, `actor → accounts.id`, `created_at`, `kind`, `amount` bigint 1–999999999999 đồng, `day`, `due` tùy loại, FK `parent → ledger.id`, `note`, `void_reason`, FK `void_actor → accounts.id` và `void_at` khi hủy |
+| `public.studio_migrations` | Bảng kỹ thuật ngoài schema studio, PK `version` nguyên và `checksum` text. Trình chạy dùng giao dịch và khóa tư vấn, đối chiếu SHA-256 của từng SQL trước khi áp dụng bản còn thiếu |
+
+Một văn phòng có nhiều tài khoản thành viên, nhiệm vụ, sự kiện và bút toán. Hiện không có bảng thành viên nhiều-nhiều. Một tài khoản có nhiều phiên. Một nhiệm vụ có nhiều bút toán. `post_ledger` kiểm tra cùng văn phòng và nhiệm vụ khi tham chiếu bản ghi khác. FK riêng lẻ không tự bảo đảm điều kiện ghép này. Chỉ mục sổ gồm `(task_id, day)` và `(parent)`.
+
+## Hồ sơ và vòng đời nhiệm vụ
+
+`stage` bắt đầu ở 0, `paused` mặc định false. `version` và `library_version` khởi điểm 0. Các cột JSONB sau thuộc `tasks`. Ngoại trừ `discovery` có thể NULL, các cột JSONB không NULL.
+
+| Trường | Nội dung và liên kết |
+|---|---|
+| `history`, mảng | Sự kiện tạo, duyệt, tạm dừng, tiếp tục, lưu phiếu, tìm kiếm, kiểm tra Tiki, phương án, từ chối sản phẩm đề xuất và giao việc. Không thay thế audit |
+| `dossier`, đối tượng | Phiếu theo phòng. Bước 0 `market/source`, 1 `analysis`, 2 `strategy/campaign/content/calendar/finance/website`, 3 `customers/sales`. Bước 4 hoàn thành |
+| `discovery` | Báo cáo tìm kiếm mới nhất, `items` tối đa 10 ứng viên. Sản phẩm được chọn nằm ở `dossier.source`, phân tích ở `dossier.analysis` |
+| `plans`, đối tượng | Kịch bản lợi nhuận theo khóa `sàn:SKU`, gồm bán trực tiếp hoặc Affiliate, giá, vốn, tỷ lệ, chi phí, quảng cáo và số đơn |
+| `library`, mảng | Bản chụp chiến dịch, ngày sản xuất, số phiên bản, bản thảo, tác giả, trạng thái duyệt, người duyệt, lịch `publication` và số liệu `metrics` nếu có |
+| `other_leads`, mảng | Hồ sơ khách chưa mở. Cặp `customers/sales` đang mở nằm trong dossier. Đổi khách mang theo cả liên hệ và đơn dự kiến |
+| `contacts`, mảng | Lịch sử tư vấn của khách đang mở, gồm người ghi, thời điểm, kết quả, chi tiết và ngày hẹn |
+| `quotes`, mảng | Đơn dự kiến của khách đang mở, lưu bí danh, sản phẩm, đầu vào tính toán, tác giả và quyết định duyệt |
+
+Không có bảng riêng cho sản phẩm, chiến dịch, khách hàng hoặc đơn bán thật trong 001–014. `dossier.finance` và `plans` phục vụ dự báo. Duyệt `quotes` hoặc lưu số liệu marketing không tự ghi thu vào `ledger`.
+
+## Diễn tiến theo migration
+
+| SQL | Hành vi theo mã |
+|---|---|
+| 001 | Tạo năm bảng đầu, đăng nhập, quyền, hạn mức, `task_action`. Tạo nhiệm vụ đếm mọi dòng cùng văn phòng có stage < 4, kể cả tạm dừng. Duyệt tăng một bước khi có ghi chú và đang chạy. Không có hành động hủy toàn nhiệm vụ ở đây |
+| 002 | `save_sheet` thay phiếu đúng phòng và bước, giá trị chuỗi, tối đa 24.000 byte, ghi lịch sử |
+| 003 | `record_scan` ghi discovery ở bước 0, giới hạn 75.000 byte |
+| 004 | `record_tiki_check` ghi available/sold/unknown. Trigger `guard_tiki_stock` chặn 0 → 1 nếu kết quả xác định gần nhất là sold. Unknown không gỡ chặn |
+| 005 | `save_plan` gắn phương án với mã có trong báo cáo nguồn ở bước 0 |
+| 006 | `reject_product` đưa 1 → 0, lưu lý do và bản chụp source/analysis rồi gỡ hai phiếu khỏi dossier. `guard_replacement` ngăn trình lại mã hoặc liên kết đã loại và kiểm tra liên kết thay thế |
+| 007 | `edit_content` lưu pending theo chiến dịch và ngày sản xuất từ ngày bắt đầu đến trước ngày kết thúc. Bản chờ có thể approved hoặc revise. Lưu tiêu đề, nội dung, kịch bản, lời kêu gọi |
+| 008 | `plan_post` chỉ lên lịch bản approved. Lịch trong khoảng chiến dịch, không trước sản xuất. Từ scheduled chuyển done hoặc cancelled. Có thể xếp lại lịch đã hủy. Done là trạng thái ghi nhận |
+| 009 | `save_metrics` cho bản approved và done, lưu views, clicks, orders, ads, other, revenue, adRevenue dạng chuỗi số. Doanh thu quảng cáo không vượt tổng doanh thu |
+| 010 | `switch_lead` hoán đổi hồ sơ theo chỉ số trong other_leads, dùng -1 để chuyển sang hồ sơ trống khi có hồ sơ hiện tại |
+| 011 | Mở rộng chuyển hồ sơ kèm contacts. `log_contact` kiểm tra trạng thái và hẹn theo giờ Việt Nam, xóa hẹn và chặn ghi tiếp khi ngừng liên hệ |
+| 012 | Phiên bản cuối `switch_lead` mang theo cả quotes. `review_quote` trình pending từ khách đang mở, duyệt approved hoặc trả returned có lý do. Không duyệt nếu thay bí danh hoặc ngừng liên hệ. `guard_pending_quotes` chặn 3 → 4 khi còn đơn mới nhất đang chờ ở bất kỳ hồ sơ nào |
+| 013 | Thêm ledger và `post_ledger` cho bước 2–4 không tạm dừng. Thu income, chi expense, phải thu receivable, phải trả payable, thanh toán payment. Công nợ cần hạn, thanh toán không vượt dư nợ. Void đánh dấu hủy có lý do, người và thời điểm, chặn hủy gốc khi còn thanh toán hiệu lực |
+| 014 | `assign_room` ghi sự kiện assign theo phòng và bước trong history, kèm người giao, nội dung, hạn từ hôm nay theo giờ Việt Nam và cờ ưu tiên. Không tạo bảng giao việc |
+
+Các thao tác ghi nghiệp vụ kiểm tra văn phòng, vai trò và phiên bản theo từng hàm. Ghi nhiệm vụ thông thường tăng `version`. Các thao tác 007–009 khóa dòng, kiểm tra cả hai phiên bản và chỉ tăng `library_version`. Khi kết chuyển phải bảo toàn cả hai. Dấu vết nộp phiếu được suy ra từ lần save đầu sau giao trong vòng duyệt.
+
+## Phiên, vai trò và RLS
+
+`authenticate` chuẩn hóa email, băm SHA-256 mật khẩu trước khi dùng pgcrypto bcrypt hệ số 12. Đăng ký tạo văn phòng và manager. Chủ sở hữu được cấp bằng công cụ quản trị `owner.mjs`. Phiên dùng token ngẫu nhiên 32 byte, DB lưu digest SHA-256. Server lấy cookie `studio_session`, đặt `studio.token` cục bộ trong giao dịch. `me()` kiểm tra digest, hạn và văn phòng đang mở hoặc vai trò owner. `logout` thu hồi phiên đó. `configure` dành cho owner, thay hạn mức và trạng thái, khóa văn phòng sẽ xóa phiên của thành viên.
+
+`studio_app` được tạo với NOSUPERUSER và NOBYPASSRLS. Sáu bảng studio đều bật RLS. Quyền đọc trực tiếp của role ứng dụng theo policy:
+
+| Policy | Phạm vi SELECT |
+|---|---|
+| `read_office` | Văn phòng của mình hoặc mọi văn phòng với owner |
+| `read_accounts` | Chính mình hoặc mọi tài khoản với owner, chỉ cột id, email, office_id, role |
+| `read_tasks`, `read_ledger` | Cùng office_id với me(). Owner không có office_id, không được mặc nhiên đọc dữ liệu nghiệp vụ |
+| `read_audit` | Chỉ owner |
+| sessions | Không cấp SELECT trực tiếp, không có policy đọc cho studio_app |
+
+Không có quyền ghi bảng trực tiếp cho studio_app theo các migration này. Các hàm ghi dùng SECURITY DEFINER với search_path cố định, tự kiểm tra danh tính, quyền và phạm vi. Manager ghi nghiệp vụ, viewer chỉ đọc trong phạm vi được cấp. Không suy rộng RLS của role ứng dụng sang tài khoản quản trị hoặc chủ bảng. Kiểm thử cả hàm và API phía máy chủ.
+
+## Mục tiêu và chuyển đổi cần phê duyệt riêng
+
+- Giữ PostgreSQL, RLS, RBAC và liên kết tài khoản–văn phòng. Chuyển danh tính sang Supabase Auth cần ánh xạ UID với accounts.id, xử lý phiên và kiểm tra lại từng policy. Không giả định có thể nhập trực tiếp hash hiện tại.
+- Đáp ứng hai quy trình độc lập, trạng thái hủy, truy vết giao việc, quyền gửi liên kết, đơn thật, hoa hồng, chi phí công cụ và gói thuê. Dữ liệu hiện tại chưa thể hiện đầy đủ các quan hệ này. Chưa chốt DDL hay tên bảng mới.
+- Trước chuyển đổi, kiểm kê phiên bản, checksum, vai trò, quyền, số dòng từng văn phòng, quan hệ JSONB và tổng tiền theo loại. Sao lưu PostgreSQL nhất quán bằng pg_dump định dạng tùy chỉnh, lưu riêng vai trò, quyền và cấu hình cần phục hồi trong kho bảo mật. Không đưa bản sao hoặc bí mật vào Git.
+- Phục hồi bằng pg_restore vào cụm cô lập tương thích có pgcrypto. Kiểm tra bản cũ, ánh xạ định danh, khóa ngoại, lịch sử, hai bộ đếm phiên bản và tổng sổ. Dùng migration mới sau phê duyệt, không sửa SQL đã áp dụng. Thử đăng nhập, thu hồi phiên, truy cập chéo, lỗi giữa chừng và chạy lại trên bản sao.
+- Trước chuyển thật, chốt thời điểm sao lưu, kiểm soát ghi đồng thời và kế hoạch đối soát thay đổi phát sinh. Nếu mất liên kết, sai số tiền hoặc sai quyền, dừng ghi, phục hồi bản tương thích vào cụm riêng, đối soát phần phát sinh, chuyển lại ứng dụng và xác thực cũ sau kiểm tra. Giữ bản gốc cho tới nghiệm thu. Chưa thực hiện các bước này trong 00C.

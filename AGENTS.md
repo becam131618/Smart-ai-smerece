@@ -2,7 +2,17 @@
 
 ## Trước khi sửa
 
-1. Đọc nhiệm vụ đã được chủ dự án phê duyệt, các chỉ dẫn áp dụng cho đường dẫn cần sửa và tài liệu liên quan. Bắt đầu với [tiến độ](docs/PROGRESS.md), [lộ trình](docs/ROADMAP.md), [kiến trúc](docs/ARCHITECTURE.md) và [kế hoạch tích hợp](docs/INTEGRATION_PLAN.md). Đọc PRD 1.0 Baseline và mẫu giao diện đã duyệt, kể cả khi được cung cấp ngoài repository.
+1. Mọi phiên làm việc phải đọc nhiệm vụ được duyệt, chỉ dẫn áp dụng cho đường dẫn cần sửa và bộ đặc tả trong repository trước khi sửa mã. Không dựa vào trí nhớ các cuộc trò chuyện cũ. Đọc theo thứ tự ưu tiên sau.
+
+   1. [PRD.md](docs/PRD.md) — mục tiêu và chức năng.
+   2. [UI_SPEC.md](docs/UI_SPEC.md) — giao diện và mẫu được duyệt.
+   3. [ARCHITECTURE.md](docs/ARCHITECTURE.md) — kiến trúc.
+   4. [DATABASE.md](docs/DATABASE.md) — dữ liệu, quyền và khôi phục.
+   5. [ROADMAP.md](docs/ROADMAP.md) — thứ tự phát triển.
+   6. [ACCEPTANCE_CRITERIA.md](docs/ACCEPTANCE_CRITERIA.md) — nghiệm thu.
+   7. [PROGRESS.md](docs/PROGRESS.md) — tiến độ thực tế.
+
+   Đọc thêm [kiểm kê](docs/LEGACY_INVENTORY.md), [kế hoạch tích hợp](docs/INTEGRATION_PLAN.md) và tài liệu liên quan. Khi tài liệu mâu thuẫn phải báo cáo, không tự ý đổi đặc tả hoặc tự chọn mẫu thay thế.
 2. Kiểm tra `git status -sb`, nhánh, remote và diff, kể cả phần đã stage. Ghi lại SHA nền trước thay đổi lớn. Không ghi đè, hoàn tác hoặc đưa thay đổi chưa commit của chủ dự án vào commit của nhiệm vụ.
 3. Giữ nguyên mục tiêu, PRD 1.0 Baseline, mẫu giao diện, ba cổng và hai phòng nghiệp vụ độc lập. Không nhảy giai đoạn hoặc mở rộng phạm vi. Nếu yêu cầu mâu thuẫn, báo rõ điểm cần chủ dự án quyết định trước khi sửa phần liên quan.
 

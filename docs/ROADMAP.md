@@ -18,6 +18,6 @@ PRD 1.0 Baseline quy định thứ tự dưới đây. [ROADMAP.md ở gốc](..
 
 ## Cách tiếp tục
 
-- 00B chỉ cập nhật tài liệu. Dừng chờ chủ dự án nghiệm thu, không tự chuyển sang 01.
+- Chủ dự án đã nghiệm thu 00B trong phạm vi năm file. 00C hoàn thiện [PRD](PRD.md), [giao diện](UI_SPEC.md), [dữ liệu](DATABASE.md), [kiểm kê](LEGACY_INVENTORY.md) và [tiêu chí nghiệm thu](ACCEPTANCE_CRITERIA.md). Dừng chờ nghiệm thu 00C, không tự chuyển sang 01.
 - Thực hiện đúng thứ tự và phạm vi được duyệt. Đối chiếu mã có sẵn trước mỗi giai đoạn theo [kế hoạch tích hợp](INTEGRATION_PLAN.md). Ưu tiên tận dụng, sửa chữa, nâng cấp rồi hoàn thiện.
 - Tiếp tục trực tiếp trên `studio/09-tools` cho các nhiệm vụ đã duyệt, không tạo nhánh hay PR theo giai đoạn. Kiểm thử và cập nhật [tiến độ](PROGRESS.md) sau mỗi nhiệm vụ theo [AGENTS.md](../AGENTS.md).

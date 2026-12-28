@@ -18,7 +18,11 @@ Repository `becam131618/Smart-ai-smerece`, nhánh làm việc `studio/09-tools`,
 
 Rà soát phiếu website trong quy trình bán hàng để dùng lại phần phù hợp ở 08. Việc đã có mã chưa chứng minh từng giai đoạn đã đạt yêu cầu. Đặc biệt, lịch đăng thủ công chưa xác nhận đăng tự động, đơn dự kiến chưa xác nhận doanh thu, phản hồi mô phỏng chưa xác nhận kết nối thật.
 
-## Quy trình cho nhiệm vụ được duyệt sau 00B
+## Đối chiếu 00C
+
+Mốc 00B đã nghiệm thu là `2f34b47`. Sử dụng [kiểm kê](LEGACY_INVENTORY.md) để xác định phần giữ lại, sửa, nâng cấp hoặc thay thế. Đối chiếu [PRD](PRD.md) cho từng lần bàn giao, [ánh xạ menu](UI_SPEC.md) khi đổi lối vào và [dữ liệu](DATABASE.md) khi đụng tới quyền hoặc lưu trữ. Ghi bằng chứng theo [tiêu chí nghiệm thu](ACCEPTANCE_CRITERIA.md). 00C chỉ lập tài liệu, không thực hiện chuyển đổi.
+
+## Quy trình cho nhiệm vụ triển khai được duyệt
 
 1. Đọc [quy định](../AGENTS.md), [lộ trình](ROADMAP.md) và [tiến độ](PROGRESS.md). Kiểm tra nhánh, remote, trạng thái và diff. Ghi SHA nền trước sửa lớn. Tách thay đổi của chủ dự án khỏi phạm vi commit.
 2. Tìm chức năng tương ứng trong Studio và Vite legacy. Xác định nơi gọi, API, luồng dữ liệu, quyền, cấu hình và kiểm thử liên quan. Sửa trực tiếp khi khả thi. Chỉ viết mới phần chưa đáp ứng. Trước khi bỏ mã trùng hoặc sai, xác minh phụ thuộc, tác động, dữ liệu và đường khôi phục.

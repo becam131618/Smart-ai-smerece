@@ -30,6 +30,12 @@ Giữ liên kết giữa nhiệm vụ, nguồn và sản phẩm được chọn,
 
 Giữ mẫu đã duyệt, mặc định tối, hỗ trợ sáng, không tự thay đổi thiết kế. Các khoảng cách trên cần nhiệm vụ được duyệt riêng. Ưu tiên Script, API, mã nguồn mở và AI cục bộ. Chỉ bổ sung FastAPI, Redis, Celery, n8n, FFmpeg, ComfyUI và Local Agent ở giai đoạn nghiệp vụ tương ứng.
 
+## Hợp đồng nghiệp vụ theo [PRD](PRD.md)
+
+Giám đốc chọn phòng, nhân viên và công cụ theo quyền. Ba chế độ thủ công, bán tự động và tự động dùng chung cơ chế duyệt, kiểm soát chi phí, tạm dừng và hủy. Ưu tiên bán tự động ban đầu. Tư vấn nhiều sản phẩm phải kiểm tra quyền trước khi chủ động gửi liên kết.
+
+Dịch vụ website đi từ tiếp nhận yêu cầu qua phân tích dự án, thiết kế UI/UX, lập trình, kiểm thử, triển khai đến bàn giao và bảo trì. Phiếu website gắn với bước bán hàng hiện tại là điểm cần xử lý sau phê duyệt. Tham chiếu [dữ liệu và quyền](DATABASE.md), [giao diện](UI_SPEC.md) và [nghiệm thu](ACCEPTANCE_CRITERIA.md).
+
 ## Bảo toàn hệ thống
 
 Tiếp tục sửa trực tiếp Studio trên `studio/09-tools`. Đánh giá khả năng dùng lại Smart AI Commerce trước khi thay thế. Không dựng bản song song nếu có thể sửa ứng dụng hiện tại. Thực hiện theo [quy định phát triển](../AGENTS.md) và [kế hoạch tích hợp](INTEGRATION_PLAN.md).

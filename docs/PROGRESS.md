@@ -1,6 +1,14 @@
 # AI Business Studio
 
-## 00B · Quy định phát triển chính thức — chờ nghiệm thu
+## 00C · Hoàn thiện đặc tả và khóa giao diện — chờ nghiệm thu
+
+- **Giai đoạn 00** trên `studio/09-tools`, nền `2f34b47a6ff4b08c0d82dfd1a7390a9ee8ea8b0c`. Chủ dự án đã nghiệm thu 00B trong phạm vi năm file.
+- Tạo [PRD 1.0 Baseline](PRD.md), [UI_SPEC và wireframe](UI_SPEC.md), [DATABASE](DATABASE.md), [LEGACY_INVENTORY](LEGACY_INVENTORY.md), [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md). Đồng bộ [AGENTS](../AGENTS.md), [kiến trúc](ARCHITECTURE.md), [lộ trình](ROADMAP.md), [kế hoạch tích hợp](INTEGRATION_PLAN.md) và nhật ký này.
+- [Danh mục tham chiếu](design-reference/README.md) ghi 20 lượt hình, hai mẫu lặp theo quan sát. Thiếu tệp gốc có thể sao chép vào Git. Không tự thay mẫu.
+- Kiểm tra tĩnh các liên kết, đường dẫn kiểm kê, bảng màu, nhóm menu, chín khối, thứ tự 00–10, migration 001–014 và diff tài liệu. Chưa xác minh DB triển khai, giao diện chạy thật hay dịch vụ ngoài. Không chạy migration, thay package, giao diện hoặc mã ứng dụng.
+- Dừng chờ nghiệm thu. 01A mới là đề xuất kiểm kê phụ thuộc và lập kế hoạch kiểm chứng nền móng trước chuyển đổi.
+
+## 00B · Quy định phát triển chính thức — đã nghiệm thu
 
 - Dự án **Văn phòng kinh doanh AI** giữ PRD 1.0 Baseline, mục tiêu, giao diện đã duyệt, ba cổng và hai phòng nghiệp vụ độc lập. Giai đoạn hiện tại là 00.
 - Nhánh duy nhất dùng để tiếp tục công việc là `studio/09-tools`. Commit nền trước 00B là `9b28d2b1eeb095daf53632970f73506ee4901e62`. Không tạo nhánh hoặc PR theo nhiệm vụ. Chủ dự án xử lý riêng PR #1–#11.
