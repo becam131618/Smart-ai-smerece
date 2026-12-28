@@ -48,6 +48,11 @@ export function Admin({ data, m }: { data: Space; m: string }) {
             </Link>
           ))}
         </div>
+        <section className="panel stack">
+          <h3>Gói thuê và tài nguyên</h3>
+          <p>{offices.filter(o => o.task_limit !== null).length} văn phòng đã đặt hạn mức nhiệm vụ.</p>
+          <p>Chưa kết nối thanh toán gói thuê. Chưa có số liệu chi phí và doanh thu nền tảng.</p>
+        </section>
         {links}
         <section className="panel">
           <h3>Phân bổ hạn mức</h3>

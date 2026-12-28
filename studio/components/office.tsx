@@ -1,3 +1,5 @@
+import { queues } from "@/lib/overview";
+import { Overview, ReviewList } from "./overview";
 import { MarketCheck } from "./market-check";
 import { OllamaCheck } from "./ollama-check";
 import { EveningReport } from "./evening";
@@ -220,6 +222,7 @@ export function Office({
         <Link href="?m=director">Về danh sách nhiệm vụ</Link>
       </section>
     );
+  const left = o.task_limit === null ? null : Math.max(0, o.task_limit - active.length);
   const quota = (
     <section className="panel stack">
       <h3>Hạn mức tài nguyên</h3>
@@ -228,6 +231,9 @@ export function Office({
         {o.task_limit === null ? "Chưa đặt giới hạn" : "Tối đa " + o.task_limit}
       </p>
       {!!o.task_limit && <progress value={active.length} max={o.task_limit} />}
+      {left !== null && <p className={left <= (o.task_limit ?? 0)*0.2 ? "warning" : ""}>
+        {left === 0 ? "Đã hết hạn mức" : (left <= (o.task_limit ?? 0)*0.2 ? "Sắp hết · " : "") + "Còn " + left + " nhiệm vụ"}
+      </p>}
       <small>Chưa đo mức tiêu thụ AI</small>
     </section>
   );
@@ -261,29 +267,17 @@ export function Office({
     </Link>
   );
   if (m === "home")
-    return (
-      <div className="stack">
-        <section className="banner stack">
-          <small>ĐIỀU PHỐI CÔNG VIỆC</small>
-          <h2>{o.name}</h2>
-          <p>
-            {active.length} nhiệm vụ đang mở · {tasks.length - active.length} đã
-            hoàn thành
-          </p>
-          {open}
-        </section>
-        <div className="columns">
-          <div className="stack">
-            <section className="panel">
-              <h3>Quy trình bán hàng</h3>
-              <Flow stage={-1} />
-            </section>
-            {list(tasks)}
-          </div>
-          {quota}
-        </div>
-      </div>
-    );
+    return <><Overview tasks={tasks} edit={edit} full={left === 0} />{quota}</>;
+  if (m === "tasks")
+    return <>
+      {open}
+      <ReviewList tasks={tasks} />
+      <section id="running"><h3>Đang xử lý</h3>{list(queues(tasks).running)}</section>
+      <section><h3>Tạm dừng</h3>{list(active.filter(t => t.paused))}</section>
+      <section><h3>Hoàn thành</h3>{list(tasks.filter(t => t.stage >= 4))}</section>
+      <WorkQueue tasks={tasks} />
+      <section className="panel"><h3>Quy trình bán hàng</h3><Flow stage={-1} /></section>
+    </>;
   if (m === "staff")
     return (
       <div className="stack">

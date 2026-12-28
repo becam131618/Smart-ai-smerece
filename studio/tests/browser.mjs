@@ -60,9 +60,16 @@ async function checkTaskLinks(client, id) {
   const peer = await page();
   const address = email();
   await auth(peer, false, address, "Văn phòng B");
-  await go(peer, "/office?m=director");
-  await peer.fill("textarea[name=note]", "Nhiệm vụ riêng B");
-  await peer.click("[value=create]");
+  await peer.setViewportSize({ width: 360, height: 540 });
+  const note = peer.locator(".goal textarea");
+  await note.fill("   ");
+  await peer.locator(".goal button").click();
+  assert.equal(await note.evaluate(el => el.matches(":invalid")), true);
+  await note.fill("Nhiệm vụ riêng B " + "Kiểm tra dữ liệu tiếng Việt dài ".repeat(10));
+  await note.focus();
+  await fits(peer);
+  assert.equal(await peer.locator(".dock").isVisible(), false);
+  await peer.locator(".goal button").click();
   await peer.locator("#task-review").waitFor();
   const other = new URL(peer.url()).searchParams.get("id");
   assert.ok(other && other !== id);
@@ -89,6 +96,17 @@ async function checkTaskLinks(client, id) {
     await peer.reload();
     await peer.locator("#task-review h3", { hasText: "Nhiệm vụ riêng B" }).waitFor();
     assert.equal(await peer.locator("[value=create], [value=pause], [value=approve]").count(), 0);
+    await go(peer, "/office");
+    await peer.getByText(/Bạn chỉ có quyền xem/).waitFor();
+    assert.equal(await peer.locator(".goal").count(), 0);
+    await fits(peer);
+    const destinations = await peer.locator("aside nav a").evaluateAll(links=>links.map(link=>link.href));
+    for (const url of destinations) {
+      await peer.goto(url);
+      await peer.locator("main h1").waitFor();
+      assert.equal(await peer.locator("main [value=create],main [value=approve],main [value=pause]").count(),0);
+      await fits(peer);
+    }
     await denied(peer, "/owner");
     await go(peer, "/office?m=tools");
     assert.equal(await peer.getByRole("button", { name:"Kiểm tra ba sàn" }).count(), 0);
@@ -119,6 +137,14 @@ async function matrix(p, name) {
         await p.locator(".theme").click();
       await p.waitForSelector("html[data-theme=" + theme + "]");
       await fits(p);
+      if (screens && ["overview","owner","storefront"].includes(name) && [390,1440].includes(width)) {
+        await mkdir(screens, { recursive: true });
+        const portal = name === "overview" ? "office" : name;
+        await p.screenshot({
+          path: [screens + "/" + portal, width === 390 ? "mobile" : "desktop", theme].join("-") + ".png",
+          animations: "disabled",
+        });
+      }
       if (
         screens &&
         (width === 1440 || width === 390) &&
@@ -133,8 +159,8 @@ async function matrix(p, name) {
     }
   }
   await p.locator(".theme").click();
-  if (await p.locator(".desktop").count()) {
-    await p.locator(".desktop").click();
+  if (await p.locator("button.desktop").count()) {
+    await p.locator("button.desktop").click();
     await p.locator(".compact").waitFor();
     await fits(p);
   }
@@ -149,8 +175,10 @@ async function navigation(p, n) {
     await p.locator("header .mobile").click();
     await p.getByTitle(title, { exact: true }).click();
     await p.waitForURL(url);
+    await p.locator("aside nav a[aria-current=page]").waitFor({state:"attached"});
+    assert.equal(await p.locator("aside nav a[aria-current=page]").getAttribute("title"), title);
     await p
-      .getByRole("heading", { level: 1, name: title, exact: true })
+      .getByRole("heading", { level: 1, name: title === "Tổng quan" ? "Tổng quan văn phòng" : title, exact: true })
       .waitFor();
     await fits(p);
   }
@@ -163,6 +191,10 @@ try {
     admin = await page();
   await go(client, "/");
   await client.waitForURL(base + "/storefront");
+  assert.equal(await client.locator("html").getAttribute("data-theme"), "dark");
+  await client.locator(".theme").click();
+  await client.reload();
+  await client.waitForSelector("html[data-theme=light]");
   await matrix(client, "storefront");
   for (const anchor of ["features", "process", "plans", "help"]) {
     await client.locator('a[href="/storefront#' + anchor + '"]').first().click();
@@ -177,7 +209,29 @@ try {
   await denied(client, "/owner");
   await go(client, "/office");
   await matrix(client, "overview");
-  await navigation(client, 16);
+  await client.locator("button.desktop").click();
+  await client.locator(".shell:not(.compact)").waitFor();
+  assert.equal(await client.locator("aside").evaluate(el => el.offsetWidth),252);
+  await client.evaluate(() => window.scrollTo(0,document.body.scrollHeight));
+  await client.getByText("Chưa đo mức tiêu thụ AI").waitFor();
+  assert.equal(await client.locator(".navGroup").count(), 4);
+  assert.equal(await client.locator(".metrics .panel").count(), 4);
+  await client.getByText("Chưa đủ dữ liệu", {exact:true}).waitFor();
+  await client.locator(".metrics a").last().click();
+  await client.locator("#pending").waitFor();
+  await client.goBack();
+  await client.locator(".metrics").waitFor();
+  await client.reload();
+  await client.locator(".goal").waitFor();
+  await navigation(client, 15);
+  for (const [parent, child] of [["strategy","campaign"],["sales","customers"]]) {
+    await go(client, "/office?m=" + parent);
+    await client.locator('main nav a[href="?m=' + child + '"]').click();
+    await client.waitForURL(base + "/office?m=" + child);
+    await client.reload();
+    await client.locator('aside a[aria-current][href="?m=' + parent + '"]').waitFor({state:"attached"});
+    await fits(client);
+  }
   if (process.env.CHECK_DISCOVERY === "yes") {
     await go(client, "/office?m=tools");
     const localAI = client.getByRole("region", {name:"Ollama cục bộ"});
@@ -192,9 +246,17 @@ try {
     await matrix(client, "tools");
     await go(client, "/office");
   }
-  await client.getByLabel("Tìm chức năng").click();
+  const search = client.getByRole("button", {name:"Tìm chức năng"});
+  await search.focus();
+  await client.keyboard.press("Enter");
+  await client.getByRole("dialog").waitFor();
+  await client.keyboard.press("Escape");
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  await search.click();
   await client.fill("[type=search]", "giam doc");
   await client.locator(".pop a").click();
+  await client.waitForURL(base + "/office?m=director");
+  await client.locator("[value=create]").waitFor();
   await client.fill(
     "textarea[name=note]",
     "Tìm tai nghe không dây dưới 500.000 đồng",
@@ -819,6 +881,14 @@ try {
     await assistant.getByText("Điền điểm cần kiểm tra vào ô trống").click();
     assert.equal(await client.inputValue("[name=risk]"), "Ghi chú tự nhập");
     await fits(client);
+    await go(client, "/office");
+    await client.locator(".metrics a").last().click();
+    const pending = client.locator("#pending a").filter({hasText:"Duyệt sản phẩm"});
+    await pending.first().waitFor();
+    const expected = new URL(directorUrl).searchParams.get("id");
+    await client.locator('#pending a[href*="' + expected + '"]').click();
+    await client.locator("#task-review").waitFor();
+    assert.equal(new URL(client.url()).searchParams.get("id"), expected);
     await client.goto(directorUrl);
     await director.getByText("Sản phẩm đang chờ duyệt").waitFor();
     assert.equal(await director.getByText("Trình quản lý duyệt").count(), 0);
@@ -930,6 +1000,10 @@ try {
   await loginManager(client, manager, randomUUID(), refused);
   await loginManager(client, manager, password, "/office");
   await go(client, "/office?m=director");
+  await go(client, "/office");
+  await client.locator(".directorBox").getByText("Đã đạt hạn mức nhiệm vụ.").waitFor();
+  assert.equal(await client.locator(".goal").count(), 0);
+  await go(client, "/office?m=director");
   await client.fill("textarea[name=note]", "Vượt hạn mức");
   await client.click("[value=create]");
   await client.getByText("Đã đạt hạn mức nhiệm vụ.").waitFor();
@@ -939,7 +1013,7 @@ try {
   await denied(admin, "/owner");
   assert.deepEqual(errors, []);
   console.log(
-    "Đạt 3 giao diện × 4 kích thước × 2 chế độ, 29 mục, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",
+    "Đạt 3 giao diện × 4 kích thước × 2 chế độ, 28 mục chính, 2 tab, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",
   );
 } finally {
   await browser.close();

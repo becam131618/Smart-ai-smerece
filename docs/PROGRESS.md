@@ -1,6 +1,12 @@
 # AI Business Studio
 
-## 01A · Nền móng ứng dụng — chờ nghiệm thu
+## 01B · Chuẩn hóa giao diện — chờ nghiệm thu
+
+- Chủ dự án đã nghiệm thu 01A trong phạm vi thử nghiệm. Nền `794bd825edadb8ee251acce40bc9beed9a917d18` trên `studio/09-tools`.
+- Đồng bộ ba cổng, mặc định tối, lưu lựa chọn sáng, sidebar 252 px, bốn nhóm và 15 mục, bảo toàn URL cũ. Chín khối tổng quan dùng dữ liệu được phép đọc, giao việc bằng cơ chế hiện có.
+- Lint, typecheck, build, 123 kiểm thử Studio, 382 Vite, 12 server và Chromium đạt. [Báo cáo 01B và 12 ảnh](reports/01B.md) ghi giới hạn thiết bị giả lập, trạng thái tải toàn trang và dịch vụ ngoài. Chưa có A01 gốc để nghiệm thu đối chiếu. Chưa chuyển sang 01C.
+
+## 01A · Nền móng ứng dụng — đã nghiệm thu trong môi trường thử
 
 - Chủ dự án đã nghiệm thu tài liệu 00C với ngoại lệ thiếu ảnh gốc, kết thúc 00 và cho phép bắt đầu 01. Mốc chờ duyệt 00C trong lịch sử và lộ trình đã được giải quyết. Chưa nghiệm thu giao diện khi chưa đối chiếu A01.
 - Nhánh `studio/09-tools`, nền `059046b65a8c6d746657c236f05e801be1875e46`. Sửa Giám đốc chọn nhầm nhiệm vụ khi mã liên kết không hợp lệ. Bổ sung kiểm thử Chromium và RLS trên hai văn phòng.

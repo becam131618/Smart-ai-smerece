@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ListChecks,
   Menu,
   PanelLeft,
   Bell,
@@ -33,7 +34,13 @@ import {
 } from "lucide-react";
 import { Brand, Theme } from "./brand";
 import { logout } from "@/lib/actions";
-import { office, owner, normalize } from "@/lib/catalog";
+import {
+  officeMenu,
+  officeParent,
+  office,
+  owner,
+  normalize,
+} from "@/lib/catalog";
 const officeIcons = [
   LayoutDashboard,
   Bot,
@@ -51,6 +58,7 @@ const officeIcons = [
   Wallet,
   Plug,
   Settings,
+  ListChecks,
 ];
 const ownerIcons = [
   LayoutDashboard,
@@ -70,12 +78,14 @@ const ownerIcons = [
 export default function Shell({
   admin,
   current,
+  account,
   alerts,
   name,
   children,
 }: {
   admin: boolean;
   current: string;
+  account: string;
   alerts: string[];
   name: string;
   children: React.ReactNode;
@@ -83,11 +93,22 @@ export default function Shell({
   const [collapsed, setCollapsed] = useState(false),
     [popup, setPopup] = useState(""),
     [q, setQ] = useState("");
+  const trigger = useRef<HTMLElement | null>(null);
   const list = admin ? owner : office;
-  const matches = list.filter(([, title]) =>
-    normalize(title).includes(normalize(q)),
+  const menu = admin ? owner : officeMenu;
+  const active = admin ? current : officeParent(current);
+  const matches = (
+    admin
+      ? list
+      : [...officeMenu, ...office.filter(([k]) => officeParent(k) !== k)]
+  ).filter(([key, title]) =>
+    [title, list.find(([k]) => k === key)?.[1] ?? ""].some((label) =>
+      normalize(label).includes(normalize(q)),
+    ),
   );
   function toggle(k: string) {
+    if (document.activeElement instanceof HTMLElement)
+      trigger.current = document.activeElement;
     setPopup(popup === k ? "" : k);
   }
   return (
@@ -98,7 +119,10 @@ export default function Shell({
         (popup === "menu" ? "expanded" : "")
       }
       onKeyDown={(e) => {
-        if (e.key === "Escape") setPopup("");
+        if (e.key === "Escape" && popup) {
+          setPopup("");
+          trigger.current?.focus();
+        }
       }}
     >
       {popup && (
@@ -120,23 +144,30 @@ export default function Shell({
           </button>
         </div>
         <nav>
-          {list.map(([key, title], i) => {
-            const Icon = (admin ? ownerIcons : officeIcons)[i];
+          {menu.map(([key, title, group], i) => {
+            const Icon = admin
+              ? ownerIcons[i]
+              : officeIcons[office.findIndex(([k]) => k === key)];
             return (
-              <Link
-                key={key}
-                title={title}
-                aria-current={key === current ? "page" : undefined}
-                href={"?m=" + key}
-                onClick={() => setPopup("")}
-              >
-                <Icon />
-                <span>{title}</span>
-              </Link>
+              <Fragment key={key}>
+                {!admin && menu[i - 1]?.[2] !== group && (
+                  <span className="navGroup">{group}</span>
+                )}
+                <Link
+                  title={title}
+                  aria-current={key === active ? "page" : undefined}
+                  href={"?m=" + key}
+                  onClick={() => setPopup("")}
+                >
+                  <Icon />
+                  <span>{title}</span>
+                </Link>
+              </Fragment>
             );
           })}
         </nav>
         <form action={logout}>
+          <span className="account truncate mobileAccount">{account}</span>
           <button title="Đăng xuất">
             <LogOut />
             <span>Đăng xuất</span>
@@ -147,6 +178,7 @@ export default function Shell({
         <header className="row">
           <button
             aria-label="Mở danh mục"
+            aria-expanded={popup === "menu"}
             className="icon mobile"
             onClick={() => toggle("menu")}
           >
@@ -160,8 +192,10 @@ export default function Shell({
             <PanelLeft />
           </button>
           <strong className="truncate">{name}</strong>
+          <small className="desktop truncate">{account}</small>
           <button
             aria-label="Tìm chức năng"
+            aria-expanded={popup === "search"}
             className="icon ml-auto"
             onClick={() => toggle("search")}
           >
@@ -170,6 +204,7 @@ export default function Shell({
           <Theme />
           <button
             aria-label="Thông báo"
+            aria-expanded={popup === "alerts"}
             className="icon relative"
             onClick={() => toggle("alerts")}
           >
@@ -177,8 +212,13 @@ export default function Shell({
             {alerts.length > 0 && <i className="dot" />}
           </button>
           {popup === "search" && (
-            <div className="panel pop stack">
+            <div
+              role="dialog"
+              aria-label="Tìm chức năng"
+              className="panel pop stack"
+            >
               <input
+                aria-label="Từ khóa tìm kiếm"
                 autoFocus
                 type="search"
                 placeholder="Tìm chức năng"
@@ -222,7 +262,7 @@ export default function Shell({
               <Link
                 key={key}
                 href={"?m=" + key}
-                aria-current={current === key ? "page" : undefined}
+                aria-current={active === officeParent(key) ? "page" : undefined}
               >
                 <Icon />
                 {title}

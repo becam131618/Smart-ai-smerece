@@ -32,6 +32,7 @@ export const office = [
   ["finance", "Tài chính", "Theo dõi chi phí, đơn hàng và hoa hồng"],
   ["tools", "Tích hợp công cụ", "Kết nối sàn và dịch vụ AI"],
   ["settings", "Gói thuê và cài đặt", "Tài khoản và hạn mức văn phòng"],
+  ["tasks", "Công việc", "Theo dõi nhiệm vụ và hàng chờ duyệt"],
 ];
 export const owner = [
   ["home", "Tổng quan hệ thống", "Hoạt động quản trị"],
@@ -80,3 +81,20 @@ export const actions: Record<string, string> = {
   approve: "Duyệt",
   reject: "Từ chối sản phẩm · Trả về Nguồn",
 };
+
+export const officeGroups = [
+  ["Văn phòng", ["home", "director", "staff", "tasks"]],
+  ["Kinh doanh", ["market", "source", "analysis", "strategy", "content", "calendar", "sales"]],
+  ["Dịch vụ", ["website"]],
+  ["Quản lý", ["finance", "tools", "settings"]],
+] as const;
+const shortNames: Record<string, string> = {
+  market: "Thị trường", source: "Nguồn hàng", analysis: "Sản phẩm",
+  strategy: "Marketing", content: "Xưởng nội dung", sales: "Bán hàng",
+  tools: "Tích hợp", settings: "Cài đặt",
+};
+export const officeMenu = officeGroups.flatMap(([group, keys]) =>
+  keys.map(key => [key, shortNames[key] ?? office.find(([id]) => id === key)![1], group])
+);
+export const officeParent = (key: string) =>
+  key === "campaign" ? "strategy" : key === "customers" ? "sales" : key;

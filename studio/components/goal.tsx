@@ -1,0 +1,39 @@
+"use client";
+import { useFormStatus } from "react-dom";
+import { ArrowRight } from "lucide-react";
+import { task } from "@/lib/actions";
+
+function Submit() {
+  const { pending } = useFormStatus();
+  return (
+    <button className="primary" disabled={pending} aria-busy={pending}>
+      {pending ? "Đang giao nhiệm vụ…" : "Giao nhiệm vụ"} <ArrowRight />
+    </button>
+  );
+}
+
+export function Goal() {
+  return (
+    <form className="stack goal" action={task}>
+      <input type="hidden" name="op" value="create" />
+      <label>
+        Mục tiêu công việc
+        <textarea
+          name="note"
+          required
+          maxLength={500}
+          onChange={(e) =>
+            e.target.setCustomValidity(
+              e.target.value.trim() ? "" : "Hãy nhập mục tiêu công việc.",
+            )
+          }
+          onInvalid={(e) =>
+            e.currentTarget.setCustomValidity("Hãy nhập mục tiêu công việc.")
+          }
+          placeholder="Bạn muốn văn phòng làm gì hôm nay?"
+        />
+      </label>
+      <Submit />
+    </form>
+  );
+}

@@ -120,8 +120,8 @@ export default async function Store({
                     cho <em>kinh doanh</em>
                   </h1>
                   <p>
-                    Từ tìm nguồn hàng đến tư vấn khách hàng. Điều phối công việc
-                    trong một không gian và tự quyết định ở từng bước.
+                    Tìm nguồn hàng, chuẩn bị nội dung và tư vấn khách hàng trong
+                    cùng một văn phòng. Bạn quyết định ở từng bước.
                   </p>
                   <div className="flex flex-wrap items-center gap-5">
                     <Link className="primary" href="?auth=register">

@@ -1,6 +1,14 @@
 import { redirect, notFound } from "next/navigation";
 import { readSpace } from "@/lib/db";
-import { office, owner, stages, actions } from "@/lib/catalog";
+import Link from "next/link";
+import {
+  officeMenu,
+  officeParent,
+  office,
+  owner,
+  stages,
+  actions,
+} from "@/lib/catalog";
 import Shell from "./shell";
 import { Office } from "./office";
 import { Admin } from "./admin";
@@ -16,6 +24,14 @@ export async function Space({
   const { m = "home", id, status } = await searchParams;
   const entry = (admin ? owner : office).find(([k]) => k === m);
   if (!entry) notFound();
+  const parent = officeParent(m);
+  const tabs =
+    !admin && (parent === "strategy" || parent === "sales")
+      ? office.filter(([key]) => officeParent(key) === parent)
+      : [];
+  const title = admin
+    ? entry[1]
+    : officeMenu.find(([key]) => key === parent)?.[1];
   const alerts = admin
     ? data.events
         .slice(0, 5)
@@ -33,32 +49,55 @@ export async function Space({
   return (
     <Shell
       admin={admin}
+      account={data.user.email}
       current={m}
       alerts={alerts}
       name={admin ? "Quản trị chủ sở hữu" : data.offices[0].name}
     >
       <main className="stack">
         <div>
-          <h1>{entry[1]}</h1>
-          <p>{entry[2]}</p>
+          <h1>{!admin && m === "home" ? "Tổng quan văn phòng" : title}</h1>
+          {(admin || m !== "home") && <p>{entry[2]}</p>}
         </div>
+        {!!tabs.length && (
+          <nav className="shortcuts" aria-label="Chuyên mục">
+            {tabs.map(([key, label]) => (
+              <Link
+                key={key}
+                aria-current={key === m ? "page" : undefined}
+                href={
+                  "?m=" +
+                  key +
+                  (typeof id === "string"
+                    ? "&id=" + encodeURIComponent(id)
+                    : "")
+                }
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
         {status && (
-          <div role="status" className="panel">
+          <div
+            role="status"
+            className={status === "saved" ? "panel saved" : "panel failed"}
+          >
             {status === "saved"
               ? "Đã lưu thay đổi."
               : status === "invalid"
                 ? "Kiểm tra các trường, liên kết HTTPS và thứ tự ngày."
                 : status === "reason"
                   ? "Nhập lý do từ chối từ 1 đến 500 ký tự."
-                : status === "replacement"
-                  ? "Hãy chọn hoặc lưu sản phẩm khác tại Nguồn trước khi trình lại."
-                : status === "soldOut"
-                  ? "Tiki báo hết hàng. Kiểm tra lại ở Nguồn hoặc chọn sản phẩm khác."
-                : status === "stale"
-                  ? "Hồ sơ đã thay đổi hoặc đang tạm dừng. Hãy kiểm tra lại."
-                  : status === "quota"
-                    ? "Đã đạt hạn mức nhiệm vụ."
-                    : "Không thể lưu. Kiểm tra quyền và tải lại dữ liệu."}
+                  : status === "replacement"
+                    ? "Hãy chọn hoặc lưu sản phẩm khác tại Nguồn trước khi trình lại."
+                    : status === "soldOut"
+                      ? "Tiki báo hết hàng. Kiểm tra lại ở Nguồn hoặc chọn sản phẩm khác."
+                      : status === "stale"
+                        ? "Hồ sơ đã thay đổi hoặc đang tạm dừng. Hãy kiểm tra lại."
+                        : status === "quota"
+                          ? "Đã đạt hạn mức nhiệm vụ."
+                          : "Không thể lưu. Kiểm tra quyền và tải lại dữ liệu."}
           </div>
         )}
         {admin ? (

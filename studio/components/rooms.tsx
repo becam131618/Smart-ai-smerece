@@ -71,7 +71,7 @@ export function Records({ t }: { t: Task }) {
     </>
   );
 }
-export function People({ tasks }: { tasks: Task[] }) {
+export function People({ tasks, compact }: { tasks: Task[]; compact?: boolean }) {
   return (
     <div className="stack">
       <p>
@@ -79,6 +79,7 @@ export function People({ tasks }: { tasks: Task[] }) {
       </p>
       <div className="cards">
         {staff.map((title, i) => {
+          if (compact && i === 0) return null;
           const keys =
             i === 0
               ? ["director"]
