@@ -1,4 +1,5 @@
 // Chỉ chạy với cụm PostgreSQL thử nghiệm riêng, tạo dữ liệu thật trên cụm đó.
+import { Client } from "pg";
 import { chromium } from "playwright-core";
 import { provision } from "../db/owner.mjs";
 import { randomUUID } from "node:crypto";
@@ -39,14 +40,70 @@ async function denied(p, path) {
   await p.waitForURL("**/storefront?auth=login&error=access");
   assert.equal(await p.locator("aside").count(), 0);
 }
-async function auth(p, admin) {
+async function auth(p, admin, address = admin ? root : email(), office = "Văn phòng thử nghiệm") {
   await go(p, "/storefront?auth=" + (admin ? "login" : "register"));
-  if (!admin) await p.fill("[name=name]", "Văn phòng thử nghiệm");
-  await p.fill("[name=email]", admin ? root : email());
+  if (!admin) await p.fill("[name=name]", office);
+  await p.fill("[name=email]", address);
   await p.fill("[name=password]", password);
   await p.locator("form button").click();
   await p.waitForURL(base + (admin ? "/owner" : "/office"));
 }
+async function loginManager(p, address, secret, expected) {
+  await go(p, "/storefront?auth=login");
+  await p.fill("[name=email]", address);
+  await p.fill("[name=password]", secret);
+  await p.click("form button");
+  await p.waitForURL(base + expected);
+}
+
+async function checkTaskLinks(client, id) {
+  const peer = await page();
+  const address = email();
+  await auth(peer, false, address, "Văn phòng B");
+  await go(peer, "/office?m=director");
+  await peer.fill("textarea[name=note]", "Nhiệm vụ riêng B");
+  await peer.click("[value=create]");
+  await peer.locator("#task-review").waitFor();
+  const other = new URL(peer.url()).searchParams.get("id");
+  assert.ok(other && other !== id);
+  for (const query of ["id=", "id=" + randomUUID(), "id=" + id + "&id=" + other, "id=" + other]) {
+    await go(client, "/office?m=director&" + query);
+    await client.getByText("Không tìm thấy nhiệm vụ trong văn phòng này.").waitFor();
+    assert.equal(await client.locator("#task-review").count(), 0);
+    assert.equal(await client.getByText("Nhiệm vụ riêng B").count(), 0);
+  }
+  await client.getByText("Về danh sách nhiệm vụ").click();
+  await client.locator("#task-review").waitFor();
+  assert.equal(await client.locator("#task-review [name=id]").first().inputValue(), id);
+  await go(client, "/office?m=director&id=" + id);
+
+  // Chỉ thay vai trò và thời hạn của tài khoản ngẫu nhiên vừa tạo trên cụm thử.
+  const db = new Client({ connectionString: process.env.ADMIN_DATABASE_URL });
+  await db.connect();
+  try {
+    const account = await db.query(
+      "update studio.accounts set role='viewer' where email=$1 and role='manager' returning id",
+      [address],
+    );
+    assert.equal(account.rowCount, 1);
+    await peer.reload();
+    await peer.locator("#task-review h3", { hasText: "Nhiệm vụ riêng B" }).waitFor();
+    assert.equal(await peer.locator("[value=create], [value=pause], [value=approve]").count(), 0);
+    await denied(peer, "/owner");
+    await go(peer, "/office?m=tools");
+    assert.equal(await peer.getByRole("button", { name:"Kiểm tra ba sàn" }).count(), 0);
+    const expired = await db.query(
+      "update studio.sessions set expires=now()-interval '1 second' where account_id=$1",
+      [account.rows[0].id],
+    );
+    assert.equal(expired.rowCount, 1);
+    await denied(peer, "/office");
+  } finally {
+    await db.end();
+    await peer.context().close();
+  }
+}
+
 async function fits(p) {
   await p.evaluate(() => document.fonts.ready);
   assert.ok(
@@ -107,11 +164,19 @@ try {
   await go(client, "/");
   await client.waitForURL(base + "/storefront");
   await matrix(client, "storefront");
+  for (const anchor of ["features", "process", "plans", "help"]) {
+    await client.locator('a[href="/storefront#' + anchor + '"]').first().click();
+    await client.waitForURL(base + "/storefront#" + anchor);
+    await client.locator("#" + anchor).waitFor();
+  }
+  await client.getByText(/Gói dự kiến, chưa mở thanh toán/).waitFor();
   await denied(client, "/owner");
   await denied(client, "/office");
-  await auth(client, false);
+  const manager = email();
+  await auth(client, false, manager);
   await denied(client, "/owner");
   await go(client, "/office");
+  await matrix(client, "overview");
   await navigation(client, 16);
   if (process.env.CHECK_DISCOVERY === "yes") {
     await go(client, "/office?m=tools");
@@ -141,6 +206,7 @@ try {
   await matrix(client, "office");
   const id = new URL(client.url()).searchParams.get("id");
   assert.ok(id);
+  await checkTaskLinks(client, id);
   const coordination = client.getByRole("region",{name:"Điều phối phòng ban"});
   await coordination.getByText("Phân công phòng ban",{exact:true}).click();
   await coordination.locator("[name=destination]").selectOption("market");
@@ -845,6 +911,28 @@ try {
   await form.locator("button").click();
   await admin.getByText("Đã lưu thay đổi.").waitFor();
   await denied(client, "/office");
+  const refused = "/storefront?auth=login&error=invalid";
+  await loginManager(client, manager, password, refused);
+  await form.locator("select").selectOption("yes");
+  await form.locator("[name=limit]").fill("0");
+  await Promise.all([
+    admin.waitForResponse(r => r.request().method() === "POST" && r.url().includes("/owner")),
+    form.locator("button").click(),
+  ]);
+  await go(admin, "/owner?m=limits");
+  assert.equal(await form.locator("[name=limit]").inputValue(), "0");
+  assert.equal(await form.locator("select").inputValue(), "yes");
+  await go(admin, "/owner?m=audit");
+  await admin.getByText(/Mở quyền · Hạn mức 0/).first().waitFor();
+  await go(admin, "/owner?m=accounts");
+  await admin.getByText(manager).first().waitFor();
+  await denied(client, "/office");
+  await loginManager(client, manager, randomUUID(), refused);
+  await loginManager(client, manager, password, "/office");
+  await go(client, "/office?m=director");
+  await client.fill("textarea[name=note]", "Vượt hạn mức");
+  await client.click("[value=create]");
+  await client.getByText("Đã đạt hạn mức nhiệm vụ.").waitFor();
   await admin.locator("header .mobile").click();
   await admin.getByTitle("Đăng xuất").click();
   await admin.waitForURL(base + "/storefront");

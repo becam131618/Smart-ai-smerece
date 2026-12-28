@@ -210,7 +210,16 @@ export function Office({
   } = data;
   const active = tasks.filter((t) => t.stage < 4);
   const edit = user.role === "manager";
-  const current = tasks.find((t) => t.id === id) ?? active[0] ?? tasks[0];
+  const current = id === undefined
+    ? active[0] ?? tasks[0]
+    : tasks.find((t) => t.id === id);
+  if (m === "director" && id !== undefined && !current)
+    return (
+      <section className="panel stack">
+        <p role="alert">Không tìm thấy nhiệm vụ trong văn phòng này.</p>
+        <Link href="?m=director">Về danh sách nhiệm vụ</Link>
+      </section>
+    );
   const quota = (
     <section className="panel stack">
       <h3>Hạn mức tài nguyên</h3>

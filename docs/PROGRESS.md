@@ -1,6 +1,12 @@
 # AI Business Studio
 
-## 00C · Hoàn thiện đặc tả và khóa giao diện — chờ nghiệm thu
+## 01A · Nền móng ứng dụng — chờ nghiệm thu
+
+- Chủ dự án đã nghiệm thu tài liệu 00C với ngoại lệ thiếu ảnh gốc, kết thúc 00 và cho phép bắt đầu 01. Mốc chờ duyệt 00C trong lịch sử và lộ trình đã được giải quyết. Chưa nghiệm thu giao diện khi chưa đối chiếu A01.
+- Nhánh `studio/09-tools`, nền `059046b65a8c6d746657c236f05e801be1875e46`. Sửa Giám đốc chọn nhầm nhiệm vụ khi mã liên kết không hợp lệ. Bổ sung kiểm thử Chromium và RLS trên hai văn phòng.
+- Lint, typecheck, build Studio đạt. Từ 118 lên 120 kiểm thử đạt, Chromium đạt ba cổng. Vite đạt lint, 382 test, 12 test server và build. Sàn và Ollama dùng mô phỏng. Xem [báo cáo và sáu ảnh](reports/01A.md) về giới hạn và phương án chuyển đổi. Chưa bắt đầu 01B.
+
+## 00C · Hoàn thiện đặc tả và khóa giao diện — đã nghiệm thu tài liệu, ngoại lệ ảnh gốc
 
 - **Giai đoạn 00** trên `studio/09-tools`, nền `2f34b47a6ff4b08c0d82dfd1a7390a9ee8ea8b0c`. Chủ dự án đã nghiệm thu 00B trong phạm vi năm file.
 - Tạo [PRD 1.0 Baseline](PRD.md), [UI_SPEC và wireframe](UI_SPEC.md), [DATABASE](DATABASE.md), [LEGACY_INVENTORY](LEGACY_INVENTORY.md), [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md). Đồng bộ [AGENTS](../AGENTS.md), [kiến trúc](ARCHITECTURE.md), [lộ trình](ROADMAP.md), [kế hoạch tích hợp](INTEGRATION_PLAN.md) và nhật ký này.
