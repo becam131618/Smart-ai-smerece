@@ -93,6 +93,12 @@ async function checkTaskLinks(client, id) {
       [address],
     );
     assert.equal(account.rowCount, 1);
+    // Biểu mẫu đã mở trước lúc đổi quyền vẫn phải bị chặn ở máy chủ.
+    await peer.locator("#task-review [value=pause]").click();
+    await peer.waitForURL("**/office?m=director&status=error");
+    const unchanged = await db.query("select paused,version from studio.tasks where id=$1", [other]);
+    assert.deepEqual(unchanged.rows, [{ paused: false, version: 0 }]);
+    await go(peer, "/office?m=director&id=" + other);
     await peer.reload();
     await peer.locator("#task-review h3", { hasText: "Nhiệm vụ riêng B" }).waitFor();
     assert.equal(await peer.locator("[value=create], [value=pause], [value=approve]").count(), 0);
@@ -261,8 +267,24 @@ try {
     "textarea[name=note]",
     "Tìm tai nghe không dây dưới 500.000 đồng",
   );
+  const mobile = await page();
+  await loginManager(mobile, manager, password, "/office");
+  await go(mobile, "/office?m=director");
+  await client.setViewportSize({ width: 1440, height: 900 });
   await client.locator("[value=create]").click();
-  await client.locator("[value=pause]").click();
+  await client.locator("[value=pause]").waitFor();
+  await mobile.reload();
+  await mobile.locator("#task-review h3", { hasText: "Tìm tai nghe" }).waitFor();
+  await mobile.locator("[value=pause]").click();
+  await mobile.locator("[value=resume]").waitFor();
+  await client.reload();
+  await client.locator("[value=resume]").waitFor();
+  await mobile.locator("header .mobile").click();
+  await mobile.getByTitle("Đăng xuất").click();
+  await mobile.waitForURL(base + "/storefront");
+  await denied(mobile, "/office");
+  await loginManager(mobile, manager, password, "/office");
+  await client.reload();
   await client.locator("[value=resume]").click();
   await client.locator("[value=pause]").waitFor();
   await matrix(client, "office");
@@ -999,8 +1021,21 @@ try {
   await form.locator("button").click();
   await admin.getByText("Đã lưu thay đổi.").waitFor();
   await denied(client, "/office");
+  await denied(mobile, "/office");
+  await mobile.context().close();
   const refused = "/storefront?auth=login&error=invalid";
   await loginManager(client, manager, password, refused);
+  const auditDb = new Client({ connectionString: process.env.ADMIN_DATABASE_URL });
+  await auditDb.connect();
+  try {
+    const stale = await auditDb.query(
+      "select 1 from studio.sessions s join studio.accounts a on a.id=s.account_id where a.email=$1",
+      [manager],
+    );
+    assert.equal(stale.rowCount, 0, "Đăng nhập bị từ chối không để lại phiên");
+  } finally {
+    await auditDb.end();
+  }
   await form.locator("select").selectOption("yes");
   await form.locator("[name=limit]").fill("0");
   await Promise.all([

@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Chạy từ gốc repository. Chỉ sao lưu cụm tự tạo có dữ liệu thử.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/../studio"
+tmp=$(mktemp -d)
+export PGPORT=54614 PGHOST=127.0.0.1 PGUSER=postgres PGPASSWORD="$(openssl rand -hex 24)"
+cleanup() {
+  if [[ -f "$tmp/db/postmaster.pid" ]]; then
+    pg_ctl -D "$tmp/db" -m fast -w stop || return 1
+  fi
+  rm -rf -- "$tmp"
+}
+trap cleanup EXIT
+printf '%s\n' "$PGPASSWORD" > "$tmp/pw"
+initdb -D "$tmp/db" -U postgres --auth=scram-sha-256 --pwfile="$tmp/pw" -E UTF8 --locale=C
+pg_ctl -D "$tmp/db" -o "-k $tmp -h 127.0.0.1 -p $PGPORT" -l "$tmp/log" -w start
+export STUDIO_TEST_DB=isolated
+export ADMIN_DATABASE_URL="postgresql://postgres:$PGPASSWORD@$PGHOST:$PGPORT/postgres"
+export DATABASE_URL="postgresql://studio_app:$(openssl rand -hex 24)@$PGHOST:$PGPORT/postgres"
+pnpm run migrate
+node --test tests/isolation.check.mjs
+time pg_dump -Fc -f "$tmp/data" postgres
+pg_dumpall --roles-only --no-role-passwords -f "$tmp/roles"
+grep -q studio_app "$tmp/roles"
+createdb -T template0 restored
+time pg_restore --exit-on-error --single-transaction -d restored "$tmp/data"
+for db in postgres restored; do
+  psql -XAt -v ON_ERROR_STOP=1 -d "$db" > "$tmp/$db.counts" <<'SQL'
+select 'migration',count(*) from public.studio_migrations;
+select 'accounts',count(*) from studio.accounts;
+select 'sessions',count(*) from studio.sessions;
+select 'offices',count(*) from studio.offices;
+select 'tasks',count(*),count(dossier->'source'),count(dossier->'customers') from studio.tasks;
+select 'audit',count(*) from studio.audit;
+select 'ledger',count(*),sum(amount) from studio.ledger;
+select 'FK',count(*) from pg_constraint where connamespace='studio'::regnamespace and contype='f' and convalidated;
+select 'RLS',count(*) from pg_class where relnamespace='studio'::regnamespace and relrowsecurity;
+select policyname,cmd,qual,with_check from pg_policies where schemaname='studio' order by policyname;
+select relname,relacl from pg_class where relnamespace='studio'::regnamespace order by relname;
+select proname,proacl,prosecdef,proconfig from pg_proc where pronamespace='studio'::regnamespace order by proname;
+select 'invalid',count(*) from studio.ledger l join studio.tasks t on t.id=l.task_id
+join studio.accounts a on a.id=l.actor where l.office_id<>t.office_id or a.office_id<>l.office_id or l.amount<=0;
+SQL
+done
+cmp "$tmp/postgres.counts" "$tmp/restored.counts"
+grep -Fx 'invalid|0' "$tmp/restored.counts"
+head -8 "$tmp/restored.counts"
+export ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/restored"
+export DATABASE_URL="${DATABASE_URL%/*}/restored"
+pnpm run migrate
+node --test tests/rls.check.mjs
+# Kiểm tra đăng nhập dưới đúng quyền web và đọc lại sau commit ở đích.
+node --input-type=module <<'NODE'
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Client } from "pg";
+const db = new Client({ connectionString: process.env.DATABASE_URL });
+await db.connect();
+try {
+  const { rows: [info] } = await db.query("select current_user, current_database()");
+  assert.equal(info.current_user, "studio_app");
+  assert.equal(info.current_database, "restored");
+  const email = randomUUID() + "@example.org", password = randomUUID();
+  for (const register of [true, false]) {
+    await db.query("begin");
+    const { rows: [session] } = await db.query(
+      "select studio.authenticate($1,$2,$3) token", [email,password,register ? "Phục hồi" : null]);
+    assert.ok(session.token);
+    await db.query("select set_config('studio.token',$1,true)", [session.token]);
+    if (register) await db.query("select studio.task_action('create',null,null,'Kiểm chứng sau phục hồi')");
+    const tasks = await db.query("select title from studio.tasks");
+    assert.deepEqual(tasks.rows, [{title:"Kiểm chứng sau phục hồi"}]);
+    await db.query("select studio.logout()");
+    await db.query("commit");
+  }
+  console.log("Đạt đăng ký, đăng nhập, nhiệm vụ và đăng xuất trên restored");
+} finally {
+  await db.end();
+}
+NODE

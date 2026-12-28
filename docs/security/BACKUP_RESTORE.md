@@ -1,0 +1,14 @@
+# Diễn tập PostgreSQL 01D.1
+
+Chạy từ gốc bằng `bash scripts/verify-backup.sh` với Node 24, pnpm 11.25.0, openssl, PostgreSQL server và client cùng major (initdb, pg_ctl, pg_dump, pg_dumpall, pg_restore, createdb, psql) cùng pgcrypto. Dùng người dùng thường và cổng 54614 còn trống. Cài khóa đóng băng trước. Script khởi tạo cụm riêng ở loopback, tạo mật khẩu ngẫu nhiên, dùng thư mục tạm giới hạn quyền. Không dùng URL production.
+
+1. Áp dụng migration chuẩn, tạo ba văn phòng, bốn tài khoản, vai trò, phiên, nhiệm vụ, phê duyệt, hồ sơ sản phẩm và khách trong JSONB, bút toán cùng audit.
+2. pg_dump -Fc sao lưu schema, dữ liệu, chủ và grant. pg_dumpall --roles-only --no-role-passwords ghi vai trò riêng, xác nhận có studio_app. Không có mật khẩu role trong bản roles. Bản dữ liệu vẫn chứa dữ liệu xác thực thử nên không đưa vào Git.
+3. Tạo database restored từ template0 trên cùng cụm, khôi phục nguyên tử với pg_restore. Tái sử dụng role cấp cụm. Không ghi đè nguồn, không chạy lại file roles trên cụm đang dùng.
+4. So sánh thống kê, tổng tiền, FK đã xác thực, policy, RLS, ACL bảng, hàm và cấu hình search_path. Chạy lại migrate để đối chiếu checksum và bộ kiểm thử RLS trên restored. Dừng cụm và xóa thư mục thử khi thoát.
+
+## Kết quả
+
+PostgreSQL 19.0, dump 0,268 giây, restore 0,196 giây, không tính tạo cụm, xuất roles và kiểm thử. Hai bên khớp 14 migration, 4 tài khoản, 3 phiên, 3 văn phòng, 3 nhiệm vụ, 1 hồ sơ nguồn, 1 hồ sơ khách, 14 sự kiện, 1 bút toán thử 100 đồng, 10 FK hợp lệ. Không phát hiện bút toán sai theo điều kiện script. 20/20 ca trên restored đạt, gồm tạo phiên, nhiệm vụ, duyệt và ghi sổ qua hàm ứng dụng. Bước bổ sung kết nối trực tiếp dưới studio_app đến restored, đăng ký, tạo nhiệm vụ, đăng xuất, đăng nhập lại và xác nhận chỉ đọc được nhiệm vụ vừa tạo. Số liệu so sánh lấy trước bước ghi bổ sung này.
+
+Đây là diễn tập logic trên dữ liệu tổng hợp. Không kiểm chứng phục hồi role trên máy mới, toàn bộ giao diện trên restored, phục hồi theo thời điểm, thời gian ngừng dịch vụ hoặc sao lưu production. Khi phục hồi thật cần kho mã hóa riêng, kiểm soát truy cập, cấp lại thông tin xác thực, đối soát từng ID, JSONB và tổng tiền theo tenant, thu hồi phiên cũ và chạy lại kiểm thử web trước chuyển lưu lượng.

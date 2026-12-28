@@ -81,3 +81,7 @@ Không có quyền ghi bảng trực tiếp cho studio_app theo các migration n
 - Trước chuyển đổi, kiểm kê phiên bản, checksum, vai trò, quyền, số dòng từng văn phòng, quan hệ JSONB và tổng tiền theo loại. Sao lưu PostgreSQL nhất quán bằng pg_dump định dạng tùy chỉnh, lưu riêng vai trò, quyền và cấu hình cần phục hồi trong kho bảo mật. Không đưa bản sao hoặc bí mật vào Git.
 - Phục hồi bằng pg_restore vào cụm cô lập tương thích có pgcrypto. Kiểm tra bản cũ, ánh xạ định danh, khóa ngoại, lịch sử, hai bộ đếm phiên bản và tổng sổ. Dùng migration mới sau phê duyệt, không sửa SQL đã áp dụng. Thử đăng nhập, thu hồi phiên, truy cập chéo, lỗi giữa chừng và chạy lại trên bản sao.
 - Trước chuyển thật, chốt thời điểm sao lưu, kiểm soát ghi đồng thời và kế hoạch đối soát thay đổi phát sinh. Nếu mất liên kết, sai số tiền hoặc sai quyền, dừng ghi, phục hồi bản tương thích vào cụm riêng, đối soát phần phát sinh, chuyển lại ứng dụng và xác thực cũ sau kiểm tra. Giữ bản gốc cho tới nghiệm thu. Chưa thực hiện các bước này trong 00C.
+
+## Bổ sung 01D.1 trên nền 255f199
+
+Đã kiểm tra PostgreSQL 19.0 cô lập với 001–014. [Catalog, khóa, index và sơ đồ](security/DATABASE_AUDIT.md), [quyền và RLS](security/TENANT_ISOLATION.md), [khôi phục thử](security/BACKUP_RESTORE.md). Server Action sign thu hồi phiên vừa tạo nếu me() không cấp quyền. Không thay đổi hàm, bảng hay grant. [Ánh xạ Supabase](security/AUTH_MIGRATION_PLAN.md) là đề xuất chưa triển khai. Chưa kiểm chứng production.

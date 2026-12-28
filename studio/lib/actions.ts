@@ -31,7 +31,12 @@ export async function sign(form: FormData) {
     if (!token) return null;
     await db.query("select set_config('studio.token',$1,true)", [token]);
     const role = (await db.query("select role from studio.me()")).rows[0]?.role;
-    return role ? { role, token } : null;
+    if (!role) {
+      // authenticate đã tạo phiên nhưng văn phòng không còn được truy cập.
+      await db.query("select studio.logout()");
+      return null;
+    }
+    return { role, token };
   }).catch((e) => (e.code === "23505" ? null : undefined));
   if (!result)
     redirect(back + "&error=" + (result === null ? "invalid" : "db"));
