@@ -1,28 +1,17 @@
-import { Parser } from "htmlparser2";
+import { checkStructure, scriptBlocks } from "../lib/market-html.ts";
 import { affiliateRequest, discover, rank } from "../lib/discovery.ts";
-import { listings, readBounded, readBytes } from "../lib/public-listings.ts";
+import { listings, readBounded, readBytes, readHtml } from "../lib/public-listings.ts";
 import sharp from "sharp";
 
 // Chỉ đọc sản phẩm đang xem, bỏ qua đánh giá và sản phẩm liên quan.
 function tikiProduct(html) {
-  const blocks = [];
-  let inside = false;
-  new Parser({
-    onopentag(name, attrs) {
-      if (name !== "script") return;
-      inside = attrs.id === "__NEXT_DATA__" && attrs.type === "application/json";
-      if (inside) blocks.push("");
-    },
-    ontext(text) {
-      if (inside) blocks[blocks.length - 1] += text;
-    },
-    onclosetag(name) {
-      if (name === "script") inside = false;
-    },
-  }).end(html);
+  const blocks = scriptBlocks(html).filter(
+    block => block.id === "__NEXT_DATA__" && block.type === "application/json",
+  );
   if (blocks.length !== 1) return;
+  checkStructure(blocks[0].text);
   try {
-    return JSON.parse(blocks[0])?.props?.initialState?.productv2?.productData
+    return JSON.parse(blocks[0].text)?.props?.initialState?.productv2?.productData
       ?.response?.data;
   } catch {
     return;
@@ -73,7 +62,7 @@ async function runCheck(query, send, env, saved) {
         throw Error("mismatch");
     } else {
       phase = "Trang chi tiết";
-      const html = await readBounded(await get(item.link));
+      const html = await readHtml(() => get(item.link));
       const product = query.market === "Tiki" ? tikiProduct(html) : undefined;
       if (product) {
         const url = new URL(item.link);

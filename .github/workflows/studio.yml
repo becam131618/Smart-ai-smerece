@@ -16,6 +16,12 @@ jobs:
           node-version: 24
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
+      - name: Báo cáo advisory và chặn High hoặc Critical
+        run: |
+          report="$RUNNER_TEMP/audit.json"
+          result=0
+          pnpm audit --json > "$report" || result=$?
+          node scripts/check-audit.mjs "$report" "$result"
       - name: Vite, kiểm thử server và bản dựng ngoại tuyến
         run: pnpm run verify:legacy && test -s dist/sw.js
       - run: pnpm --dir studio run lint

@@ -1,6 +1,11 @@
 # AI Business Studio
 
-## 01C · Nền tảng frontend và quản lý phụ thuộc — chờ nghiệm thu
+## 01C.1 · Bảo mật phụ thuộc — chờ nghiệm thu
+
+- Từ 270e016, nâng htmlparser2 lên 12.0.0 và domutils lên 4.1.2. Audit giảm từ 2 High và 4 Moderate xuống 0. Giới hạn xử lý HTML, bổ sung 5 kiểm thử và kiểm tra audit trong CI.
+- Local đạt 522/522, Chromium và khôi phục 517/517. Giữ ESLint Studio 9 do peer plugin. [Báo cáo và bằng chứng](reports/01C.1.md). Chưa chuyển 01D.
+
+## 01C · Nền tảng frontend và quản lý phụ thuộc — nghiệm thu có điều kiện
 
 - Nền bdc2208 trên studio/09-tools. Chủ dự án đã nghiệm thu kỹ thuật 01B theo UI_SPEC với các ngoại lệ trong báo cáo.
 - Chuyển hai package hiện có sang pnpm 11.25.0 và một khóa chung. Tái sử dụng PrimaryButton, giữ token và logic 01B. Cập nhật CI, [hướng dẫn](PACKAGES.md) và [khôi phục](ROLLBACK_01C.md).
