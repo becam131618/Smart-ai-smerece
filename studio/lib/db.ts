@@ -49,7 +49,7 @@ export async function transaction<T>(
 ) {
   const jar = await cookies();
   const lab = labMode();
-  const subject = lab ? await verifiedSubject(jar.get("studio_access")?.value) : null;
+  const subject = lab ? await verifiedSubject(jar.get("verified_access")?.value) : null;
   const token = lab && !subject ? "" : jar.get("studio_session")?.value || "";
   const url = process.env.DATABASE_URL;
   if (!url || new URL(url).username !== "studio_app")

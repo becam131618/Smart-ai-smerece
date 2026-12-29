@@ -1,3 +1,4 @@
+import {execFileSync} from "node:child_process";
 import {chromium} from "playwright-core";
 import {authRequest as api, labLogin, verifiedSubject} from "../lib/auth-provider.ts";
 import {randomUUID} from "node:crypto";
@@ -6,14 +7,20 @@ import pg from "pg";
 import {setTimeout as wait} from "node:timers/promises";
 const email=randomUUID()+"@example.org",password=randomUUID(),next=randomUUID();
 const seen=new Set();
-async function mail(address=email){
+async function mail(address=email,link=false){
   const base="http://127.0.0.1:58025/api/v1/";
   for(let i=0;i<30;i++){
     const {messages}=await (await fetch(base+"messages")).json();
     const item=messages.find(m=>!seen.has(m.ID) && m.To.some(t=>t.Address===address));
     if(item){
       const msg=await (await fetch(base+"message/"+item.ID)).json();
-      const match=msg.HTML.match(/[?&]token=([^&" ]+)/);
+      const match=msg.HTML.match(/[?#&]token=([^&" ]+)/);
+      if(link){
+        const href=msg.HTML.match(/href="(http:\/\/127\.0\.0\.1:3211\/storefront\?auth=login#token=[\w-]+)"/);
+        assert.ok(href);
+        seen.add(item.ID);
+        return href[1];
+      }
       assert.ok(match);
       seen.add(item.ID);
       return match[1];
@@ -106,8 +113,36 @@ try {
  assert.equal((await admin.query("select * from studio.me()")).rowCount,1);
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || "/usr/bin/chromium"});
  try {
-   const page=await browser.newPage();
+   const context=await browser.newContext();
+   const page=await context.newPage();
    const base="http://127.0.0.1:3211";
+   const testEmail=randomUUID()+"@example.org";
+   await ok(api("signup",{email:testEmail,password}));
+   for(const flow of ["confirm","reset"]){
+     if(flow==="reset"){
+       await wait(2200);
+       await ok(api("recover",{email:testEmail}));
+     }
+     await page.goto(await mail(testEmail,true));
+     const panel=page.locator(".auth details");
+     await panel.locator("[name=email]").fill(testEmail);
+     if(flow==="reset") await panel.locator("[name=password]").fill(next);
+     await panel.locator("button[value="+flow+"]").click();
+     await page.waitForURL("**/storefront?auth=login&notice=ok");
+   }
+   console.log("Browser confirmation and recovery OK");
+   const fixtureLogin=await ok(api("token?grant_type=password",{email:testEmail,password:next}));
+   const access=fixtureLogin.access_token;
+   const level=t=>JSON.parse(Buffer.from(t.split(".")[1],"base64url").toString()).aal;
+   assert.equal(level(access),"aal1");
+   const factor=await ok(api("factors",{factor_type:"totp",friendly_name:"Lab"},access));
+   const endpoint="factors/"+factor.id;
+   const challenge=await ok(api(endpoint+"/challenge",{},access));
+   const code=execFileSync("python3",["-c","import pyotp,sys;print(pyotp.TOTP(sys.stdin.read()).now())"],{input:factor.totp.secret,encoding:"utf8"}).trim();
+   const elevated=await ok(api(endpoint+"/verify",{challenge_id:challenge.id,code},access));
+   assert.equal(level(elevated.access_token),"aal2");
+   assert.ok((await api(endpoint,undefined,elevated.access_token,"DELETE")).ok);
+   console.log("TOTP AAL1 -> AAL2 and unenroll OK");
    await page.goto(base+"/storefront?auth=login");
    await page.locator(".auth summary").click();
    if(process.env.LAB_SHOT) await page.screenshot({path:process.env.LAB_SHOT,fullPage:true});
@@ -118,6 +153,14 @@ try {
    const cookies=await page.context().cookies();
    for(const key of ["studio_session","studio_access"])
      assert.ok(cookies.some(c=>c.name===key && c.httpOnly && c.sameSite==="Lax" && c.path==="/"));
+   await wait(125000);
+   const peer=await page.context().newPage();
+   await Promise.all([peer.goto(base+"/office"),page.goto(base+"/office?m=settings")]);
+   assert.equal(peer.url(),base+"/office");
+   assert.ok((await page.context().cookies()).some(c=>c.name==="studio_access" && c.value!==cookies.find(x=>x.name===c.name).value));
+   console.log("Two-tab refresh OK");
+   await page.getByText("Phiên đăng nhập",{exact:true}).waitFor();
+   if(process.env.SESSION_SHOT) await page.screenshot({path:process.env.SESSION_SHOT,fullPage:true});
    await admin.query("update studio.auth_links set revoked_at=now()");
    await page.reload();
    await page.waitForURL("**/storefront?auth=login&error=access");

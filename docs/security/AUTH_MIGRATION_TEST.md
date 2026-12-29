@@ -1,5 +1,9 @@
 # Diễn tập 01D.3
 
+## 01D.4 · Cập nhật thử nghiệm
+
+Dùng Node 24, pnpm 11.25.0, PostgreSQL 19, Chromium, Python với pyotp 2.9.0 cục bộ. Build Studio trước, đặt AUTH_BIN và MAIL_BIN theo layout 01D.3 với bản và checksum ở báo cáo 01D.4. Chạy bash scripts/verify-auth.sh. Cổng mẫu thư 58333. Chờ 125 giây để vượt TTL 120 giây. Không dùng khóa hay email thật. Script này tách khỏi CI.
+
 Yêu cầu Node 24, pnpm 11.25.0, PostgreSQL có pgcrypto và CLI, Chromium. Dùng máy thử riêng và cổng trống. Từ gốc chạy cài frozen, build Studio rồi chạy từng script bằng bash.
 
 - scripts/verify-identity-upgrade.sh lấy mã 22750c8 bằng git archive, tạo 015 và fixture. So từng tài khoản kể cả trạng thái, membership, văn phòng, nhiệm vụ, sổ, lịch sử và tổng trước/sau. Gây lỗi do trùng bảng auth_limits trong DB phụ, kiểm 015 và rollback DDL. Nâng cấp hai lần. Phục hồi bản trước nâng cấp sang DB mới, xóa phiên, đăng nhập lại và chạy RLS.

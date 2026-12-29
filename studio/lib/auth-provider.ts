@@ -34,6 +34,10 @@ export async function labLogin(email:string, password:string) {
   const response = await authRequest("token?grant_type=password", {email,password});
   if (!response.ok) return null;
   const {access_token:access} = await response.json();
+  return exchange(access);
+}
+
+export async function exchange(access:string) {
   const subject = await verifiedSubject(access);
   if (!subject) return null;
   const client = new pg.Client({connectionString:process.env.AUTH_BRIDGE_URL,connectionTimeoutMillis:3000});

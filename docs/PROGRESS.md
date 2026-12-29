@@ -1,5 +1,9 @@
 # AI Business Studio
 
+## 01D.4 · Cập nhật thử nghiệm
+
+Nghiệm thu có điều kiện 01D.3, giữ ngoại lệ. [01D.4](reports/01D.4.md) triển khai trong lab, còn điều kiện chặn. Chưa chuyển 01E.
+
 ## 01D.3 · Thử xác thực, bàn giao từng phần
 
 Chủ dự án nghiệm thu kỹ thuật 01D.2 trong môi trường thử và bảo lưu ngoại lệ. [Kết quả](reports/01D.3.md) gồm migration 016, GoTrue và Mailpit cục bộ, ánh xạ và thu hồi. Chưa chuyển production. Chờ nghiệm thu.

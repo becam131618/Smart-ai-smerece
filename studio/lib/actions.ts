@@ -5,7 +5,8 @@ import { outcomes } from "./contacts";
 import { parseMetrics } from "./performance";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { authRequest, labLogin, labMode } from "./auth-provider";
+import { authRequest, exchange, labMode } from "./auth-provider";
+import { serverAuth } from "./ssr";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { transaction } from "./db";
@@ -24,10 +25,20 @@ export async function sign(form: FormData) {
   const { email, password, name } = data.data;
   const lab = labMode();
   const allowed = await transaction(async db =>
-    (await db.query("select studio.allow_auth($1) ok",[email])).rows[0].ok
+    (await db.query("select studio.auth_gate($1,$2) ok",[email,register ? "register" : "login"])).rows[0].ok
   ).catch(() => false);
   if (!allowed || (lab && register)) redirect(back + "&error=invalid");
-  const external = lab ? await labLogin(email,password).catch(() => null) : null;
+  const jar = await cookies();
+  const external = lab ? await (async()=>{
+    const auth=serverAuth({getAll:()=>[],setAll:items=>{
+      for(const {name,value,options} of items) jar.set(name,value,{...options,httpOnly:true,maxAge:value?600:0});
+    }}).auth;
+    const {data:{session}}=await auth.signInWithPassword({email,password});
+    if (!session) return null;
+    const mapped=await exchange(session.access_token);
+    if (!mapped) await auth.signOut({scope:"local"});
+    return mapped;
+  })().catch(()=>null) : null;
   if (lab && !external) redirect(back + "&error=invalid");
   const result = await transaction(async (db) => {
     const token = lab ? external?.token : (
@@ -55,9 +66,8 @@ export async function sign(form: FormData) {
       new URL(process.env.DATABASE_URL || "").hostname === "127.0.0.1"),
     maxAge: lab ? 600 : 43200,
   };
-  const jar = await cookies();
   jar.set("studio_session", result.token, options);
-  if (external) jar.set("studio_access",external.access, options);
+
   redirect(result.role === "owner" ? "/owner" : "/office");
 }
 export async function logout() {
@@ -65,9 +75,9 @@ export async function logout() {
     await db.query("select studio.logout()");
   });
   const jar = await cookies();
-  const access = jar.get("studio_access")?.value;
+  const access = jar.get("verified_access")?.value;
   if (labMode() && access) await authRequest("logout?scope=local", {}, access).catch(() => null);
-  jar.delete("studio_access");
+  for (const {name} of jar.getAll()) if (/^studio_access(\.\d+)?$/.test(name)) jar.delete(name);
   jar.delete("studio_session");
   redirect("/storefront");
 }

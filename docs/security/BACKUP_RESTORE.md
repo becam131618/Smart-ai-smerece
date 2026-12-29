@@ -1,5 +1,9 @@
 # Diễn tập PostgreSQL 01D.1
 
+## 01D.4 · Cập nhật thử nghiệm
+
+verify-auth.sh dừng web và GoTrue, kiểm tra không còn client khác trong cụm tạm. Sao lưu lần lượt hai DB khi không có writer. Khôi phục vào hai DB khác cùng cụm, so sánh snapshot, UUID, subject và policy. Xóa phiên và refresh token trước mở dịch vụ. Chưa kiểm tra trên máy riêng. Không đưa dump lên Git.
+
 ## Diễn tập 01D.2
 
 Chạy lại script với 015. Đối chiếu 15 phiên bản, 4 tài khoản, 3 quan hệ thành viên, 3 phiên, 3 văn phòng, 3 nhiệm vụ, 13 sự kiện, 1 bút toán 100 đồng, 19 FK và 7 bảng RLS. So sánh các ACL, policy và thuộc tính hàm, xóa phiên thử ở database phục hồi trước khi sử dụng. Dump 0,499 giây, restore 0,214 giây trên bộ dữ liệu nhỏ. Bộ 20 ca RLS và kiểm tra đăng nhập, tạo việc, đổi biến ngữ cảnh tùy chỉnh và đọc lại dưới studio_app đạt. Xem [nâng cấp](DATA_MIGRATION_PLAN.md) và [rollback](MIGRATION_ROLLBACK.md). Các số liệu phía dưới thuộc 014.

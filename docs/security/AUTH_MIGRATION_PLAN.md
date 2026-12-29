@@ -1,5 +1,9 @@
 # Đánh giá Supabase Auth 01D.1
 
+## 01D.4 · Cập nhật thử nghiệm
+
+Giữ local mặc định. Không nhập hash. Chưa có cutover thật. Trước chuyển phải khóa đường đăng nhập local của tài khoản đã chuyển, đối chiếu issuer, xác minh độc lập, xóa phiên và đặt lại mật khẩu có kiểm soát. Không tự mở lại mật khẩu cũ khi GoTrue lỗi.
+
 ## Ràng buộc sau 015
 
 Định danh Supabase đề xuất phải ánh xạ vào accounts.id ổn định, không ánh xạ riêng từng văn phòng. Kiểm tra lại accounts.enabled, office_memberships.status, quyền theo tenant và trạng thái offices từ máy chủ. Không dùng claims phía client để ghi đè membership. Giữ lựa chọn văn phòng theo phiên độc lập, khả năng khóa từng tenant và thu hồi toàn tài khoản. Chưa chuyển provider, chưa tạo dự án Supabase, chưa thực hiện 01D.3.

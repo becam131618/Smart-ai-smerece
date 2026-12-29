@@ -1,5 +1,9 @@
 # Dữ liệu AI Business Studio
 
+## 01D.4 · Cập nhật thử nghiệm
+
+017 thêm sessions.public_id, signed_in, seen, index, link_events có RLS và trigger log_link. my_sessions và end_sessions lấy tài khoản từ me(). auth_gate giới hạn truy cập. Không thay 001–016. Phiên tạo từ trước có thể chưa biết giờ đăng nhập.
+
 ## 016 · Thử nghiệm riêng
 
 Thêm auth_links, auth_limits có RLS và sessions.subject nullable. Không cấp quyền trực tiếp cho studio_app trên hai bảng mới. exchange_identity bị thu hồi EXECUTE của PUBLIC và studio_app. Script riêng mới cấp quyền cho studio_bridge. [Mô hình](security/AUTH_IDENTITY_MAPPING.md).

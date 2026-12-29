@@ -1,3 +1,4 @@
+import { Sessions } from "./sessions";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { queues } from "@/lib/overview";
 import { Overview, ReviewList } from "./overview";
@@ -303,6 +304,7 @@ export function Office({
           <Link href="/storefront#plans">Xem các gói dự kiến</Link>
         </div>
         <Memberships data={data}/>
+        <Sessions />
         {quota}
       </div>
     );

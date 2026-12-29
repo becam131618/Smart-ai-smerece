@@ -11,7 +11,7 @@ export async function lifecycle(form: FormData) {
   const action = form.get("flow");
   if (!email.success || !email.data.endsWith("@example.org")) redirect(done);
   const allowed = await transaction(async db =>
-    (await db.query("select studio.allow_auth($1) ok",[email.data])).rows[0].ok);
+    (await db.query("select studio.auth_gate($1,$2) ok",[email.data,action])).rows[0].ok);
   if (!allowed) redirect(done);
   const password = z.string().min(10).max(128).safeParse(form.get("password"));
   const code = z.string().min(20).max(256).safeParse(form.get("code"));

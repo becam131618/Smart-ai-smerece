@@ -1,5 +1,9 @@
 # Kiến trúc AI Business Studio
 
+## 01D.4 · Cập nhật thử nghiệm
+
+Local mặc định. Chỉ supabase-lab dùng Next proxy, @supabase/ssr và GoTrue loopback. Đọc [mô hình](security/AUTH_PROVIDER_MODEL.md).
+
 ## 01D.3 · Phương án B trong lab
 
 Mặc định tiếp tục PostgreSQL. Chỉ thử GoTrue trên loopback và ánh xạ UUID có kiểm soát. Sau trao đổi danh tính, truy vấn vẫn qua studio_app và quyền 015. [Luồng máy chủ](security/AUTH_PROVIDER_MODEL.md) và [giới hạn](security/SESSION_SECURITY.md).

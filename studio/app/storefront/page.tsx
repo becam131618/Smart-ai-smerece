@@ -1,3 +1,4 @@
+import { MailLink } from "@/components/mail-link";
 import { labMode } from "@/lib/auth-provider";
 import { lifecycle } from "@/lib/lifecycle";
 import { PrimaryButton } from "@/components/ui/primary-button";
@@ -111,7 +112,7 @@ export default async function Store({
                 {reg ? "Đã có tài khoản? Đăng nhập" : "Đăng ký văn phòng mới"}
               </Link>
             </form>
-            {lab && <details><summary>Xác minh email hoặc quên mật khẩu</summary>
+            {lab && <details><MailLink/><summary>Xác minh email hoặc quên mật khẩu</summary>
               <form action={lifecycle} className="stack">
                 <label>Email thử nghiệm<input type="email" name="email" required /></label>
                 <button name="flow" value="resend">Gửi lại email xác minh</button>
