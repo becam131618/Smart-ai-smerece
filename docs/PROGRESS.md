@@ -1,6 +1,10 @@
 # AI Business Studio
 
-## 01D.2 · Thành viên đa văn phòng — chờ nghiệm thu
+## 01D.3 · Thử xác thực, bàn giao từng phần
+
+Chủ dự án nghiệm thu kỹ thuật 01D.2 trong môi trường thử và bảo lưu ngoại lệ. [Kết quả](reports/01D.3.md) gồm migration 016, GoTrue và Mailpit cục bộ, ánh xạ và thu hồi. Chưa chuyển production. Chờ nghiệm thu.
+
+## 01D.2 · Thành viên đa văn phòng — đã nghiệm thu kỹ thuật
 
 - Nền c8a2bda. Chủ dự án chấp nhận kỹ thuật 01D.1 trong phạm vi thử, bảo lưu ngoại lệ.
 - Thêm 015, quyền tài chính, giới hạn đọc theo thành viên, chọn văn phòng theo phiên, quản lý thành viên, giao/nộp kết quả, khóa tài khoản và chống ghi đè hạn mức. Chỉ chuyển dữ liệu giả lập.

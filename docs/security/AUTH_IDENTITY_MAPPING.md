@@ -1,0 +1,5 @@
+# Bảo toàn định danh
+
+016 thêm auth_links. subject là UUID GoTrue duy nhất. account_id duy nhất tham chiếu accounts.id. FK ghép của sessions kiểm tra cả cặp. Phiên cũ có subject NULL. RLS bật, không có policy cho web trực tiếp. Script thử chỉ ghép hai UUID đã nhận từ hai hệ thống sau xác minh. Không tự ghép email, metadata, vai trò hay membership.
+
+Quản trị viên thử phải xác nhận hai đầu độc lập trước khi liên kết. Kiểm tra tài khoản đang bật, không phải Platform Owner và có membership hợp lệ khi phát hành phiên. Không cấp tài khoản mới từ đăng ký GoTrue. Cập nhật hoặc xóa ánh xạ làm mất phiên đã liên kết. Khi gỡ thu hồi cần xác minh lại và đăng nhập mới. Chưa có giao diện duyệt liên kết, audit chuyên biệt hay quy trình tự phục vụ. Trước triển khai cần ràng buộc issuer, tái xác thực và lưu bằng chứng người duyệt.

@@ -1,5 +1,9 @@
 # Dữ liệu AI Business Studio
 
+## 016 · Thử nghiệm riêng
+
+Thêm auth_links, auth_limits có RLS và sessions.subject nullable. Không cấp quyền trực tiếp cho studio_app trên hai bảng mới. exchange_identity bị thu hồi EXECUTE của PUBLIC và studio_app. Script riêng mới cấp quyền cho studio_bridge. [Mô hình](security/AUTH_IDENTITY_MAPPING.md).
+
 ## Hiện trạng 01D.2 · 015 trên PostgreSQL thử nghiệm
 
 Các mục 001–014 dưới đây là mốc trước chuyển đổi. [015](../studio/db/015.sql) thêm office_memberships và các cột accounts.enabled, offices.revision, sessions.active_office, tasks.assignee. Thêm UNIQUE và FK ghép cho phiên, giao việc, ledger và quan hệ parent. Sổ, nhiệm vụ, audit và quan hệ gốc giữ ID. Trigger validate_actor kiểm tra tác nhân audit, preserve_budget giữ ngân sách khi người sửa không có quyền ghi tài chính. JSONB kiểm tra kiểu ngoài, cấu trúc discovery.items và đối chiếu actor trong lịch sử cũ. Chưa có ràng buộc tổng quát cho mọi ID lồng nhau.

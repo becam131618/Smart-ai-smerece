@@ -26,3 +26,9 @@ Chi phí dịch vụ phát sinh 01D.1 là 0. A không mua thêm dịch vụ. B c
 4. Dùng client SSR theo request và cơ chế làm mới cookie của Next. Xác minh claims phía máy chủ, kiểm thêm trạng thái thu hồi khi cần. Không chỉ tin getSession hoặc cookie. Không cache phản hồi có Set-Cookie dùng chung. Tách khóa công khai với secret quản trị, cấm service role ở frontend và giao dịch web thông thường.
 5. Kết nối pg trực tiếp không tự có auth.uid(). Thiết kế chuyển ngữ cảnh đã xác minh vào giao dịch và thay me() có kiểm soát sau phê duyệt. Kiểm lại mọi Server Action, API, tác nhân audit, logout, hạ quyền, hết phiên và tenant A/B/C. Không tin role hoặc office_id client.
 6. Nếu sai liên kết, sai tổng sổ hoặc quyền, dừng ghi, chặn phiên mới, đối soát thay đổi sau snapshot, phục hồi vào cụm độc lập, quay lại phiên bản ứng dụng và xác thực cũ, yêu cầu đăng nhập lại. Không khôi phục mù dữ liệu đã thay đổi hoặc kích hoạt lại phiên thu hồi. Chỉ chuyển thật khi diễn tập và được nghiệm thu riêng.
+
+## Thử B tại 01D.3
+
+015 dùng bcrypt trên hex SHA-256 của mật khẩu UTF-8. GoTrue nhận mật khẩu trực tiếp. Không giả định nhập được hash. Không chuyển hash thật. A yêu cầu xác thực lại cả hai đầu và duyệt chống ghép nhầm. B đặt mật khẩu mới bằng email đã xác minh, đã thử recovery trên danh tính lab. C chuyển tại lần đăng nhập kế tiếp đòi hỏi xử lý mật khẩu đồng thời tại hai hệ thống và rollback phức tạp, chưa chọn. Ưu tiên B sau xác minh độc lập. Chưa duyệt chuyển hàng loạt hoặc giữ nguyên phiên cũ.
+
+Xem [ánh xạ](AUTH_IDENTITY_MAPPING.md), [thử nghiệm](AUTH_MIGRATION_TEST.md) và [rollback](AUTH_ROLLBACK.md).

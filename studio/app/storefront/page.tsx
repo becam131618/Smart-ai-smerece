@@ -1,3 +1,5 @@
+import { labMode } from "@/lib/auth-provider";
+import { lifecycle } from "@/lib/lifecycle";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import Link from "next/link";
 import {
@@ -30,9 +32,10 @@ const features = [
 export default async function Store({
   searchParams,
 }: {
-  searchParams: Promise<{ auth?: string; error?: string }>;
+  searchParams: Promise<{ auth?: string; notice?: string; error?: string }>;
 }) {
-  const { auth, error } = await searchParams;
+  const lab = labMode();
+  const { auth, error, notice } = await searchParams;
   const reg = auth === "register";
   return (
     <div className="site">
@@ -56,7 +59,7 @@ export default async function Store({
         {auth ? (
           <section className="panel auth">
             <Link href="/storefront">← Trang giới thiệu</Link>
-            <h2>{reg ? "Tạo văn phòng" : "Đăng nhập"}</h2>
+            <h2>{reg ? (lab ? "Đăng ký thử nghiệm" : "Tạo văn phòng") : "Đăng nhập"}</h2>
             {error && (
               <p role="alert">
                 {error === "db"
@@ -66,13 +69,15 @@ export default async function Store({
                     : "Không thể xác nhận thông tin. Hãy kiểm tra lại hoặc thử đăng nhập."}
               </p>
             )}
-            <form action={sign} className="stack">
+            {lab && <p>Supabase cục bộ · Chỉ dùng email @example.org. Tài khoản cần được liên kết riêng.</p>}
+            {lab && notice && <p role="status">{notice === "ok" ? "Đã xác nhận. Hãy đăng nhập lại." : "Nếu yêu cầu hợp lệ, hãy kiểm tra Mailpit."}</p>}
+            <form action={lab && reg ? lifecycle : sign} className="stack">
               <input
                 type="hidden"
-                name="mode"
+                name={lab && reg ? "flow" : "mode"}
                 value={reg ? "register" : "login"}
               />
-              {reg && (
+              {reg && !lab && (
                 <label>
                   Tên văn phòng
                   <input name="name" required maxLength={90} />
@@ -100,12 +105,23 @@ export default async function Store({
                 />
               </label>
               <PrimaryButton>
-                {reg ? "Tạo văn phòng" : "Đăng nhập"}
+                {reg ? (lab ? "Đăng ký thử nghiệm" : "Tạo văn phòng") : "Đăng nhập"}
               </PrimaryButton>
               <Link href={reg ? "?auth=login" : "?auth=register"}>
                 {reg ? "Đã có tài khoản? Đăng nhập" : "Đăng ký văn phòng mới"}
               </Link>
             </form>
+            {lab && <details><summary>Xác minh email hoặc quên mật khẩu</summary>
+              <form action={lifecycle} className="stack">
+                <label>Email thử nghiệm<input type="email" name="email" required /></label>
+                <button name="flow" value="resend">Gửi lại email xác minh</button>
+                <button name="flow" value="recover">Yêu cầu đặt lại mật khẩu</button>
+                <label>Mã token trong liên kết Mailpit<input type="password" name="code" autoComplete="off" /></label>
+                <button name="flow" value="confirm">Xác minh email</button>
+                <label>Mật khẩu mới<input type="password" name="password" minLength={10} autoComplete="new-password" /></label>
+                <button name="flow" value="reset">Đặt lại mật khẩu</button>
+              </form>
+            </details>}
           </section>
         ) : (
           <>

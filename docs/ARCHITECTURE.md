@@ -1,5 +1,9 @@
 # Kiến trúc AI Business Studio
 
+## 01D.3 · Phương án B trong lab
+
+Mặc định tiếp tục PostgreSQL. Chỉ thử GoTrue trên loopback và ánh xạ UUID có kiểm soát. Sau trao đổi danh tính, truy vấn vẫn qua studio_app và quyền 015. [Luồng máy chủ](security/AUTH_PROVIDER_MODEL.md) và [giới hạn](security/SESSION_SECURITY.md).
+
 ## Cập nhật 01D.2
 
 Giữ Next.js, pnpm workspace và PostgreSQL. Trình duyệt chỉ gửi cookie phiên, đích và phạm vi biểu mẫu. Server Action xác minh phiên và quyền trong giao dịch bằng studio_app. PostgreSQL xác định tài khoản, văn phòng hoạt động và membership từ digest, kiểm tra lại RLS và quyền trong hàm đặc quyền. Quyền nền tảng tách khỏi vai trò văn phòng. Đọc nhiệm vụ qua visible_tasks, chỉ lấy tổng tháng qua month_totals. Xem [mô hình](security/MEMBERSHIP_MODEL.md) và [hạn chế](reports/01D.2.md). Chưa chuyển Supabase Auth. Những mô tả có mốc 00B là lịch sử.

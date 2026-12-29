@@ -1,3 +1,4 @@
+import { labMode, verifiedSubject } from "./auth-provider";
 import type { Scenario } from "./profit";
 import type { Report } from "./discovery";
 import "server-only";
@@ -46,7 +47,10 @@ let pool: Pool | undefined;
 export async function transaction<T>(
   fn: (db: PoolClient, user?: User) => Promise<T>,
 ) {
-  const token = (await cookies()).get("studio_session")?.value || "";
+  const jar = await cookies();
+  const lab = labMode();
+  const subject = lab ? await verifiedSubject(jar.get("studio_access")?.value) : null;
+  const token = lab && !subject ? "" : jar.get("studio_session")?.value || "";
   const url = process.env.DATABASE_URL;
   if (!url || new URL(url).username !== "studio_app")
     throw Error("Chưa cấu hình Studio");
@@ -56,6 +60,8 @@ export async function transaction<T>(
     await db.query("begin");
     await db.query("select set_config('studio.token',$1,true)", [token]);
     await db.query("select studio.pin_session()");
+    if (token && !(await db.query("select studio.session_matches($1) ok",[subject])).rows[0].ok)
+      await db.query("select set_config('studio.token','',true)");
     const result = await fn(
       db,
       (await db.query<User>("select *,true as enabled,array(select k from unnest($1::text[]) k where studio.can(k)) permissions from studio.me()", [Object.keys(grants)])).rows[0],
