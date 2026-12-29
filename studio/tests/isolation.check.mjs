@@ -46,10 +46,10 @@ test("Ba văn phòng, tái sử dụng kết nối và ghi đồng thời", asyn
     const mail = randomUUID()+"@example.org", password = randomUUID();
     await provision(mail,password);
     const [owner] = await as("", "select studio.authenticate($1,$2) token",[mail,password]);
-    const config = n => as(owner.token,"select studio.configure($1,true,$2)",[a.office_id,n]);
-    await Promise.all([config(2),config(3)]);
-    assert.equal((await as(owner.token,"select id from studio.audit where office_id=$1",[a.office_id])).length,2);
-    await config(1);
+    const config = (n,revision=0) => as(owner.token,"select studio.configure($1,true,$2,$3)",[a.office_id,n,revision]);
+    await once(() => config(2),"P0002");
+    assert.equal((await as(owner.token,"select id from studio.audit where office_id=$1",[a.office_id])).length,1);
+    await config(1,1);
     await once(() => create(a.token),"quota");
     await create(b.token);
     await create(c.token);
@@ -88,7 +88,7 @@ test("Ba văn phòng, tái sử dụng kết nối và ghi đồng thời", asyn
     assert.equal((await as(b.token,"select id from studio.ledger")).length,0);
     await act(id,6,"approve");
     await sheet(7,"customers");
-    await admin.query("update studio.accounts set role='viewer' where id=$1",[a.id]);
+    await admin.query("update studio.office_memberships set role='viewer' where account_id=$1",[a.id]);
     await assert.rejects(act(id,8,"pause"),{code:"42501"});
     await as(a.token,"select studio.logout()");
     assert.equal((await as(a.token,"select * from studio.me()")).length,0);

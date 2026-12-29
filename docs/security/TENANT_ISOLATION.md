@@ -1,5 +1,14 @@
 # Cách ly văn phòng 01D.1
 
+## Cập nhật 015 · kiểm thử 01D.2
+
+- Bảy bảng studio bật RLS. Không cấp ghi trực tiếp cho studio_app, không có policy ghi hay WITH CHECK. sessions không được đọc trực tiếp. read_office, read_accounts, read_audit giữ logic, phụ thuộc me() mới. Bổ sung quyền đọc cột accounts.enabled. read_members cho phép đọc trong văn phòng hoạt động với chính mình hoặc chủ. workspace_log chỉ cho chủ văn phòng tương ứng. read_ledger yêu cầu finance.read cùng tenant. read_tasks yêu cầu finance.read, đúng tenant và đúng assignee với Member. Không có quyền chi tiết thì dùng hàm chiếu dữ liệu visible_tasks.
+- me() kiểm tra digest, hạn, accounts.enabled, văn phòng và membership. Chỉ token đã khớp mới xác định phiên. pin_session khóa dòng phiên trong giao dịch web. Không tin biến role, office_id hay membership tùy chỉnh. Chuyển văn phòng làm mới trang. Không có cache chia sẻ danh tính do ứng dụng tạo.
+- Các hàm definer dùng pg_catalog,studio,pg_temp theo thứ tự. EXECUTE cho app theo chức năng. Đã thu hồi PUBLIC của guard_pending_quotes. confirm_first_owner chỉ dành cho quản trị DB, không cấp app. Vẫn phải bảo vệ quyền chủ bảng và thông tin kết nối.
+- [Kiểm thử](../../studio/tests/memberships.check.mjs) dùng kết nối thực studio_app, tạo dữ liệu qua API SQL và dùng admin riêng cho cấp tài khoản nền tảng và ca FK. Đã kiểm tra scope giả trong bản phục hồi bằng biến tùy chỉnh không ảnh hưởng me(). Không chứng minh mọi lịch xen kẽ, cache proxy hoặc mọi payload production.
+
+Các phần dưới là kết quả lịch sử ở 014.
+
 ## Biên quyền đã xác minh trên cụm thử
 
 - postgres sở hữu bảng, có SUPERUSER và BYPASSRLS. studio_app có LOGIN, không SUPERUSER, BYPASSRLS, CREATEROLE hoặc CREATEDB. Có USAGE studio, không CREATE trong studio hay public. Schema studio thu hồi quyền PUBLIC. Web kiểm tên tài khoản DATABASE_URL, không dùng ADMIN_DATABASE_URL trong tiến trình Next thử nghiệm. Kiểm tra tên không thay cho rà soát quyền thực tế khi triển khai.

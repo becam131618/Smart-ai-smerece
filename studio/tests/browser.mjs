@@ -56,6 +56,60 @@ async function loginManager(p, address, secret, expected) {
   await p.waitForURL(base + expected);
 }
 
+async function checkOfficeSwitch() {
+  const desktop = await page(), mobile = await page(), host = await page();
+  const address = email();
+  await desktop.setViewportSize({width:1440,height:900});
+  await auth(desktop,false,address,"Văn phòng chính");
+  await go(desktop,"/office?m=settings");
+  const code = (await desktop.getByText(/Mã tài khoản của bạn/).innerText()).split(" · ").at(-1);
+  assert.ok(code);
+  await auth(host,false,email(),"Văn phòng cộng tác");
+  await go(host,"/office?m=settings");
+  await host.getByText("Thêm tài khoản hiện có").click();
+  const add = host.locator("form:has(input[name=target]:not([readonly]))").filter({hasText:"Lưu thành viên"});
+  await add.locator("input[name=target]").fill(code);
+  await add.locator("select[name=role]").selectOption("manager");
+  await add.locator("button").click();
+  await host.getByText("Đã lưu thay đổi.").waitFor();
+  await loginManager(mobile,address,password,"/office");
+  await go(desktop,"/office?m=director");
+  await desktop.locator("textarea[name=note]").fill("Phiếu cũ chưa gửi");
+  const tab = await desktop.context().newPage();
+  await go(tab,"/office");
+  const select = p=>p.locator("header select[name=target]");
+  const original = await select(tab).inputValue();
+  const target = await select(tab).locator("option").filter({hasText:"Văn phòng cộng tác"}).getAttribute("value");
+  assert.ok(target && target !== original);
+  await select(tab).selectOption(target);
+  await tab.locator('header [value=switch]').click();
+  await tab.waitForURL("**/office?m=home&status=saved");
+  assert.equal(await select(tab).inputValue(), target);
+  await tab.getByText("Chưa có quyền xem").first().waitFor();
+  await desktop.locator("[value=create]").click();
+  await desktop.waitForURL("**/office?m=director&status=error");
+  await mobile.reload();
+  assert.equal(await select(mobile).inputValue(),original);
+  await fits(mobile);
+  await mobile.locator(".goal textarea").fill("Việc chỉ thuộc văn phòng chính");
+  await mobile.locator(".goal button").click();
+  await mobile.locator("#task-review").waitFor();
+  await tab.reload();
+  assert.equal(await tab.getByText(/Việc chỉ thuộc|Phiếu cũ chưa gửi/).count(),0);
+  await go(tab,"/office?m=finance");
+  await tab.getByText("Bạn chưa được cấp quyền xem sổ tài chính.").waitFor();
+  await go(host,"/office?m=settings");
+  await host.locator("summary").filter({hasText:code}).click();
+  const form = host.locator("details[open] form").filter({hasText:"Lưu thành viên"});
+  await form.locator("[name=state]").selectOption("revoked");
+  await form.locator("button").click();
+  await host.getByText("Đã lưu thay đổi.").waitFor();
+  await denied(tab,"/office");
+  await mobile.reload();
+  await mobile.locator("#task-review").waitFor();
+  for (const p of [desktop,mobile,host]) await p.context().close();
+}
+
 async function checkTaskLinks(client, id) {
   const peer = await page();
   const address = email();
@@ -89,7 +143,7 @@ async function checkTaskLinks(client, id) {
   await db.connect();
   try {
     const account = await db.query(
-      "update studio.accounts set role='viewer' where email=$1 and role='manager' returning id",
+      "update studio.office_memberships m set role='viewer' from studio.accounts a where a.email=$1 and a.id=m.account_id and m.role='workspace_owner' returning a.id",
       [address],
     );
     assert.equal(account.rowCount, 1);
@@ -1064,6 +1118,7 @@ try {
   await admin.getByTitle("Đăng xuất").click();
   await admin.waitForURL(base + "/storefront");
   await denied(admin, "/owner");
+  await checkOfficeSwitch();
   assert.deepEqual(errors, []);
   console.log(
     "Đạt 3 giao diện × 4 kích thước × 2 chế độ, 28 mục chính, 2 tab, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",

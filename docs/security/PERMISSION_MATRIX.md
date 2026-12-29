@@ -1,5 +1,20 @@
 # Ma trận quyền 01D.1
 
+## Ma trận hiệu lực 015 trên môi trường thử
+
+|Hành động|Platform Owner|Workspace Owner|Manager|Member|Viewer|
+|---|---|---|---|---|---|
+|Khóa tài khoản thường, khóa văn phòng, đổi quota, audit hệ thống|Có|Không|Không|Không|Không|
+|Quản lý thành viên, cấp bổ sung, audit văn phòng|Không|Có|Không|Không|Không|
+|Xem nhiệm vụ|Không|Trong VP|Trong VP|Việc được giao|Trong VP|
+|Tạo, giao, điều phối, sửa, duyệt, dừng, tiếp tục|Không|Có|Có|Không|Không|
+|Gửi kết quả việc được giao|Không|Qua điều phối|Qua điều phối|Có|Không|
+|Tài chính tổng quan, chi tiết|Không|Có|Cấp riêng|Cấp riêng|Cấp riêng|
+|Ghi thu chi, hủy, công nợ|Không|Có|Cấp riêng|Không|Không|
+|Dùng công cụ|Không|Có|Cấp riêng|Không|Không|
+
+VP là văn phòng đang hoạt động. [Chi tiết và quyền chưa triển khai](PERMISSION_MODEL.md). Phần dưới mô tả mốc 01D.1, không dùng để cấp quyền sau 015.
+
 ## Hiện hành đã đối chiếu SQL và Server Actions
 
 Quản trị chủ sở hữu là accounts.role = owner, office_id NULL. Không có role quản trị khác ở UI. postgres là quyền hạ tầng, không phải vai trò sản phẩm. Dấu — nghĩa là không có quyền qua công cụ web hiện tại.

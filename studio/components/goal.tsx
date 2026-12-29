@@ -13,9 +13,10 @@ function Submit() {
   );
 }
 
-export function Goal() {
+export function Goal({scope}:{scope:string}) {
   return (
     <form className="stack goal" action={task}>
+      <input type="hidden" name="scope" value={scope}/>
       <input type="hidden" name="op" value="create" />
       <label>
         Mục tiêu công việc

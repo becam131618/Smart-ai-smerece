@@ -1,6 +1,12 @@
 # AI Business Studio
 
-## 01D.1 · Dữ liệu, xác thực và quyền — chờ nghiệm thu
+## 01D.2 · Thành viên đa văn phòng — chờ nghiệm thu
+
+- Nền c8a2bda. Chủ dự án chấp nhận kỹ thuật 01D.1 trong phạm vi thử, bảo lưu ngoại lệ.
+- Thêm 015, quyền tài chính, giới hạn đọc theo thành viên, chọn văn phòng theo phiên, quản lý thành viên, giao/nộp kết quả, khóa tài khoản và chống ghi đè hạn mức. Chỉ chuyển dữ liệu giả lập.
+- [Báo cáo](reports/01D.2.md) · [Bằng chứng](reports/01D.2/). Chưa chuyển production hoặc bắt đầu 01D.3.
+
+## 01D.1 · Dữ liệu, xác thực và quyền — đã nghiệm thu kỹ thuật
 
 - Nền 255f199. Chủ dự án nghiệm thu kỹ thuật 01C và 01C.1, giữ các ngoại lệ. Bổ sung kiểm thử PostgreSQL ba văn phòng, hai phiên Chromium và diễn tập khôi phục. Dọn phiên đăng nhập bị từ chối ở văn phòng khóa.
 - [Kết quả và các giới hạn](reports/01D.1.md). Không đổi schema, chính sách quyền hay định danh. Chưa triển khai 01D.2.

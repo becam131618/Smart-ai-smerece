@@ -2,7 +2,7 @@
 import { startTransition, useActionState } from "react";
 import { importSource } from "@/lib/hunt";
 
-export function ManualSource() {
+export function ManualSource({scope}:{scope:string}) {
   const [error, submit, pending] = useActionState(importSource, "");
   return (
     <details>
@@ -14,6 +14,7 @@ export function ManualSource() {
         const data = new FormData(event.currentTarget);
         if (!pending) startTransition(() => submit(data));
       }}>
+        <input type="hidden" name="scope" value={scope}/>
         <p>Dán liên kết đầy đủ từ trang sản phẩm. Studio lấy mã từ liên kết,
           bỏ tham số theo dõi và tạo nhiệm vụ mới. Bạn tự kiểm tra giá, ảnh và tồn kho.</p>
         <label>Liên kết sản phẩm

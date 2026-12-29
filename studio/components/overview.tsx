@@ -9,9 +9,9 @@ import {
 } from "lucide-react";
 import type { Task } from "@/lib/db";
 import { actions, stages } from "@/lib/catalog";
-import { recorded, queues } from "@/lib/overview";
+import { queues } from "@/lib/overview";
 import { vietnamDay } from "@/lib/sales-board";
-import { readLedger } from "./office-finance";
+import { transaction } from "@/lib/db";
 import { Goal } from "./goal";
 import { People } from "./rooms";
 
@@ -37,15 +37,18 @@ export function ReviewList({ tasks }: { tasks: Task[] }) {
 export async function Overview({
   tasks,
   edit,
-  full,
+  full, scope,
 }: {
   tasks: Task[];
   edit: boolean;
-  full: boolean;
+  full: boolean; scope:string;
 }) {
   const { running, pending } = queues(tasks);
   const today = vietnamDay(new Date().getTime());
-  const { revenue, profit } = recorded(await readLedger(), today);
+  const totals = await transaction(async(db,user)=>user?.office_id===scope ?
+    (await db.query<{revenue:string|null;profit:string|null}>("select * from studio.month_totals()")).rows[0] : undefined);
+  const revenue = totals?.revenue == null ? null : BigInt(totals.revenue);
+  const profit = totals?.profit == null ? null : BigInt(totals.profit);
   const period =
     "Tháng " + today.slice(5, 7) + "/" + today.slice(0, 4) + " · VND";
   const recent = tasks
@@ -60,7 +63,7 @@ export async function Overview({
             <Wallet /> Doanh thu
           </h3>
           <strong>
-            {revenue !== null
+            {!totals ? "Chưa có quyền xem" : revenue !== null
               ? revenue.toLocaleString("vi-VN")
               : "Chưa ghi nhận"}
           </strong>
@@ -71,7 +74,7 @@ export async function Overview({
             <ChartLine /> Lợi nhuận
           </h3>
           <strong>
-            {profit !== null
+            {!totals ? "Chưa có quyền xem" : profit !== null
               ? profit.toLocaleString("vi-VN")
               : "Chưa đủ dữ liệu"}
           </strong>
@@ -103,7 +106,7 @@ export async function Overview({
         ) : (
           <>
             <p>Tiếp nhận mục tiêu · Bạn duyệt từng bước</p>
-            <Goal />
+            <Goal scope={scope} />
           </>
         )}
         <Link href="?m=director">Mở Giám đốc AI ↗</Link>

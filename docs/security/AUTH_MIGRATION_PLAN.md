@@ -1,5 +1,9 @@
 # Đánh giá Supabase Auth 01D.1
 
+## Ràng buộc sau 015
+
+Định danh Supabase đề xuất phải ánh xạ vào accounts.id ổn định, không ánh xạ riêng từng văn phòng. Kiểm tra lại accounts.enabled, office_memberships.status, quyền theo tenant và trạng thái offices từ máy chủ. Không dùng claims phía client để ghi đè membership. Giữ lựa chọn văn phòng theo phiên độc lập, khả năng khóa từng tenant và thu hồi toàn tài khoản. Chưa chuyển provider, chưa tạo dự án Supabase, chưa thực hiện 01D.3.
+
 Chỉ đánh giá. Không tạo project, bảng, tài khoản Supabase hoặc chuyển dữ liệu. Nguồn chính thức đã đối chiếu gồm [Next.js SSR](https://supabase.com/docs/guides/auth/server-side/nextjs), [phiên](https://supabase.com/docs/guides/auth/sessions), [bảo vệ mật khẩu](https://supabase.com/docs/guides/auth/password-security), [đăng nhập và khôi phục](https://supabase.com/docs/guides/auth/passwords), [mã Auth](https://github.com/supabase/auth/blob/master/internal/models/user.go) và [tự vận hành](https://supabase.com/docs/guides/self-hosting/docker).
 
 ## Kết luận tương thích

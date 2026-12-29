@@ -1,21 +1,26 @@
 import type { Scenario } from "./profit";
 import type { Report } from "./discovery";
 import "server-only";
+import { grants, labels } from "./permissions";
 import { cookies } from "next/headers";
 import { Pool, type PoolClient } from "pg";
 export type User = {
   id: string;
   email: string;
-  role: "owner" | "manager" | "viewer";
+  role: keyof typeof labels;
+  permissions: string[];
+  enabled: boolean;
   office_id: string | null;
 };
 export type Office = {
   id: string;
   name: string;
   enabled: boolean;
+  revision: number;
   task_limit: number | null;
 };
 export type Task = {
+  assignee?: string | null;
   contacts: import("./contacts").Contact[];
   quotes: import("./quotes").Quote[];
   other_leads: { quotes?: import("./quotes").Quote[]; contacts?: import("./contacts").Contact[]; customers?: Record<string, string>; sales?: Record<string, string> }[];
@@ -50,9 +55,10 @@ export async function transaction<T>(
   try {
     await db.query("begin");
     await db.query("select set_config('studio.token',$1,true)", [token]);
+    await db.query("select studio.pin_session()");
     const result = await fn(
       db,
-      (await db.query<User>("select * from studio.me()")).rows[0],
+      (await db.query<User>("select *,true as enabled,array(select k from unnest($1::text[]) k where studio.can(k)) permissions from studio.me()", [Object.keys(grants)])).rows[0],
     );
     await db.query("commit");
     return result;
@@ -68,20 +74,20 @@ export async function readSpace(owner: boolean) {
     if (!user || owner !== (user.role === "owner")) return null;
     const offices = (
       await db.query<Office>(
-        "select id,name,enabled,task_limit from studio.offices order by created_at desc",
+        "select id,name,enabled,task_limit,revision from studio.offices order by created_at desc",
       )
     ).rows;
     const tasks = owner
       ? []
       : (
           await db.query<Task>(
-            "select id,title,stage,paused,version,history,dossier,discovery,plans,library,library_version,other_leads,contacts,quotes from studio.tasks order by created_at desc",
+            "select assignee,id,title,stage,paused,version,history,dossier,discovery,plans,library,library_version,other_leads,contacts,quotes from studio.visible_tasks() order by created_at desc",
           )
         ).rows;
     const accounts = owner
       ? (
           await db.query<User>(
-            "select id,email,role,office_id from studio.accounts order by email",
+            "select id,email,role,office_id,enabled from studio.accounts order by email",
           )
         ).rows
       : [];
@@ -92,7 +98,12 @@ export async function readSpace(owner: boolean) {
           )
         ).rows
       : [];
-    return { user, offices, tasks, accounts, events };
+    const choices = (await db.query<{id:string; name:string; role:User["role"]}>("select * from studio.my_offices()")).rows;
+    const members = user.role === "workspace_owner" ? (await db.query<{
+      account_id:string; role:User["role"]; status:string; permissions:string[]
+    }>("select account_id,role,status,permissions from studio.office_memberships order by created_at")).rows : [];
+    const log = user.role === "workspace_owner" ? (await db.query<{event:string}>("select event from studio.audit order by id desc limit 20")).rows : [];
+    return { user, offices, tasks, accounts, events, choices, members, log };
   });
 }
 export type Space = NonNullable<Awaited<ReturnType<typeof readSpace>>>;

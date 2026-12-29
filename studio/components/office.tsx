@@ -4,6 +4,8 @@ import { Overview, ReviewList } from "./overview";
 import { MarketCheck } from "./market-check";
 import { OllamaCheck } from "./ollama-check";
 import { EveningReport } from "./evening";
+import { Memberships, AssignedWork } from "./members";
+import { labels as roleLabels, manages } from "@/lib/permissions";
 import { Daily } from "./daily";
 import { RoomPerformance } from "./room-performance";
 import { MorningReport } from "./morning";
@@ -79,7 +81,7 @@ function reviewHistory(t: Task) {
     return { ...h, label };
   });
 }
-function Review({ t, edit }: { t: Task; edit: boolean }) {
+function Review({ t, edit, allowQuotes }: { t: Task; edit: boolean; allowQuotes:boolean }) {
   const ids = (
     <>
       <input type="hidden" name="id" value={t.id} />
@@ -120,7 +122,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
       <Product t={t} />
       <DirectorReport t={t} edit={edit} />
       <MarketingReview t={t} />
-      {t.stage >= 3 && <Quotes t={t} edit={edit} director />}
+      {t.stage >= 3 && <Quotes t={t} edit={edit && allowQuotes} director />}
       {edit && t.stage === 0 && !t.paused && (
         <Link className="primary" href={"?m=source&id=" + t.id}>
           Tìm và xếp hạng sản phẩm <ArrowRight />
@@ -212,7 +214,10 @@ export function Office({
     offices: [o],
   } = data;
   const active = tasks.filter((t) => t.stage < 4);
-  const edit = user.role === "manager";
+  const edit = manages(user);
+  const detail = user.permissions.includes("finance.read");
+  const tools = user.permissions.includes("tools.use");
+  if(m==="finance" && !detail) return <p className="panel">Bạn chưa được cấp quyền xem sổ tài chính.</p>;
   const current = id === undefined
     ? active[0] ?? tasks[0]
     : tasks.find((t) => t.id === id);
@@ -268,7 +273,7 @@ export function Office({
     </Link>
   );
   if (m === "home")
-    return <><Overview tasks={tasks} edit={edit} full={left === 0} />{quota}</>;
+    return <><Overview scope={o.id} tasks={tasks} edit={edit} full={left === 0} />{quota}</>;
   if (m === "tasks")
     return <>
       {open}
@@ -276,6 +281,7 @@ export function Office({
       <section id="running"><h3>Đang xử lý</h3>{list(queues(tasks).running)}</section>
       <section><h3>Tạm dừng</h3>{list(active.filter(t => t.paused))}</section>
       <section><h3>Hoàn thành</h3>{list(tasks.filter(t => t.stage >= 4))}</section>
+      <AssignedWork data={data}/>
       <WorkQueue tasks={tasks} />
       <section className="panel"><h3>Quy trình bán hàng</h3><Flow stage={-1} /></section>
     </>;
@@ -292,10 +298,11 @@ export function Office({
         <div className="panel">
           <h3>{o.name}</h3>
           <p>
-            {user.email} · {edit ? "Quản lý" : "Chỉ xem"}
+            {user.email} · {roleLabels[user.role]}
           </p>
           <Link href="/storefront#plans">Xem các gói dự kiến</Link>
         </div>
+        <Memberships data={data}/>
         {quota}
       </div>
     );
@@ -307,12 +314,13 @@ export function Office({
         <EveningReport tasks={tasks} />
         <RoomPerformance tasks={tasks} />
         <WorkQueue tasks={tasks} />
-        <OfficeFinance tasks={tasks} />
+        {detail && <OfficeFinance scope={o.id} tasks={tasks} />}
         <BusinessReport tasks={tasks} />
         <div className="columns">
         <div className="stack">
           {edit && (
             <form className="panel stack" action={task}>
+              <input type="hidden" name="scope" value={o.id}/>
               <label>
                 Giao nhiệm vụ
                 <textarea
@@ -336,6 +344,7 @@ export function Office({
           {current ? (
             <Review
               key={current.id + current.version}
+              allowQuotes={user.permissions.includes("finance.write")}
               t={current}
               edit={edit}
             />
@@ -359,19 +368,19 @@ export function Office({
     return (
       <div className="stack">
         {edit && (!id || (t?.stage === 0 && !t.paused)) && (
-          <Hunt t={t} connected={paired(o.id)} />
+          <Hunt scope={o.id} tools={tools} t={t} connected={paired(o.id)} />
         )}
         {edit && id && <Link href="?m=source">Tìm cho nhiệm vụ mới →</Link>}
-        <Room m={m} id={id} tasks={tasks} edit={edit} />
+        <Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit} />
       </div>
     );
   }
   if (Object.hasOwn(rooms, m))
-    return <Room m={m} id={id} tasks={tasks} edit={edit} />;
+    return <Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit && (m!=="finance" || user.permissions.includes("finance.write"))} />;
   return (
     <div className="cards">
-      <MarketCheck edit={edit} />
-      <OllamaCheck edit={edit} />
+      <MarketCheck edit={edit && tools} />
+      <OllamaCheck edit={edit && tools} />
       {[
         ["Shopee Affiliate", "https://affiliate.shopee.vn/"],
         ["Lazada", "https://www.lazada.vn/"],

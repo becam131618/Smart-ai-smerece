@@ -1,5 +1,9 @@
 # Kiến trúc AI Business Studio
 
+## Cập nhật 01D.2
+
+Giữ Next.js, pnpm workspace và PostgreSQL. Trình duyệt chỉ gửi cookie phiên, đích và phạm vi biểu mẫu. Server Action xác minh phiên và quyền trong giao dịch bằng studio_app. PostgreSQL xác định tài khoản, văn phòng hoạt động và membership từ digest, kiểm tra lại RLS và quyền trong hàm đặc quyền. Quyền nền tảng tách khỏi vai trò văn phòng. Đọc nhiệm vụ qua visible_tasks, chỉ lấy tổng tháng qua month_totals. Xem [mô hình](security/MEMBERSHIP_MODEL.md) và [hạn chế](reports/01D.2.md). Chưa chuyển Supabase Auth. Những mô tả có mốc 00B là lịch sử.
+
 PRD 1.0 Baseline giữ nguyên mục tiêu xây dựng Văn phòng kinh doanh AI trên web cho điện thoại và PC, phục vụ bán hàng, Affiliate, marketing, thiết kế website và cho thuê văn phòng AI. Nhiệm vụ 00B chỉ ghi nhận kiến trúc và quy định phát triển.
 
 ## Cổng và trách nhiệm

@@ -33,6 +33,8 @@ import {
   X,
 } from "lucide-react";
 import { Brand, Theme } from "./brand";
+import { membership } from "@/lib/member-actions";
+import { labels } from "@/lib/permissions";
 import { logout } from "@/lib/actions";
 import {
   officeMenu,
@@ -78,14 +80,14 @@ const ownerIcons = [
 export default function Shell({
   admin,
   current,
-  account,
+  account, choices, scope,
   alerts,
   name,
   children,
 }: {
   admin: boolean;
   current: string;
-  account: string;
+  account: string; choices: {id:string; name:string; role:keyof typeof labels}[]; scope:string|null;
   alerts: string[];
   name: string;
   children: React.ReactNode;
@@ -191,7 +193,13 @@ export default function Shell({
           >
             <PanelLeft />
           </button>
-          <strong className="truncate">{name}</strong>
+          {scope && choices.length>1 ? <form action={membership} className="row" style={{minWidth:0,maxWidth:"45%"}}>
+            <input type="hidden" name="scope" value={scope}/>
+            <select key={scope} style={{minWidth:0}} name="target" defaultValue={scope} aria-label="Văn phòng hoạt động">
+              {choices.map(o=><option key={o.id} value={o.id}>{o.name} · {labels[o.role]}</option>)}
+            </select>
+            <button name="operation" value="switch">Đổi</button>
+          </form> : <strong className="truncate">{name}</strong>}
           <small className="desktop truncate">{account}</small>
           <button
             aria-label="Tìm chức năng"

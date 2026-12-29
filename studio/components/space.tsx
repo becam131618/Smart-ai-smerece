@@ -49,6 +49,8 @@ export async function Space({
   return (
     <Shell
       admin={admin}
+      choices={data.choices}
+      scope={data.user.office_id}
       account={data.user.email}
       current={m}
       alerts={alerts}
@@ -85,7 +87,7 @@ export async function Space({
           >
             {status === "saved"
               ? "Đã lưu thay đổi."
-              : status === "invalid"
+              : status === "conflict" ? "Cấu hình đã thay đổi. Tải lại và kiểm tra trước khi lưu." : status === "invalid"
                 ? "Kiểm tra các trường, liên kết HTTPS và thứ tự ngày."
                 : status === "reason"
                   ? "Nhập lý do từ chối từ 1 đến 500 ký tự."

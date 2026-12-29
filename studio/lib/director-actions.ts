@@ -1,4 +1,5 @@
 "use server";
+import { manages } from "./permissions";
 import { validateSelection } from "./day-plan";
 import { z } from "zod";
 import { redirect } from "next/navigation";
@@ -12,7 +13,7 @@ import { vietnamDay } from "./sales-board";
 export async function assignRoom(form: FormData) {
   const id = z.uuid().parse(form.get("id"));
   const status = await transaction(async (db, user) => {
-    if (user?.role !== "manager") throw Error();
+    if (!manages(user)) throw Error();
     const version = z.string().regex(/^\d+$/).parse(form.get("version"));
     const note = z.string().trim().min(1).max(500).parse(form.get("instruction"));
     const due = z.iso.date().parse(form.get("deadline"));
@@ -29,8 +30,8 @@ export async function suggestAssignment(id: string, version: number, room: strin
   if (!model) return null;
   try {
     const t = await transaction(async (db, user) => {
-      if (user?.role !== "manager") throw Error();
-      return (await db.query<Task>("select * from studio.tasks where id=$1 and version=$2 and not paused and stage<4",
+      if (!manages(user) || !user?.permissions.includes("tools.use")) throw Error();
+      return (await db.query<Task>("select * from studio.visible_tasks() where id=$1 and version=$2 and not paused and stage<4",
         [z.uuid().parse(id), z.int().nonnegative().parse(version)])).rows[0];
     });
     if (!t) return null;
@@ -42,9 +43,9 @@ export async function suggestAssignment(id: string, version: number, room: strin
 export async function approveDayPlan(id: string, version: number, day: string, form: FormData) {
   z.uuid().parse(id);
   const status = await transaction(async (db, user) => {
-    if (user?.role !== "manager") throw Error();
+    if (!manages(user)) throw Error();
     if (day !== vietnamDay(Date.now())) return "stale";
-    const task = (await db.query<Task>("select * from studio.tasks where id=$1 and version=$2",
+    const task = (await db.query<Task>("select * from studio.visible_tasks() where id=$1 and version=$2",
       [id, z.int().nonnegative().parse(version)])).rows[0];
     if (!task || task.paused || task.stage >= 4) return "stale";
     const selected = z.array(z.string()).parse(form.getAll("pick"));

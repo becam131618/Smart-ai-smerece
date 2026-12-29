@@ -1,5 +1,9 @@
 # Diễn tập PostgreSQL 01D.1
 
+## Diễn tập 01D.2
+
+Chạy lại script với 015. Đối chiếu 15 phiên bản, 4 tài khoản, 3 quan hệ thành viên, 3 phiên, 3 văn phòng, 3 nhiệm vụ, 13 sự kiện, 1 bút toán 100 đồng, 19 FK và 7 bảng RLS. So sánh các ACL, policy và thuộc tính hàm, xóa phiên thử ở database phục hồi trước khi sử dụng. Dump 0,499 giây, restore 0,214 giây trên bộ dữ liệu nhỏ. Bộ 20 ca RLS và kiểm tra đăng nhập, tạo việc, đổi biến ngữ cảnh tùy chỉnh và đọc lại dưới studio_app đạt. Xem [nâng cấp](DATA_MIGRATION_PLAN.md) và [rollback](MIGRATION_ROLLBACK.md). Các số liệu phía dưới thuộc 014.
+
 Chạy từ gốc bằng `bash scripts/verify-backup.sh` với Node 24, pnpm 11.25.0, openssl, PostgreSQL server và client cùng major (initdb, pg_ctl, pg_dump, pg_dumpall, pg_restore, createdb, psql) cùng pgcrypto. Dùng người dùng thường và cổng 54614 còn trống. Cài khóa đóng băng trước. Script khởi tạo cụm riêng ở loopback, tạo mật khẩu ngẫu nhiên, dùng thư mục tạm giới hạn quyền. Không dùng URL production.
 
 1. Áp dụng migration chuẩn, tạo ba văn phòng, bốn tài khoản, vai trò, phiên, nhiệm vụ, phê duyệt, hồ sơ sản phẩm và khách trong JSONB, bút toán cùng audit.

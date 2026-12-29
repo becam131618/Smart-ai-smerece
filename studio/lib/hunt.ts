@@ -1,4 +1,5 @@
 "use server";
+import { manages } from "./permissions";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -19,12 +20,12 @@ export async function scan(_previous: string, form: FormData): Promise<string> {
   const target = form.has("id") ? ref(form) : null;
   const back = "/office?m=source" + (target ? "&id=" + target.id : "");
   const office = await transaction(async (db, u) => {
-    if (!u?.office_id || u.role !== "manager") return null;
+    if (!u?.office_id || u.office_id !== form.get("scope") || !u.permissions.includes("tools.use") || !manages(u)) return null;
     if (
       target &&
       !(
         await db.query(
-          "select id from studio.tasks where id=$1 and version=$2 and stage=0 and not paused",
+          "select id from studio.visible_tasks() where id=$1 and version=$2 and stage=0 and not paused",
           [target.id, target.version],
         )
       ).rowCount
@@ -51,7 +52,7 @@ export async function scan(_previous: string, form: FormData): Promise<string> {
   if (typeof report === "string") return report;
   if (!target && !report.items.length) return "noMatches";
   const result = await transaction(async (db, u) => {
-    if (u?.office_id !== office || u.role !== "manager") throw Error();
+    if (u?.office_id !== office || !manages(u)) throw Error();
     const id =
       target?.id ??
       (
@@ -72,10 +73,10 @@ export async function scan(_previous: string, form: FormData): Promise<string> {
 export async function nominate(form: FormData) {
   const { id, version } = ref(form);
   const ok = await transaction(async (db, u) => {
-    if (u?.role !== "manager") throw Error();
+    if (!manages(u)) throw Error();
     const t = (
       await db.query<Task>(
-        "select discovery from studio.tasks where id=$1 and version=$2 and stage=0 and not paused",
+        "select discovery from studio.visible_tasks() where id=$1 and version=$2 and stage=0 and not paused",
         [id, version],
       )
     ).rows[0];
@@ -107,10 +108,10 @@ export async function draft(
 ) {
   const room = z.enum(["strategy", "content", "sales"]).parse(moduleName);
   const current = await transaction(async (db, user) => {
-    if (user?.role !== "manager") return;
+    if (!manages(user) || !user?.permissions.includes("tools.use")) return;
     return (
       await db.query<Task>(
-        "select dossier from studio.tasks where id=$1 and version=$2 and stage=$3 and not paused",
+        "select dossier from studio.visible_tasks() where id=$1 and version=$2 and stage=$3 and not paused",
         [
           z.uuid().parse(taskId),
           z.number().int().parse(version),
@@ -135,7 +136,8 @@ export async function importSource(_previous: string, form: FormData) {
     return "Kiểm tra liên kết đầy đủ của sản phẩm, ảnh HTTPS từ cùng sàn và giá nguyên dương.";
   }
   const id = await transaction(async (db, user) => {
-    if (user?.role !== "manager") throw Error();
+    if (!manages(user)) throw Error();
+    if (form.get("scope") !== user?.office_id) throw Error();
     const title = "Nhập tay · " + source.code + " · " + source.name;
     const result = await db.query("select studio.task_action('create',null,null,$1) id", [title]);
     const task = result.rows[0].id;
@@ -151,9 +153,9 @@ import { verifySavedTiki } from "../scripts/verify.mjs";
 
 export async function checkTiki(id: string, version: number, code: string) {
   const item = await transaction(async (db, user) => {
-    if (user?.role !== "manager") return;
+    if (!manages(user) || !user?.permissions.includes("tools.use")) return;
     const result = await db.query<Task>(
-      "select discovery from studio.tasks where id=$1 and version=$2 and stage=0 and not paused",
+      "select discovery from studio.visible_tasks() where id=$1 and version=$2 and stage=0 and not paused",
       [z.uuid().parse(id), z.number().int().nonnegative().parse(version)],
     );
     const report = result.rows[0]?.discovery;
@@ -197,7 +199,7 @@ export async function savePlan(id: string, version: number, code: string, input:
   const scenario = parsed.data;
   if (scenario.affiliate) scenario.cost = "";
   const saved = await transaction(async (db, user) => {
-    if (user?.role !== "manager") return false;
+    if (!manages(user) || !user?.permissions.includes("finance.write")) return false;
     await db.query("select studio.save_plan($1,$2,$3,$4)", [
       z.uuid().parse(id), z.number().int().nonnegative().parse(version),
       z.string().min(1).max(80).parse(code), scenario,
@@ -215,9 +217,9 @@ export async function analyzeProduct(id: string, version: number) {
   const model = localModel();
   if (!model) return null;
   const facts = await transaction(async (db, user) => {
-    if (user?.role !== "manager") return null;
+    if (!manages(user) || !user?.permissions.includes("tools.use")) return null;
     const { rows } = await db.query<Task>(
-      "select discovery, history, plans, dossier from studio.tasks where id=$1 and version=$2 and stage=1 and not paused",
+      "select discovery, history, plans, dossier from studio.visible_tasks() where id=$1 and version=$2 and stage=1 and not paused",
       [z.uuid().parse(id), z.number().int().nonnegative().parse(version)],
     );
     return rows[0] ? analysisFacts(rows[0]) : null;

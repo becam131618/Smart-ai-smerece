@@ -1,5 +1,11 @@
 # Dữ liệu AI Business Studio
 
+## Hiện trạng 01D.2 · 015 trên PostgreSQL thử nghiệm
+
+Các mục 001–014 dưới đây là mốc trước chuyển đổi. [015](../studio/db/015.sql) thêm office_memberships và các cột accounts.enabled, offices.revision, sessions.active_office, tasks.assignee. Thêm UNIQUE và FK ghép cho phiên, giao việc, ledger và quan hệ parent. Sổ, nhiệm vụ, audit và quan hệ gốc giữ ID. Trigger validate_actor kiểm tra tác nhân audit, preserve_budget giữ ngân sách khi người sửa không có quyền ghi tài chính. JSONB kiểm tra kiểu ngoài, cấu trúc discovery.items và đối chiếu actor trong lịch sử cũ. Chưa có ràng buộc tổng quát cho mọi ID lồng nhau.
+
+Xem [sơ đồ và vòng đời](security/MEMBERSHIP_MODEL.md), [quyền thực tế](security/PERMISSION_MODEL.md), [kế hoạch chuyển đổi](security/DATA_MIGRATION_PLAN.md) và [khôi phục](security/MIGRATION_ROLLBACK.md). Không chạy trên production.
+
 ## Phạm vi kiểm chứng
 
 Đọc tĩnh toàn bộ [studio/db](../studio/db) tại `2f34b47`, gồm 001–014, `migrate.mjs`, `owner.mjs` và đối chiếu [lớp truy cập](../studio/lib/db.ts). Mô hình dưới đây là kết quả theo mã sau 014. Chưa kiểm tra cấu hình, quyền thực cấp hoặc phiên bản trên máy chủ chạy thật. 00C không kết nối hay thay đổi CSDL.

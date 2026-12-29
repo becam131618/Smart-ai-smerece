@@ -265,12 +265,14 @@ function Board({ m, tasks }: { m: string; tasks: Task[] }) {
   return null;
 }
 export function Room({
+  grants,
   m,
   tasks,
   id,
   edit,
 }: {
   m: string;
+  grants:string[];
   tasks: Task[];
   id?: string;
   edit: boolean;
@@ -364,10 +366,10 @@ export function Room({
                       id={t.id}
                       version={t.version}
                       room={m}
-                      ai={!!localModel()}
+                      ai={grants.includes("tools.use") && !!localModel()}
                     />
                   )}
-                {(m === "finance" ? r.fields.filter(field => !field[4]) : r.fields).map(([key, label, type = "text", options, optional]) => {
+                {(m === "finance" ? r.fields.filter(field => !field[4]) : r.fields.filter(f=>m!=="strategy" || f[0]!=="ads" || grants.includes("finance.write"))).map(([key, label, type = "text", options, optional]) => {
                   const props = {
                     name: key,
                     required: !optional,
@@ -422,7 +424,7 @@ export function Room({
             {advice && (m === "campaign" || m === "calendar") && (
               <Link className="outlineBtn" href={url("strategy", t.id)}>Rà soát ngân sách chiến dịch</Link>
             )}
-            {m === "sales" && <Quotes t={t} edit={edit} />}
+            {m === "sales" && <Quotes t={t} edit={edit && grants.includes("finance.write")} />}
             <Preview m={m} t={t} />
             {m === "finance" && t.stage >= 2 && <Ledger task={t} edit={edit} today={today} />}
             <Link className="outlineBtn" href={url("director", t.id)}>

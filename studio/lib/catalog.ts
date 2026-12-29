@@ -70,6 +70,7 @@ export const stages = [
   "Hoàn thành",
 ];
 export const actions: Record<string, string> = {
+  delegate: "Giao thành viên", submit: "Gửi kiểm duyệt",
   assign: "Phân công",
   create: "Tạo nhiệm vụ",
   save: "Cập nhật hồ sơ",

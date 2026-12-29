@@ -29,6 +29,7 @@ for db in postgres restored; do
   psql -XAt -v ON_ERROR_STOP=1 -d "$db" > "$tmp/$db.counts" <<'SQL'
 select 'migration',count(*) from public.studio_migrations;
 select 'accounts',count(*) from studio.accounts;
+select 'memberships',count(*) from studio.office_memberships;
 select 'sessions',count(*) from studio.sessions;
 select 'offices',count(*) from studio.offices;
 select 'tasks',count(*),count(dossier->'source'),count(dossier->'customers') from studio.tasks;
@@ -40,12 +41,13 @@ select policyname,cmd,qual,with_check from pg_policies where schemaname='studio'
 select relname,relacl from pg_class where relnamespace='studio'::regnamespace order by relname;
 select proname,proacl,prosecdef,proconfig from pg_proc where pronamespace='studio'::regnamespace order by proname;
 select 'invalid',count(*) from studio.ledger l join studio.tasks t on t.id=l.task_id
-join studio.accounts a on a.id=l.actor where l.office_id<>t.office_id or a.office_id<>l.office_id or l.amount<=0;
+left join studio.office_memberships a on a.account_id=l.actor and a.office_id=l.office_id where l.office_id<>t.office_id or a.id is null or l.amount<=0;
 SQL
 done
 cmp "$tmp/postgres.counts" "$tmp/restored.counts"
 grep -Fx 'invalid|0' "$tmp/restored.counts"
-head -8 "$tmp/restored.counts"
+head -10 "$tmp/restored.counts"
+psql -X -v ON_ERROR_STOP=1 -d restored -c 'delete from studio.sessions'
 export ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/restored"
 export DATABASE_URL="${DATABASE_URL%/*}/restored"
 pnpm run migrate
@@ -68,6 +70,11 @@ try {
       "select studio.authenticate($1,$2,$3) token", [email,password,register ? "Phục hồi" : null]);
     assert.ok(session.token);
     await db.query("select set_config('studio.token',$1,true)", [session.token]);
+    const original = (await db.query("select * from studio.me()")).rows[0];
+    assert.equal(original.role,"workspace_owner");
+    await db.query("select set_config('studio.office_id',$1,true),set_config('studio.role','owner',true),set_config('studio.membership',$2,true)",[randomUUID(),randomUUID()]);
+    assert.deepEqual((await db.query("select * from studio.me()")).rows[0],original);
+    assert.equal((await db.query("select id from studio.offices")).rowCount,1);
     if (register) await db.query("select studio.task_action('create',null,null,'Kiểm chứng sau phục hồi')");
     const tasks = await db.query("select title from studio.tasks");
     assert.deepEqual(tasks.rows, [{title:"Kiểm chứng sau phục hồi"}]);
