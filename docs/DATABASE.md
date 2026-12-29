@@ -99,3 +99,7 @@ Không có quyền ghi bảng trực tiếp cho studio_app theo các migration n
 ## Bổ sung 01D.1 trên nền 255f199
 
 Đã kiểm tra PostgreSQL 19.0 cô lập với 001–014. [Catalog, khóa, index và sơ đồ](security/DATABASE_AUDIT.md), [quyền và RLS](security/TENANT_ISOLATION.md), [khôi phục thử](security/BACKUP_RESTORE.md). Server Action sign thu hồi phiên vừa tạo nếu me() không cấp quyền. Không thay đổi hàm, bảng hay grant. [Ánh xạ Supabase](security/AUTH_MIGRATION_PLAN.md) là đề xuất chưa triển khai. Chưa kiểm chứng production.
+
+### 018 · Đọc tài chính theo quyền
+
+Migration 018 giữ dữ liệu gốc. Hàm visible_tasks lọc các khóa tài chính đã định danh trong đối tượng và mảng qua public_fields khi thiếu finance.read, trả null từ độ sâu 24. Quyền finance.summary riêng lẻ không mở chi tiết. read_audit giới hạn Platform Owner vào mẫu sự kiện cấu hình hạn mức, trạng thái tài khoản và xác nhận chủ văn phòng. workspace_log vẫn giới hạn chủ văn phòng theo tenant. Nội dung tự do không có nhãn tài chính cần chính sách nhập liệu riêng.

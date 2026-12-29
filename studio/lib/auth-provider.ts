@@ -7,7 +7,7 @@ export function labMode() {
   const db = new URL(process.env.DATABASE_URL || "");
   const bridge = new URL(process.env.AUTH_BRIDGE_URL || "");
   if (mode !== "supabase-lab" || process.env.STUDIO_TEST_DB !== "isolated" ||
-    db.hostname !== "127.0.0.1" || db.search || bridge.search ||
+    db.host !== "127.0.0.1:54618" || !["/postgres","/copy_postgres"].includes(db.pathname) || db.username !== "studio_app" || process.env.STUDIO_LAB_SCOPE !== "recovery-017" || process.env.VERCEL || db.search || bridge.search ||
     bridge.host !== db.host || bridge.pathname !== db.pathname || bridge.username !== "studio_bridge")
     throw Error("Cấu hình thử nghiệm không hợp lệ");
   return true;

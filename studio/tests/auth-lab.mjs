@@ -1,3 +1,4 @@
+import {writeFileSync} from "node:fs";
 import {execFileSync} from "node:child_process";
 import {chromium} from "playwright-core";
 import {authRequest as api, labLogin, verifiedSubject} from "../lib/auth-provider.ts";
@@ -33,6 +34,18 @@ async function ok(response){
  const r=await response;
  assert.ok(r.ok,"GoTrue "+r.status);
  return r.json();
+}
+if(process.argv[2]==="seed"){
+  await ok(api("signup",{email,password}));
+  const {user}=await ok(api("verify",{type:"signup",token_hash:await mail()}));
+  const db=new pg.Client({connectionString:process.env.ADMIN_DATABASE_URL});
+  await db.connect();
+  await db.query("select studio.authenticate($1,$2,'Early')",[email,password]);
+  await db.query("insert into studio.auth_links(subject,account_id) select $1,id from studio.accounts where email=$2",[user.id,email]);
+  await db.query("insert into studio.offices(name) values('Early B')");
+  await db.query("insert into studio.office_memberships(account_id,office_id,role) select id,(select id from studio.offices where name='Early B'),'manager' from studio.accounts where email=$1",[email]);
+  await db.end();
+  process.exit(0);
 }
 await ok(api("signup",{email,password}));
 assert.ok(!(await labLogin(email,password)));
@@ -168,7 +181,7 @@ try {
  } finally {await browser.close()}
  assert.equal((await admin.query("select * from studio.me()")).rowCount,0);
  assert.ok(!(await labLogin(email,next)));
- await admin.query("update studio.auth_links set revoked_at=null");
+ await admin.query("update studio.auth_links set revoked_at=null where subject=$1",[subject]);
  assert.equal((await admin.query("select * from studio.me()")).rowCount,0);
  assert.ok(await labLogin(email,next));
  assert.ok((await admin.query("select studio.authenticate($1,$2) is not null ok",[email,password])).rows[0].ok);
@@ -187,5 +200,6 @@ try {
  assert.ok((await api("logout",{},afterChange.access)).ok);
  assert.ok(!(await verifiedSubject(beforeChange.access)));
  assert.ok(!(await verifiedSubject(afterChange.access)));
+ if(process.env.LAB_TMP) writeFileSync(process.env.LAB_TMP+"/fixture",JSON.stringify({email,password,changed,next,id,subject}),{mode:0o600});
  console.log("Verified email change, stable account and global signout OK");
 } finally {await admin.end()}

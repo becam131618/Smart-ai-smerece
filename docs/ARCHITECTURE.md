@@ -51,3 +51,7 @@ Dịch vụ website đi từ tiếp nhận yêu cầu qua phân tích dự án, 
 ## Bảo toàn hệ thống
 
 Tiếp tục sửa trực tiếp Studio trên `studio/09-tools`. Đánh giá khả năng dùng lại Smart AI Commerce trước khi thay thế. Không dựng bản song song nếu có thể sửa ứng dụng hiện tại. Thực hiện theo [quy định phát triển](../AGENTS.md) và [kế hoạch tích hợp](INTEGRATION_PLAN.md).
+
+### Phạm vi thử nghiệm 01D.4
+
+Local vẫn mặc định. Chỉ cấu hình máy chủ mới bật supabase-lab với STUDIO_TEST_DB=isolated và STUDIO_LAB_SCOPE=recovery-017, không có VERCEL, đúng cặp studio_app và studio_bridge cùng database postgres hoặc copy_postgres trên 127.0.0.1 cổng 54618. Đây là tên phạm vi thử, migration hiện tại là 018. Không cấp các biến này cho tiến trình production. Luồng phục hồi thử được mô tả trong [BACKUP_RESTORE](security/BACKUP_RESTORE.md).

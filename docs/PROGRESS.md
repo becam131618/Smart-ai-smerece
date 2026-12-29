@@ -1,5 +1,9 @@
 # AI Business Studio
 
+## 01D.4 · Hoàn tất diễn tập phục hồi
+
+Từ d72cfce, bổ sung 018, siết quyền đọc audit và JSONB, kiểm chứng chặn hai cặp lệch mốc, xoay khóa, thu hồi khi gián đoạn và đăng nhập lại bằng Chromium trên bản phục hồi rồi local. 532 kiểm thử tự động đạt. Xem [kết quả và giới hạn](reports/01D.4.md). Giữ release gate production. Chờ chủ dự án nghiệm thu.
+
 ## 01D.4 · Cập nhật thử nghiệm
 
 Nghiệm thu có điều kiện 01D.3, giữ ngoại lệ. [01D.4](reports/01D.4.md) triển khai trong lab, còn điều kiện chặn. Chưa chuyển 01E.

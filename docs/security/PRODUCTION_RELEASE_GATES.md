@@ -7,3 +7,7 @@ Không chuyển production. Các mức dưới đây phân loại tác động n
 - P2. Đo tải và điều chỉnh ngưỡng trước pilot, mô tả trình duyệt khi có dữ liệu đáng tin, xác nhận A01 và thiết bị vật lý trước nghiệm thu trải nghiệm tương ứng.
 
 GoTrue và Mailpit chỉ bind loopback. Không tin Host để tắt Secure. Proxy ngoài phải chặn truy cập trực tiếp, kiểm soát Origin, TLS, cache riêng và không ghi cookie, fragment hoặc mã xác minh.
+
+## Sau diễn tập 01D.4
+
+Giữ các điều kiện trên cho production. Lab sử dụng GoTrue 2.200.0 và Mailpit 1.35.1 với thư giả trên loopback. Không dùng cấu hình lab cho khách hàng. Bắt buộc xác minh issuer, chính sách mật khẩu cũ, phê duyệt liên kết, MFA và mất thiết bị, PKCE, đổi mật khẩu có xác thực lại, recovery từng vai trò, thu hồi refresh token, giới hạn phân tán, tải, binary, hệ điều hành, TLS và vận hành backup ngoài máy trước phát hành. Kiểm soát nội dung tự do trước khi cho phép chia sẻ thông tin tài chính qua ghi chú. Chuyển việc đánh giá môi trường sạch, HTTPS thử, thiết bị và đồng bộ sang danh sách nghiệm thu 01E, chưa triển khai.
