@@ -1,0 +1,113 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { transaction } from "./db";
+import { localModel } from "./drafting";
+import { manages } from "./permissions";
+import { adapter, inspect, notices, type Source, type Reason } from "./planner";
+
+export async function planningAction(form: FormData) {
+  const uuid = (name: string) => z.uuid().parse(form.get(name));
+  const goal = uuid("goal"),
+    scope = uuid("scope"),
+    ticket = uuid("ticket");
+  const version = z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .parse(form.get("version"));
+  const command = z
+    .enum(["begin", "cancel", "apply"])
+    .parse(form.get("planning"));
+  let status: string = "saved";
+  const call = (op: string, payload: unknown = {}) =>
+    transaction(async (db, user) => {
+      if (
+        !user ||
+        !manages(user) ||
+        !user.permissions.includes("tools.use") ||
+        scope !== user.office_id
+      )
+        throw Error("denied");
+      const {
+        rows: [row],
+      } = await db.query<Source>(
+        "select request,department,mode,budget,deadline::text,success,limits from studio.objectives where id=$1 and creator=$2 and version=$3",
+        [goal, user.id, version],
+      );
+      if (!row) throw Error("denied");
+      if (op === "begin") inspect(row);
+      await db.query("select studio.planning($1,$2,$3,$4,$5,$6)", [
+        scope,
+        goal,
+        version,
+        ticket,
+        op,
+        payload,
+      ]);
+      return row;
+    });
+  try {
+    if (command !== "begin") await call(command);
+    else {
+      const model = localModel();
+      if (!model) throw Error("absent");
+      const source = await call("begin", { model });
+      const controller = new AbortController();
+      let checking = false;
+      const poll = setInterval(async () => {
+        if (checking) return;
+        checking = true;
+        try {
+          const valid = await transaction(
+            async (db, user) =>
+              user?.office_id === scope &&
+              (
+                await db.query(
+                  "select 1 from studio.planning_runs r join studio.objectives g on g.id=r.goal where r.id=$1 and r.status='running' and g.version=$2 and g.state='plan'",
+                  [ticket, version],
+                )
+              ).rowCount === 1,
+          );
+          if (!valid) controller.abort();
+        } catch {
+          controller.abort();
+        } finally {
+          checking = false;
+        }
+      }, 1500);
+      try {
+        const result = await adapter()(source, model, controller.signal);
+        await call("save", result);
+      } catch (e) {
+        const error: Reason = controller.signal.aborted
+          ? "cancelled"
+          : e instanceof Error && e.name === "TimeoutError"
+            ? "timeout"
+            : e instanceof TypeError
+              ? "offline"
+              : e instanceof Error &&
+                  ["offline", "absent", "denied"].includes(e.message)
+                ? (e.message as Reason)
+                : "invalid";
+        await call("fail", { error }).catch(() => null);
+        status = error;
+      } finally {
+        clearInterval(poll);
+      }
+    }
+  } catch (e) {
+    status =
+      e instanceof Error && Object.hasOwn(notices, e.message)
+        ? e.message
+        : "quota";
+  }
+  revalidatePath("/office", "layout");
+  redirect(
+    "/office?m=director&status=" +
+      (status === "saved" ? "saved" : "ai-" + status) +
+      "#goal-" +
+      goal,
+  );
+}

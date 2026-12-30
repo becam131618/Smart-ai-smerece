@@ -1,5 +1,9 @@
 # Dữ liệu AI Business Studio
 
+## 021 · Suy luận và kế hoạch rút gọn
+
+Thêm studio.planning_runs, RLS, khóa ngoại tới mục tiêu, phiếu và membership. Chỉ người tạo đủ quyền trong văn phòng hiện tại đọc lượt của mình. Ghi qua studio.planning. Ràng buộc độ dài 1–8 và vị trí hợp lệ thay ràng buộc đúng tám bước. advance_objective kiểm tra bước cuối động và quyền duyệt bản AI. Giữ ID bước được chọn, lưu danh sách gốc trong journal. Xem [khôi phục không mất dữ liệu](reports/02B.md).
+
 ## 020 · Mục tiêu và điều phối
 
 tasks.directed mặc định false. objectives dùng khóa ghép tham chiếu cùng văn phòng với tasks và office_memberships. Chỉ đọc theo RLS. Ghi qua create_objective và advance_objective. Trigger protect_objective ngăn đường cập nhật phiếu cũ. Không sửa các migration 001–019. Xem [dữ liệu, phiên bản, hạn mức và phục hồi](reports/02A.md).

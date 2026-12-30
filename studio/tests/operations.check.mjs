@@ -226,3 +226,196 @@ test("Ngân sách riêng, không tự tạo bút toán, dữ liệu mẫu truy�
     assert.equal(await read(id), undefined);
     await assert.rejects(act(id, 7, "start"), { code: "42501" });
   }));
+
+test("021 · phiên bản, kết quả muộn, thu hồi, cách ly và duyệt kế hoạch rút gọn", () =>
+  scenario(
+    async ({ app, admin, user, tenant, peer, login, create, read, act }) => {
+      const id = await create(
+        "business",
+        randomUUID(),
+        "Tôi đã có sản phẩm, chỉ cần Marketing",
+      );
+      const other = await login(peer);
+      const call = (ticket, op, data = {}, c = app, scope = tenant) =>
+        c.query("select studio.planning($1,$2,0,$3,$4,$5)", [
+          scope,
+          id,
+          ticket,
+          op,
+          data,
+        ]);
+      const model = "test-local";
+      const payload = {
+        provider: "ollama",
+        usage: { model },
+        plan: {
+          room: "business",
+          steps: [
+            {
+              kind: "strategy",
+              staff: 4,
+              tool: "internal",
+              previous: null,
+              approval: true,
+            },
+          ],
+        },
+      };
+      const a = randomUUID(),
+        b = randomUUID(),
+        d = randomUUID();
+      await assert.rejects(call(a, "begin", { model }, peer, other.office_id));
+      await assert.rejects(call(a, "begin", { model }, peer));
+      await assert.rejects(
+        app.query("update studio.planning_runs set status='applied'"),
+        { code: "42501" },
+      );
+      await call(a, "begin", { model });
+      await assert.rejects(call(a, "begin", { model }));
+      await assert.rejects(call(b, "begin", { model }));
+      await call(a, "cancel");
+      await assert.rejects(call(a, "save", payload));
+      await call(b, "begin", { model });
+      await admin.query(
+        "update studio.office_memberships set status='revoked' where account_id=$1",
+        [user.id],
+      );
+      await assert.rejects(call(b, "save", payload));
+      await admin.query(
+        "update studio.office_memberships set status='active' where account_id=$1",
+        [user.id],
+      );
+      await assert.rejects(call(b, "save", payload));
+      await call(d, "begin", { model });
+      for (const edit of [
+        { previous: "strategy" },
+        { kind: "design" },
+        { tool: "external" },
+        { approval: false },
+        { staff: 0 },
+      ]) {
+        await assert.rejects(
+          call(d, "save", {
+            ...payload,
+            plan: {
+              room: "business",
+              steps: [{ ...payload.plan.steps[0], ...edit }],
+            },
+          }),
+        );
+      }
+      await call(d, "save", payload);
+      await assert.rejects(call(randomUUID(), "begin", { model }), /quota/);
+      assert.equal(
+        (
+          await peer.query("select * from studio.planning_runs where goal=$1", [
+            id,
+          ])
+        ).rowCount,
+        0,
+      );
+      await call(d, "apply");
+      const draft = await read(id);
+      assert.equal(draft.state, "plan");
+      assert.equal(draft.approved_by, null);
+      assert.equal(draft.steps.length, 1);
+      assert.equal(draft.journal.at(-1).previousSteps.length, 8);
+      await assert.rejects(act(id, 0, "approve"));
+      await assert.rejects(act(id, 1, "start"));
+      for (const [i, op] of ["approve", "start", "fixture", "accept"].entries())
+        await act(id, i + 1, op);
+      assert.equal((await read(id)).state, "done");
+      assert.equal(
+        (
+          await app.query("select * from studio.ledger where office_id=$1", [
+            tenant,
+          ])
+        ).rowCount,
+        0,
+      );
+    },
+  ));
+
+test("021 · hết hạn sau sự cố, kết quả đến sau tạm dừng", () =>
+  scenario(async ({ app, tenant, admin, create, act }) => {
+    const id = await create();
+    const begin = (t) =>
+      app.query("select studio.planning($1,$2,0,$3,'begin',$4)", [
+        tenant,
+        id,
+        t,
+        { model: "lab" },
+      ]);
+    const a = randomUUID(),
+      b = randomUUID();
+    await begin(a);
+    await admin.query(
+      "update studio.planning_runs set started=now()-interval '2 minutes' where id=$1",
+      [a],
+    );
+    await begin(b);
+    await act(id, 0, "pause");
+    assert.deepEqual(
+      (
+        await app.query(
+          "select status from studio.planning_runs where goal=$1 order by started",
+          [id],
+        )
+      ).rows.map((r) => r.status),
+      ["expired", "cancelled"],
+    );
+    await assert.rejects(
+      app.query("select studio.planning($1,$2,0,$3,'save','{}')", [
+        tenant,
+        id,
+        b,
+      ]),
+    );
+  }));
+
+test("021 · giới hạn giờ theo văn phòng và tranh chấp từ hai kết nối", () =>
+  scenario(async ({ app, peer, create, tenant, admin, user }) => {
+    const token = (await app.query("select current_setting('studio.token') t"))
+      .rows[0].t;
+    await peer.query("select set_config('studio.token',$1,false)", [token]);
+    const model = { model: "lab" };
+    const invoke = (c, id, nonce, op) =>
+      c.query("select studio.planning($1,$2,0,$3,$4,$5)", [
+        tenant,
+        id,
+        nonce,
+        op,
+        model,
+      ]);
+    for (let i = 0; i < 4; i++) {
+      const id = await create("business", randomUUID(), "Marketing " + i);
+      for (let j = 0; j < 3; j++) {
+        const nonce = randomUUID();
+        if (i === 0 && j === 0) {
+          const race = await Promise.allSettled(
+            [app, peer].map((c) => invoke(c, id, nonce, "begin")),
+          );
+          assert.equal(race.filter((x) => x.status === "fulfilled").length, 1);
+        } else await invoke(app, id, nonce, "begin");
+        await invoke(app, id, nonce, "cancel");
+      }
+    }
+    const id = await create("business", randomUUID(), "Marketing 5");
+    await assert.rejects(invoke(app, id, randomUUID(), "begin"), /quota/);
+    await admin.query(
+      "update studio.office_memberships set role='manager',permissions='{}' where account_id=$1",
+      [user.id],
+    );
+    await assert.rejects(invoke(app, id, randomUUID(), "begin"), {
+      code: "42501",
+    });
+    assert.equal(
+      (
+        await app.query(
+          "select * from studio.planning_runs where office_id=$1",
+          [tenant],
+        )
+      ).rowCount,
+      0,
+    );
+  }));

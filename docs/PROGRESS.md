@@ -1,5 +1,9 @@
 # AI Business Studio
 
+## 02B · Đề xuất bằng Ollama trong lab
+
+Chủ dự án đã nghiệm thu có điều kiện 02A. Đã kết nối Qwen2.5 0.5B cục bộ với Studio, lưu bản nháp có kiểm soát và giữ bước duyệt riêng. [Báo cáo 02B](reports/02B.md) phân biệt đầu ra thật, gợi ý bằng quy tắc và năm mục tiêu không gửi đi. Hạn chế chính là chất lượng phân loại độc lập. Giữ các điều kiện phát hành giai đoạn 01. Chờ nghiệm thu.
+
 ## 02A · Điều phối mục tiêu
 
 Chủ dự án nghiệm thu có điều kiện 01E trong lab và mở giai đoạn 02. [Báo cáo 02A](reports/02A.md) mô tả hai mẫu kế hoạch tách biệt, migration 020, chuyển giao bản duyệt, kiểm thử phân quyền, phục hồi và ngoại lệ. Lập kế hoạch theo quy tắc, thực hiện thủ công hoặc bằng mẫu thử. Đạt 146 Studio + 382 Vite + 12 server trong lab. Có một advisory Moderate ở dependency phát triển. Giữ các điều kiện phát hành. Chờ nghiệm thu, chưa triển khai 02B.

@@ -110,7 +110,13 @@ export async function readSpace(owner: boolean) {
     }>("select account_id,role,status,permissions from studio.office_memberships order by created_at")).rows : [];
     const log = user.role === "workspace_owner" ? (await db.query<{event:string}>("select event from studio.audit order by id desc limit 20")).rows : [];
     const goals = owner ? [] : (await db.query<import("./operations").Objective>(
-      "select * from studio.objectives order by created_at desc"
+      `select g.*, coalesce((select jsonb_agg(jsonb_build_object(
+        'id',r.id,'expected',r.expected,'model',r.model,'status',r.status,
+        'expired',r.status='running' and started<now()-interval '60 seconds',
+        'ms',floor(extract(epoch from (finished-started))*1000),'error_code',error_code,
+        'result',result,'usage',usage) order by started desc)
+        from studio.planning_runs r where r.goal=g.id),'[]') runs
+        from studio.objectives g order by created_at desc`
     )).rows;
     const tasks = rows.filter(t=>!t.directed);
     const directedCount = rows.filter(t=>t.directed && t.stage<4).length;

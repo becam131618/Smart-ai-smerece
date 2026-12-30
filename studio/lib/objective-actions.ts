@@ -21,7 +21,7 @@ export async function coordinate(form: FormData) {
           : z.enum(Object.keys(actions)).parse(field("command"));
       if (op === "create") {
         const note = z.string().min(1).max(2000).parse(field("objective"));
-        const room = classify(note, field("department"));
+        const room = classify(note, field("department") || (/chien dich/.test(normalize(note)) && !/web/.test(normalize(note))?"business":""));
         const opts = {
           mode:
             room === "business"

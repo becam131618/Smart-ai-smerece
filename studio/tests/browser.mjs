@@ -1127,7 +1127,7 @@ try {
   const commands=["planGoal","approve","start","fixture","accept","pause","resume"];
   for(const [version,op] of commands.entries()){
     await panel.locator("button[value="+op+"]").click();
-    await panel.locator("article [name=version][value='"+version+"']").waitFor({state:"attached"});
+    await panel.locator("article > form [name=version][value='"+version+"']").waitFor({state:"attached"});
   }
   await planner.reload();
   await panel.getByText(/Đầu vào đã duyệt v3/).waitFor();

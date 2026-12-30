@@ -1,5 +1,9 @@
 # Kế hoạch tích hợp AI Business Studio
 
+## 02B · Phạm vi tích hợp đã thử
+
+Ollama là provider duy nhất cho đề xuất linh hoạt. PlanningAdapter nhận yêu cầu đã giới hạn, model phía máy chủ và AbortSignal. Giao diện trả dữ liệu có cấu trúc kèm nguồn và mức sử dụng. Xem [cách chạy lab](SETUP.md#ollama-lab) và [đánh giá](reports/02B.md). OpenAI-compatible, OpenAI, Gemini và Claude chưa kết nối. Mọi bổ sung cần duyệt phạm vi dữ liệu, nguồn chi phí và xác minh quyền trước khi bật. Không chuyển provider tự động.
+
 ## Điểm xuất phát
 
 Repository `becam131618/Smart-ai-smerece`, nhánh làm việc `studio/09-tools`, SHA nền 00B `9b28d2b1eeb095daf53632970f73506ee4901e62`. Giữ PRD 1.0 Baseline và [kiến trúc đã chốt](ARCHITECTURE.md). 00B không chuyển dữ liệu, thay xác thực, sửa ứng dụng hay tích hợp vào main.

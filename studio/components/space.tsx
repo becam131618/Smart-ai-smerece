@@ -1,3 +1,4 @@
+import { notices } from "@/lib/planner";
 import { redirect, notFound } from "next/navigation";
 import { readSpace } from "@/lib/db";
 import Link from "next/link";
@@ -87,6 +88,7 @@ export async function Space({
           >
             {status === "saved"
               ? "Đã lưu thay đổi."
+              : typeof status==="string" && status.startsWith("ai-") && Object.hasOwn(notices,status.slice(3)) ? notices[status.slice(3) as keyof typeof notices]
               : status === "clarify" ? "Hãy chọn phòng phụ trách và mô tả mục tiêu rõ hơn."
               : status === "duplicate" ? "Mục tiêu này đã có kế hoạch đang mở."
               : status === "conflict" ? "Cấu hình đã thay đổi. Tải lại và kiểm tra trước khi lưu." : status === "invalid"

@@ -1,5 +1,11 @@
 # Kiến trúc AI Business Studio
 
+## 02B · Lập kế hoạch có hỗ trợ suy luận
+
+Từ mục tiêu 02A ở trạng thái plan, planningAction đặt chỗ qua studio.planning. Adapter trong studio/lib/planner.ts chỉ gửi các cụm từ được phép và gợi ý phân loại tới Ollama loopback. Không mở transaction trong lúc chờ suy luận. Sau khi Zod kiểm tra phản hồi, transaction mới kiểm tra lại quyền và phiên bản. Bản đề xuất không tự thay đổi công việc. Chọn bản nháp tạo kế hoạch v2. Duyệt riêng mới cho phép bắt đầu.
+
+Dùng chung catalog, hạn mức, quản lý bước, chuyển giao, lịch sử, RBAC và RLS. Chỉ hỗ trợ tập con có thứ tự của một phòng. Xem [bằng chứng và giới hạn](reports/02B.md).
+
 ## 02A · Giám đốc AI
 
 Giám đốc nhận mục tiêu qua Server Action coordinate. PostgreSQL tạo một phiếu có tám bước phụ thuộc thuộc Kinh doanh hoặc Thiết kế website. Cùng dịch vụ phiên, membership, quyền công cụ, hạn mức và nhật ký. Mỗi lần nộp tạo bản kết quả riêng. Chỉ chuyển tiếp bản đã được duyệt. [Thiết kế và máy trạng thái](reports/02A.md) phân biệt quy tắc, mẫu thử và adapter đề xuất chưa nối thực thi tự động.

@@ -94,6 +94,7 @@ export const states = {
   cancelled: "Đã hủy",
 };
 export const actions = {
+  adopt:"Chọn đề xuất AI",
   create: "Lập kế hoạch",
   approve: "Duyệt kế hoạch",
   start: "Bắt đầu bước",
@@ -128,6 +129,8 @@ type Step = {
   output?: Output;
 };
 export type Objective = {
+ creator:string;
+ runs:{id:string;expected:number;model:string;status:string;expired:boolean;ms:number|null;error_code:keyof typeof import("./planner").notices|null;result:import("./planner").Proposal|null;usage:{tokensIn:number|null;tokensOut:number|null}|null}[];
   id: string;
   title: string;
   request: string;

@@ -34,3 +34,29 @@ Các lệnh tự tạo cụm PostgreSQL riêng, sinh mật khẩu tạm, chạy 
 3. Trên checkout Git đầy đủ có commit 22750c8, chạy `bash scripts/verify-identity-upgrade.sh`. Lệnh dùng git archive mốc cũ. Với lab xác thực, cài pyotp trong Python riêng, trỏ AUTH_BIN và MAIL_BIN tới binary đã xác minh theo [hướng dẫn phục hồi](security/BACKUP_RESTORE.md) và [digest](reports/01D.4.md). Chạy `bash scripts/verify-auth.sh`. Không công khai các cổng này. Bài thử chờ hơn hai phút để làm mới phiên.
 
 Xem thêm [quản lý package](PACKAGES.md) và [quyền dữ liệu](DATABASE.md). Không dùng chung node_modules hay .next từ bản cũ.
+
+## Ollama lab
+
+Chỉ áp dụng cho máy thử dùng dữ liệu giả có sẵn Ollama và model đã được phê duyệt. Không bật dịch vụ trên IP công khai. Phiên bản đã thử là Ollama 0.40.26, model qwen2.5:0.5b, CPU x86-64, 2 CPU và 8 GiB RAM. Không cần GPU. Kiểm tra dung lượng và giấy phép trước khi tải trên môi trường khác. Không dùng API key.
+
+1. Đặt môi trường trong cửa sổ chạy Ollama. Nếu đã chạy dịch vụ, kiểm tra cấu hình, tránh khởi động hai bản cùng cổng.
+
+~~~bash
+OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1 ollama serve
+~~~
+
+2. Trong cửa sổ khác ở gốc repository, kiểm tra model có sẵn. Tên và digest phải khớp model cục bộ đã duyệt. Lệnh đánh giá gọi tối đa bảy lần với bộ dữ liệu mẫu hiện tại.
+
+~~~bash
+curl -fsS http://127.0.0.1:11434/api/tags
+export OLLAMA_MODEL=qwen2.5:0.5b
+EVALUATE_LOCAL=yes node studio/tests/evaluate-local.mjs
+pnpm --dir studio run build
+EVALUATE_LOCAL=yes bash scripts/verify-planner.sh
+~~~
+
+Script cần PostgreSQL trong PATH, Chromium, Git có commit nền 02A và các cổng loopback 54624, 3213 trống. Script tạo cụm riêng, không dùng DB production. Có thể đặt CHROME_PATH nếu Chromium ở vị trí khác. Bộ CI thông thường không cần model.
+
+3. Đối với Studio lab tương tác, dùng DB thử đã sao lưu và chạy migration bằng pnpm --dir studio run migrate. Gỡ ADMIN_DATABASE_URL khỏi tiến trình web. Giữ DATABASE_URL cho studio_app và OLLAMA_MODEL ở máy chủ. Khởi động lại Studio theo hướng dẫn triển khai. Dùng Workspace Owner hoặc Manager có tools.use. Tạo mục tiêu tại Giám đốc AI, chọn Phân tích bằng Ollama, xem kết quả, chọn bản nháp rồi duyệt riêng. Lượt đang chạy có thể hủy từ tab khác sau khi tải lại. Nếu không có đề xuất hợp lệ, kiểm tra lý do, chỉnh lại yêu cầu bằng mục tiêu mới hoặc chủ động dùng phương án quy tắc.
+
+4. Khi tắt tính năng, ngừng nhận yêu cầu mới và chờ hoặc hủy lượt còn chạy. Gỡ OLLAMA_MODEL, khởi động lại Studio. Nếu cần khóa cả việc áp dụng bản nháp, thu hồi EXECUTE trên studio.planning như trong scripts/verify-planner.sh. Giữ schema 021. Không hạ schema hoặc phục hồi đè dữ liệu. Dừng Ollama nếu đây là tiến trình riêng của lab.

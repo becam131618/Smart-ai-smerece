@@ -1,3 +1,4 @@
+import { AIProposal } from "./ai-proposal";
 import { randomUUID } from "node:crypto";
 import type { User } from "@/lib/db";
 import { staff } from "@/lib/catalog";
@@ -24,7 +25,7 @@ function controls(g: Objective, user: User) {
       <input type="hidden" name="scope" value={user.office_id!} />
       <input type="hidden" name="goal" value={g.id} />
       <input type="hidden" name="version" value={g.version} />
-      {g.state === "plan" && button("approve")}
+      {g.state === "plan" && (g.plan_version===1||tools) && button("approve")}
       {!tools && <p>Cần quyền sử dụng công cụ để thực hiện các bước.</p>}
       {tools && (
         <>
@@ -99,8 +100,7 @@ export function Objectives({
       <form className="panel stack" action={coordinate}>
         <h3>Giao mục tiêu theo kế hoạch</h3>
         <p>
-          Lập kế hoạch theo quy tắc. Thực hiện thủ công hoặc dùng mẫu thử. Không
-          chạy AI, chi tiền hay công bố ra ngoài.
+          Tạo kế hoạch theo quy tắc, sau đó có thể yêu cầu Ollama đề xuất bản nháp. Không chi tiền hoặc công bố ra ngoài.
         </p>
         <input type="hidden" name="scope" value={scope} />
         <input type="hidden" name="nonce" value={randomUUID()} />
@@ -186,9 +186,11 @@ export function Objectives({
             )}
             {g.success && <p>Đạt khi {g.success}</p>}
             {g.limits && <p>Giới hạn · {g.limits}</p>}
-            <progress aria-label="Số bước hoàn thành" value={done} max={8} />
+            {user.id===g.creator && user.permissions.includes("tools.use") && <AIProposal g={g} scope={scope}/>}
+            <strong>{g.plan_version>1?"Kế hoạch AI đã chọn":"Kế hoạch theo quy tắc"}</strong>
+            <progress aria-label="Số bước hoàn thành" value={done} max={g.steps.length} />
             <small>
-              {done}/8 bước đã duyệt · Mỗi bước cần kết quả và người duyệt. Chi
+              {done}/{g.steps.length} bước đã duyệt · Mỗi bước cần kết quả và người duyệt. Chi
               phí và token chưa ghi nhận.
             </small>
             <ol>

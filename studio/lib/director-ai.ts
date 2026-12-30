@@ -48,7 +48,7 @@ export async function directorDraft(
 // The model can only propose a draft for the predefined steps.
 // No request text, result bodies, office data or arbitrary URLs cross this boundary.
 
-async function boundedResponse(response: Response) {
+export async function boundedResponse(response: Response, limit=32768) {
   if (!response.ok || !response.body) throw Error("connection");
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -59,7 +59,7 @@ async function boundedResponse(response: Response) {
       const { done, value } = await reader.read();
       if (done) break;
       total += value.byteLength;
-      if (total > 32768) throw Error("size");
+      if (total > limit) throw Error("size");
       text += decoder.decode(value, { stream: true });
     }
     return JSON.parse(text + decoder.decode());
