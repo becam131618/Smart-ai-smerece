@@ -21,6 +21,8 @@ export DATABASE_URL="postgresql://studio_app:$(openssl rand -hex 24)@$PGHOST:$PG
 pnpm run migrate
 node --test tests/isolation.check.mjs
 time pg_dump -Fc -f "$tmp/data" postgres
+stat -c "Dump bytes %s" "$tmp/data"
+psql -XAt -d postgres -c "select pg_database_size(current_database()),count(*) filter(where contype='f'),count(*) filter(where contype='p'),count(*) filter(where contype='u'),count(*) filter(where contype='c') from pg_constraint where connamespace='studio'::regnamespace"
 pg_dumpall --roles-only --no-role-passwords -f "$tmp/roles"
 grep -q studio_app "$tmp/roles"
 createdb -T template0 restored

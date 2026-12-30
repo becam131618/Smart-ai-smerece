@@ -190,7 +190,7 @@ async function fits(p) {
   );
 }
 async function matrix(p, name) {
-  for (const width of [360, 390, 768, 1440]) {
+  for (const width of [360, 390, 768, 1024, 1440]) {
     await p.setViewportSize({ width, height: 900 });
     for (const theme of ["light", "dark"]) {
       if ((await p.locator("html").getAttribute("data-theme")) !== theme)
@@ -707,7 +707,7 @@ try {
         await quotes.getByText("Trình đơn dự kiến").click();
         await quotes.getByText("Khách thử · Chờ duyệt").waitFor();
       }
-      for (const width of [360, 390, 768, 1440]) {
+      for (const width of [360, 390, 768, 1024, 1440]) {
         await client.setViewportSize({ width, height: 844 });
         await fits(client);
         await client.locator(".theme").click();
@@ -752,7 +752,7 @@ try {
         await dashboard.getByText(value, { exact: true }).first().waitFor();
       await dashboard.getByText("Chi tiết theo sản phẩm (1)").click();
       await dashboard.getByRole("link", { name: /Đang bán hàng/ }).waitFor();
-      for (const width of [360, 390, 768, 1440]) {
+      for (const width of [360, 390, 768, 1024, 1440]) {
         await client.setViewportSize({ width, height: 844 });
         await fits(client);
         await client.locator(".theme").click();
@@ -1121,7 +1121,7 @@ try {
   await checkOfficeSwitch();
   assert.deepEqual(errors, []);
   console.log(
-    "Đạt 3 giao diện × 4 kích thước × 2 chế độ, 28 mục chính, 2 tab, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",
+    "Đạt 3 giao diện × 5 kích thước × 2 chế độ, 28 mục chính, 2 tab, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",
   );
 } finally {
   await browser.close();

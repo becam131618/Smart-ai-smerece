@@ -103,3 +103,7 @@ Không có quyền ghi bảng trực tiếp cho studio_app theo các migration n
 ### 018 · Đọc tài chính theo quyền
 
 Migration 018 giữ dữ liệu gốc. Hàm visible_tasks lọc các khóa tài chính đã định danh trong đối tượng và mảng qua public_fields khi thiếu finance.read, trả null từ độ sâu 24. Quyền finance.summary riêng lẻ không mở chi tiết. read_audit giới hạn Platform Owner vào mẫu sự kiện cấu hình hạn mức, trạng thái tài khoản và xác nhận chủ văn phòng. workspace_log vẫn giới hạn chủ văn phòng theo tenant. Nội dung tự do không có nhãn tài chính cần chính sách nhập liệu riêng.
+
+### 019 · Hồ sơ giao cho tài khoản thiếu finance.read
+
+Trên 018, bộ lọc theo tên chưa nhận biết trường mới internalMargin trong nguồn hàng. 019 chỉ thay hàm đọc, không ghi lại bản ghi. shared_sheets chọn trường chuỗi theo từng phiếu định nghĩa trong rooms.ts và hunt.ts. public_fields duyệt khóa đã phân loại trong mảng và đối tượng của lịch sử, khách, thư viện, liên hệ và nguồn. visible_tasks sử dụng cả hai. Trường lạ bị loại khỏi kết quả hạn chế, người có quyền đọc vẫn xem bản gốc. Giá niêm yết sản phẩm vẫn là dữ liệu nghiệp vụ dùng chung. Khi thêm trường phải xét quyền trước khi đưa vào danh sách. Không phân tích bí mật người dùng gõ trong trường văn bản được phép.

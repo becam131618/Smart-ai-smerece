@@ -1,5 +1,9 @@
 # AI Business Studio
 
+## 01E · Nghiệm thu nền móng
+
+Chủ dự án đã nghiệm thu có điều kiện 01D. Nền b87a034. [Báo cáo 01E](reports/01E.md) ghi nhận migration 019 bảo vệ trường chưa phân loại, 533 ca tự động, 30 tổ hợp Chromium, HTTPS, hai phiên và phục hồi lab. [Cài đặt](SETUP.md) và [triển khai lab](DEPLOYMENT.md). Giữ các điều kiện phát hành. Chờ chủ dự án nghiệm thu, chưa triển khai 02.
+
 ## 01D.4 · Hoàn tất diễn tập phục hồi
 
 Từ d72cfce, bổ sung 018, siết quyền đọc audit và JSONB, kiểm chứng chặn hai cặp lệch mốc, xoay khóa, thu hồi khi gián đoạn và đăng nhập lại bằng Chromium trên bản phục hồi rồi local. 532 kiểm thử tự động đạt. Xem [kết quả và giới hạn](reports/01D.4.md). Giữ release gate production. Chờ chủ dự án nghiệm thu.
