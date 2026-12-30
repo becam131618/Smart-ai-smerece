@@ -15,12 +15,13 @@ import { transaction } from "@/lib/db";
 import { Goal } from "./goal";
 import { People } from "./rooms";
 
-export function ReviewList({ tasks }: { tasks: Task[] }) {
+export function ReviewList({ tasks,goals }: { tasks: Task[];goals:import("@/lib/operations").Objective[] }) {
   const { pending } = queues(tasks);
   return (
     <section className="panel" id="pending">
-      <h3>Công việc chờ duyệt ({pending.length})</h3>
-      {!pending.length && <p>Không có nhiệm vụ chờ duyệt.</p>}
+      <h3>Công việc chờ duyệt ({pending.length+goals.length})</h3>
+      {goals.map(g=><Link key={g.id} className="line" href={"?m=director#goal-"+g.id}>{g.title} · {g.state==="plan"?"Kế hoạch":"Kết quả"}</Link>)}
+      {!pending.length && !goals.length && <p>Không có nhiệm vụ chờ duyệt.</p>}
       {pending.map((row) => (
         <Link className="line justify-between" key={row.href} href={row.href}>
           <span>
@@ -37,11 +38,11 @@ export function ReviewList({ tasks }: { tasks: Task[] }) {
 export async function Overview({
   tasks,
   edit,
-  full, scope,
+  full, scope, reviewing, working,
 }: {
   tasks: Task[];
   edit: boolean;
-  full: boolean; scope:string;
+  full: boolean; scope:string; reviewing:number; working:number;
 }) {
   const { running, pending } = queues(tasks);
   const today = vietnamDay(new Date().getTime());
@@ -84,14 +85,14 @@ export async function Overview({
           <h3>
             <ListChecks /> Đang xử lý
           </h3>
-          <strong>{running.length}</strong>
+          <strong>{running.length+working}</strong>
           <small>Xem nhiệm vụ ↗</small>
         </Link>
         <Link className="panel" href="?m=tasks#pending">
           <h3>
             <Clock /> Chờ duyệt
           </h3>
-          <strong>{pending.length}</strong>
+          <strong>{pending.length+reviewing}</strong>
           <small>Xem hàng chờ ↗</small>
         </Link>
       </div>

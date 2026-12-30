@@ -83,11 +83,11 @@ export async function readSpace(owner: boolean) {
         "select id,name,enabled,task_limit,revision from studio.offices order by created_at desc",
       )
     ).rows;
-    const tasks = owner
+    const rows = owner
       ? []
       : (
-          await db.query<Task>(
-            "select assignee,id,title,stage,paused,version,history,dossier,discovery,plans,library,library_version,other_leads,contacts,quotes from studio.visible_tasks() order by created_at desc",
+          await db.query<Task & {directed:boolean}>(
+            "select directed,assignee,id,title,stage,paused,version,history,dossier,discovery,plans,library,library_version,other_leads,contacts,quotes from studio.visible_tasks() order by created_at desc",
           )
         ).rows;
     const accounts = owner
@@ -109,7 +109,12 @@ export async function readSpace(owner: boolean) {
       account_id:string; role:User["role"]; status:string; permissions:string[]
     }>("select account_id,role,status,permissions from studio.office_memberships order by created_at")).rows : [];
     const log = user.role === "workspace_owner" ? (await db.query<{event:string}>("select event from studio.audit order by id desc limit 20")).rows : [];
-    return { user, offices, tasks, accounts, events, choices, members, log };
+    const goals = owner ? [] : (await db.query<import("./operations").Objective>(
+      "select * from studio.objectives order by created_at desc"
+    )).rows;
+    const tasks = rows.filter(t=>!t.directed);
+    const directedCount = rows.filter(t=>t.directed && t.stage<4).length;
+    return { goals, directedCount, user, offices, tasks, accounts, events, choices, members, log };
   });
 }
 export type Space = NonNullable<Awaited<ReturnType<typeof readSpace>>>;

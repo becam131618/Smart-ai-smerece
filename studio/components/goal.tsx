@@ -36,6 +36,7 @@ export function Goal({scope}:{scope:string}) {
         />
       </label>
       <Submit />
+      <a href="?m=director#objectives">Lập kế hoạch kinh doanh hoặc website</a>
     </form>
   );
 }

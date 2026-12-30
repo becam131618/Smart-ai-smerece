@@ -1,5 +1,9 @@
 # AI Business Studio
 
+## 02A · Điều phối mục tiêu
+
+Chủ dự án nghiệm thu có điều kiện 01E trong lab và mở giai đoạn 02. [Báo cáo 02A](reports/02A.md) mô tả hai mẫu kế hoạch tách biệt, migration 020, chuyển giao bản duyệt, kiểm thử phân quyền, phục hồi và ngoại lệ. Lập kế hoạch theo quy tắc, thực hiện thủ công hoặc bằng mẫu thử. Đạt 146 Studio + 382 Vite + 12 server trong lab. Có một advisory Moderate ở dependency phát triển. Giữ các điều kiện phát hành. Chờ nghiệm thu, chưa triển khai 02B.
+
 ## 01E · Nghiệm thu nền móng
 
 Chủ dự án đã nghiệm thu có điều kiện 01D. Nền b87a034. [Báo cáo 01E](reports/01E.md) ghi nhận migration 019 bảo vệ trường chưa phân loại, 533 ca tự động, 30 tổ hợp Chromium, HTTPS, hai phiên và phục hồi lab. [Cài đặt](SETUP.md) và [triển khai lab](DEPLOYMENT.md). Giữ các điều kiện phát hành. Chờ chủ dự án nghiệm thu, chưa triển khai 02.

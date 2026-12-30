@@ -19,7 +19,7 @@ export STUDIO_TEST_DB=isolated
 export ADMIN_DATABASE_URL="postgresql://postgres:$PGPASSWORD@$PGHOST:$PGPORT/postgres"
 export DATABASE_URL="postgresql://studio_app:$(openssl rand -hex 24)@$PGHOST:$PGPORT/postgres"
 pnpm run migrate
-node --test tests/isolation.check.mjs
+node --test tests/isolation.check.mjs tests/operations.check.mjs
 time pg_dump -Fc -f "$tmp/data" postgres
 stat -c "Dump bytes %s" "$tmp/data"
 psql -XAt -d postgres -c "select pg_database_size(current_database()),count(*) filter(where contype='f'),count(*) filter(where contype='p'),count(*) filter(where contype='u'),count(*) filter(where contype='c') from pg_constraint where connamespace='studio'::regnamespace"
@@ -35,6 +35,7 @@ select 'memberships',count(*) from studio.office_memberships;
 select 'sessions',count(*) from studio.sessions;
 select 'offices',count(*) from studio.offices;
 select 'tasks',count(*),count(dossier->'source'),count(dossier->'customers') from studio.tasks;
+select 'objectives',count(*),md5(string_agg(to_jsonb(g)::text,',' order by id)) from studio.objectives g;
 select 'audit',count(*) from studio.audit;
 select 'ledger',count(*),sum(amount) from studio.ledger;
 select 'FK',count(*) from pg_constraint where connamespace='studio'::regnamespace and contype='f' and convalidated;

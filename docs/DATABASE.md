@@ -1,5 +1,9 @@
 # Dữ liệu AI Business Studio
 
+## 020 · Mục tiêu và điều phối
+
+tasks.directed mặc định false. objectives dùng khóa ghép tham chiếu cùng văn phòng với tasks và office_memberships. Chỉ đọc theo RLS. Ghi qua create_objective và advance_objective. Trigger protect_objective ngăn đường cập nhật phiếu cũ. Không sửa các migration 001–019. Xem [dữ liệu, phiên bản, hạn mức và phục hồi](reports/02A.md).
+
 ## 01D.4 · Cập nhật thử nghiệm
 
 017 thêm sessions.public_id, signed_in, seen, index, link_events có RLS và trigger log_link. my_sessions và end_sessions lấy tài khoản từ me(). auth_gate giới hạn truy cập. Không thay 001–016. Phiên tạo từ trước có thể chưa biết giờ đăng nhập.

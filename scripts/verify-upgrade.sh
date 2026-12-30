@@ -43,7 +43,8 @@ snapshot() {
  psql -XAt -v ON_ERROR_STOP=1 -d "$1" <<'SQL'
 select id,email,password_hash,office_id,role from studio.accounts order by id;
 select id,name,enabled,task_limit,created_at from studio.offices order by id;
-select to_jsonb(t)-'assignee' from studio.tasks t order by id;
+-- Legacy rows must remain identical and never become directed.
+select ('{"directed":false}'::jsonb || to_jsonb(t))-'assignee' from studio.tasks t order by id;
 select * from studio.ledger order by id;
 select * from studio.audit order by id;
 select sum(amount) from studio.ledger;

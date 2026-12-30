@@ -1,4 +1,6 @@
 "use server";
+import { coordinate } from "./objective-actions";
+import { normalize } from "./catalog";
 import { manages, ledgerPermission } from "./permissions";
 import { projection } from "./quotes";
 import { outcomes } from "./contacts";
@@ -85,6 +87,20 @@ export async function task(form: FormData) {
   const op = z
     .enum(["create", "approve", "pause", "resume"])
     .parse(form.get("op"));
+  // Keep single sales tickets, but never feed website design into sourcing.
+  if (op === "create") {
+    const request = String(form.get("note") ?? "").trim();
+    const text = normalize(request);
+    if (/\b(web|website|landing page)\b/.test(text) ||
+        (/\baffiliate\b/.test(text) && /\b(marketing|noi dung)\b/.test(text))) {
+      const goal = new FormData();
+      goal.set("command", "planGoal");
+      goal.set("objective", request);
+      goal.set("scope", String(form.get("scope")));
+      goal.set("nonce", crypto.randomUUID());
+      return coordinate(goal);
+    }
+  }
   const base = "/office?m=director";
   const result = await transaction(async (db, user) => {
     if (!manages(user)) throw Error();
@@ -105,7 +121,7 @@ export async function task(form: FormData) {
     ]);
     if (op === "approve") {
       // Check while task_action still holds the row lock, before committing the transition.
-      const { rows } = await db.query("select stage,library_version from studio.visible_tasks() where id=$1", [id]);
+      const { rows } = await db.query("select stage,library_version from studio.visible_tasks() where not directed and id=$1", [id]);
       if (rows[0].stage === 3 && form.get("reportRevision") !== String(rows[0].library_version))
         throw Error("stale");
     }
@@ -156,7 +172,7 @@ export async function saveSheet(form: FormData) {
     // save_sheet holds the row lock. Roll back if new metrics invalidated the preview.
     if (room === "strategy" && form.has("budgetRevision")) {
       const revision = z.coerce.number().int().nonnegative().parse(form.get("budgetRevision"));
-      const current = await db.query("select library_version from studio.visible_tasks() where id=$1", [id]);
+      const current = await db.query("select library_version from studio.visible_tasks() where not directed and id=$1", [id]);
       if (current.rows[0]?.library_version !== revision) throw Object.assign(new Error(), { code: "P0002" });
     }
     return "saved";

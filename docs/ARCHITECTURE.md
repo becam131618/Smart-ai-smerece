@@ -1,5 +1,9 @@
 # Kiến trúc AI Business Studio
 
+## 02A · Giám đốc AI
+
+Giám đốc nhận mục tiêu qua Server Action coordinate. PostgreSQL tạo một phiếu có tám bước phụ thuộc thuộc Kinh doanh hoặc Thiết kế website. Cùng dịch vụ phiên, membership, quyền công cụ, hạn mức và nhật ký. Mỗi lần nộp tạo bản kết quả riêng. Chỉ chuyển tiếp bản đã được duyệt. [Thiết kế và máy trạng thái](reports/02A.md) phân biệt quy tắc, mẫu thử và adapter đề xuất chưa nối thực thi tự động.
+
 ## 01D.4 · Cập nhật thử nghiệm
 
 Local mặc định. Chỉ supabase-lab dùng Next proxy, @supabase/ssr và GoTrue loopback. Đọc [mô hình](security/AUTH_PROVIDER_MODEL.md).

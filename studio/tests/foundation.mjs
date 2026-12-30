@@ -67,6 +67,16 @@ try {
     const {rows:[other]}=await db.query("insert into studio.offices(name) values('Văn phòng hai') returning id");
     await db.query("insert into studio.office_memberships(account_id,office_id,role) select id,$1,'viewer' from studio.accounts where email=$2",[other.id,account.email]);
     const marker=randomUUID();
+    await b.goto(origin+"/office?m=director");
+    await b.fill("#objectives [name=objective]","Tìm sản phẩm Affiliate "+marker);
+    await b.click("#objectives [value=planGoal]");
+    await b.locator("#objectives [value=approve]").waitFor();
+    await a.goto(origin+"/office?m=director");
+    await a.locator("#objectives h3",{hasText:marker}).waitFor();
+    await a.click("#objectives [value=approve]");
+    await a.locator("#objectives [value=start]").waitFor();
+    await b.reload();
+    await b.locator("#objectives [value=start]").waitFor();
     await db.query("update studio.tasks set dossier=$1 where id=$2",[{source:{name:"Mẫu",internalMargin:marker},finance:{cost:marker}},task.id]);
     await a.goto(origin+"/office");
     for(const target of [other.id,task.office_id]){
@@ -80,6 +90,9 @@ try {
       if(target===other.id)assert.equal(await a.getByText(title).count(),0);
     }
     await db.query("update studio.office_memberships set role='viewer' where office_id=$1",[task.office_id]);
+    await b.click("#objectives [value=start]");
+    await b.waitForURL("**/office?m=director&status=error#objectives");
+    assert.equal((await db.query("select count(*)::int n from studio.objectives where state='ready' and version=1")).rows[0].n,1);
     for(const p of [a,b]){
       const res=await p.request.get(origin+"/office?m=director",{headers:{RSC:"1"}});
       assert.ok(res.ok() && res.headers()["content-type"].includes("text/x-component"));
@@ -103,6 +116,8 @@ try {
     await a.goto(origin+"/office?m=director");
     await a.locator("#task-review h3",{hasText:title}).waitFor();
     assert.equal(await a.locator("[value=resume]").count(),0);
+    assert.equal(await a.locator("#objectives").count(),0);
+    assert.equal((await db.query("select count(*)::int n from studio.objectives where department='business' and state='ready' and version=1")).rows[0].n,1);
     await a.getByTitle("Đăng xuất").first().click();
     await a.waitForURL(origin+"/storefront");
     assert.ok(!await session(a));

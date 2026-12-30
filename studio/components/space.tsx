@@ -87,6 +87,8 @@ export async function Space({
           >
             {status === "saved"
               ? "Đã lưu thay đổi."
+              : status === "clarify" ? "Hãy chọn phòng phụ trách và mô tả mục tiêu rõ hơn."
+              : status === "duplicate" ? "Mục tiêu này đã có kế hoạch đang mở."
               : status === "conflict" ? "Cấu hình đã thay đổi. Tải lại và kiểm tra trước khi lưu." : status === "invalid"
                 ? "Kiểm tra các trường, liên kết HTTPS và thứ tự ngày."
                 : status === "reason"

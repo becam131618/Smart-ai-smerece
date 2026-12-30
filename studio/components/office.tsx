@@ -1,3 +1,5 @@
+import { states, type Objective } from "@/lib/operations";
+import { Objectives } from "./objectives";
 import { Sessions } from "./sessions";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { queues } from "@/lib/overview";
@@ -229,26 +231,35 @@ export function Office({
         <Link href="?m=director">Về danh sách nhiệm vụ</Link>
       </section>
     );
-  const left = o.task_limit === null ? null : Math.max(0, o.task_limit - active.length);
+  const used = active.length + data.directedCount;
+  const waiting = data.goals.filter(g=>g.state==="plan"||g.state==="review");
+  const underway = data.goals.filter(g=>g.state==="running");
+  const left = o.task_limit === null ? null : Math.max(0, o.task_limit - used);
   const quota = (
     <section className="panel stack">
       <h3>Hạn mức tài nguyên</h3>
       <p>
-        {active.length} nhiệm vụ đang mở ·{" "}
+        {used} nhiệm vụ đang mở ·{" "}
         {o.task_limit === null ? "Chưa đặt giới hạn" : "Tối đa " + o.task_limit}
       </p>
-      {!!o.task_limit && <progress value={active.length} max={o.task_limit} />}
+      {!!o.task_limit && <progress value={used} max={o.task_limit} />}
       {left !== null && <p className={left <= (o.task_limit ?? 0)*0.2 ? "warning" : ""}>
         {left === 0 ? "Đã hết hạn mức" : (left <= (o.task_limit ?? 0)*0.2 ? "Sắp hết · " : "") + "Còn " + left + " nhiệm vụ"}
       </p>}
       <small>Chưa đo mức tiêu thụ AI</small>
     </section>
   );
-  function list(items: Task[]) {
+  function list(items: Task[], plans: Objective[] = []) {
     return (
       <section className="panel">
-        <h3>Nhiệm vụ ({items.length})</h3>
-        {!items.length && <p>Chưa có nhiệm vụ ở đây.</p>}
+        <h3>Nhiệm vụ ({items.length + plans.length})</h3>
+        {!items.length && !plans.length && <p>Chưa có nhiệm vụ ở đây.</p>}
+        {plans.map(g=>(
+          <Link key={g.id} className="line justify-between" href={"?m=director#goal-"+g.id}>
+            <span>{g.title}<small className="block">{states[g.state]}</small></span>
+            <ArrowRight />
+          </Link>
+        ))}
         {items.map((t) => (
           <Link
             className="line justify-between"
@@ -274,14 +285,16 @@ export function Office({
     </Link>
   );
   if (m === "home")
-    return <><Overview scope={o.id} tasks={tasks} edit={edit} full={left === 0} />{quota}</>;
+    return <><Overview reviewing={waiting.length} working={underway.length} scope={o.id} tasks={tasks} edit={edit} full={left === 0} />{quota}</>;
   if (m === "tasks")
     return <>
       {open}
-      <ReviewList tasks={tasks} />
-      <section id="running"><h3>Đang xử lý</h3>{list(queues(tasks).running)}</section>
-      <section><h3>Tạm dừng</h3>{list(active.filter(t => t.paused))}</section>
-      <section><h3>Hoàn thành</h3>{list(tasks.filter(t => t.stage >= 4))}</section>
+      <ReviewList tasks={tasks} goals={waiting} />
+      <section id="running"><h3>Đang xử lý</h3>{list(queues(tasks).running,underway)}</section>
+      {data.goals.some(g=>["ready","failed","cancelled"].includes(g.state)) &&
+        <section><h3>Các kế hoạch khác</h3>{list([],data.goals.filter(g=>["ready","failed","cancelled"].includes(g.state)))}</section>}
+      <section><h3>Tạm dừng</h3>{list(active.filter(t => t.paused),data.goals.filter(g=>g.state==="paused"))}</section>
+      <section><h3>Hoàn thành</h3>{list(tasks.filter(t => t.stage >= 4),data.goals.filter(g=>g.state==="done"))}</section>
       <AssignedWork data={data}/>
       <WorkQueue tasks={tasks} />
       <section className="panel"><h3>Quy trình bán hàng</h3><Flow stage={-1} /></section>
@@ -311,6 +324,7 @@ export function Office({
   if (m === "director")
     return (
       <div className="stack">
+        {edit && <Objectives scope={o.id} goals={data.goals} user={user} full={left===0} />}
         <MorningReport tasks={tasks} />
         {edit && <Daily tasks={tasks} />}
         <EveningReport tasks={tasks} />

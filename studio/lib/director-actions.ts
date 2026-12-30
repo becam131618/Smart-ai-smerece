@@ -31,7 +31,7 @@ export async function suggestAssignment(id: string, version: number, room: strin
   try {
     const t = await transaction(async (db, user) => {
       if (!manages(user) || !user?.permissions.includes("tools.use")) throw Error();
-      return (await db.query<Task>("select * from studio.visible_tasks() where id=$1 and version=$2 and not paused and stage<4",
+      return (await db.query<Task>("select * from studio.visible_tasks() where not directed and id=$1 and version=$2 and not paused and stage<4",
         [z.uuid().parse(id), z.int().nonnegative().parse(version)])).rows[0];
     });
     if (!t) return null;
@@ -45,7 +45,7 @@ export async function approveDayPlan(id: string, version: number, day: string, f
   const status = await transaction(async (db, user) => {
     if (!manages(user)) throw Error();
     if (day !== vietnamDay(Date.now())) return "stale";
-    const task = (await db.query<Task>("select * from studio.visible_tasks() where id=$1 and version=$2",
+    const task = (await db.query<Task>("select * from studio.visible_tasks() where not directed and id=$1 and version=$2",
       [id, z.int().nonnegative().parse(version)])).rows[0];
     if (!task || task.paused || task.stage >= 4) return "stale";
     const selected = z.array(z.string()).parse(form.getAll("pick"));

@@ -25,7 +25,7 @@ export async function scan(_previous: string, form: FormData): Promise<string> {
       target &&
       !(
         await db.query(
-          "select id from studio.visible_tasks() where id=$1 and version=$2 and stage=0 and not paused",
+          "select id from studio.visible_tasks() where not directed and id=$1 and version=$2 and stage=0 and not paused",
           [target.id, target.version],
         )
       ).rowCount
@@ -76,7 +76,7 @@ export async function nominate(form: FormData) {
     if (!manages(u)) throw Error();
     const t = (
       await db.query<Task>(
-        "select discovery from studio.visible_tasks() where id=$1 and version=$2 and stage=0 and not paused",
+        "select discovery from studio.visible_tasks() where not directed and id=$1 and version=$2 and stage=0 and not paused",
         [id, version],
       )
     ).rows[0];
@@ -111,7 +111,7 @@ export async function draft(
     if (!manages(user) || !user?.permissions.includes("tools.use")) return;
     return (
       await db.query<Task>(
-        "select dossier from studio.visible_tasks() where id=$1 and version=$2 and stage=$3 and not paused",
+        "select dossier from studio.visible_tasks() where not directed and id=$1 and version=$2 and stage=$3 and not paused",
         [
           z.uuid().parse(taskId),
           z.number().int().parse(version),
@@ -155,7 +155,7 @@ export async function checkTiki(id: string, version: number, code: string) {
   const item = await transaction(async (db, user) => {
     if (!manages(user) || !user?.permissions.includes("tools.use")) return;
     const result = await db.query<Task>(
-      "select discovery from studio.visible_tasks() where id=$1 and version=$2 and stage=0 and not paused",
+      "select discovery from studio.visible_tasks() where not directed and id=$1 and version=$2 and stage=0 and not paused",
       [z.uuid().parse(id), z.number().int().nonnegative().parse(version)],
     );
     const report = result.rows[0]?.discovery;
@@ -219,7 +219,7 @@ export async function analyzeProduct(id: string, version: number) {
   const facts = await transaction(async (db, user) => {
     if (!manages(user) || !user?.permissions.includes("tools.use")) return null;
     const { rows } = await db.query<Task>(
-      "select discovery, history, plans, dossier from studio.visible_tasks() where id=$1 and version=$2 and stage=1 and not paused",
+      "select discovery, history, plans, dossier from studio.visible_tasks() where not directed and id=$1 and version=$2 and stage=1 and not paused",
       [z.uuid().parse(id), z.number().int().nonnegative().parse(version)],
     );
     return rows[0] ? analysisFacts(rows[0]) : null;

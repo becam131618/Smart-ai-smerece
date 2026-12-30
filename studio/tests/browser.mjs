@@ -1119,6 +1119,34 @@ try {
   await admin.waitForURL(base + "/storefront");
   await denied(admin, "/owner");
   await checkOfficeSwitch();
+  const planner=await page();
+  await auth(planner,false);
+  await go(planner,"/office?m=director");
+  const panel=planner.locator("#objectives");
+  await panel.locator("[name=objective]").fill("Thiết kế website giới thiệu dịch vụ");
+  const commands=["planGoal","approve","start","fixture","accept","pause","resume"];
+  for(const [version,op] of commands.entries()){
+    await panel.locator("button[value="+op+"]").click();
+    await panel.locator("article [name=version][value='"+version+"']").waitFor({state:"attached"});
+  }
+  await planner.reload();
+  await panel.getByText(/Đầu vào đã duyệt v3/).waitFor();
+  assert.equal(await panel.locator("li").count(),8);
+  assert.equal(await panel.getByText(/nguồn hàng/).count(),0);
+  for(const width of [360,390,768,1024,1440]){
+    await planner.setViewportSize({width,height:844});
+    assert.ok(await planner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Kế hoạch ở "+width);
+  }
+  await go(planner,"/office");
+  await planner.locator(".goal textarea").fill("Tìm sản phẩm Affiliate và lập kế hoạch Marketing");
+  await planner.locator(".goal button").click();
+  await panel.locator("article").filter({hasText:"Kinh doanh"}).getByText(/Danh sách nguồn hàng/).waitFor();
+  await go(planner,"/office?m=tasks");
+  await planner.locator("#pending a").filter({hasText:"Affiliate"}).click();
+  await planner.waitForURL(/director#goal-/);
+  const anchor=new URL(planner.url()).hash;
+  await panel.locator(anchor+" [value=approve]").waitFor();
+  console.log("Kế hoạch website, chuyển giao, tải lại, điều hướng Affiliate và liên kết duyệt");
   assert.deepEqual(errors, []);
   console.log(
     "Đạt 3 giao diện × 5 kích thước × 2 chế độ, 28 mục chính, 2 tab, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",
