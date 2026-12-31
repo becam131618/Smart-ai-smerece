@@ -13,3 +13,7 @@ Migration 022 bổ sung vào output JSONB của từng bước, không thay PK h
 | approvedAt, approvedBy, approvedVersion | Chỉ có sau duyệt, phiên bản phải trùng. Không thay thế kiểm chứng nguồn |
 
 Không biến phê duyệt nháp thành xác nhận dữ liệu thị trường hay doanh thu. Không đưa text vào prompt, SQL thực thi, lệnh máy hoặc yêu cầu mạng. Không tự động cập nhật ledger. Chưa triển khai worker.
+
+## 02C.2 · Bàn giao hồ sơ có giới hạn
+
+Hợp đồng v1 trên mục tiêu chỉ giữ nhãn nguồn, phiên bản, người duyệt và thông báo có nháp. Nội dung nằm trong execution_runs có RLS. Liên kết parent đòi cùng văn phòng, cùng mục tiêu, đúng bước phụ thuộc, trạng thái approved và task_version + 1 bằng approvedVersion. Chỉ dùng nhánh đã duyệt. Hồ sơ ban đầu đi xuyên chuỗi, message từ strategy được dùng cho content, article từ content đi qua calendar tới sales. Nếu origin là fixture, cả kết quả có sử dụng mô hình cũng giữ cờ sample. Không nâng verified sau khi duyệt nháp.

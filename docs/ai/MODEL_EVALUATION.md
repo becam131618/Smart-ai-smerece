@@ -38,3 +38,20 @@ Baseline [Qwen2.5 0.5B](../reports/02B.md), cùng digest Q4_K_M, Apache 2.0, ch�
 | [qwen3:1.7b](https://ollama.com/library/qwen3:1.7b) · [thẻ nguồn](https://huggingface.co/Qwen/Qwen3-1.7B) | 1,7B, Q4_K_M, Apache 2.0, 1.359.292.957 byte, context gốc 32.768, đa ngôn ngữ | 8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7 | 2,5–4 GiB |
 
 Ưu tiên thử 1.5B nếu được duyệt vì nhỏ hơn và cùng dòng baseline. Phải kiểm tra lại digest và giấy phép bản phân phối khi tải.
+
+## 02C.2 · Qwen2.5 1.5B
+
+Đã thử qwen2.5:1.5b với Ollama cục bộ. Tập mới independent.txt gồm 20 yêu cầu, khóa ở e013d2d trước khi chạy, tiêu chí theo rubric.md. Giữ nguyên holdout.txt để so lịch sử. Không dùng kết quả hiệu chỉnh. B dùng bản 02B có gợi ý, C dùng 02C.1 không gợi ý phân loại. Hai bản khác cả quy tắc kiểm tra nên không thể quy chênh lệch chỉ cho prompt.
+
+```bash
+(cd studio/tests/quality && sha256sum -c SHA256SUMS)
+for set in independent holdout; do
+  for version in C B; do
+    file="/tmp/$set-$version.jsonl"
+    EVALUATE_LOCAL=yes node studio/tests/quality/run.mjs "$version" "$set" qwen2.5:1.5b > "$file"
+    node studio/tests/quality/score.mjs "$file" "$set"
+  done
+done
+```
+
+Dùng checkout có lịch sử 02B, Node 24, dependencies đã cài và mô hình đã xác minh chạy tại loopback. Không chạy trên mục tiêu khách hàng. Xem [kết quả](../reports/02C.2.md) và [số liệu](../reports/02C.2/metrics.json). Chỉ báo semantic kiểm tra phòng và hình thức, không thay thế rà soát ngữ nghĩa. Dừng đúng có điểm nhưng không phải suy luận AI. Không dùng mô hình làm Giám đốc tự chủ.

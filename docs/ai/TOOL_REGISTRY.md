@@ -1,0 +1,18 @@
+# Công cụ nội bộ v1
+
+Danh mục đóng tại studio/lib/execution.ts, hồ sơ và nhân viên theo profile(kind) của 02A. Cần chủ văn phòng hoặc quản lý mục tiêu của mình theo RLS, tools.use và thêm finance.read cho toàn bộ tuyến kinh doanh vì hồ sơ có giá. Không cấp quyền ghi sổ. Không có công cụ đọc mạng ngoài, xuất bản hay giao dịch trong danh mục này.
+
+| ID | Nhóm | Đầu ra và kiểm tra |
+|---|---|---|
+| draft.market | B | Số quan sát, min, max, trung bình giá và thiếu tồn kho. Cần nguồn và ngày hợp lệ. |
+| draft.source | B | Danh sách nhà cung cấp do người dùng khai báo, điều kiện hoa hồng nếu Affiliate. |
+| draft.analysis | A | estimate làm tròn phí/hoa hồng mỗi đơn bằng BigInt. Lãi đơn bằng hoa hồng trừ chi phí khác hoặc giá bán trừ vốn, phí và chi phí khác. Lãi dự kiến bằng lãi đơn nhân số đơn trừ quảng cáo. Hòa vốn làm tròn lên nếu lãi đơn dương. |
+| draft.strategy | D | Từ phân tích đã duyệt, tạo thông điệp, đối tượng, chỉ số và lịch gợi ý theo mẫu. |
+| draft.content | D | Từ thông điệp đã duyệt, tạo bài, kịch bản, mô tả ảnh và lịch nháp. |
+| ai.content | C | Cùng hồ sơ, thêm đúng một câu mở đầu từ Ollama. Kiểm tra model, JSON, câu hỏi, chủ đề và lọc cam kết. Con người kiểm tra ý nghĩa. |
+| draft.calendar | D | Lịch nháp cần bài viết. |
+| draft.sales | D | Bản tư vấn có bài đã chuyển tiếp và lưu ý xác minh giá, tồn kho. |
+| draft.report | A | So sánh dự báo theo hồ sơ, cộng số câu hỏi nếu có. Không đọc ledger. |
+| draft.intake, draft.spec, draft.design, draft.code, draft.test | D | Cùng hồ sơ website 1–5 trang, lần lượt trả yêu cầu, đặc tả, tiêu chí giao diện, kế hoạch lập trình, kiểm thử từng trang. |
+
+Công cụ xác định chạy đồng bộ với đầu vào giới hạn, kiểm tra thời gian sau xử lý 2 giây, chưa ngắt CPU cứng. AI tối đa 45 giây, context 2048, sinh tối đa 160 token, 2 luồng CPU, giới hạn phản hồi generate 32 KiB. Chỉ thử sách, bút, trà, túi vải, đèn bàn, khăn len, bình nước. Đầu ra là văn bản nội bộ. Không có tệp hình ảnh, video hay website đã triển khai. Xem [quy trình](AGENT_EXECUTION.md).

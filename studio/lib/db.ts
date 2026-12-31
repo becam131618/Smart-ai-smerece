@@ -110,7 +110,12 @@ export async function readSpace(owner: boolean) {
     }>("select account_id,role,status,permissions from studio.office_memberships order by created_at")).rows : [];
     const log = user.role === "workspace_owner" ? (await db.query<{event:string}>("select event from studio.audit order by id desc limit 20")).rows : [];
     const goals = owner ? [] : (await db.query<import("./operations").Objective>(
-      `select g.*, coalesce((select jsonb_agg(jsonb_build_object(
+      `select g.*,coalesce((select jsonb_agg(jsonb_build_object(
+        'id',x.id,'step',x.step,'status',x.status,'tool',x.tool,'origin',x.origin,
+        'task_version',x.task_version,'model',x.model,'tokens_in',x.tokens_in,'tokens_out',x.tokens_out,
+        'error_code',x.error_code,'ms',floor(extract(epoch from (x.finished-x.started))*1000),
+        'text',x.result->>'text') order by x.started desc)
+        from studio.execution_runs x where x.goal=g.id),'[]') executions, coalesce((select jsonb_agg(jsonb_build_object(
         'id',r.id,'expected',r.expected,'model',r.model,'status',r.status,
         'expired',r.status='running' and started<now()-interval '60 seconds',
         'ms',floor(extract(epoch from (finished-started))*1000),'error_code',error_code,

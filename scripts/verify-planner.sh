@@ -47,6 +47,14 @@ mkdir "$tmp/prior"
 git archive 0c9ca24db85f56c24e6befcf39e5a0600c179368 db | tar -x -C "$tmp/prior"
 node "$tmp/prior/db/migrate.mjs"
 before | cmp - "$tmp/base"
+mkdir "$tmp/prior23"
+git archive 4a6465cc4e9dd790c461c379e1239bdba59d3110 db | tar -x -C "$tmp/prior23"
+node "$tmp/prior23/db/migrate.mjs"
+createdb -T postgres collision
+psql -X -v ON_ERROR_STOP=1 -d collision -c 'create table studio.execution_slot(dummy int)'
+if ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/collision" node db/migrate.mjs >"$tmp/ddl" 2>&1;then exit 1;fi
+grep -q execution_slot "$tmp/ddl"
+test "$(psql -XAt -d collision -c "select max(version), to_regclass('studio.execution_runs') is null from public.studio_migrations")" = '22|t'
 node db/migrate.mjs
 node db/migrate.mjs
 before | cmp - "$tmp/base"
@@ -59,12 +67,22 @@ node tests/real-planner.mjs
 kill "$web"
 wait "$web" || true
 unset web OLLAMA_MODEL
+if [[ ${EXECUTE_LOCAL:-} == yes ]];then
+  env -u ADMIN_DATABASE_URL -u LAB_PASSWORD -u PGPASSWORD OLLAMA_MODEL=qwen2.5:1.5b node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3213 >"$tmp/logweb" 2>&1 &
+  web=$!
+  curl -fsS --retry-connrefused --retry 6 http://127.0.0.1:3213/storefront >/dev/null
+  node tests/real-execution.mjs
+  kill "$web"
+  wait "$web" || true
+  unset web
+fi
 pg_dump -Fc -f "$tmp/after" postgres
 createdb restored
 pg_restore -1 -d restored "$tmp/after"
 for name in postgres restored;do
  psql -XAt -v ON_ERROR_STOP=1 -d "$name" >"$tmp/$name.state" <<'SQL'
 select to_jsonb(g) from studio.objectives g order by id;
+select to_jsonb(e) from studio.execution_runs e order by id;
 select to_jsonb(r) from studio.planning_runs r order by id;
 select to_jsonb(t) from studio.tasks t order by id;
 select to_jsonb(a) from studio.audit a order by id;
@@ -72,7 +90,7 @@ SQL
 done
 cmp "$tmp/postgres.state" "$tmp/restored.state"
 psql -X -v ON_ERROR_STOP=1 -d restored -c 'delete from studio.sessions'
-psql -X -v ON_ERROR_STOP=1 -d restored -c 'revoke execute on function studio.planning(uuid,uuid,int,uuid,text,jsonb) from studio_app'
+psql -X -v ON_ERROR_STOP=1 -d restored -c 'revoke execute on function studio.execute_step(uuid,uuid,int,uuid,text,jsonb) from studio_app; revoke execute on function studio.planning(uuid,uuid,int,uuid,text,jsonb) from studio_app'
 DATABASE_URL="${DATABASE_URL%/*}/restored" node --input-type=module <<'NODE'
 import {Client} from "pg";
 import assert from "node:assert/strict";
@@ -86,6 +104,6 @@ try{
   await c.query("select studio.advance_objective($1,$2,$3,$4,$5)",[g.office_id,g.id,g.version+i,op,"Nháp thủ công"]);
  }
  assert.equal((await c.query("select state from studio.objectives where id=$1",[g.id])).rows[0].state,"done");
- console.log("020 -> 021 -> 022, khôi phục và hoàn tất thủ công khi tắt AI đạt");
+ console.log("020 -> 021 -> 022 -> 023, khôi phục và hoàn tất thủ công khi tắt AI đạt");
 }finally{await c.end()}
 NODE

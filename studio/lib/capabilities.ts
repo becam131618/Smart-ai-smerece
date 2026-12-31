@@ -75,7 +75,9 @@ export function capability(kind: Kind, mode?: string) {
     completion: check + control,
     permission: internalTool.permission,
     attempts: internalTool.attempts,
-    status: "B · Soạn thủ công, cần người duyệt",
+    status: ["deploy", "handoff", "maintain"].includes(kind)
+      ? "B · Soạn thủ công, cần người duyệt"
+      : "B/C · Thủ công hoặc quy tắc khi đủ hồ sơ, cần người duyệt",
     approval: true,
     inputSchema: "goal | approved:v1",
     outputSchema: "draft:v1",

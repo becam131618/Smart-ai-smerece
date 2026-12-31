@@ -1146,6 +1146,21 @@ try {
   await planner.waitForURL(/director#goal-/);
   const anchor=new URL(planner.url()).hash;
   await panel.locator(anchor+" [value=approve]").waitFor();
+  const assigned = panel.locator(anchor);
+  await assigned.locator("[value=approve]").click();
+  const execution = assigned.locator("details").filter({has: planner.locator("[name=execute]")});
+  await execution.locator("summary").click();
+  await execution.locator("[name=origin]").selectOption("fixture");
+  await execution.locator("[name=payload]").fill(JSON.stringify({
+    source:"Phòng thử", asOf:"2026-01-05", mode:"Affiliate", audience:"Sinh viên",
+    products:[{name:"Bút",supplier:"Xưởng thử",price:100000,rate:10,terms:"Sau đối soát",other:2000}],
+    orders:10, ads:16000,
+  }));
+  await execution.locator("[value=run]").click();
+  await assigned.getByText(/bình quân 100000/).waitFor();
+  await planner.reload();
+  await assigned.locator("[value=accept]").click();
+  await assigned.getByText(/draft.market · Đã duyệt/).waitFor();
   console.log("Kế hoạch website, chuyển giao, tải lại, điều hướng Affiliate và liên kết duyệt");
   assert.deepEqual(errors, []);
   console.log(

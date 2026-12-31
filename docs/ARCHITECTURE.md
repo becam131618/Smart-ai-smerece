@@ -73,3 +73,7 @@ Giữ kiến trúc hai provider. Lọc dữ liệu cấu trúc tại PostgreSQL 
 ## 02C.1 · Kiểm tra đề xuất
 
 [Quy trình](ai/PLANNING_QUALITY.md) tách lựa chọn đầu ra, hình thức và rủi ro của model khỏi kiểm tra phạm vi, phụ thuộc, quyền và duyệt. Nút có gợi ý của 02B vẫn dùng được độc lập. Không tự đổi chế độ. Đường thử nghiệm không gợi ý chưa đạt chất lượng. Hợp đồng bàn giao nằm trong JSONB của mục tiêu. Không có worker hoặc quyền thực thi bên ngoài mới.
+
+### 02C.2 · Thực thi theo yêu cầu
+
+ExecutionPanel → executeDraft → execute_step → perform → execute_step → duyệt qua advance_objective. Hai giao dịch ngắn tách phần xử lý khỏi khóa PostgreSQL. Không có worker nền. Xem [hướng dẫn](ai/AGENT_EXECUTION.md).

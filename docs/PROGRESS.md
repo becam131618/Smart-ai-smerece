@@ -588,3 +588,7 @@ Tại **Tích hợp công cụ**, quản lý chọn **Kiểm tra ba sàn**. Máy
 ## 02C.1 · Chất lượng đề xuất và bàn giao
 
 [Đánh giá đã khóa](reports/02C.1.md) gồm 20 mục tiêu phát triển và 40 mục tiêu độc lập. Migration 022, làm rõ cùng ID, lưu token lỗi, kiểm tra kế hoạch và bàn giao v1. Qwen 0.5B không gợi ý đạt 5/20, 10/40 gồm 6 ca dừng bằng quy tắc. Chưa đạt năng lực độc lập. Giữ điều kiện phát hành và phê duyệt thủ công. Chờ chủ dự án quyết định, chưa làm 02C.2.
+
+## 02C.2 — Chờ nghiệm thu kỹ thuật
+
+Đã thử 13 công cụ xác định và luồng sinh câu mở đầu bằng Qwen 1.5B trong lab. 562 kiểm thử tự động và 30 tổ hợp Chromium đạt. Kết quả AI thực tế bị loại vì trả hai câu. Chưa đủ cơ sở nghiệm thu năng lực tự chủ. Xem [báo cáo và ngoại lệ](reports/02C.2.md). Giữ các điều kiện trước production, chưa triển khai 02D.

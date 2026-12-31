@@ -42,3 +42,7 @@ Không tạo nhánh hay PR mới theo nhiệm vụ. Push lên nhánh hiện tạ
 ## 02C.1 · Chỉ trong lab
 
 Dùng [bộ đo đã khóa](ai/MODEL_EVALUATION.md) để phân biệt trả đúng JSON với đủ khả năng nhận việc. Qwen 0.5B chưa đạt, giữ điều phối theo quy tắc và kiểm duyệt của con người. Không tự mở quyền công cụ. Thử model mới cần phê duyệt, đo bằng tập mới nếu đã hiệu chỉnh. Trước khi kết nối nhân viên phải kiểm tra [năng lực](ai/AGENT_CAPABILITIES.md) và [gói bàn giao](ai/TASK_HANDOFF.md).
+
+### 02C.2 · Lab
+
+Chỉ thử Ollama nội bộ qua ai.content với chủ đề cho phép, không đưa mô hình vào vai trò tự chủ. Giữ kiểm thử CI độc lập với mô hình. Xem [hướng dẫn](ai/AGENT_EXECUTION.md). Tích hợp nguồn ngoài, xuất bản, gửi tin và thanh toán không nằm trong luồng thực thi này.

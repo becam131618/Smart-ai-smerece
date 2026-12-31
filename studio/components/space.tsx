@@ -89,6 +89,9 @@ export async function Space({
             {status === "saved"
               ? "Đã lưu thay đổi."
               : typeof status==="string" && status.startsWith("ai-") && Object.hasOwn(notices,status.slice(3)) ? notices[status.slice(3) as keyof typeof notices]
+              : status === "work-quota" ? "Đã hết lượt thực thi trong giờ."
+              : status === "work-failed" ? "Công cụ dừng. Xem lỗi trong lịch sử thực thi."
+              : status === "work-missing" ? "Thiếu kết quả công cụ đã duyệt."
               : status === "clarify" ? "Hãy chọn phòng phụ trách và mô tả mục tiêu rõ hơn."
               : status === "duplicate" ? "Mục tiêu này đã có kế hoạch đang mở."
               : status === "conflict" ? "Cấu hình đã thay đổi. Tải lại và kiểm tra trước khi lưu." : status === "invalid"

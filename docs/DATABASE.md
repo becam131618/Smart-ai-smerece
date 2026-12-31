@@ -119,3 +119,7 @@ Trên 018, bộ lọc theo tên chưa nhận biết trường mới internalMarg
 ## 022 · Làm rõ và bàn giao
 
 Thay thân hàm planning và advance_objective trong transaction có checksum. Không tạo bảng hoặc đổi FK, RLS, grant. Nhánh clarify chỉ đối với người tạo còn quyền, đúng tenant, phiên bản hiện hành, state plan, plan_version 1. Cập nhật request và version của mục tiêu, tăng version task, giữ yêu cầu trước trong journal, vô hiệu lượt đang chạy và đề xuất cũ, ghi audit. Không hoàn lượt khi chỉnh sửa. Lỗi suy luận lưu bộ đếm có sẵn từ provider. Gói [v1](ai/TASK_HANDOFF.md) gắn vào kết quả mới, giữ nguyên bản cũ. Rollback chức năng bằng cách tắt OLLAMA_MODEL, thu hồi EXECUTE planning trong bảo trì và giữ DB nâng cấp. Khi cần khôi phục phải dùng cụm riêng, đối chiếu dữ liệu và vô hiệu phiên theo release gate.
+
+### 023 · Lịch sử thực thi
+
+studio.execution_runs tách hồ sơ và kết quả khỏi planning_runs và JSONB nhiệm vụ. FK liên kết mục tiêu, văn phòng, membership và lượt trước. Chỉ mục duy nhất giữ chỗ khi đang chạy và chống trùng phiên bản. RLS theo mục tiêu, tools.use và finance.read nếu kinh doanh. studio_app chỉ SELECT theo policy, ghi qua execute_step. Trigger execution_transition theo dõi phiên bản mục tiêu và thay đổi membership. Các hàm đặc quyền có search_path cố định, không cấp PUBLIC. Lịch sử duyệt vẫn ở journal của mục tiêu. Xem kịch bản rollback trong [báo cáo](reports/02C.2.md).

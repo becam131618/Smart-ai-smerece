@@ -15,3 +15,7 @@ Nguồn duy nhất cho ID, tên và đầu ra là profile/briefs trong studio/li
 - A chưa có công cụ triển khai web/công bố thật. B soạn thủ công cho 16 loại việc. C điều phối, kiểm tra chuỗi và giới hạn theo quy tắc. D fixture thử đường bàn giao. E Ollama có suy luận thật ở lớp đề xuất, không gán năng lực đó cho toàn bộ nhân viên. F lưu DB, duyệt và chuyển giao thật trong Studio, không tự thao tác bên ngoài.
 - Mỗi bước đọc mục tiêu hoặc đầu vào được duyệt, ghi bản nháp v1 bằng internal, yêu cầu tools.use và quyền quản lý theo 020–022. Tối đa ba lượt thực hiện bước. Chỉ người được phép duyệt đúng phiên bản mới mở bước sau. Không cấp quyền tài chính, đăng công khai hoặc trả tiền.
 - Phân công website hiện là kiêm nhiệm, không phải kỹ sư được kiểm chứng. Trước khi tự động hóa phải kiểm tra kỹ năng chuyên môn, input, tiêu chí nghiệm thu và mã thực thi thích hợp.
+
+## 02C.2 · Phạm vi thực thi
+
+Nhân viên 1 tổng hợp giá khai báo. Nhân viên 2 lập danh sách nguồn và phân tích kịch bản sản phẩm. Nhân viên 4 soạn chiến lược và lịch. Nhân viên 3 soạn bài, kịch bản, mô tả ảnh, có tùy chọn thử một câu mở đầu bằng Qwen. Nhân viên 5 soạn tư vấn. Nhân viên 6 tổng hợp dự báo và số câu hỏi. Tuyến website dùng lại nhân viên 0, 6, 3, 2, 6 theo thứ tự tiếp nhận, đặc tả, giao diện, kế hoạch lập trình, tiêu chí kiểm thử. Ba bước cuối website vẫn thủ công. Xem [danh mục](TOOL_REGISTRY.md) để phân biệt mẫu xác định và phần sinh bằng mô hình.

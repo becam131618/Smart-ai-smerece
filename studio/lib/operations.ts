@@ -86,7 +86,7 @@ export const states = {
   plan: "Chờ duyệt kế hoạch",
   waiting: "Chờ điều kiện",
   ready: "Sẵn sàng",
-  running: "Đang thực hiện thủ công",
+  running: "Đang thực hiện",
   review: "Chờ duyệt kết quả",
   done: "Hoàn thành",
   paused: "Tạm dừng",
@@ -130,6 +130,7 @@ type Step = {
   output?: Output;
 };
 export type Objective = {
+ executions:{id:string;step:string;status:string;tool:string;origin:string;task_version:number;model:string|null;tokens_in:number|null;tokens_out:number|null;ms:number|null;error_code:string|null;text:string|null}[];
  creator:string;
  runs:{id:string;expected:number;model:string;status:string;expired:boolean;ms:number|null;error_code:keyof typeof import("./planner").notices|null;result:import("./planner").Proposal|null;usage:{tokensIn:number|null;tokensOut:number|null}|null}[];
   id: string;

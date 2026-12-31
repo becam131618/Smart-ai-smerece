@@ -1,3 +1,4 @@
+import { ExecutionPanel } from "./execution-panel";
 import { AIProposal } from "./ai-proposal";
 import { randomUUID } from "node:crypto";
 import type { User } from "@/lib/db";
@@ -42,8 +43,8 @@ function controls(g: Objective, user: User) {
                     placeholder="Không nhập thông tin bí mật hoặc dữ liệu tài chính."
                   />
                 </label>
-                {button("submit")}
-                {button("fixture")}
+                {!g.executions.some(x=>x.status==="running")&&button("submit")}
+                {!g.executions.some(x=>x.status==="running")&&button("fixture")}
                 {button("fail")}
               </>
             ) : (
@@ -190,8 +191,7 @@ export function Objectives({
             <strong>{g.plan_version>1?"Kế hoạch AI đã chọn":"Kế hoạch theo quy tắc"}</strong>
             <progress aria-label="Số bước hoàn thành" value={done} max={g.steps.length} />
             <small>
-              {done}/{g.steps.length} bước đã duyệt · Mỗi bước cần kết quả và người duyệt. Chi
-              phí và token chưa ghi nhận.
+              {done}/{g.steps.length} bước đã duyệt · Mỗi bước cần kết quả và người duyệt. Chi phí chưa ghi nhận.
             </small>
             <ol>
               {g.steps.map((s, i) => (
@@ -205,7 +205,7 @@ export function Objectives({
                   </p>
                   {s.output && (
                     <p>
-                      {s.output.sample ? "Có dữ liệu mẫu" : "Thủ công"} · v
+                      {s.output.sample ? "Có dữ liệu mẫu" : s.output.provider==="ai"?"AI và quy tắc":s.output.provider==="rules"?"Quy tắc":"Thủ công"} · v
                       {s.output.version} · {s.output.text}
                     </p>
                   )}
@@ -223,6 +223,7 @@ export function Objectives({
               </p>
             )}
             {step.error && <p role="alert">{step.error}</p>}
+            <ExecutionPanel g={g} user={user}/>
             {controls(g, user)}
             <details>
               <summary>Nhật ký hoạt động</summary>
