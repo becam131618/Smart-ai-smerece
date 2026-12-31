@@ -1,5 +1,9 @@
 # AI Business Studio
 
+## 02D · Điều phối có kiểm soát
+
+Sau nghiệm thu kỹ thuật có điều kiện 02C.2, đã triển khai và thử worker Node, hàng đợi PostgreSQL 024 và lịch sử có phân trang trong lab. Cả hai tuyến kinh doanh chạy công cụ nội bộ với mẫu thử, website dừng trước triển khai. Giữ duyệt thủ công, không giao quyền tự chủ cho AI. [Báo cáo](reports/02D.md) và [hướng dẫn](ai/WORKER_RUNTIME.md). Chờ chủ dự án nghiệm thu.
+
 ## 02B · Đề xuất bằng Ollama trong lab
 
 Chủ dự án đã nghiệm thu có điều kiện 02A. Đã kết nối Qwen2.5 0.5B cục bộ với Studio, lưu bản nháp có kiểm soát và giữ bước duyệt riêng. [Báo cáo 02B](reports/02B.md) phân biệt đầu ra thật, gợi ý bằng quy tắc và năm mục tiêu không gửi đi. Hạn chế chính là chất lượng phân loại độc lập. Giữ các điều kiện phát hành giai đoạn 01. Chờ nghiệm thu.

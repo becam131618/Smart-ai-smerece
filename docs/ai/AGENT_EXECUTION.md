@@ -31,3 +31,7 @@ Sau mỗi lần chạy, xem kết quả, đối chiếu nguồn và duyệt ho�
 4. Nếu tiến trình chết, sau 60 giây lượt quá hạn được dọn khi có lần bắt đầu hợp lệ tiếp theo. Dùng nút báo lỗi với lý do ở bước đang chạy rồi thử lại hoặc hủy kế hoạch. Không có worker tự khôi phục. Thu hồi quyền làm mất hiệu lực lượt đang chạy. Nếu mất quyền vĩnh viễn, chủ văn phòng cần xử lý thủ công theo phạm vi truy cập.
 
 Giới hạn mặc định 3 lần/bước tính cả thủ công, 24 lượt công cụ/văn phòng trong cửa sổ một giờ. Có thể hạ bằng cấu hình PostgreSQL studio.execution_hour từ 1 đến 24. Một lượt đang chạy/văn phòng, một lượt AI thực thi toàn hệ thống. Hạn mức planning_runs riêng giữ nguyên. Mỗi lượt tối đa 8 KiB đầu vào, 12 KiB kết quả theo JSONB, tối đa 2.000 ký tự văn bản chính. Chưa có hạn mức dung lượng tích lũy dài hạn, cần theo dõi và thiết lập lưu trữ trước production.
+
+## 02D · Ủy quyền theo mục tiêu
+
+Thủ công vẫn mặc định. Sau khi duyệt kế hoạch và có đủ dữ liệu, người có quyền bật chế độ tự động riêng cho từng mục tiêu. Worker Node dùng chung perform, Tool Registry và execution_runs, không gọi Server Action bằng cookie người dùng. Mỗi lượt phải qua kiểm tra quyền hiện tại, hợp đồng đầu ra và duyệt thủ công trước khi chuyển bước. Xem [quy trình vận hành](WORKER_RUNTIME.md).

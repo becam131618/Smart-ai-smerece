@@ -77,3 +77,7 @@ Giữ kiến trúc hai provider. Lọc dữ liệu cấu trúc tại PostgreSQL 
 ### 02C.2 · Thực thi theo yêu cầu
 
 ExecutionPanel → executeDraft → execute_step → perform → execute_step → duyệt qua advance_objective. Hai giao dịch ngắn tách phần xử lý khỏi khóa PostgreSQL. Không có worker nền. Xem [hướng dẫn](ai/AGENT_EXECUTION.md).
+
+## 02D · Điều phối nội bộ
+
+Web bật ủy quyền theo mục tiêu đã duyệt. PostgreSQL giữ hàng đợi, phiên bản, quyền và kết quả. Tiến trình Node độc lập dùng RPC giới hạn để nhận, gia hạn, lưu hoặc báo lỗi. Duyệt của người dùng mở bước phụ thuộc. Không giữ transaction khi chạy công cụ. Xem [runtime](ai/WORKER_RUNTIME.md).

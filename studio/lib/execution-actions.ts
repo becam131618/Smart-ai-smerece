@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { transaction } from "./db";
+import { withInference, transaction } from "./db";
 import { manages } from "./permissions";
 import { modelId, perform, tool, validateInput, type Job } from "./execution";
 import { readHandoff } from "./capabilities";
@@ -16,7 +16,9 @@ export async function executeDraft(form: FormData) {
     .int()
     .nonnegative()
     .parse(form.get("version"));
-  const command = z.enum(["run", "generate"]).parse(form.get("execute"));
+  const command = z
+    .enum(["run", "generate", "auto", "off"])
+    .parse(form.get("execute"));
   const ticket = randomUUID();
   const ai = command === "generate";
   let status = "saved";
@@ -29,6 +31,14 @@ export async function executeDraft(form: FormData) {
         !user.permissions.includes("tools.use")
       )
         throw Error("denied");
+      if (command === "off") {
+        await db.query("select studio.set_auto($1,$2,$3,false,null,null)", [
+          scope,
+          goal,
+          version,
+        ]);
+        return;
+      }
       const {
         rows: [row],
       } = await db.query(
@@ -60,6 +70,16 @@ export async function executeDraft(form: FormData) {
             : validateInput(row.step.kind, JSON.parse(raw)),
         };
       }
+      if (command === "auto") {
+        await db.query("select studio.set_auto($1,$2,$3,true,$4,$5)", [
+          scope,
+          goal,
+          version,
+          Reflect.get(data, "input"),
+          Reflect.get(data, "origin"),
+        ]);
+        return;
+      }
       return (
         await db.query(
           "select studio.execute_step($1,$2,$3,$4,$5,$6) as value",
@@ -69,48 +89,50 @@ export async function executeDraft(form: FormData) {
     });
   try {
     const job: Job = await call(command);
-    const controller = new AbortController();
-    let polling = false;
-    const timer = ai
-      ? setInterval(async () => {
-          if (polling) return;
-          polling = true;
-          try {
-            const active = await transaction(
-              async (db, user) =>
-                user?.office_id === scope &&
-                (
-                  await db.query(
-                    "select 1 from studio.execution_runs where id=$1 and status='running'",
-                    [ticket],
-                  )
-                ).rowCount === 1,
-            );
-            if (!active) controller.abort();
-          } catch {
-            controller.abort();
-          } finally {
-            polling = false;
-          }
-        }, 1500)
-      : undefined;
-    try {
-      const output = await perform(job, ai, controller.signal);
-      const state = await call("error" in output ? "fail" : "finish", output);
-      if (state !== "review") status = "work-failed";
-    } catch (e) {
-      const error =
-        e instanceof Error && e.name === "TimeoutError"
-          ? "timeout"
-          : e instanceof Error && e.message === "missing"
-            ? "missing"
-            : ai
-              ? "offline"
-              : "invalid";
-      await call("fail", { error });
-      status = "work-failed";
-    } finally {
-      clearInterval(timer);
+    if (command === "run" || command === "generate") {
+      const controller = new AbortController();
+      let polling = false;
+      const timer = ai
+        ? setInterval(async () => {
+            if (polling) return;
+            polling = true;
+            try {
+              const active = await transaction(
+                async (db, user) =>
+                  user?.office_id === scope &&
+                  (
+                    await db.query(
+                      "select 1 from studio.execution_runs where id=$1 and status='running'",
+                      [ticket],
+                    )
+                  ).rowCount === 1,
+              );
+              if (!active) controller.abort();
+            } catch {
+              controller.abort();
+            } finally {
+              polling = false;
+            }
+          }, 1500)
+        : undefined;
+      try {
+        const output = ai ? await withInference(()=>perform(job,true,controller.signal)) : await perform(job);
+        const state = await call("error" in output ? "fail" : "finish", output);
+        if (state !== "review") status = "work-failed";
+      } catch (e) {
+        const error =
+          e instanceof Error && e.name === "TimeoutError"
+            ? "timeout"
+            : e instanceof Error && e.message === "missing"
+              ? "missing"
+              : ai
+                ? "offline"
+                : "invalid";
+        await call("fail", { error });
+        status = "work-failed";
+      } finally {
+        clearInterval(timer);
+      }
     }
   } catch (e) {
     status =

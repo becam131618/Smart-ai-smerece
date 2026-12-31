@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { transaction } from "./db";
+import { withInference, transaction } from "./db";
 import { localModel } from "./drafting";
 import { manages } from "./permissions";
 import { adapter, inspect, notices, type Source, type Reason } from "./planner";
@@ -101,11 +101,11 @@ export async function planningAction(form: FormData) {
         }
       }, 1500);
       try {
-        const result = await adapter(fetch, command === "analyze")(
+        const result = await withInference(()=>adapter(fetch, command === "analyze")(
           source,
           model,
           controller.signal,
-        );
+        ));
         await call("save", result);
       } catch (e) {
         const error: Reason = controller.signal.aborted

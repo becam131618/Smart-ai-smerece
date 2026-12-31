@@ -16,3 +16,15 @@ Danh mục đóng tại studio/lib/execution.ts, hồ sơ và nhân viên theo p
 | draft.intake, draft.spec, draft.design, draft.code, draft.test | D | Cùng hồ sơ website 1–5 trang, lần lượt trả yêu cầu, đặc tả, tiêu chí giao diện, kế hoạch lập trình, kiểm thử từng trang. |
 
 Công cụ xác định chạy đồng bộ với đầu vào giới hạn, kiểm tra thời gian sau xử lý 2 giây, chưa ngắt CPU cứng. AI tối đa 45 giây, context 2048, sinh tối đa 160 token, 2 luồng CPU, giới hạn phản hồi generate 32 KiB. Chỉ thử sách, bút, trà, túi vải, đèn bàn, khăn len, bình nước. Đầu ra là văn bản nội bộ. Không có tệp hình ảnh, video hay website đã triển khai. Xem [quy trình](AGENT_EXECUTION.md).
+
+## 02D · Điều kiện chạy nền
+
+Danh sách cho phép gồm draft.market, source, analysis, strategy, content, calendar, sales, report và intake, spec, design, code, test cùng tiền tố draft. Worker kiểm tra nhân viên, khả dụng, tác động draft, loại khác C và schema. Không nhận địa chỉ mạng, mã lệnh hay công cụ từ mô hình. Các bước website cuối không đủ năng lực tự chạy.
+
+| Nguồn | Phạm vi và giới hạn | Trạng thái |
+|---|---|---|
+| rules | Hồ sơ có nguồn trong cùng văn phòng, 2 giây kiểm tra thời gian xử lý, không dùng token | Cho phép tạo bản nháp nội bộ chờ duyệt |
+| Ollama qwen2.5:1.5b | Thử viết nội dung theo yêu cầu thủ công, tối đa 240 token đầu ra, 45 giây. Kiểm tra cấu hình và phản hồi của model khi gọi | Chưa nghiệm thu nghiệp vụ, cấm tự chạy, chi phí chưa đo |
+| Ollama qwen2.5:0.5b | Đối chứng lập kế hoạch trong lab theo giới hạn planner | Chưa nghiệm thu điều hành, cấm tự chạy |
+
+Giới hạn chung một lượt suy luận trong ứng dụng, dùng khóa phiên PostgreSQL trên kết nối riêng. Lỗi kết nối hoặc tranh chấp phải dừng lượt tương ứng. Không tự chuyển sang mô hình trả phí. Giới hạn thời gian công cụ đồng bộ không phải cách ly CPU cứng.

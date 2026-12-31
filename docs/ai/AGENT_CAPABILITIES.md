@@ -19,3 +19,7 @@ Nguồn duy nhất cho ID, tên và đầu ra là profile/briefs trong studio/li
 ## 02C.2 · Phạm vi thực thi
 
 Nhân viên 1 tổng hợp giá khai báo. Nhân viên 2 lập danh sách nguồn và phân tích kịch bản sản phẩm. Nhân viên 4 soạn chiến lược và lịch. Nhân viên 3 soạn bài, kịch bản, mô tả ảnh, có tùy chọn thử một câu mở đầu bằng Qwen. Nhân viên 5 soạn tư vấn. Nhân viên 6 tổng hợp dự báo và số câu hỏi. Tuyến website dùng lại nhân viên 0, 6, 3, 2, 6 theo thứ tự tiếp nhận, đặc tả, giao diện, kế hoạch lập trình, tiêu chí kiểm thử. Ba bước cuối website vẫn thủ công. Xem [danh mục](TOOL_REGISTRY.md) để phân biệt mẫu xác định và phần sinh bằng mô hình.
+
+## 02D · Mức tự động hóa
+
+Các nhân viên được phân công theo danh mục cũ có thể chạy công cụ xác định cho 8 bước kinh doanh và 5 bước chuẩn bị website theo [danh sách cho phép](TOOL_REGISTRY.md). Tự chạy nội bộ ở mức 2, chuyển kết quả đã được con người duyệt ở mức 3. Không có quyền đăng, gửi, thu chi hoặc triển khai. Trạng thái worker phản ánh tín hiệu tiến trình dùng chung ở lần tải trang gần nhất, không phải sự hiện diện của từng nhân viên.

@@ -44,6 +44,19 @@ export type EventRow = {
   email: string;
 };
 let pool: Pool | undefined;
+// A session lock covers inference across app instances, without holding a transaction.
+export async function withInference<T>(invoke:()=>Promise<T>) {
+  if(!pool) throw Error("offline");
+  const client=await pool.connect();
+  try {
+    const r=await client.query("select pg_try_advisory_lock(24003) available");
+    if(!r.rows[0].available) throw Error("quota");
+    return await invoke();
+  } finally {
+    // Discard the connection so a session lock cannot leak to the next request.
+    client.release(true);
+  }
+}
 export async function transaction<T>(
   fn: (db: PoolClient, user?: User) => Promise<T>,
 ) {
@@ -75,7 +88,9 @@ export async function transaction<T>(
     db.release();
   }
 }
-export async function readSpace(owner: boolean) {
+export async function readSpace(owner: boolean, filter: {history?:string;runState?:string;since?:string;page?:string;step?:string}={}) {
+  const page=Math.min(5,Math.max(1,Number.parseInt(filter.page??"1",10)||1));
+  const since=filter.since && /^\d{4}-\d{2}-\d{2}$/.test(filter.since)&&Number.isFinite(Date.parse(filter.since))?new Date(filter.since):null;
   return transaction(async (db, user) => {
     if (!user || owner !== (user.role === "owner")) return null;
     const offices = (
@@ -110,21 +125,34 @@ export async function readSpace(owner: boolean) {
     }>("select account_id,role,status,permissions from studio.office_memberships order by created_at")).rows : [];
     const log = user.role === "workspace_owner" ? (await db.query<{event:string}>("select event from studio.audit order by id desc limit 20")).rows : [];
     const goals = owner ? [] : (await db.query<import("./operations").Objective>(
-      `select g.*,coalesce((select jsonb_agg(jsonb_build_object(
-        'id',x.id,'step',x.step,'status',x.status,'tool',x.tool,'origin',x.origin,
+      `select g.*,q.enabled automatic,q.problem,q.due,q.lease,
+        studio.worker_health() heartbeat,
+        coalesce(studio.worker_health()>clock_timestamp()-interval '15 seconds',false) alive,
+        (select count(*) from studio.execution_runs y where y.goal=g.id) history_count,
+        (select coalesce(sum(pg_column_size(z)),0) from studio.execution_runs z) visible_bytes,
+        coalesce((select jsonb_agg(jsonb_build_object(
+        'started',x.started,'background',x.worker_id is not null,'id',x.id,'step',x.step,'status',x.status,'tool',x.tool,'origin',x.origin,
         'task_version',x.task_version,'model',x.model,'tokens_in',x.tokens_in,'tokens_out',x.tokens_out,
         'error_code',x.error_code,'ms',floor(extract(epoch from (x.finished-x.started))*1000),
         'text',x.result->>'text') order by x.started desc)
-        from studio.execution_runs x where x.goal=g.id),'[]') executions, coalesce((select jsonb_agg(jsonb_build_object(
+        from (select * from studio.execution_runs y where y.goal=g.id
+          and (g.id::text<>$1 or (($2='' or y.status=$2) and ($3::date is null or y.started>=$3::date)
+          and ($4='' or y.step::text=$4)))
+          order by y.started desc limit 6 offset case when g.id::text=$1 then $5::int else 0 end) x),'[]') executions, coalesce((select jsonb_agg(jsonb_build_object(
         'id',r.id,'expected',r.expected,'model',r.model,'status',r.status,
         'expired',r.status='running' and started<now()-interval '60 seconds',
         'ms',floor(extract(epoch from (finished-started))*1000),'error_code',error_code,
         'result',result,'usage',usage) order by started desc)
         from studio.planning_runs r where r.goal=g.id),'[]') runs
-        from studio.objectives g order by created_at desc`
+        from studio.objectives g left join studio.auto_queue q on q.goal=g.id order by g.created_at desc`,
+        [filter.history??"",filter.runState??"",since,filter.step??"",(page-1)*5]
     )).rows;
     const tasks = rows.filter(t=>!t.directed);
     const directedCount = rows.filter(t=>t.directed && t.stage<4).length;
+    for(const goal of goals) {
+      goal.historyPage=goal.id===filter.history?page:1;
+      goal.historyFilter=goal.id===filter.history?{runState:filter.runState??"",step:filter.step??"",since:since?.toISOString().slice(0,10)??""}:{runState:"",step:"",since:""};
+    }
     return { goals, directedCount, user, offices, tasks, accounts, events, choices, members, log };
   });
 }

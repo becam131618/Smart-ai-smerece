@@ -60,3 +60,7 @@ Script cần PostgreSQL trong PATH, Chromium, Git có commit nền 02A và các 
 3. Đối với Studio lab tương tác, dùng DB thử đã sao lưu và chạy migration bằng pnpm --dir studio run migrate. Gỡ ADMIN_DATABASE_URL khỏi tiến trình web. Giữ DATABASE_URL cho studio_app và OLLAMA_MODEL ở máy chủ. Khởi động lại Studio theo hướng dẫn triển khai. Dùng Workspace Owner hoặc Manager có tools.use. Tạo mục tiêu tại Giám đốc AI, chọn Phân tích bằng Ollama, xem kết quả, chọn bản nháp rồi duyệt riêng. Lượt đang chạy có thể hủy từ tab khác sau khi tải lại. Nếu không có đề xuất hợp lệ, kiểm tra lý do, chỉnh lại yêu cầu bằng mục tiêu mới hoặc chủ động dùng phương án quy tắc.
 
 4. Khi tắt tính năng, ngừng nhận yêu cầu mới và chờ hoặc hủy lượt còn chạy. Gỡ OLLAMA_MODEL, khởi động lại Studio. Nếu cần khóa cả việc áp dụng bản nháp, thu hồi EXECUTE trên studio.planning như trong scripts/verify-planner.sh. Giữ schema 021. Không hạ schema hoặc phục hồi đè dữ liệu. Dừng Ollama nếu đây là tiến trình riêng của lab.
+
+## 02D · Cập nhật đến migration 024
+
+Từ thư mục gốc, sau khi đặt biến lab theo hướng dẫn trên, chạy `pnpm --dir studio run migrate` đến 024. Chạy web bằng `pnpm --dir studio run build` và `pnpm --dir studio run start --hostname 127.0.0.1` với credential web. Nếu cần tự động, cấp login riêng và chạy `pnpm --dir studio run worker` ở tiến trình khác theo [hướng dẫn khởi động, dừng và phục hồi](ai/WORKER_RUNTIME.md). Không cần worker cho thao tác thủ công.

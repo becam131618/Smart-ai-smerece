@@ -123,3 +123,7 @@ Thay thân hàm planning và advance_objective trong transaction có checksum. K
 ### 023 · Lịch sử thực thi
 
 studio.execution_runs tách hồ sơ và kết quả khỏi planning_runs và JSONB nhiệm vụ. FK liên kết mục tiêu, văn phòng, membership và lượt trước. Chỉ mục duy nhất giữ chỗ khi đang chạy và chống trùng phiên bản. RLS theo mục tiêu, tools.use và finance.read nếu kinh doanh. studio_app chỉ SELECT theo policy, ghi qua execute_step. Trigger execution_transition theo dõi phiên bản mục tiêu và thay đổi membership. Các hàm đặc quyền có search_path cố định, không cấp PUBLIC. Lịch sử duyệt vẫn ở journal của mục tiêu. Xem kịch bản rollback trong [báo cáo](reports/02C.2.md).
+
+## Migration 024 · Điều phối
+
+auto_queue gắn một dòng với mục tiêu, FK theo văn phòng và thành viên, chỉ mục theo hạn và lần nhận. worker_pulse giữ hai vị trí. Hai bảng bật RLS. execution_runs.worker_id có thể null cho lượt thủ công. studio_app xem cột trạng thái theo quyền, gọi set_auto và worker_health. studio_worker chỉ nhận RPC work cho hàng đợi, không có quyền SELECT trực tiếp. auto_move nội bộ dùng chuyển trạng thái của 020–022, giới hạn thao tác. Trigger chặn chạy chồng, vô hiệu ủy quyền và kiểm soát dung lượng. Migration cần quyền tạo role và đọc pg_control_system trong hàm đặc quyền. Xem [phục hồi](ai/WORKER_RUNTIME.md).

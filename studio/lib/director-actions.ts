@@ -4,7 +4,7 @@ import { validateSelection } from "./day-plan";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { transaction, type Task } from "./db";
+import { withInference, transaction, type Task } from "./db";
 import { localModel } from "./drafting";
 import { directorDraft } from "./director-ai";
 import { recommendations } from "./coordination";
@@ -36,7 +36,7 @@ export async function suggestAssignment(id: string, version: number, room: strin
     });
     if (!t) return null;
     const signals = recommendations(t, vietnamDay(Date.now())).map(item => item.text);
-    return await directorDraft(t.stage, room, signals, model);
+    return await withInference(()=>directorDraft(t.stage, room, signals, model));
   } catch { return null; }
 }
 

@@ -14,13 +14,13 @@ import Shell from "./shell";
 import { Office } from "./office";
 import { Admin } from "./admin";
 export type Props = {
-  searchParams: Promise<{ m?: string; id?: string; status?: string }>;
+  searchParams: Promise<{ history?:string; runState?:string; since?:string; page?:string; step?:string; m?: string; id?: string; status?: string }>;
 };
 export async function Space({
   admin,
   searchParams,
 }: Props & { admin: boolean }) {
-  const data = await readSpace(admin);
+  const data = await readSpace(admin,await searchParams);
   if (!data) redirect("/storefront?auth=login&error=access");
   const { m = "home", id, status } = await searchParams;
   const entry = (admin ? owner : office).find(([k]) => k === m);
@@ -89,7 +89,7 @@ export async function Space({
             {status === "saved"
               ? "Đã lưu thay đổi."
               : typeof status==="string" && status.startsWith("ai-") && Object.hasOwn(notices,status.slice(3)) ? notices[status.slice(3) as keyof typeof notices]
-              : status === "work-quota" ? "Đã hết lượt thực thi trong giờ."
+              : status === "work-quota" ? "Đã hết hạn mức thực thi hoặc lưu trữ."
               : status === "work-failed" ? "Công cụ dừng. Xem lỗi trong lịch sử thực thi."
               : status === "work-missing" ? "Thiếu kết quả công cụ đã duyệt."
               : status === "clarify" ? "Hãy chọn phòng phụ trách và mô tả mục tiêu rõ hơn."

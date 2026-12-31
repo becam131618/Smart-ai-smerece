@@ -1,4 +1,6 @@
 // Chỉ chạy với cụm PostgreSQL thử nghiệm riêng, tạo dữ liệu thật trên cụm đó.
+import { promisify } from "node:util";
+import {execFile} from "node:child_process";
 import { Client } from "pg";
 import { chromium } from "playwright-core";
 import { provision } from "../db/owner.mjs";
@@ -1161,6 +1163,34 @@ try {
   await planner.reload();
   await assigned.locator("[value=accept]").click();
   await assigned.getByText(/draft.market · Đã duyệt/).waitFor();
+  if (!(await execution.evaluate(x=>x.open))) await execution.locator("summary").click();
+  await execution.locator("[value=auto]").click();
+  await assigned.locator("[value=off]").waitFor();
+  const nextURL = planner.url();
+  const context = planner.context();
+  await planner.close();
+  const workerURL=new URL(process.env.DATABASE_URL);
+  workerURL.username="studio_runner";
+  workerURL.password=randomUUID();
+  const labDB = new Client({connectionString:process.env.ADMIN_DATABASE_URL});
+  await labDB.connect();
+  try{
+    await labDB.query("alter role studio_runner password '"+workerURL.password+"'");
+  }finally{await labDB.end()}
+  await promisify(execFile)(process.execPath,["worker.mjs","--once"],{env:{
+    PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH,WORKER_DATABASE_URL:workerURL.href
+  }});
+  const reopened=await context.newPage();
+  await reopened.goto(nextURL);
+  const resultCard=reopened.locator(anchor);
+  await resultCard.getByText(/draft.source · Đã kiểm tra cấu trúc/).waitFor();
+  await resultCard.locator("[value=off]").click();
+  await resultCard.locator("[value=off]").waitFor({state:"detached"});
+  await resultCard.locator("[name=runState]").selectOption("approved");
+  await resultCard.getByText("Lọc lịch sử").click();
+  await reopened.waitForURL(/runState=approved/);
+  await resultCard.getByText(/draft.market · Đã duyệt/).waitFor();
+  assert.equal(await resultCard.getByText(/draft.source · Đã kiểm tra/).count(),0);
   console.log("Kế hoạch website, chuyển giao, tải lại, điều hướng Affiliate và liên kết duyệt");
   assert.deepEqual(errors, []);
   console.log(

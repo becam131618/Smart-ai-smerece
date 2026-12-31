@@ -17,3 +17,7 @@ Không biến phê duyệt nháp thành xác nhận dữ liệu thị trường 
 ## 02C.2 · Bàn giao hồ sơ có giới hạn
 
 Hợp đồng v1 trên mục tiêu chỉ giữ nhãn nguồn, phiên bản, người duyệt và thông báo có nháp. Nội dung nằm trong execution_runs có RLS. Liên kết parent đòi cùng văn phòng, cùng mục tiêu, đúng bước phụ thuộc, trạng thái approved và task_version + 1 bằng approvedVersion. Chỉ dùng nhánh đã duyệt. Hồ sơ ban đầu đi xuyên chuỗi, message từ strategy được dùng cho content, article từ content đi qua calendar tới sales. Nếu origin là fixture, cả kết quả có sử dụng mô hình cũng giữ cờ sample. Không nâng verified sau khi duyệt nháp.
+
+## 02D · Bàn giao trong hàng đợi
+
+Kết quả review chưa phải nguồn hợp lệ. Sau accept, bước sau kiểm tra hợp đồng v1, mã mục tiêu, văn phòng, bước nguồn, phiên bản đã duyệt, trạng thái approved, hồ sơ và nguồn trùng khớp. execution_runs.parent nối lượt con với lượt cha. Thiếu bài viết, thông điệp hoặc bước bắt buộc thì dừng. Nguồn fixture vẫn là fixture kể cả sau khi duyệt. Không suy ra bằng chứng đăng bài hoặc giao dịch.

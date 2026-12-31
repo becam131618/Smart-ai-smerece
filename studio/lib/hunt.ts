@@ -3,7 +3,7 @@ import { manages } from "./permissions";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { transaction, type Task } from "./db";
+import { withInference, transaction, type Task } from "./db";
 import { discover, request, manualSource } from "./discovery";
 import { money, parseSheet } from "./rooms";
 
@@ -125,7 +125,7 @@ export async function draft(
   if (!ai) return templates(room, source, current?.dossier.market?.segment);
   const model = localModel();
   if (!model) return null;
-  return generate(room, source, model).catch(() => null);
+  return withInference(()=>generate(room, source, model)).catch(() => null);
 }
 
 export async function importSource(_previous: string, form: FormData) {
@@ -225,5 +225,5 @@ export async function analyzeProduct(id: string, version: number) {
     return rows[0] ? analysisFacts(rows[0]) : null;
   });
   if (!facts) return null;
-  return analyzeLocal(facts, model).catch(() => null);
+  return withInference(()=>analyzeLocal(facts, model)).catch(() => null);
 }

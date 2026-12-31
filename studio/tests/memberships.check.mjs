@@ -42,7 +42,7 @@ test("Quyền theo phiên và thành viên của ba văn phòng", async (t) => {
     const change=(token,from,to)=>run(token,"select studio.switch_office($1,$2)",[from,to]);
     const task=async token=>(await run(token,"select studio.task_action('create',null,null,'Thử quyền') id"))[0].id;
     const id=await task(a.token),other=await task(a.token);
-    const money=(token,v)=>run(token,"select studio.post_ledger($1,$2,'income',200,current_date,null,null,'Thử nghiệm')",[id,v]);
+    const money=(token,v)=>run(token,"select studio.post_ledger($1,$2,'income',200,(now() at time zone 'Asia/Ho_Chi_Minh')::date,null,null,'Thử nghiệm')",[id,v]);
     for(const v of [0,1]) await run(a.token,"select studio.task_action('approve',$1,$2,'Duyệt')",[id,v]);
     await run(a.token,"select studio.save_sheet($1,2,'finance',$2)",[id,{cost:"100"}]);
     await money(a.token,3);

@@ -30,9 +30,9 @@ function controls(g: Objective, user: User) {
       {!tools && <p>Cần quyền sử dụng công cụ để thực hiện các bước.</p>}
       {tools && (
         <>
-          {g.state === "ready" && button("start")}
+          {g.state === "ready" && !g.automatic && button("start")}
           {g.state === "paused" && button("resume")}
-          {g.state === "running" &&
+          {g.state === "running" && !g.automatic &&
             (s.runner === user.id ? (
               <>
                 <label>
@@ -63,7 +63,7 @@ function controls(g: Objective, user: User) {
               {button("reject")}
             </>
           )}
-          {g.state === "failed" &&
+          {g.state === "failed" && !g.automatic &&
             (s.attempts < internalTool.attempts ? (
               button("retry")
             ) : (

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { tool } from "@/lib/execution";
 import { executeDraft } from "@/lib/execution-actions";
 import type { Objective } from "@/lib/operations";
@@ -14,6 +15,9 @@ const states: Record<string, string> = {
   rejected: "Đã trả lại",
 };
 const errors: Record<string, string> = {
+  quota: "Chờ hạn mức hoặc xử lý dung lượng",
+  manual: "Bước tiếp theo cần làm thủ công",
+  interrupted: "Đã dừng lượt, kiểm tra số lần thử khi tiếp tục",
   denied: "Quyền thay đổi",
   invalid: "Kiểm tra dữ liệu và hình thức",
   offline: "Không nhận được phản hồi",
@@ -26,9 +30,17 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
     entry = tool(step.kind);
   const can = entry?.permissions.every((p) => user.permissions.includes(p));
   const initial = g.position === 0;
-  const inherited = g.executions.some(
-    (x) => x.step === g.steps[g.position - 1]?.id && x.status === "approved",
-  );
+  const inherited = ["rules", "ai"].includes(step.input?.provider ?? "");
+  const href = (page: number) =>
+    "/office?" +
+    new URLSearchParams({
+      m: "director",
+      history: g.id,
+      ...g.historyFilter,
+      page: String(page),
+    }) +
+    "#goal-" +
+    g.id;
   const previous = g.steps[g.position - 1]?.kind;
   const needsParent =
     (step.kind === "strategy" && previous !== "analysis") ||
@@ -38,7 +50,35 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
   const website = g.department === "web";
   return (
     <>
-      {g.state === "ready" &&
+      <small>
+        {g.automatic ? "Tự động có kiểm soát" : "Thủ công"} · Worker{" "}
+        {g.alive ? "có tín hiệu" : "chưa có tín hiệu mới"}
+        {g.heartbeat && " · " + g.heartbeat.toLocaleString("vi-VN")}
+      </small>
+      {g.problem && errors[g.problem] && <p>{errors[g.problem]}</p>}
+      {g.automatic && (
+        <form action={executeDraft}>
+          <input type="hidden" name="scope" value={user.office_id!} />
+          <input type="hidden" name="goal" value={g.id} />
+          <input type="hidden" name="version" value={g.version} />
+          <p>
+            {g.state === "ready"
+              ? "Trong hàng đợi"
+              : g.state === "running"
+                ? g.lease && g.lease > new Date()
+                  ? "Worker đang giữ việc"
+                  : "Chờ thu hồi lượt hết hạn"
+                : g.state === "review"
+                  ? "Chờ người duyệt"
+                  : "Chờ điều kiện"}
+          </p>
+          <button name="execute" value="off">
+            Tắt tự động
+          </button>
+        </form>
+      )}
+      {!g.automatic &&
+        g.state === "ready" &&
         entry &&
         (!can ? (
           <small>
@@ -118,6 +158,12 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
               <button name="execute" value="run">
                 Chạy công cụ theo quy tắc
               </button>
+              <small>
+                Chỉ chạy công cụ theo quy tắc. Từng kết quả vẫn cần người duyệt.
+              </small>
+              <button name="execute" value="auto">
+                Bật tự động cho mục tiêu này
+              </button>
               {step.kind === "content" && tool("content", true)?.available && (
                 <>
                   <small>
@@ -132,15 +178,64 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
             </form>
           </details>
         ))}
-      {g.executions.length > 0 && (
+      {Number(g.history_count) > 0 && (
         <details open className="panel">
-          <summary>Lịch sử thực thi ({g.executions.length})</summary>
-          {g.executions.map((x) => (
+          <summary>Lịch sử thực thi ({g.history_count})</summary>
+          <small>
+            Dữ liệu lịch sử được phép xem ·{" "}
+            {Math.ceil(Number(g.visible_bytes) / 1024)} KiB
+          </small>
+          <form action={"/office#goal-" + g.id} method="get" className="stack">
+            <input type="hidden" name="m" value="director" />
+            <input type="hidden" name="history" value={g.id} />
+            <label>
+              Trạng thái
+              <select name="runState" defaultValue={g.historyFilter.runState}>
+                <option value="">Tất cả</option>
+                {Object.entries(states).map(([key, name]) => (
+                  <option key={key} value={key}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Bước
+              <select name="step" defaultValue={g.historyFilter.step}>
+                <option value="">Tất cả</option>
+                {g.steps.map((s, i) => (
+                  <option key={s.id} value={s.id}>
+                    {i + 1}. {tool(s.kind)?.name ?? "Thủ công"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Từ ngày
+              <input
+                name="since"
+                type="date"
+                defaultValue={g.historyFilter.since}
+              />
+            </label>
+            <button>Lọc lịch sử</button>
+          </form>
+          {g.historyPage > 1 && (
+            <Link href={href(g.historyPage - 1)}>Trang trước</Link>
+          )}{" "}
+          · Trang {g.historyPage} ·{" "}
+          {g.executions.length > 5 && (
+            <Link href={href(g.historyPage + 1)}>Trang sau</Link>
+          )}
+          {!g.executions.length && <p>Không có lượt phù hợp.</p>}
+          {g.executions.slice(0, 5).map((x) => (
             <section key={x.id}>
               <strong>
                 {x.tool} · {states[x.status]}
               </strong>
               <p>
+                {new Date(x.started).toLocaleString("vi-VN")} ·{" "}
+                {x.background ? "Worker" : "Thủ công"} ·{" "}
                 {x.origin === "fixture" ? "Mẫu thử" : "Người dùng cung cấp"} ·
                 chưa xác minh · v{x.task_version} · {x.model ?? "Quy tắc"} ·{" "}
                 {x.ms ?? "—"} ms

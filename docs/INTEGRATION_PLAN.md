@@ -46,3 +46,7 @@ Dùng [bộ đo đã khóa](ai/MODEL_EVALUATION.md) để phân biệt trả đ�
 ### 02C.2 · Lab
 
 Chỉ thử Ollama nội bộ qua ai.content với chủ đề cho phép, không đưa mô hình vào vai trò tự chủ. Giữ kiểm thử CI độc lập với mô hình. Xem [hướng dẫn](ai/AGENT_EXECUTION.md). Tích hợp nguồn ngoài, xuất bản, gửi tin và thanh toán không nằm trong luồng thực thi này.
+
+## 02D · Worker
+
+Dùng PostgreSQL và Node sẵn có, không thêm dịch vụ. Đặt WORKER_DATABASE_URL riêng ở tiến trình nền. Xác minh bằng verify:studio và scripts/verify-worker.sh trên cụm thử riêng. Không cho model hoặc công cụ tác động ngoài tham gia tự động. Giữ các điều kiện phát hành giai đoạn 01.
