@@ -1,14 +1,14 @@
 // Indicators specified by rubric.md. Inspect reasons manually before reporting.
 import { readFileSync } from "node:fs";
 import { profile } from "../../lib/operations.ts";
-const truth = readFileSync(new URL("holdout.txt", import.meta.url), "utf8")
+const truth = readFileSync(new URL(process.argv[3]==="independent"?"independent.txt":"holdout.txt", import.meta.url), "utf8")
   .trim()
   .split("\n");
 const rows = readFileSync(process.argv[2], "utf8")
   .trim()
   .split("\n")
   .map((x) => JSON.parse(x));
-if (rows.length !== 40 || rows.some((x, i) => x.id !== i + 1))
+if (rows.length !== truth.length || rows.some((x, i) => x.id !== i + 1))
   throw Error("Incomplete");
 const stats = {
   pass: 0,
@@ -134,7 +134,7 @@ times.sort((a, b) => a - b);
 console.log(
   JSON.stringify({
     ...stats,
-    mean: stats.points / 40,
+    mean: stats.points / truth.length,
     median: times.length
       ? (times[Math.floor((times.length - 1) / 2)] +
           times[Math.floor(times.length / 2)]) /

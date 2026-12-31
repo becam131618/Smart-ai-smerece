@@ -5,11 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-const [version, set] = process.argv.slice(2);
+const [version, set, model = "qwen2.5:0.5b"] = process.argv.slice(2);
 if (
+  !["qwen2.5:0.5b","qwen2.5:1.5b"].includes(model) ||
   process.env.EVALUATE_LOCAL !== "yes" ||
   !["A", "B", "C"].includes(version) ||
-  !["holdout", "develop"].includes(set)
+  !["holdout", "develop", "independent"].includes(set)
 )
   throw Error("Chỉ chạy trong lab");
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -68,7 +69,7 @@ for (const [i, line] of lines.entries()) {
       row.called = true;
       const { plan, usage } = await adapter(fetch, version === "C")(
         { request },
-        "qwen2.5:0.5b",
+        model,
       );
       row.plan = plan;
       row.usage = usage;

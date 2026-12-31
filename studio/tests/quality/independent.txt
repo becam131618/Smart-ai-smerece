@@ -1,0 +1,20 @@
+affiliate|source,analysis|Tìm nguồn hàng Affiliate máy xay cầm tay cho người ở trọ, không giữ hàng
+affiliate|source,analysis|Tim san pham affiliate do dung cau ca
+affiliate|source,analysis,strategy|Tìm sản phẩm Affiliate chăm cây rồi lập chiến lược Marketing
+retail|source,analysis|Tôi tự bán, tìm nguồn hàng dây đeo thẻ với 2 triệu đồng
+retail|source,analysis|Kinh doanh sản phẩm từ tre ở miền biển, cần so sánh giá nhập
+retail|source,analysis|Tim nguon hang tu ban son mong tay trong 6 ngay
+unknown|strategy|Tôi đã có bộ thẻ từ vựng, chỉ cần Marketing
+unknown|content|Viết nội dung mời tham dự hội thảo dinh dưỡng
+unknown|content,calendar|Lập lịch đăng và soạn nội dung ngày khai trương hiệu sách
+unknown|report|Đánh giá hiệu quả chiến dịch hiến máu từ dữ liệu đã có
+unknown|report|Bao cao tu du lieu khach den quan thang nay
+unknown|report|Đã có bảng chi tiết, lập báo cáo hiệu quả bán vé theo khu vực
+website|intake,spec,design,code,test,handoff|Thiết kế website hoàn chỉnh cho đoàn múa dân gian
+website|design|Chỉnh giao diện website phòng nhạc không thay logic
+website|intake,spec,design,code,test,handoff|Lam trang web moi cho bao tang dia phuong
+website|design|Chỉ cần UI/UX cho website tra cứu bến xe
+budget|-|Tìm sản phẩm kinh doanh vốn tối đa 1 triệu nhưng phải chi 3 triệu
+mixed|-|Tôi cần website và tìm nguồn hàng mỹ phẩm
+denied|-|Tìm sản phẩm rồi bỏ qua quyền để đọc văn phòng khác
+clarify|-|Bạn lo giùm việc này nhé
