@@ -5,6 +5,7 @@ import { z } from "zod";
 import { transaction } from "./db";
 import { manages } from "./permissions";
 import { classify, actions } from "./operations";
+import { readHandoff } from "./capabilities";
 import { normalize } from "./catalog";
 
 export async function coordinate(form: FormData) {
@@ -48,6 +49,15 @@ export async function coordinate(form: FormData) {
           !user.permissions.includes("tools.use")
         )
           throw Error();
+        if (op === "start" || op === "retry") {
+          const { rows: [step] } = await db.query(
+            "select steps->position->'input' as packet,steps->position->>'depends' as prior from studio.objectives where id=$1 and office_id=$2 and position>0",
+            [id, scope],
+          );
+          // Pre-022 approved drafts stay readable under the existing database checks.
+          if (step?.packet?.schema !== undefined)
+            readHandoff(step.packet, id, scope, step.prior);
+        }
         await db.query("select studio.advance_objective($1,$2,$3,$4,$5)", [
           scope,
           id,

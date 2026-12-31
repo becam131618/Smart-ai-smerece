@@ -42,6 +42,11 @@ psql -X -d failure -c "create table studio.planning_runs(dummy int)"
 if ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/failure" node db/migrate.mjs >"$tmp/error" 2>&1;then exit 1;fi
 grep -q planning_runs "$tmp/error"
 test "$(psql -XAt -d failure -c 'select max(version) from public.studio_migrations')" = 20
+# Exercise the 021 -> 022 boundary with the original 020 rows still present.
+mkdir "$tmp/prior"
+git archive 0c9ca24db85f56c24e6befcf39e5a0600c179368 db | tar -x -C "$tmp/prior"
+node "$tmp/prior/db/migrate.mjs"
+before | cmp - "$tmp/base"
 node db/migrate.mjs
 node db/migrate.mjs
 before | cmp - "$tmp/base"
@@ -81,6 +86,6 @@ try{
   await c.query("select studio.advance_objective($1,$2,$3,$4,$5)",[g.office_id,g.id,g.version+i,op,"Nháp thủ công"]);
  }
  assert.equal((await c.query("select state from studio.objectives where id=$1",[g.id])).rows[0].state,"done");
- console.log("020 -> 021, khôi phục và hoàn tất thủ công khi tắt AI đạt");
+ console.log("020 -> 021 -> 022, khôi phục và hoàn tất thủ công khi tắt AI đạt");
 }finally{await c.end()}
 NODE

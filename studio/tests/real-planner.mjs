@@ -64,6 +64,41 @@ try {
     final.n,
     final.usage,
   );
+
+  const first = "Marketing cho quán trà";
+  const clarified = "Chỉ cần Marketing cho sản phẩm đã có của quán trà";
+  await page.fill("#objectives [name=objective]", first);
+  await page.click("#objectives [value=planGoal]");
+  const next = page.locator("#objectives article").filter({ hasText: first });
+  const id = await next.getAttribute("id");
+  await next.locator("summary").filter({ hasText: "Làm rõ" }).click();
+  await next.locator("textarea[name=request]").fill(clarified);
+  await next.locator("[value=clarify]").click();
+  const same = page.locator("#" + id);
+  await same.locator("h3").filter({ hasText: clarified }).waitFor();
+  await same.locator("[value=analyze]").click();
+  await same.getByText(/Lượt 1\/3/).waitFor({ timeout: 50000 });
+  const {
+    rows: [row],
+  } = await db.query(
+    "select g.id,g.version,g.state,g.approved_by,r.status,r.error_code,r.usage from studio.objectives g join studio.planning_runs r on g.id=r.goal where request=$1",
+    [clarified],
+  );
+  assert.equal(id, "goal-" + row.id);
+  assert.equal(row.version, 1);
+  assert.equal(row.state, "plan");
+  assert.equal(row.approved_by, null);
+  assert.ok(row.usage.tokensOut > 0);
+  if (row.status === "failed") {
+    assert.ok(["invalid", "incomplete"].includes(row.error_code));
+    assert.equal(await same.locator("[value=apply]").count(), 0);
+  } else assert.equal(row.status, "proposed");
+  console.log(
+    "022 · làm rõ, suy luận không gợi ý, chưa duyệt",
+    row.status,
+    row.error_code,
+    row.usage,
+  );
 } finally {
   await browser.close();
   await db.end();

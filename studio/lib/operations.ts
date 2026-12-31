@@ -94,6 +94,7 @@ export const states = {
   cancelled: "Đã hủy",
 };
 export const actions = {
+  clarify:"Làm rõ mục tiêu",
   adopt:"Chọn đề xuất AI",
   create: "Lập kế hoạch",
   approve: "Duyệt kế hoạch",

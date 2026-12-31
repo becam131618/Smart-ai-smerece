@@ -69,3 +69,7 @@ Local vẫn mặc định. Chỉ cấu hình máy chủ mới bật supabase-lab
 ### 01E · Nghiệm thu
 
 Giữ kiến trúc hai provider. Lọc dữ liệu cấu trúc tại PostgreSQL trước khi dựng trang hoặc payload RSC theo [019](DATABASE.md). Proxy HTTPS của [bài thử](DEPLOYMENT.md) và CA riêng chỉ dùng trong lab. Không thay cấu hình vận hành thực tế.
+
+## 02C.1 · Kiểm tra đề xuất
+
+[Quy trình](ai/PLANNING_QUALITY.md) tách lựa chọn đầu ra, hình thức và rủi ro của model khỏi kiểm tra phạm vi, phụ thuộc, quyền và duyệt. Nút có gợi ý của 02B vẫn dùng được độc lập. Không tự đổi chế độ. Đường thử nghiệm không gợi ý chưa đạt chất lượng. Hợp đồng bàn giao nằm trong JSONB của mục tiêu. Không có worker hoặc quyền thực thi bên ngoài mới.

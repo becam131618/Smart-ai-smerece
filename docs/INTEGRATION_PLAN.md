@@ -38,3 +38,7 @@ Mốc 00B đã nghiệm thu là `2f34b47`. Sử dụng [kiểm kê](LEGACY_INVEN
 ## Xử lý GitHub
 
 Không tạo nhánh hay PR mới theo nhiệm vụ. Push lên nhánh hiện tại sẽ cập nhật nội dung PR #11 vì PR này dùng cùng nhánh nguồn. Giữ nguyên quan hệ các PR #1–#11, không tự đóng, đổi nhánh đích hay merge. Việc xử lý các PR cũ và tích hợp vào main chờ quyết định riêng của chủ dự án.
+
+## 02C.1 · Chỉ trong lab
+
+Dùng [bộ đo đã khóa](ai/MODEL_EVALUATION.md) để phân biệt trả đúng JSON với đủ khả năng nhận việc. Qwen 0.5B chưa đạt, giữ điều phối theo quy tắc và kiểm duyệt của con người. Không tự mở quyền công cụ. Thử model mới cần phê duyệt, đo bằng tập mới nếu đã hiệu chỉnh. Trước khi kết nối nhân viên phải kiểm tra [năng lực](ai/AGENT_CAPABILITIES.md) và [gói bàn giao](ai/TASK_HANDOFF.md).

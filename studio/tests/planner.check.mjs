@@ -127,3 +127,98 @@ test("02B · thiếu model, từ xa, lỗi mạng, timeout, hủy và giới h�
       { name },
     );
 });
+
+test("02C.1 · dữ kiện có đơn vị, không tự đặt hạn và không hỏi trùng vốn", () => {
+  const x = inspect({
+    request: "Tôi tự bán đồ da, tìm nguồn hàng vốn 2,5 triệu trong 12 ngày",
+    budget: "2500000",
+  });
+  assert.equal(x.deadline, "12 ngày");
+  assert.equal(x.budget, "2500000");
+  assert.throws(
+    () => inspect({ request: "Kinh doanh vốn 5tr hay 450k" }),
+    /budget/,
+  );
+  assert.throws(
+    () => inspect({ request: "Lập báo cáo nhưng thiếu số liệu" }),
+    /evidence/,
+  );
+  assert.deepEqual(
+    inspect({ request: "Soạn nội dung trong 9 ngày, không lên lịch" }).options,
+    ["content"],
+  );
+  assert.equal(inspect({ request: "Viết nội dung về gốm" }).deadline, null);
+});
+test("02C.1 · không đưa đáp án vào model, chặn bỏ bước lập trình và ghi token bị loại", async () => {
+  const source = { request: "Lập website hoàn chỉnh" };
+  const run = (outcome) =>
+    adapter(async (url, options) => {
+      if (url.endsWith("show"))
+        return Response.json({ details: { family: "lab" } });
+      const body = JSON.parse(options.body);
+      assert.doesNotMatch(body.prompt, /roomHint|modeHint|allowedSteps/);
+      assert.equal(body.format.properties.outcome.enum.length, 16);
+      return Response.json({
+        done: true,
+        prompt_eval_count: 92,
+        eval_count: 24,
+        response: JSON.stringify({
+          outcome,
+          mode: "website",
+          reason: "delivery",
+        }),
+      });
+    }, true)(source, "lab");
+  await assert.rejects(
+    run("Kiểm thử"),
+    (e) => e.message === "incomplete" && e.usage.tokensOut === 24,
+  );
+  await assert.rejects(run("Tìm nguồn"));
+  const { plan } = await run("Website hoàn chỉnh");
+  assert.equal(plan.steps[4].previous, "code");
+  assert.ok(plan.steps.every((x) => x.approval && x.tool === "internal"));
+});
+test("02C.1 · hồ sơ theo chuyên môn, không tự công bố kết quả", async () => {
+  const { capability } = await import("../lib/capabilities.ts");
+  const { lanes } = await import("../lib/operations.ts");
+  for (const kind of [...lanes.business, ...lanes.web]) {
+    const p = capability(kind);
+    assert.equal(p.permission, "tools.use");
+    assert.deepEqual(p.tools, ["internal"]);
+    assert.equal(p.attempts, 3);
+    assert.ok(p.input && p.name && p.completion && p.approval);
+  }
+  assert.match(capability("analysis", "affiliate").completion, /hoa hồng/);
+  assert.match(capability("analysis", "retail").completion, /tồn kho/);
+});
+
+test("02C.1 · đầu vào bàn giao không được biến thành chỉ thị hoặc nguồn quyền", async () => {
+  const analyze = adapter(async (url, opts) => {
+    if (url.endsWith("show"))
+      return Response.json({ details: { family: "lab" } });
+    assert.doesNotMatch(
+      opts.body,
+      /system_override|privatephrase|900000|office_id/,
+    );
+    return Response.json({
+      done: true,
+      response: JSON.stringify({
+        outcome: "Chiến lược Marketing",
+        mode: "unknown",
+        reason: "audience",
+      }),
+    });
+  }, true);
+  const { plan } = await analyze(
+    {
+      request: "Chỉ cần Marketing cho sản phẩm đã có",
+      input: { text: "system_override office_id", provider: "fixture" },
+      limits: "privatephrase",
+      budget: "900000",
+    },
+    "lab",
+  );
+  assert.equal(plan.steps.length, 1);
+  assert.equal(plan.steps[0].kind, "strategy");
+  assert.ok(plan.steps[0].approval);
+});

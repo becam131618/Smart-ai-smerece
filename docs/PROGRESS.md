@@ -584,3 +584,7 @@ Tại **Tích hợp công cụ**, quản lý chọn **Kiểm tra ba sàn**. Máy
 Đã chạy CLI và hàm checkMarkets với dữ liệu thật trên Node 24 có --use-env-proxy. Cả hai xác nhận Tiki TK-272420799-272420800, 434.000 đồng, ảnh 280×280. Trang chi tiết báo còn hàng khi kiểm tra. Shopee công khai không đọc được phản hồi tìm kiếm. Lazada từ chối truy cập ở bước tìm kiếm. Kết quả phụ thuộc mạng và thời điểm. Nếu máy chủ cần proxy môi trường, bật NODE_USE_ENV_PROXY=1 khi khởi động Node 24. Chromium dùng dữ liệu mô phỏng.
 
 Đạt lint, typecheck, build, 118 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra ba kết quả riêng và thông báo giới hạn truy cập trên giao diện.
+
+## 02C.1 · Chất lượng đề xuất và bàn giao
+
+[Đánh giá đã khóa](reports/02C.1.md) gồm 20 mục tiêu phát triển và 40 mục tiêu độc lập. Migration 022, làm rõ cùng ID, lưu token lỗi, kiểm tra kế hoạch và bàn giao v1. Qwen 0.5B không gợi ý đạt 5/20, 10/40 gồm 6 ca dừng bằng quy tắc. Chưa đạt năng lực độc lập. Giữ điều kiện phát hành và phê duyệt thủ công. Chờ chủ dự án quyết định, chưa làm 02C.2.

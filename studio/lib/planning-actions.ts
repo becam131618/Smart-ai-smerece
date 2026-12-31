@@ -18,7 +18,7 @@ export async function planningAction(form: FormData) {
     .nonnegative()
     .parse(form.get("version"));
   const command = z
-    .enum(["begin", "cancel", "apply"])
+    .enum(["begin", "cancel", "apply", "clarify", "analyze"])
     .parse(form.get("planning"));
   let status: string = "saved";
   const call = (op: string, payload: unknown = {}) =>
@@ -38,6 +38,25 @@ export async function planningAction(form: FormData) {
       );
       if (!row) throw Error("denied");
       if (op === "begin") inspect(row);
+      if (op === "apply") {
+        const c = inspect(row);
+        const {
+          rows: [saved],
+        } = await db.query(
+          "select result from studio.planning_runs where goal=$1 and id=$2 and status='proposed'",
+          [goal, ticket],
+        );
+        const p = saved?.result;
+        if (
+          !p ||
+          p.room !== c.room ||
+          p.mode !== c.mode ||
+          !c.options.includes(
+            p.steps.map((s: { kind: string }) => s.kind).join(","),
+          )
+        )
+          throw Error("incomplete");
+      }
       await db.query("select studio.planning($1,$2,$3,$4,$5,$6)", [
         scope,
         goal,
@@ -49,7 +68,11 @@ export async function planningAction(form: FormData) {
       return row;
     });
   try {
-    if (command !== "begin") await call(command);
+    if (command === "clarify")
+      await call("clarify", {
+        request: z.string().trim().min(1).max(800).parse(form.get("request")),
+      });
+    else if (command !== "begin" && command !== "analyze") await call(command);
     else {
       const model = localModel();
       if (!model) throw Error("absent");
@@ -78,7 +101,11 @@ export async function planningAction(form: FormData) {
         }
       }, 1500);
       try {
-        const result = await adapter()(source, model, controller.signal);
+        const result = await adapter(fetch, command === "analyze")(
+          source,
+          model,
+          controller.signal,
+        );
         await call("save", result);
       } catch (e) {
         const error: Reason = controller.signal.aborted
@@ -88,10 +115,15 @@ export async function planningAction(form: FormData) {
             : e instanceof TypeError
               ? "offline"
               : e instanceof Error &&
-                  ["offline", "absent", "denied"].includes(e.message)
+                  ["offline", "absent", "denied", "incomplete"].includes(
+                    e.message,
+                  )
                 ? (e.message as Reason)
                 : "invalid";
-        await call("fail", { error }).catch(() => null);
+        await call("fail", {
+          error,
+          usage: e instanceof Error && "usage" in e ? e.usage : null,
+        }).catch(() => null);
         status = error;
       } finally {
         clearInterval(poll);

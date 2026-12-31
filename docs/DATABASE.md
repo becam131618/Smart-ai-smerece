@@ -115,3 +115,7 @@ Migration 018 giữ dữ liệu gốc. Hàm visible_tasks lọc các khóa tài 
 ### 019 · Hồ sơ giao cho tài khoản thiếu finance.read
 
 Trên 018, bộ lọc theo tên chưa nhận biết trường mới internalMargin trong nguồn hàng. 019 chỉ thay hàm đọc, không ghi lại bản ghi. shared_sheets chọn trường chuỗi theo từng phiếu định nghĩa trong rooms.ts và hunt.ts. public_fields duyệt khóa đã phân loại trong mảng và đối tượng của lịch sử, khách, thư viện, liên hệ và nguồn. visible_tasks sử dụng cả hai. Trường lạ bị loại khỏi kết quả hạn chế, người có quyền đọc vẫn xem bản gốc. Giá niêm yết sản phẩm vẫn là dữ liệu nghiệp vụ dùng chung. Khi thêm trường phải xét quyền trước khi đưa vào danh sách. Không phân tích bí mật người dùng gõ trong trường văn bản được phép.
+
+## 022 · Làm rõ và bàn giao
+
+Thay thân hàm planning và advance_objective trong transaction có checksum. Không tạo bảng hoặc đổi FK, RLS, grant. Nhánh clarify chỉ đối với người tạo còn quyền, đúng tenant, phiên bản hiện hành, state plan, plan_version 1. Cập nhật request và version của mục tiêu, tăng version task, giữ yêu cầu trước trong journal, vô hiệu lượt đang chạy và đề xuất cũ, ghi audit. Không hoàn lượt khi chỉnh sửa. Lỗi suy luận lưu bộ đếm có sẵn từ provider. Gói [v1](ai/TASK_HANDOFF.md) gắn vào kết quả mới, giữ nguyên bản cũ. Rollback chức năng bằng cách tắt OLLAMA_MODEL, thu hồi EXECUTE planning trong bảo trì và giữ DB nâng cấp. Khi cần khôi phục phải dùng cụm riêng, đối chiếu dữ liệu và vô hiệu phiên theo release gate.

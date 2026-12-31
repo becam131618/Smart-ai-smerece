@@ -419,3 +419,64 @@ test("021 · giới hạn giờ theo văn phòng và tranh chấp từ hai kết
       0,
     );
   }));
+
+test("022 · làm rõ giữ ID và lịch sử, chặn kết quả cũ, giữ token lỗi", () =>
+  scenario(async ({ app, tenant, create, read, act, peer }) => {
+    const id = await create(),
+      ticket = randomUUID();
+    const call = (op, data, ver = 0, c = app) =>
+      c.query("select studio.planning($1,$2,$3,$4,$5,$6)", [
+        tenant,
+        id,
+        ver,
+        ticket,
+        op,
+        data,
+      ]);
+    await call("begin", { model: "lab" });
+    await call("fail", {
+      error: "incomplete",
+      usage: { model: "lab", tokensIn: 37, tokensOut: 22 },
+    });
+    const request = "Tìm nguồn hàng Affiliate đồ len";
+    await assert.rejects(call("clarify", { request }, 0, peer));
+    await call("clarify", { request });
+    const g = await read(id);
+    assert.equal(g.request, request);
+    assert.equal(g.journal.at(-1).previousRequest, "Tìm sản phẩm Affiliate");
+    assert.equal(g.version, 1);
+    await assert.rejects(call("clarify", { request: "Ghi cũ" }));
+    await assert.rejects(act(id, 0, "approve"));
+    assert.deepEqual(
+      (
+        await app.query("select usage from studio.planning_runs where id=$1", [
+          ticket,
+        ])
+      ).rows[0].usage,
+      { model: "lab", tokensIn: 37, tokensOut: 22 },
+    );
+    await act(id, 1, "approve");
+    await assert.rejects(call("clarify", { request: "Đổi sau duyệt" }, 2));
+  }));
+test("022 · hợp đồng bàn giao giữ nguồn, không nâng fixture thành dữ liệu thật", () =>
+  scenario(async ({ tenant, create, read, act }) => {
+    const { readHandoff } = await import("../lib/capabilities.ts");
+    const id = await create();
+    for (const [v, op] of ["approve", "start", "fixture", "accept"].entries())
+      await act(id, v, op);
+    const [first, next] = (await read(id)).steps;
+    const packet = readHandoff(next.input, id, tenant, first.id);
+    assert.equal(packet.verified, false);
+    assert.equal(packet.restriction, "draft");
+    for (const change of [
+      { verified: true },
+      { office: randomUUID() },
+      { approvedVersion: 0 },
+      { sample: false },
+      { goal: randomUUID() },
+      { tool: "shell" },
+    ])
+      assert.throws(() =>
+        readHandoff({ ...packet, ...change }, id, tenant, first.id),
+      );
+  }));
