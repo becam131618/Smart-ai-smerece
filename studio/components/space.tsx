@@ -14,7 +14,7 @@ import Shell from "./shell";
 import { Office } from "./office";
 import { Admin } from "./admin";
 export type Props = {
-  searchParams: Promise<{ history?:string; runState?:string; since?:string; page?:string; step?:string; m?: string; id?: string; status?: string }>;
+  searchParams: Promise<{ collection?:string;lookup?:string;originFilter?:string;history?:string; runState?:string; since?:string; page?:string; step?:string; m?: string; id?: string; status?: string }>;
 };
 export async function Space({
   admin,
@@ -112,7 +112,7 @@ export async function Space({
         {admin ? (
           <Admin m={m} data={data} />
         ) : (
-          <Office m={m} data={data} id={id} />
+          <Office filter={await searchParams} m={m} data={data} id={id} />
         )}
       </main>
     </Shell>

@@ -53,3 +53,16 @@ Dùng null cho dữ liệu chưa biết, phân biệt với giá trị 0 đã x�
 Hiện mọi bước kinh doanh nhận lại cùng payload có thể chứa vốn và ngân sách. RLS của execution_runs áp dụng theo dòng. Bỏ finance.read ở một bước lúc này có thể làm lộ cả hồ sơ. Giữ chính sách hiện hành cho đến khi kiểm chứng projection chỉ chứa trường công khai ở RPC, lịch sử, RSC, cache, worker và bàn giao sau khi hạ quyền.
 
 Đề xuất 03A thử nhập và đối chiếu một nguồn hợp pháp có quyền rõ ràng, ưu tiên hồ sơ tự cung cấp, kiểm tra sai nguồn, thiếu trường, trùng, hết hạn, đổi giá, xung đột, cách ly tenant và thu hồi quyền. Chỉ mở nguồn ngoài sau phê duyệt riêng.
+
+## Đối chiếu lại khi triển khai 03A
+
+| Chức năng, tệp | Dùng lại | Nâng cấp, phần không phù hợp và rủi ro | Ca kiểm tra |
+|---|---|---|---|
+| studio/lib/discovery.ts, market-check.ts, hunt.ts | Trường keyword, cách kiểm tra nguồn, kiểm tra quyền hai lần ngoài giao dịch mạng | Không đi qua rank hoặc nominate cho giá ngoại tệ. Kết quả tổng hợp dễ mất điều kiện giá | sources.check, market-check.check, observations.check |
+| studio/lib/public-listings.ts, market-html.ts | readBounded, checkStructure | Không thực thi HTML, không nhận URL từ bên ngoài. Giữ parser HTML khỏi worker | market-html.check, observations.check |
+| studio/lib/rooms.ts, execution.ts, capabilities.ts, operations.ts, studio/worker.mjs | Trang nghiệp vụ, vai trò, duyệt, hạn mức và bàn giao v1 | Không đưa báo giá thiếu vốn vào draft.analysis, không cho AI đọc bằng chứng hoặc truy vấn mạng | operations.check, queue.check, prices-browser |
+| server/shopee.mjs, src/shopee.ts, src/ShopeeGateway.tsx | Tách gateway và mã sản phẩm, định danh người bán | Không sao chép token và cơ chế ghép nối legacy vào trình duyệt Studio. Cần quyền đối tác | Kiểm thử server và Vite |
+| src/discovery.ts, publicMarket.ts, lazadaPage.ts, shopeePage.ts, marketEvidence.ts, marketIdentity.ts | Đối chiếu ID, bằng chứng và lọc chào bán | Không dùng tên làm khóa, không nhập toàn bộ trang hoặc tin giá thẻ rẻ nhất | src/publicMarket.test.ts, src/marketEvidence.test.ts và bộ legacy |
+| src/affiliate.ts, affiliatePicks.ts, shopeeAnalysis.ts, shopeeTracking.ts | Phân tách tỷ lệ dự kiến và chuyển đổi | Không tạo tracking, không coi đề xuất hay biến động bộ đếm là doanh số thật | Bộ Vite, không gọi tài khoản Affiliate |
+
+Kết quả [03A](../reports/03A.md) dùng dữ liệu quốc tế. Chưa xác nhận nhu cầu ở Việt Nam. Đề xuất trước đây dùng đơn vị tiền nhỏ nhất dành cho tính toán giao dịch. Quan sát hiện lưu số thập phân theo đơn vị tiền nguồn để đối chiếu, chưa chuyển sang sổ.

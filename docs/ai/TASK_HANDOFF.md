@@ -25,3 +25,7 @@ Kết quả review chưa phải nguồn hợp lệ. Sau accept, bước sau ki�
 ## 02E · Kiểm tra tiếp nhận
 
 Bộ operations.check.mjs kiểm tra parent, ID, bước, nguồn, cờ chưa xác minh và phiên bản. queue.check.mjs kiểm tra cập nhật hồ sơ sau khi từ chối, quyền đến muộn và giữ kết quả cũ tại giới hạn lưu trữ. Chỉ kết quả được duyệt của đúng phiên bản làm đầu vào. Tham chiếu nguồn và bằng chứng sản phẩm cho 03A mới là [đề xuất](../market/PHASE_03_READINESS.md).
+
+## 03A · Từ market sang source
+
+Người dùng chọn hồ sơ mới nhất. market.review sử dụng origin=user cho thao tác chọn, provider=rules cho xử lý. Nguồn dữ liệu thực tế nằm ở market_observations.source và method. execution_runs.observation giữ đúng bản ghi qua FK cùng văn phòng. Sau accept, input của bước source bằng output v1 đã duyệt, verified vẫn false. Tra cứu lại hồ sơ cần quyền hiện hành. Không tự điền giá vốn, không tự chuyển sang Marketing, không chuyển API hoặc bằng chứng cho AI.

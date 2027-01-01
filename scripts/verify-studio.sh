@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../studio"
 tmp=$(mktemp -d)
 port=54612
+if [[ ${1:-} == --prices-lab ]];then port=54619;fi
 server=
 cleanup() {
   if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi
@@ -22,6 +23,15 @@ export DATABASE_URL="postgresql://studio_app:$(openssl rand -hex 24)@127.0.0.1:$
 export STUDIO_TEST_DB=isolated
 pnpm run migrate
 pnpm run migrate
+# Optional isolated live probe. CI never invokes this branch.
+if [[ ${1:-} == --prices-lab ]]; then
+  env -u ADMIN_DATABASE_URL node --use-env-proxy node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3219 &
+  server=$!
+  curl -fsS --retry-connrefused --retry 6 http://127.0.0.1:3219/storefront >/dev/null
+  kill -0 "$server"
+  node tests/live-prices.mjs
+  exit 0
+fi
 pnpm test
 env -u ADMIN_DATABASE_URL node --import ./tests/market-fixture.mjs node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3210 &
 server=$!

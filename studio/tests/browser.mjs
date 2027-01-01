@@ -1,3 +1,4 @@
+import {priceFlow} from "./prices-browser.mjs";
 // Chỉ chạy với cụm PostgreSQL thử nghiệm riêng, tạo dữ liệu thật trên cụm đó.
 import { promisify } from "node:util";
 import {execFile} from "node:child_process";
@@ -1237,6 +1238,7 @@ try {
   await history.getByText("Lọc lịch sử").click();
   await history.getByText("draft.market · Đã duyệt").waitFor();
   assert.equal(await history.getByText("draft.calendar · Đã duyệt").count(),0);
+  await priceFlow(desk,go);
   console.log("02E · 2 context, 6 lượt có duyệt, phân trang, lọc ngày, bước và trạng thái");
   console.log("Kế hoạch website, chuyển giao, tải lại, điều hướng Affiliate và liên kết duyệt");
   assert.deepEqual(errors, []);

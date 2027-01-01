@@ -1,5 +1,9 @@
 # AI Business Studio
 
+## 03A · Nền tảng quan sát giá
+
+Đã thử Open Prices, báo giá thủ công, migration 026, lịch sử và bàn giao market sang source trong lab. [Báo cáo](reports/03A.md) ghi phạm vi kiểm chứng. Chưa nghiệm thu nguồn hàng tại Việt Nam hoặc năng lực AI độc lập. Chờ chủ dự án quyết định. Chưa triển khai 03B.
+
 ## 02E · Nghiệm thu kỹ thuật giai đoạn 02
 
 Đã thử điều phối nhiều văn phòng, giới hạn lịch sử, khôi phục vật lý và logic. Migration 025 khóa worker và vô hiệu phiên cũ sau khởi động lại PostgreSQL. [Báo cáo](reports/02E.md) và [ma trận](ai/PHASE_02_ACCEPTANCE.md) phân biệt kiểm thử thực tế với dữ liệu mẫu. Chờ chủ dự án nghiệm thu. Chưa nghiệm thu AI tự chủ, nội dung AI hoặc production. Chưa triển khai 03.

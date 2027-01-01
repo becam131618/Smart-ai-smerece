@@ -133,3 +133,9 @@ auto_queue gắn một dòng với mục tiêu, FK theo văn phòng và thành v
 Migration mới không sửa 001–024. dispatch_gate chứa duy nhất mốc xác nhận hệ thống, không chứa dữ liệu văn phòng, bật RLS và không cho app hoặc worker quyền ghi. runtime_epoch kết hợp cụm, OID, thời điểm khởi động PostgreSQL và định danh tệp bảng. sessions.issued_epoch mặc định theo máy chủ, không điền ngược phiên cũ. me và session_matches kiểm tra mốc. Việc nâng cấp hoặc khởi động lại database yêu cầu đăng nhập lại. Quyền xác nhận thuộc quản trị database có thẩm quyền. Không giao tài khoản này cho worker.
 
 Trước khi xác nhận, work không cấp lượt hoặc ghi kết quả và set_auto không cho bật. Khi xác nhận, dừng ủy quyền trước đó, vô hiệu lease, hủy lượt nền dang dở, giữ lịch sử và audit. Mục tiêu cần được bật lại riêng. Không thay đổi quyền tài chính. [Quy trình mở khóa và rollback](ai/WORKER_RUNTIME.md).
+
+## 026 · Lịch sử giá có phạm vi văn phòng
+
+market_batches giữ lượt, market_profiles giữ định danh theo văn phòng, market_observations giữ phiên bản. execution_runs.observation là FK ghép nullable cho hồ sơ đã chọn. Không sửa dữ liệu lịch sử. RLS yêu cầu quản lý đúng văn phòng, tools.use và finance.read. Chỉ được ghi qua begin_market, finish_market, submit_market. Khóa văn phòng khi ghi, ràng buộc người và thời gian ticket, không khóa qua mạng. Hai trigger chặn dùng tham chiếu đơn lẻ như hồ sơ đủ để chạy draft. Xem [schema](market/PRODUCT_SCHEMA.md).
+
+Rollback chức năng bằng ngừng tiếp nhận, thu hồi EXECUTE ba hàm ghi nói trên từ studio_app và tắt đường UI mới sau khi xử lý lượt chờ duyệt. Giữ bảng, phiên bản, khóa ngoại, trigger và audit. Không phục hồi bản cũ đè dữ liệu mới. Kiểm tra [quy trình sau restore](ai/WORKER_RUNTIME.md). verify-worker.sh thử nâng cấp từ đúng SHA 025, xung đột DDL, chạy lại và rollback vận hành, verify-backup.sh đối chiếu hồ sơ và quan sát sau phục hồi.

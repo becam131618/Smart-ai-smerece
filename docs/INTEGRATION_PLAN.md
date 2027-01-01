@@ -54,3 +54,7 @@ Dùng PostgreSQL và Node sẵn có, không thêm dịch vụ. Đặt WORKER_DAT
 ## 02E · Chuẩn bị nguồn thật
 
 Giữ nguyên quyền cho đến khi có hợp đồng chỉ chứa trường công khai được kiểm chứng xuyên suốt. Đề xuất 03A bắt đầu từ một nguồn có quyền sử dụng, ghi xuất xứ, mốc quan sát, bằng chứng và điều kiện xác minh. [Bản đồ tái sử dụng và hợp đồng đề xuất](market/PHASE_03_READINESS.md). Không bật tích hợp sàn hoặc provider mới trong 02E.
+
+## 03A · Nguồn công khai
+
+[Open Prices](market/DATA_SOURCES.md) được kiểm tra với dữ liệu cộng đồng, ngoài CI. Bảo toàn luồng cũ cho sàn nhưng không kích hoạt thêm truy cập sàn. Giữ finance.read cho đường hỗn hợp. Trước khi tách cần quyền đọc công khai riêng, kiểm thử dữ liệu trình duyệt sau hạ quyền và bảo vệ báo giá nội bộ. Chưa phê duyệt truy cập thương mại, liên kết Affiliate hay tự động hóa thu thập nền.

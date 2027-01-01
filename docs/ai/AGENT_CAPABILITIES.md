@@ -39,3 +39,7 @@ Kiểm tra trong planner.check.mjs đối chiếu staff, khả năng gọi công
 | 6 | report, spec, test qua draft cùng tên | Hồ sơ và quan sát → báo cáo tách dự kiến. Đề bài → đặc tả, ca kiểm thử có kỳ vọng | K hoặc W | Đối soát thực thu, chạy kiểm thử website khách |
 
 Bước không có công cụ tự động chỉ cho phép lập tài liệu thủ công. Chi tiết [đầu ra](TOOL_REGISTRY.md) và [điều kiện bàn giao](TASK_HANDOFF.md).
+
+## 03A · Nhân viên 1
+
+Ở bước market, người có quyền yêu cầu đọc giá Open Prices hoặc nhập báo giá, kiểm tra hồ sơ và trình duyệt qua market.review. Bước source của nhân viên 2 nhận tham chiếu sau duyệt. Không giả định điểm bán lẻ là nguồn cung sỉ hoặc sản phẩm có hoa hồng. Không có quyền tự thu thập nền. Xem [cách kiểm tra](../market/DATA_VERIFICATION.md).

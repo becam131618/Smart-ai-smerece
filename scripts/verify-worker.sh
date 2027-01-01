@@ -49,9 +49,18 @@ psql -X -v ON_ERROR_STOP=1 -d bad25 -c 'create table studio.dispatch_gate(dummy 
 if ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/bad25" node db/migrate.mjs >"$tmp/ddl25" 2>&1;then exit 1;fi
 grep -q dispatch_gate "$tmp/ddl25"
 test "$(psql -XAt -d bad25 -c "select max(version),to_regprocedure('studio.runtime_epoch()') is null from public.studio_migrations")" = '24|t'
-node db/migrate.mjs
-node db/migrate.mjs
+mkdir "$tmp/v25"
+git archive 8f3d372c2bb0221166716cf817719d7d37e18614 db | tar -x -C "$tmp/v25"
+node "$tmp/v25/db/migrate.mjs"
 snapshot postgres auto_queue | cmp - "$tmp/v24.state"
+createdb -T postgres bad26
+psql -X -v ON_ERROR_STOP=1 -d bad26 -c 'create table studio.market_profiles(dummy int)'
+if ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/bad26" node db/migrate.mjs >"$tmp/ddl26" 2>&1;then exit 1;fi
+grep -q market_profiles "$tmp/ddl26"
+test "$(psql -XAt -d bad26 -c "select max(version),to_regclass('studio.market_batches') is null from public.studio_migrations")" = '25|t'
+node db/migrate.mjs
+node db/migrate.mjs
+snapshot postgres auto_queue | sed 's/, "observation": null//g' | cmp - "$tmp/v24.state"
 check(){ psql -XAt -v ON_ERROR_STOP=1 -d postgres -c "$1"; }
 # Lab ONLY. Production reconciliation cannot be automated this way.
 activate(){
@@ -208,4 +217,4 @@ runner --once
 snapshot restored auto_queue |cmp - "$tmp/final"
 test "$(psql -XAt -d restored -c 'select studio.dispatch_ready()')" = f
 node "$tmp/check.mjs" rollback
-echo "023 → 024 → 025, DDL, mã cũ, mất kết nối, cách ly bản phục hồi và duyệt thủ công đạt"
+echo "023 → 024 → 025 → 026, DDL, mã cũ, mất kết nối, cách ly bản phục hồi và duyệt thủ công đạt"

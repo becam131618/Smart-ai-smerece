@@ -31,7 +31,7 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
     entry = tool(step.kind);
   const can = entry?.permissions.every((p) => user.permissions.includes(p));
   const initial = g.position === 0;
-  const inherited = ["rules", "ai"].includes(step.input?.provider ?? "");
+  const inherited = !step.input?.text?.includes("market.review") && ["rules", "ai"].includes(step.input?.provider ?? "");
   const href = (page: number) =>
     "/office?" +
     new URLSearchParams({
@@ -238,10 +238,11 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
               <p>
                 {new Date(x.started).toLocaleString("vi-VN")} ·{" "}
                 {x.background ? "Worker" : "Thủ công"} ·{" "}
-                {x.origin === "fixture" ? "Mẫu thử" : "Người dùng cung cấp"} ·
+                {x.tool==="market.review" ? "Hồ sơ tham chiếu" : x.origin === "fixture" ? "Mẫu thử" : "Người dùng cung cấp"} ·
                 chưa xác minh · v{x.task_version} · {x.model ?? "Quy tắc"} ·{" "}
                 {x.ms ?? "—"} ms
               </p>
+              {x.tool==="market.review" && <Link href="/office?m=source#observations">Đối chiếu bằng chứng nguồn</Link>}
               {x.error_code && <p role="alert">{errors[x.error_code]}</p>}
               {x.model && (
                 <small>

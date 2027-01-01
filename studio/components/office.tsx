@@ -1,3 +1,4 @@
+import { Observations } from "./observations";
 import { states, type Objective } from "@/lib/operations";
 import { Objectives } from "./objectives";
 import { Sessions } from "./sessions";
@@ -203,10 +204,12 @@ function Review({ t, edit, allowQuotes }: { t: Task; edit: boolean; allowQuotes:
   );
 }
 export function Office({
+  filter,
   data,
   m,
   id,
 }: {
+  filter:{collection?:string;lookup?:string;originFilter?:string};
   data: Space;
   m: string;
   id?: string;
@@ -379,6 +382,7 @@ export function Office({
         </div>
       </div>
     );
+  const evidence = edit && tools && detail && <Observations data={data} m={m} filter={filter} />;
   if (m === "source") {
     const t = id ? tasks.find((t) => t.id === id) : undefined;
     return (
@@ -386,15 +390,18 @@ export function Office({
         {edit && (!id || (t?.stage === 0 && !t.paused)) && (
           <Hunt scope={o.id} tools={tools} t={t} connected={paired(o.id)} />
         )}
+        {evidence}
         {edit && id && <Link href="?m=source">Tìm cho nhiệm vụ mới →</Link>}
         <Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit} />
       </div>
     );
   }
+  if (m==="market" || m==="analysis") return <div className="stack">{evidence}<Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit}/></div>;
   if (Object.hasOwn(rooms, m))
     return <Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit && (m!=="finance" || user.permissions.includes("finance.write"))} />;
   return (
     <div className="cards">
+      {evidence}
       <MarketCheck edit={edit && tools} />
       <OllamaCheck edit={edit && tools} />
       {[

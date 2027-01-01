@@ -85,3 +85,7 @@ Web bật ủy quyền theo mục tiêu đã duyệt. PostgreSQL giữ hàng đ�
 ## 02E · Ranh giới nghiệm thu
 
 Sau 025 người vận hành phải xác nhận môi trường tại PostgreSQL trước khi worker nhận việc. Web thủ công độc lập, người dùng cần đăng nhập lại khi mốc khởi động database thay đổi. Việc khởi động lại tiến trình Node riêng vẫn theo cơ chế lease 024. [Ma trận kiểm chứng](ai/PHASE_02_ACCEPTANCE.md) tách điều phối, dữ liệu mẫu và chất lượng AI.
+
+## 03A · Quan sát giá
+
+Thị trường dùng lại bộ lọc discovery, đọc có giới hạn và kiểm tra độ sâu của public-listings, market-html. Server Action đặt chỗ, đóng transaction, đọc API cố định rồi kiểm tra lại quyền khi ghi. Đọc bằng Server Component theo RLS. market.review gắn một quan sát với execution_runs qua execute_step và duyệt v1. Không chuyển giá sang nhật ký dùng chung, parser ngoài không chạy trong worker. Xem [adapter](market/SOURCE_ADAPTERS.md).

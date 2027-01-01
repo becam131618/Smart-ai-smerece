@@ -34,3 +34,7 @@ Giới hạn chung một lượt suy luận trong ứng dụng, dùng khóa phi�
 Kiểm tra đối chiếu 13 draft xác định và ai.content. Ba bước deploy, handoff, maintain chưa có công cụ. Khi đề xuất công cụ mới phải khai báo schema đóng, nhân viên, giới hạn, nguồn, quyền, tác động, lỗi, điều kiện duyệt và đồng bộ danh sách cho phép ở PostgreSQL. Không tự cấp quyền dựa vào tên do AI trả về.
 
 Trong 02E không đổi quyền công cụ. Bản ghi business mang toàn bộ hồ sơ qua chuỗi, kể cả chi phí. Phải tách phần công khai trước khi bỏ finance.read. Xem [phân loại dữ liệu](../market/PHASE_03_READINESS.md).
+
+## 03A · Công cụ quan sát theo yêu cầu
+
+market.open-prices v1 thuộc loại E đọc công khai theo [hợp đồng](../market/SOURCE_ADAPTERS.md). market.review v1 thuộc loại B kiểm tra tham chiếu hồ sơ v1 và chuẩn bị đầu ra market nội bộ, dùng cùng trần lượt và quyền của execute_step. Đầu vào là phiên bản mục tiêu và ID quan sát, đầu ra qua execution_runs và duyệt v1. Cả hai giới hạn nhân viên 1 và thao tác do người có quyền khởi tạo. Không thêm vào 14 công cụ nháp cũ, không bật cho worker. Thu thập và duyệt là hai lượt riêng. Không tự nâng dữ liệu khai báo thành xác minh.
