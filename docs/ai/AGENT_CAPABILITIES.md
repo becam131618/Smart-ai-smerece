@@ -43,3 +43,7 @@ Bước không có công cụ tự động chỉ cho phép lập tài liệu th�
 ## 03A · Nhân viên 1
 
 Ở bước market, người có quyền yêu cầu đọc giá Open Prices hoặc nhập báo giá, kiểm tra hồ sơ và trình duyệt qua market.review. Bước source của nhân viên 2 nhận tham chiếu sau duyệt. Không giả định điểm bán lẻ là nguồn cung sỉ hoặc sản phẩm có hoa hồng. Không có quyền tự thu thập nền. Xem [cách kiểm tra](../market/DATA_VERIFICATION.md).
+
+### 03B · Nghiên cứu thị trường
+
+Nhân viên 1 có thêm market.report v1 khi được kích hoạt thủ công. Dùng quy tắc để kiểm tra kỳ, số mốc, thang đo, giá tham chiếu và sàng lọc chủ đề. Nguồn dữ liệu và độ phù hợp của ngành hàng cần người đối chiếu. Chưa tự xác minh nhu cầu hay đọc API sàn. Giữ quyền tài chính hiện tại.

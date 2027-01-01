@@ -31,7 +31,7 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
     entry = tool(step.kind);
   const can = entry?.permissions.every((p) => user.permissions.includes(p));
   const initial = g.position === 0;
-  const inherited = !step.input?.text?.includes("market.review") && ["rules", "ai"].includes(step.input?.provider ?? "");
+  const inherited = !/market\.(review|report)/.test(step.input?.text ?? "") && ["rules", "ai"].includes(step.input?.provider ?? "");
   const href = (page: number) =>
     "/office?" +
     new URLSearchParams({
@@ -243,6 +243,7 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
                 {x.ms ?? "—"} ms
               </p>
               {x.tool==="market.review" && <Link href="/office?m=source#observations">Đối chiếu bằng chứng nguồn</Link>}
+              {x.tool==="market.report" && <Link href="/office?m=market#research">Đối chiếu báo cáo thị trường</Link>}
               {x.error_code && <p role="alert">{errors[x.error_code]}</p>}
               {x.model && (
                 <small>

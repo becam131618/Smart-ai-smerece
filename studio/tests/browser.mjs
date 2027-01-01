@@ -1,3 +1,4 @@
+import {signalFlow} from "./research-browser.mjs";
 import {priceFlow} from "./prices-browser.mjs";
 // Chỉ chạy với cụm PostgreSQL thử nghiệm riêng, tạo dữ liệu thật trên cụm đó.
 import { promisify } from "node:util";
@@ -1239,6 +1240,7 @@ try {
   await history.getByText("draft.market · Đã duyệt").waitFor();
   assert.equal(await history.getByText("draft.calendar · Đã duyệt").count(),0);
   await priceFlow(desk,go);
+  await signalFlow(desk,go,"Gia dụng mẫu","Máy xay;index;Mẫu thử;VN 01;2025-01-01;1,2,3,4,5,6,7,8,9,10,11,12,13,14");
   console.log("02E · 2 context, 6 lượt có duyệt, phân trang, lọc ngày, bước và trạng thái");
   console.log("Kế hoạch website, chuyển giao, tải lại, điều hướng Affiliate và liên kết duyệt");
   assert.deepEqual(errors, []);

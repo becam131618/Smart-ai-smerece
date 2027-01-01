@@ -71,6 +71,7 @@ export function capability(kind: Kind, mode?: string) {
           : "";
   return {
     ...profile(kind),
+    researchTool: kind === "market" ? "market.report" : null,
     input,
     completion: check + control,
     permission: internalTool.permission,

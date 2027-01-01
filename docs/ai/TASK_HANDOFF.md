@@ -29,3 +29,7 @@ Bộ operations.check.mjs kiểm tra parent, ID, bước, nguồn, cờ chưa x�
 ## 03A · Từ market sang source
 
 Người dùng chọn hồ sơ mới nhất. market.review sử dụng origin=user cho thao tác chọn, provider=rules cho xử lý. Nguồn dữ liệu thực tế nằm ở market_observations.source và method. execution_runs.observation giữ đúng bản ghi qua FK cùng văn phòng. Sau accept, input của bước source bằng output v1 đã duyệt, verified vẫn false. Tra cứu lại hồ sơ cần quyền hiện hành. Không tự điền giá vốn, không tự chuyển sang Marketing, không chuyển API hoặc bằng chứng cho AI.
+
+### 03B · Nghiên cứu sang Nguồn hàng
+
+Dùng đầu ra v1 đã duyệt của market làm đầu vào source. Nguồn hàng tra lượt market.report theo văn phòng và mục tiêu, lấy phiên bản task_version + 1, mã lượt, nhóm, VN, hình thức, tham chiếu, dữ liệu còn thiếu và hướng khảo sát. Mã ứng viên là mã lượt cộng thứ tự trong danh sách. Không đưa nội dung riêng vào nhật ký mục tiêu. verified vẫn sai kể cả sau duyệt. Báo cáo cũ hoặc thiếu chỉ chuyển yêu cầu xác minh. Chặn chạy draft kế tiếp từ payload nghiên cứu và chặn bật hàng đợi. Không chuyển tới Marketing.

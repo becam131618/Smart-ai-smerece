@@ -66,3 +66,7 @@ Hiện mọi bước kinh doanh nhận lại cùng payload có thể chứa vố
 | src/affiliate.ts, affiliatePicks.ts, shopeeAnalysis.ts, shopeeTracking.ts | Phân tách tỷ lệ dự kiến và chuyển đổi | Không tạo tracking, không coi đề xuất hay biến động bộ đếm là doanh số thật | Bộ Vite, không gọi tài khoản Affiliate |
 
 Kết quả [03A](../reports/03A.md) dùng dữ liệu quốc tế. Chưa xác nhận nhu cầu ở Việt Nam. Đề xuất trước đây dùng đơn vị tiền nhỏ nhất dành cho tính toán giao dịch. Quan sát hiện lưu số thập phân theo đơn vị tiền nguồn để đối chiếu, chưa chuyển sang sổ.
+
+## 03B
+
+Đã có [hợp đồng tín hiệu](MARKET_SIGNALS.md), [so sánh cùng kỳ](TREND_ANALYSIS.md) và [sàng lọc](OPPORTUNITY_SCORING.md). Chỉ chuyển câu hỏi nghiên cứu đã duyệt sang Nguồn hàng. Chưa có chuỗi nhu cầu mua hiện hành tại VN, quyền API sàn, giá vốn hoặc xác minh Affiliate. Giữ ngoại lệ 03A. Chưa triển khai 03C.

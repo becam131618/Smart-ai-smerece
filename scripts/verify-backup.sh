@@ -19,7 +19,7 @@ export STUDIO_TEST_DB=isolated
 export ADMIN_DATABASE_URL="postgresql://postgres:$PGPASSWORD@$PGHOST:$PGPORT/postgres"
 export DATABASE_URL="postgresql://studio_app:$(openssl rand -hex 24)@$PGHOST:$PGPORT/postgres"
 pnpm run migrate
-node --test tests/isolation.check.mjs tests/operations.check.mjs tests/observations.check.mjs
+node --test tests/isolation.check.mjs tests/operations.check.mjs tests/observations.check.mjs tests/research.check.mjs
 time pg_dump -Fc -f "$tmp/data" postgres
 stat -c "Dump bytes %s" "$tmp/data"
 psql -XAt -d postgres -c "select pg_database_size(current_database()),count(*) filter(where contype='f'),count(*) filter(where contype='p'),count(*) filter(where contype='u'),count(*) filter(where contype='c') from pg_constraint where connamespace='studio'::regnamespace"
@@ -34,6 +34,7 @@ select count(*),md5(string_agg(to_jsonb(o)::text,',' order by id)) from studio.m
 select 'migration',count(*) from public.studio_migrations;
 select count(*),md5(string_agg(to_jsonb(b)::text,',' order by id)) from studio.market_batches b;
 select count(*),md5(string_agg(to_jsonb(r)::text,',' order by id)) from studio.execution_runs r where observation is not null;
+select count(*),md5(string_agg(to_jsonb(r)::text,',' order by id)) from studio.execution_runs r where tool='market.report';
 select 'accounts',count(*) from studio.accounts;
 select 'memberships',count(*) from studio.office_memberships;
 select 'sessions',count(*) from studio.sessions;
@@ -98,12 +99,15 @@ NODE
 
 # Roll back the optional collection capability on the isolated restore only.
 psql -X -v ON_ERROR_STOP=1 -d restored <<'SQL'
+revoke execute on function studio.submit_research(uuid,uuid,int,jsonb,text,uuid) from studio_app;
 revoke execute on function studio.begin_market(uuid,text),studio.finish_market(uuid,uuid,jsonb,text),studio.submit_market(uuid,uuid,int,uuid) from studio_app;
 do $$
 begin
  if has_function_privilege('studio_app','studio.begin_market(uuid,text)','execute')
  or has_function_privilege('studio_app','studio.finish_market(uuid,uuid,jsonb,text)','execute')
  or has_function_privilege('studio_app','studio.submit_market(uuid,uuid,int,uuid)','execute')
+ or has_function_privilege('studio_app','studio.submit_research(uuid,uuid,int,jsonb,text,uuid)','execute')
+ or not exists(select from studio.execution_runs where tool='market.report' and status='approved')
  or not exists(select from studio.execution_runs r join studio.market_observations o on r.observation=o.id
     and r.office_id=o.office_id where r.status='approved' and o.version=2)
  then raise exception 'market rollback';end if;

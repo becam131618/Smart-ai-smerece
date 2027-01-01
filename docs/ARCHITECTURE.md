@@ -89,3 +89,7 @@ Sau 025 người vận hành phải xác nhận môi trường tại PostgreSQL 
 ## 03A · Quan sát giá
 
 Thị trường dùng lại bộ lọc discovery, đọc có giới hạn và kiểm tra độ sâu của public-listings, market-html. Server Action đặt chỗ, đóng transaction, đọc API cố định rồi kiểm tra lại quyền khi ghi. Đọc bằng Server Component theo RLS. market.review gắn một quan sát với execution_runs qua execute_step và duyệt v1. Không chuyển giá sang nhật ký dùng chung, parser ngoài không chạy trong worker. Xem [adapter](market/SOURCE_ADAPTERS.md).
+
+### 03B · Báo cáo thị trường
+
+Observations kết hợp Research ở Thị trường và Nguồn hàng. Server Action kiểm tra quyền, dùng bộ phân tích xác định phía máy chủ và chuyển cùng phiên bản vào execute_step qua submit_research. Server Component đọc theo phiên và tính lại bằng công thức v1 từ bản nhập đóng theo ngày, không dùng cache chia sẻ. Không có tiến trình hoặc nguồn mạng mới. [Quy tắc](market/OPPORTUNITY_SCORING.md).

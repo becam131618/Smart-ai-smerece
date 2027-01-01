@@ -18,21 +18,57 @@ try {
   await p.fill("[name=password]", randomUUID());
   await p.locator("form button").click();
   await p.waitForURL("**/office");
-  await priceFlow(p, go, true);
-  const { rows } =
-    await db.query(`select o.record->>'ref' ref, o.source, r.tool,r.status,g.position,
+  if (process.argv[2] === "--signals-lab") {
+    const { signalFlow } = await import("./research-browser.mjs");
+    const { default: evidence } = await import(
+      "../../docs/reports/03B/vn.json",
+      { with: { type: "json" } }
+    );
+    for (const { category, terms } of evidence.groups)
+      await signalFlow(
+        p,
+        go,
+        category,
+        terms
+          .map(([term, y, n]) =>
+            [
+              term,
+              "rank",
+              "Google Trends",
+              evidence.sources[y].url + " Cách làm",
+              y,
+              n,
+            ].join(";"),
+          )
+          .join("\n"),
+      );
+    const { rows } =
+      await db.query(`select r.id,r.status,r.task_version+1 as version,g.position,g.steps->1->'input'=g.steps->0->'output' handed,
+     jsonb_array_length(r.payload->'research'->'series') terms from studio.execution_runs r join studio.objectives g on g.id=r.goal where r.tool='market.report' order by started`);
+    assert.equal(rows.length, evidence.groups.length);
+    assert.ok(
+      rows.every(
+        (r) => r.status === "approved" && r.handed && r.position === 1,
+      ),
+    );
+    console.log(JSON.stringify(rows));
+  } else {
+    await priceFlow(p, go, true);
+    const { rows } =
+      await db.query(`select o.record->>'ref' ref, o.source, r.tool,r.status,g.position,
  g.steps->1->'input'=g.steps->0->'output' handed from studio.execution_runs r join studio.market_observations o
  on (r.observation,r.office_id)=(o.id,o.office_id) join studio.objectives g on g.id=r.goal`);
-  assert.equal(rows.length, 1);
-  assert.deepEqual(rows[0], {
-    ref: rows[0].ref,
-    source: "open-prices",
-    tool: "market.review",
-    status: "approved",
-    position: 1,
-    handed: true,
-  });
-  console.log(rows[0]);
+    assert.equal(rows.length, 1);
+    assert.deepEqual(rows[0], {
+      ref: rows[0].ref,
+      source: "open-prices",
+      tool: "market.review",
+      status: "approved",
+      position: 1,
+      handed: true,
+    });
+    console.log(rows[0]);
+  }
 } finally {
   await db.end();
   await browser.close();

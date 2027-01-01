@@ -1,0 +1,87 @@
+{
+  "credit": "Google Trends · Year in Search · Việt Nam · Cách làm",
+  "sources": {
+    "2025": {
+      "url": "https://trends.withgoogle.com/year-in-search/2025/vn/",
+      "sha256": "a3ddb462f16a05b416996a50283ef8f516a683dcdf2d4130c0c1ee2fa709aaf4",
+      "retrieved": "2027-01-01T14:31:00.223378+00:00"
+    },
+    "2024": {
+      "url": "https://trends.withgoogle.com/year-in-search/2024/vn/",
+      "sha256": "7e77e422dec61e903add571b7ca8bfada39e9b59219ab562a2b73fca8428ad58",
+      "retrieved": "2027-01-01T14:31:02.499424+00:00"
+    }
+  },
+  "groups": [
+    {
+      "category": "Đồ uống",
+      "terms": [
+        [
+          "Trà vải",
+          2025,
+          1
+        ],
+        [
+          "Siro mận",
+          2025,
+          2
+        ],
+        [
+          "Matcha latte",
+          2025,
+          9
+        ]
+      ]
+    },
+    {
+      "category": "Chế biến món ăn",
+      "terms": [
+        [
+          "Cơm nắm",
+          2025,
+          5
+        ],
+        [
+          "Khúc bạch vải",
+          2025,
+          6
+        ],
+        [
+          "salad mayonnaise",
+          2025,
+          7
+        ]
+      ]
+    },
+    {
+      "category": "Đồ thủ công",
+      "terms": [
+        [
+          "Đèn trung thu",
+          2025,
+          4
+        ],
+        [
+          "Thiệp 20/11",
+          2025,
+          8
+        ],
+        [
+          "Hoa Bằng Kẽm Nhung",
+          2024,
+          2
+        ]
+      ]
+    },
+    {
+      "category": "Chăm sóc cá nhân",
+      "terms": [
+        [
+          "Da Mặt Căng Bóng",
+          2024,
+          3
+        ]
+      ]
+    }
+  ]
+}

@@ -38,3 +38,7 @@ Trong 02E không đổi quyền công cụ. Bản ghi business mang toàn bộ h
 ## 03A · Công cụ quan sát theo yêu cầu
 
 market.open-prices v1 thuộc loại E đọc công khai theo [hợp đồng](../market/SOURCE_ADAPTERS.md). market.review v1 thuộc loại B kiểm tra tham chiếu hồ sơ v1 và chuẩn bị đầu ra market nội bộ, dùng cùng trần lượt và quyền của execute_step. Đầu vào là phiên bản mục tiêu và ID quan sát, đầu ra qua execution_runs và duyệt v1. Cả hai giới hạn nhân viên 1 và thao tác do người có quyền khởi tạo. Không thêm vào 14 công cụ nháp cũ, không bật cho worker. Thu thập và duyệt là hai lượt riêng. Không tự nâng dữ liệu khai báo thành xác minh.
+
+### 03B · market.report v1
+
+Công cụ phân tích loại B của bước market, nhân viên 1. Kế thừa tool("market") cho lượt nội bộ, tối đa 3 lần mỗi bước, 24 lượt mỗi giờ và 1 lượt thực thi đồng thời mỗi văn phòng. Đầu vào signals v1 tối đa 12 chuỗi, kết quả văn bản tối đa 2.000 ký tự. Phân tích đồng bộ trên dữ liệu giới hạn, ngân sách kế thừa 2 giây không ngắt được CPU. Không truy cập mạng, không chạy nền. Phải có tools.use và finance.read, mục tiêu có hình thức bán, kế hoạch đã duyệt, chứng cứ và ngày. Trạng thái kiểm thử lab, cần người duyệt. Xem [hợp đồng](../market/MARKET_SIGNALS.md).

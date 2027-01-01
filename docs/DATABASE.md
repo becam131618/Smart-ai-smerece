@@ -139,3 +139,9 @@ Trước khi xác nhận, work không cấp lượt hoặc ghi kết quả và s
 market_batches giữ lượt, market_profiles giữ định danh theo văn phòng, market_observations giữ phiên bản. execution_runs.observation là FK ghép nullable cho hồ sơ đã chọn. Không sửa dữ liệu lịch sử. RLS yêu cầu quản lý đúng văn phòng, tools.use và finance.read. Chỉ được ghi qua begin_market, finish_market, submit_market. Khóa văn phòng khi ghi, ràng buộc người và thời gian ticket, không khóa qua mạng. Hai trigger chặn dùng tham chiếu đơn lẻ như hồ sơ đủ để chạy draft. Xem [schema](market/PRODUCT_SCHEMA.md).
 
 Rollback chức năng bằng ngừng tiếp nhận, thu hồi EXECUTE ba hàm ghi nói trên từ studio_app và tắt đường UI mới sau khi xử lý lượt chờ duyệt. Giữ bảng, phiên bản, khóa ngoại, trigger và audit. Không phục hồi bản cũ đè dữ liệu mới. Kiểm tra [quy trình sau restore](ai/WORKER_RUNTIME.md). verify-worker.sh thử nâng cấp từ đúng SHA 025, xung đột DDL, chạy lại và rollback vận hành, verify-backup.sh đối chiếu hồ sơ và quan sát sau phục hồi.
+
+### Migration 027
+
+studio.submit_research(uuid,uuid,int,jsonb,text,uuid) dùng market_actor và khóa sẵn có, kiểm tra scope, loại kế hoạch, phiên bản, lịch UTC, dạng gói và liên kết giá tùy chọn. Server Action kiểm tra từng giá trị bằng Zod. execution_runs chứa bản nhập research không chỉnh sửa và tóm tắt, actor, thời điểm, phiên bản và trạng thái. Dùng FK observation + office_id có sẵn, không nhân bản dữ liệu giá. guard_market_parent giữ chặn cũ, thêm giới hạn cho báo cáo. RLS execution_read giữ nguyên. Không thêm bảng, quyền worker hay quyền tài chính.
+
+Rollback chức năng bằng dừng ghi báo cáo, thu hồi EXECUTE trên hàm mới từ studio_app, giữ migration, trigger, dữ liệu và phiên bản. Kiểm tra trên restored bằng scripts/verify-backup.sh. Không thay dữ liệu mới bằng snapshot. Khi khôi phục vận hành phải tuân thủ rào chắn phiên và worker đã khóa.

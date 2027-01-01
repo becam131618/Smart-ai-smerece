@@ -604,3 +604,7 @@ Tại **Tích hợp công cụ**, quản lý chọn **Kiểm tra ba sàn**. Máy
 ## 02C.2 — Chờ nghiệm thu kỹ thuật
 
 Đã thử 13 công cụ xác định và luồng sinh câu mở đầu bằng Qwen 1.5B trong lab. 562 kiểm thử tự động và 30 tổ hợp Chromium đạt. Kết quả AI thực tế bị loại vì trả hai câu. Chưa đủ cơ sở nghiệm thu năng lực tự chủ. Xem [báo cáo và ngoại lệ](reports/02C.2.md). Giữ các điều kiện trước production, chưa triển khai 02D.
+
+## 03B · Phân tích thị trường Việt Nam
+
+[Đề nghị nghiệm thu từng phần](reports/03B.md). Nhập tín hiệu có chứng cứ, so hai kỳ, gắn giá tương thích, sàng lọc và duyệt bàn giao trong luồng hiện có. Đã kiểm chứng 10 chủ đề lịch sử, bốn báo cáo lab sang Nguồn hàng. Chưa có chuỗi nhu cầu mua VN hiện hành, chưa được cấp API Google Trends hoặc sàn. Giữ 03A-006 và các ngoại lệ trước. Không bật lịch hoặc triển khai 03C.

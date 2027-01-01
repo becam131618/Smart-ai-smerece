@@ -26,3 +26,9 @@ Năm dòng trên đối chiếu ID, tên, URL chi tiết theo ID, quy cách, đi
 - observations.check.mjs dùng fixture cho 403, 404, 429, 503, redirect, lỗi đọc, timeout luồng, sai MIME/schema, quá sâu, quá lớn, dữ liệu thiếu, giá âm, mã sai, khuyến mãi, lặp bản ghi, IP riêng, metadata, URL và chỉ thị độc hại. Không cố ý gây quá tải hoặc lỗi trên dịch vụ thật. Không thử can thiệp DNS thật.
 - PostgreSQL thật với dữ liệu thử kiểm tra đổi biến thể, nhiều phiên bản, gửi lại ticket, trước duyệt, mất quyền, khác văn phòng, dữ liệu không vào steps, duyệt và chặn draft khi thiếu đầu vào. Thử hạn mức, hủy và gián đoạn worker ở bộ điều phối chung. Không có thu thập nền. Không chứng minh mọi ca lỗi trên từng nguồn.
 - Không kiểm tra CSV vì phiên bản này chỉ có biểu mẫu một dòng. Không đưa URL, dữ liệu thu thập hoặc bằng chứng vào lệnh thực thi, prompt hoặc HTML thô. API 404 không xóa quan sát đã có.
+
+## 03B · Kiểm chứng tín hiệu
+
+Đối chiếu [nguồn](DATA_SOURCES.md), tên bảng Cách làm, vùng VN, năm và hạng của từng từ khóa. SHA-256 trong [bằng chứng](../reports/03B/vn.json) xác định nội dung trang ở lần đọc, không chứng minh điều kiện thương mại. Nhóm chủ đề là phân loại nghiên cứu của lab. Ngày tải khác kỳ quan sát. Không dùng thứ hạng để thay số lượt tìm. Đã kiểm tra trên hai bảng năm, chưa xác minh nhu cầu mua hay liên hệ với SKU cụ thể.
+
+Sau build, chạy `bash scripts/verify-studio.sh --signals-lab` trên lab cô lập. Chromium phát lại dữ kiện thực đã trích, kiểm tra từng báo cáo chờ duyệt, duyệt bằng tài khoản thử, so bằng PostgreSQL đầu ra market với đầu vào source. Không gọi mạng ngoài trong bài này. Bộ mặc định dùng dữ liệu mẫu riêng. Không cộng hai bộ vào số hồ sơ thị trường thật.

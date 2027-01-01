@@ -58,3 +58,7 @@ Giữ nguyên quyền cho đến khi có hợp đồng chỉ chứa trường c�
 ## 03A · Nguồn công khai
 
 [Open Prices](market/DATA_SOURCES.md) được kiểm tra với dữ liệu cộng đồng, ngoài CI. Bảo toàn luồng cũ cho sàn nhưng không kích hoạt thêm truy cập sàn. Giữ finance.read cho đường hỗn hợp. Trước khi tách cần quyền đọc công khai riêng, kiểm thử dữ liệu trình duyệt sau hạ quyền và bảo vệ báo giá nội bộ. Chưa phê duyệt truy cập thương mại, liên kết Affiliate hay tự động hóa thu thập nền.
+
+### 03B
+
+Ưu tiên bản xuất có quyền theo [danh mục](market/DATA_SOURCES.md). Chưa bật thu thập định kỳ của worker. Trước khi cân nhắc dùng lại auto_queue phải có điều khoản, quyền, ngân sách nguồn, adapter được duyệt, giới hạn đồng thời, chống trùng, kiểm tra DNS và SSRF, timeout, hủy và backoff, lịch sử, cách ly parser nặng. Không đổi mặc định văn phòng. Dữ liệu lập báo cáo đến từ thao tác dán thủ công.
