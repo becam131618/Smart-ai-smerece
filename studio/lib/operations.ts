@@ -130,7 +130,7 @@ type Step = {
   output?: Output;
 };
 export type Objective = {
- automatic:boolean|null; problem:string|null; due:Date|null; lease:Date|null; heartbeat:Date|null; alive:boolean;
+ dispatch_ready:boolean; automatic:boolean|null; problem:string|null; due:Date|null; lease:Date|null; heartbeat:Date|null; alive:boolean;
  history_count:string;visible_bytes:string;historyPage:number;historyFilter:{runState:string;step:string;since:string};
  executions:{started:string;background:boolean;id:string;step:string;status:string;tool:string;origin:string;task_version:number;model:string|null;tokens_in:number|null;tokens_out:number|null;ms:number|null;error_code:string|null;text:string|null}[];
  creator:string;

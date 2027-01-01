@@ -126,7 +126,7 @@ export async function readSpace(owner: boolean, filter: {history?:string;runStat
     const log = user.role === "workspace_owner" ? (await db.query<{event:string}>("select event from studio.audit order by id desc limit 20")).rows : [];
     const goals = owner ? [] : (await db.query<import("./operations").Objective>(
       `select g.*,q.enabled automatic,q.problem,q.due,q.lease,
-        studio.worker_health() heartbeat,
+        studio.dispatch_ready() dispatch_ready,studio.worker_health() heartbeat,
         coalesce(studio.worker_health()>clock_timestamp()-interval '15 seconds',false) alive,
         (select count(*) from studio.execution_runs y where y.goal=g.id) history_count,
         (select coalesce(sum(pg_column_size(z)),0) from studio.execution_runs z) visible_bytes,

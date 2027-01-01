@@ -41,7 +41,9 @@ select 'ledger',count(*),sum(amount) from studio.ledger;
 select 'FK',count(*) from pg_constraint where connamespace='studio'::regnamespace and contype='f' and convalidated;
 select 'RLS',count(*) from pg_class where relnamespace='studio'::regnamespace and relrowsecurity;
 select policyname,cmd,qual,with_check from pg_policies where schemaname='studio' order by policyname;
-select relname,relacl from pg_class where relnamespace='studio'::regnamespace order by relname;
+-- pg_restore may omit an explicit owner-only ACL. Expand the effective defaults.
+select relname,array(select x::text from unnest(coalesce(relacl,acldefault(case when relkind='S' then 's'::"char" else 'r'::"char" end,relowner))) x order by 1) from pg_class where relnamespace='studio'::regnamespace order by relname;
+select c.relname,a.attname,a.attacl from pg_attribute a join pg_class c on a.attrelid=c.oid where c.relnamespace='studio'::regnamespace and a.attacl is not null order by 1,2;
 select proname,proacl,prosecdef,proconfig from pg_proc where pronamespace='studio'::regnamespace order by proname;
 select 'invalid',count(*) from studio.ledger l join studio.tasks t on t.id=l.task_id
 left join studio.office_memberships a on a.account_id=l.actor and a.office_id=l.office_id where l.office_id<>t.office_id or a.id is null or l.amount<=0;

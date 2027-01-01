@@ -1,5 +1,9 @@
 # AI Business Studio
 
+## 02E · Nghiệm thu kỹ thuật giai đoạn 02
+
+Đã thử điều phối nhiều văn phòng, giới hạn lịch sử, khôi phục vật lý và logic. Migration 025 khóa worker và vô hiệu phiên cũ sau khởi động lại PostgreSQL. [Báo cáo](reports/02E.md) và [ma trận](ai/PHASE_02_ACCEPTANCE.md) phân biệt kiểm thử thực tế với dữ liệu mẫu. Chờ chủ dự án nghiệm thu. Chưa nghiệm thu AI tự chủ, nội dung AI hoặc production. Chưa triển khai 03.
+
 ## 02D · Điều phối có kiểm soát
 
 Sau nghiệm thu kỹ thuật có điều kiện 02C.2, đã triển khai và thử worker Node, hàng đợi PostgreSQL 024 và lịch sử có phân trang trong lab. Cả hai tuyến kinh doanh chạy công cụ nội bộ với mẫu thử, website dừng trước triển khai. Giữ duyệt thủ công, không giao quyền tự chủ cho AI. [Báo cáo](reports/02D.md) và [hướng dẫn](ai/WORKER_RUNTIME.md). Chờ chủ dự án nghiệm thu.

@@ -21,3 +21,7 @@ Hợp đồng v1 trên mục tiêu chỉ giữ nhãn nguồn, phiên bản, ngư
 ## 02D · Bàn giao trong hàng đợi
 
 Kết quả review chưa phải nguồn hợp lệ. Sau accept, bước sau kiểm tra hợp đồng v1, mã mục tiêu, văn phòng, bước nguồn, phiên bản đã duyệt, trạng thái approved, hồ sơ và nguồn trùng khớp. execution_runs.parent nối lượt con với lượt cha. Thiếu bài viết, thông điệp hoặc bước bắt buộc thì dừng. Nguồn fixture vẫn là fixture kể cả sau khi duyệt. Không suy ra bằng chứng đăng bài hoặc giao dịch.
+
+## 02E · Kiểm tra tiếp nhận
+
+Bộ operations.check.mjs kiểm tra parent, ID, bước, nguồn, cờ chưa xác minh và phiên bản. queue.check.mjs kiểm tra cập nhật hồ sơ sau khi từ chối, quyền đến muộn và giữ kết quả cũ tại giới hạn lưu trữ. Chỉ kết quả được duyệt của đúng phiên bản làm đầu vào. Tham chiếu nguồn và bằng chứng sản phẩm cho 03A mới là [đề xuất](../market/PHASE_03_READINESS.md).

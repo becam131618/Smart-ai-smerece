@@ -127,3 +127,9 @@ studio.execution_runs tách hồ sơ và kết quả khỏi planning_runs và JS
 ## Migration 024 · Điều phối
 
 auto_queue gắn một dòng với mục tiêu, FK theo văn phòng và thành viên, chỉ mục theo hạn và lần nhận. worker_pulse giữ hai vị trí. Hai bảng bật RLS. execution_runs.worker_id có thể null cho lượt thủ công. studio_app xem cột trạng thái theo quyền, gọi set_auto và worker_health. studio_worker chỉ nhận RPC work cho hàng đợi, không có quyền SELECT trực tiếp. auto_move nội bộ dùng chuyển trạng thái của 020–022, giới hạn thao tác. Trigger chặn chạy chồng, vô hiệu ủy quyền và kiểm soát dung lượng. Migration cần quyền tạo role và đọc pg_control_system trong hàm đặc quyền. Xem [phục hồi](ai/WORKER_RUNTIME.md).
+
+## 025 · Xác nhận môi trường sau phục hồi
+
+Migration mới không sửa 001–024. dispatch_gate chứa duy nhất mốc xác nhận hệ thống, không chứa dữ liệu văn phòng, bật RLS và không cho app hoặc worker quyền ghi. runtime_epoch kết hợp cụm, OID, thời điểm khởi động PostgreSQL và định danh tệp bảng. sessions.issued_epoch mặc định theo máy chủ, không điền ngược phiên cũ. me và session_matches kiểm tra mốc. Việc nâng cấp hoặc khởi động lại database yêu cầu đăng nhập lại. Quyền xác nhận thuộc quản trị database có thẩm quyền. Không giao tài khoản này cho worker.
+
+Trước khi xác nhận, work không cấp lượt hoặc ghi kết quả và set_auto không cho bật. Khi xác nhận, dừng ủy quyền trước đó, vô hiệu lease, hủy lượt nền dang dở, giữ lịch sử và audit. Mục tiêu cần được bật lại riêng. Không thay đổi quyền tài chính. [Quy trình mở khóa và rollback](ai/WORKER_RUNTIME.md).

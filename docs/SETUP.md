@@ -64,3 +64,25 @@ Script cần PostgreSQL trong PATH, Chromium, Git có commit nền 02A và các 
 ## 02D · Cập nhật đến migration 024
 
 Từ thư mục gốc, sau khi đặt biến lab theo hướng dẫn trên, chạy `pnpm --dir studio run migrate` đến 024. Chạy web bằng `pnpm --dir studio run build` và `pnpm --dir studio run start --hostname 127.0.0.1` với credential web. Nếu cần tự động, cấp login riêng và chạy `pnpm --dir studio run worker` ở tiến trình khác theo [hướng dẫn khởi động, dừng và phục hồi](ai/WORKER_RUNTIME.md). Không cần worker cho thao tác thủ công.
+
+## 02E · Chạy lab sạch và mở worker
+
+Dùng Linux, Node 24, pnpm theo packageManager (11.25.0), PostgreSQL với pgcrypto, initdb, pg_ctl, pg_dump, pg_restore và psql cùng phiên bản trong PATH. Chạy dưới tài khoản hệ điều hành thường, có đủ dung lượng tạm, đặt CHROME_PATH trỏ tới Chromium. Từ gốc repo trên checkout sạch, giữ lịch sử Git cho ca nâng cấp.
+
+```bash
+node --version
+pnpm --version
+pnpm install --frozen-lockfile
+pnpm run verify:legacy
+pnpm --dir studio run lint
+pnpm --dir studio run typecheck
+pnpm --dir studio run build
+pnpm run verify:studio
+pnpm audit
+pnpm audit --prod
+bash scripts/verify-backup.sh
+bash scripts/verify-worker.sh
+bash scripts/verify-soak.sh
+```
+
+verify:studio tự dựng database tạm, áp dụng migration hai lần, tạo vai trò thử, khởi động bản build Next trên loopback cổng 3210, thử Chromium và dọn cụm. Không dùng tên role lab trùng vai trò bên ngoài. Muốn vận hành lâu hơn trên cụm lab riêng, đặt ADMIN_DATABASE_URL và DATABASE_URL cho migration theo hướng dẫn đầu tài liệu rồi chạy `pnpm --dir studio run migrate`. Từ 025 phải làm theo [xác nhận môi trường](ai/WORKER_RUNTIME.md) trước khi bật worker. Không chia sẻ biến quản trị với dịch vụ web hoặc worker. Không chạy lại migration để tự mở khóa. Mở hai terminal riêng cho hai tiến trình Node nếu cần. Chế độ thủ công không cần kích hoạt worker.

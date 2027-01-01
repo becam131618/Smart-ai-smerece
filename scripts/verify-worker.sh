@@ -36,15 +36,34 @@ psql -X -v ON_ERROR_STOP=1 -d collision -c "create table studio.queue_due(dummy 
 if ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/collision" node db/migrate.mjs >"$tmp/error" 2>&1;then exit 1;fi
 grep -q queue_due "$tmp/error"
 test "$(psql -XAt -d collision -c "select max(version),to_regclass('studio.auto_queue') is null from public.studio_migrations")" = '23|t'
-node db/migrate.mjs
-node db/migrate.mjs
+mkdir "$tmp/v24"
+git archive b304f37e9b27d34cb7dde8b321ab74d54047231d db | tar -x -C "$tmp/v24"
+node "$tmp/v24/db/migrate.mjs"
 # 024 adds nullable worker_id, compare old business fields only.
 snapshot postgres | sed 's/, "worker_id": null//g' |cmp - "$tmp/pre"
 createdb -T postgres oldclient
 DATABASE_URL="${DATABASE_URL%/*}/oldclient" ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/oldclient" node --test "$tmp/tests/operations.check.mjs"
+snapshot postgres auto_queue >"$tmp/v24.state"
+createdb -T postgres bad25
+psql -X -v ON_ERROR_STOP=1 -d bad25 -c 'create table studio.dispatch_gate(dummy int)'
+if ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/bad25" node db/migrate.mjs >"$tmp/ddl25" 2>&1;then exit 1;fi
+grep -q dispatch_gate "$tmp/ddl25"
+test "$(psql -XAt -d bad25 -c "select max(version),to_regprocedure('studio.runtime_epoch()') is null from public.studio_migrations")" = '24|t'
+node db/migrate.mjs
+node db/migrate.mjs
+snapshot postgres auto_queue | cmp - "$tmp/v24.state"
+check(){ psql -XAt -v ON_ERROR_STOP=1 -d postgres -c "$1"; }
+# Lab ONLY. Production reconciliation cannot be automated this way.
+activate(){
+ test "$(check 'select studio.dispatch_ready()')" = f
+ check 'select studio.activate_dispatch(studio.runtime_epoch())'
+ test "$(check 'select studio.dispatch_ready()')" = t
+}
+activate
 export LAB_EMAIL="run-$(openssl rand -hex 8)@example.org" LAB_PASSWORD="$(openssl rand -hex 18)"
 export WORKER_DATABASE_URL="postgresql://studio_runner:$(openssl rand -hex 18)@$PGHOST:$PGPORT/postgres"
 cat >"$tmp/check.mjs" <<'NODE'
+import {writeFileSync,readFileSync} from "node:fs";
 import {Client} from "pg";
 import {randomUUID} from "node:crypto";
 import assert from "node:assert/strict";
@@ -53,6 +72,19 @@ const app=new Client({connectionString:process.env.DATABASE_URL});
 const admin=new Client({connectionString:process.env.ADMIN_DATABASE_URL});
 await admin.connect();await app.connect();
 try{
+ const sessionFile=new URL("./session",import.meta.url);
+ if(phase==="physical"){
+  await app.query("select set_config('studio.token',$1,false)",[readFileSync(sessionFile,"utf8")]);
+  assert.equal((await app.query("select * from studio.me()")).rowCount,0);
+  assert.equal((await app.query("select studio.session_matches(null) ok")).rows[0].ok,false);
+  assert.equal((await app.query("select studio.dispatch_ready() ok")).rows[0].ok,false);
+  assert.equal((await app.query("select count(*)::int n from studio.auto_queue")).rows[0].n,0);
+  await assert.rejects(admin.query("select studio.activate_dispatch('wrong')"),/invalid environment/);
+  await admin.query("select studio.activate_dispatch(studio.runtime_epoch())");
+  assert.equal((await app.query("select * from studio.me()")).rowCount,0);
+  assert.equal((await admin.query("select * from studio.auto_queue where enabled or lease is not null or ticket is not null")).rowCount,0);
+  assert.equal((await admin.query("select * from studio.execution_runs where worker_id is not null and status='cancelled'")).rowCount,1);
+ }
  const credentials=[process.env.LAB_EMAIL,process.env.LAB_PASSWORD];
  if(phase==="seed"){
   await admin.query("create role studio_runner login nosuperuser nobypassrls password '"+new URL(process.env.WORKER_DATABASE_URL).password+"' in role studio_worker");
@@ -66,14 +98,24 @@ try{
    await app.query("select studio.advance_objective($1,$2,0,'approve',null)",[o,id]);
    await app.query("select studio.set_auto($1,$2,1,true,$3,'fixture')",[o,id,{source:"Thử nghiệm",audience:"Du khách",site:"Quán trà",pages:["Liên hệ"]}]);
   }
+ }else if(phase==="rearm" || phase==="physical"){
+  const [a,b]=await goals();
+  assert.equal(a.state,"review");
+  if(phase==="physical"){
+   assert.equal(b.state,"failed");
+   await app.query("select studio.advance_objective($1,$2,$3,'retry',null)",[o,b.id,b.version]);
+   b.version++;
+  }
+  await app.query("select studio.set_auto($1,$2,$3,true,$4,'fixture')",[o,b.id,b.version,{source:"Thử nghiệm",audience:"Du khách",site:"Quán trà",pages:["Liên hệ"]}]);
  }else if(phase==="claim"){
+   writeFileSync(sessionFile,(await app.query("select current_setting('studio.token') t")).rows[0].t,{mode:0o600});
    const w=new Client({connectionString:process.env.WORKER_DATABASE_URL});await w.connect();
    assert.ok((await w.query("select studio.work(gen_random_uuid(),'claim') packet")).rows[0].packet);
    await w.end();
  }else{
   const [a,b]=await goals();assert.equal(a.state,"review");assert.equal(b.state,"running");
   assert.equal((await app.query("select * from studio.execution_runs where status='review'")).rowCount,1);
-  for(const g of [a,b])await app.query("select studio.set_auto($1,$2,$3,false,null,null)",[o,g.id,g.version]);
+  for(const g of [b])await app.query("select studio.set_auto($1,$2,$3,false,null,null)",[o,g.id,g.version]);
   await admin.query("revoke execute on function studio.work(uuid,text,uuid,jsonb) from studio_worker");
   for(const [i,op] of ["accept","start","submit","accept"].entries())
     await app.query("select studio.advance_objective($1,$2,$3,$4,'Đặc tả kiểm tra')",[o,a.id,a.version+i,op]);
@@ -128,24 +170,42 @@ pg_ctl -D "$tmp/db" -m fast -w stop
 sleep 5
 grep -q "Worker không thể" "$tmp/reconnect"
 pg_ctl -D "$tmp/db" -l "$tmp/log" -w start
+activate
 for _ in {1..12};do
  if [[ $(psql -XAt -d postgres -c 'select count(*) from studio.worker_pulse where beat>pg_postmaster_start_time()') -ge 1 ]];then break;fi
  sleep 1
 done
 test "$(psql -XAt -d postgres -c 'select count(*) from studio.worker_pulse where beat>pg_postmaster_start_time()')" -ge 1
 kill -TERM "$web";wait "$web";unset web
-psql -X -v ON_ERROR_STOP=1 -d postgres -c "update studio.auto_queue set due=now()"
+node "$tmp/check.mjs" rearm
 node "$tmp/check.mjs" claim
 # Freeze writes. Include an outstanding lease, then demonstrate quarantine on another database.
 snapshot postgres auto_queue >"$tmp/final"
-pg_dump -Fc -f "$tmp/backup" postgres
+time pg_dump -Fc -f "$tmp/backup" postgres
+stat -c 'Backup bytes %s' "$tmp/backup"
+# Offline physical copy of the entire stopped cluster on the same host and port.
+identity=$(check 'select studio.queue_cluster()')
+pg_ctl -D "$tmp/db" -m fast -w stop
+mv "$tmp/db" "$tmp/original"
+cp -a "$tmp/original" "$tmp/db"
+pg_ctl -D "$tmp/db" -l "$tmp/log" -w start
+test "$(check 'select studio.queue_cluster()')" = "$identity"
+sleep 16
+runner --once
+snapshot postgres auto_queue | cmp - "$tmp/final"
+node "$tmp/check.mjs" physical
+runner --once
+test "$(check "select count(*) from studio.execution_runs where worker_id is not null and status='review'")" = 2
+echo 'Cùng system_identifier và OID, khóa sau restore, vô hiệu phiên và lease, bật lại riêng đạt'
+
 createdb restored
-pg_restore -1 -d restored "$tmp/backup"
+time pg_restore -1 -d restored "$tmp/backup"
 snapshot restored auto_queue |cmp - "$tmp/final"
 psql -X -v ON_ERROR_STOP=1 -d restored -c "delete from studio.sessions"
 export ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/restored" DATABASE_URL="${DATABASE_URL%/*}/restored" WORKER_DATABASE_URL="${WORKER_DATABASE_URL%/*}/restored"
 sleep 16
 runner --once
 snapshot restored auto_queue |cmp - "$tmp/final"
+test "$(psql -XAt -d restored -c 'select studio.dispatch_ready()')" = f
 node "$tmp/check.mjs" rollback
-echo "023 → 024, DDL, mã cũ, mất kết nối, cách ly bản phục hồi và duyệt thủ công đạt"
+echo "023 → 024 → 025, DDL, mã cũ, mất kết nối, cách ly bản phục hồi và duyệt thủ công đạt"

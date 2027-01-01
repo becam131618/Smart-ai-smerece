@@ -81,3 +81,7 @@ ExecutionPanel → executeDraft → execute_step → perform → execute_step �
 ## 02D · Điều phối nội bộ
 
 Web bật ủy quyền theo mục tiêu đã duyệt. PostgreSQL giữ hàng đợi, phiên bản, quyền và kết quả. Tiến trình Node độc lập dùng RPC giới hạn để nhận, gia hạn, lưu hoặc báo lỗi. Duyệt của người dùng mở bước phụ thuộc. Không giữ transaction khi chạy công cụ. Xem [runtime](ai/WORKER_RUNTIME.md).
+
+## 02E · Ranh giới nghiệm thu
+
+Sau 025 người vận hành phải xác nhận môi trường tại PostgreSQL trước khi worker nhận việc. Web thủ công độc lập, người dùng cần đăng nhập lại khi mốc khởi động database thay đổi. Việc khởi động lại tiến trình Node riêng vẫn theo cơ chế lease 024. [Ma trận kiểm chứng](ai/PHASE_02_ACCEPTANCE.md) tách điều phối, dữ liệu mẫu và chất lượng AI.

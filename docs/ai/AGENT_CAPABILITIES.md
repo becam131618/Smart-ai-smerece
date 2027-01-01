@@ -23,3 +23,19 @@ Nhân viên 1 tổng hợp giá khai báo. Nhân viên 2 lập danh sách nguồ
 ## 02D · Mức tự động hóa
 
 Các nhân viên được phân công theo danh mục cũ có thể chạy công cụ xác định cho 8 bước kinh doanh và 5 bước chuẩn bị website theo [danh sách cho phép](TOOL_REGISTRY.md). Tự chạy nội bộ ở mức 2, chuyển kết quả đã được con người duyệt ở mức 3. Không có quyền đăng, gửi, thu chi hoặc triển khai. Trạng thái worker phản ánh tín hiệu tiến trình dùng chung ở lần tải trang gần nhất, không phải sự hiện diện của từng nhân viên.
+
+## 02E · Đối chiếu công cụ theo nhân viên
+
+Kiểm tra trong planner.check.mjs đối chiếu staff, khả năng gọi công cụ, giới hạn và yêu cầu duyệt trên 16 loại việc. Bảng này dùng mã quyền K cho tools.use cùng finance.read trong tuyến kinh doanh và W cho tools.use trong tuyến website. Cả hai cần đúng văn phòng, vai trò quản lý hợp lệ và duyệt của con người. Hồ sơ đến từ người dùng hoặc fixture. Lượt đã chạy ở 02E dùng fixture. Công cụ quy tắc chỉ tạo bản nháp, 2 giây kiểm tra sau xử lý, 8 KiB vào, 12 KiB ra, 3 lần thử. Kết quả phải qua schema, đúng phiên bản và được duyệt trước bàn giao. Không có bằng chứng nhân viên tự chủ.
+
+| ID | Công việc và công cụ | Đầu vào → đầu ra cần kiểm tra | Quyền | Chưa có |
+|---|---|---|---|---|
+| 0 | intake qua draft.intake, deploy thủ công | Phạm vi, trang → yêu cầu website phải có đối tượng và trang | W | Tự triển khai, điều hành độc lập |
+| 1 | market qua draft.market | Nguồn, ngày, danh sách → đếm, khoảng giá, trung bình và thiếu tồn kho | K | Thu thập live và kết luận nhu cầu |
+| 2 | source, analysis, code qua draft cùng tên. maintain thủ công | Nhà cung cấp, điều kiện và giá → hồ sơ, so sánh, hòa vốn. Đặc tả → kế hoạch module | K hoặc W theo phòng | Thẩm định nguồn, mua hàng, viết mã và bảo trì thật |
+| 3 | content, design qua draft cùng tên. ai.content riêng thủ công trong lab | Thông điệp → bài, kịch bản, mô tả ảnh. Yêu cầu web → tiêu chí giao diện | K hoặc W | Ảnh, video, giao diện đã xây dựng và nội dung AI đủ chất lượng |
+| 4 | strategy, calendar qua draft cùng tên | Phân tích đã duyệt → thông điệp và chỉ số. Bài đã duyệt → lịch nháp | K | Chạy chiến dịch, đăng thật |
+| 5 | sales qua draft.sales, handoff website thủ công | Bài, sản phẩm → tư vấn có giới hạn cam kết. Website → danh sách bàn giao | K hoặc W | Gửi tin, đơn hàng và bàn giao thật |
+| 6 | report, spec, test qua draft cùng tên | Hồ sơ và quan sát → báo cáo tách dự kiến. Đề bài → đặc tả, ca kiểm thử có kỳ vọng | K hoặc W | Đối soát thực thu, chạy kiểm thử website khách |
+
+Bước không có công cụ tự động chỉ cho phép lập tài liệu thủ công. Chi tiết [đầu ra](TOOL_REGISTRY.md) và [điều kiện bàn giao](TASK_HANDOFF.md).

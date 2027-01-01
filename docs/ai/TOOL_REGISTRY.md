@@ -28,3 +28,9 @@ Danh sách cho phép gồm draft.market, source, analysis, strategy, content, ca
 | Ollama qwen2.5:0.5b | Đối chứng lập kế hoạch trong lab theo giới hạn planner | Chưa nghiệm thu điều hành, cấm tự chạy |
 
 Giới hạn chung một lượt suy luận trong ứng dụng, dùng khóa phiên PostgreSQL trên kết nối riêng. Lỗi kết nối hoặc tranh chấp phải dừng lượt tương ứng. Không tự chuyển sang mô hình trả phí. Giới hạn thời gian công cụ đồng bộ không phải cách ly CPU cứng.
+
+## 02E · Ranh giới mở rộng
+
+Kiểm tra đối chiếu 13 draft xác định và ai.content. Ba bước deploy, handoff, maintain chưa có công cụ. Khi đề xuất công cụ mới phải khai báo schema đóng, nhân viên, giới hạn, nguồn, quyền, tác động, lỗi, điều kiện duyệt và đồng bộ danh sách cho phép ở PostgreSQL. Không tự cấp quyền dựa vào tên do AI trả về.
+
+Trong 02E không đổi quyền công cụ. Bản ghi business mang toàn bộ hồ sơ qua chuỗi, kể cả chi phí. Phải tách phần công khai trước khi bỏ finance.read. Xem [phân loại dữ liệu](../market/PHASE_03_READINESS.md).

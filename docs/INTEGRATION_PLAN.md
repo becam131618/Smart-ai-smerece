@@ -50,3 +50,7 @@ Chỉ thử Ollama nội bộ qua ai.content với chủ đề cho phép, không
 ## 02D · Worker
 
 Dùng PostgreSQL và Node sẵn có, không thêm dịch vụ. Đặt WORKER_DATABASE_URL riêng ở tiến trình nền. Xác minh bằng verify:studio và scripts/verify-worker.sh trên cụm thử riêng. Không cho model hoặc công cụ tác động ngoài tham gia tự động. Giữ các điều kiện phát hành giai đoạn 01.
+
+## 02E · Chuẩn bị nguồn thật
+
+Giữ nguyên quyền cho đến khi có hợp đồng chỉ chứa trường công khai được kiểm chứng xuyên suốt. Đề xuất 03A bắt đầu từ một nguồn có quyền sử dụng, ghi xuất xứ, mốc quan sát, bằng chứng và điều kiện xác minh. [Bản đồ tái sử dụng và hợp đồng đề xuất](market/PHASE_03_READINESS.md). Không bật tích hợp sàn hoặc provider mới trong 02E.

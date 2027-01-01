@@ -222,3 +222,35 @@ test("02C.1 · đầu vào bàn giao không được biến thành chỉ thị h
   assert.equal(plan.steps[0].kind, "strategy");
   assert.ok(plan.steps[0].approval);
 });
+
+test("02E · 7 nhân viên, 16 chuyên môn, 13 công cụ xác định và một công cụ AI", async () => {
+  const { briefs, lanes } = await import("../lib/operations.ts");
+  const { tool } = await import("../lib/execution.ts");
+  const kinds = Object.values(lanes).flat();
+  assert.equal(new Set(kinds).size, 16);
+  const staff = new Set(),
+    ids = new Set();
+  for (const k of kinds) {
+    staff.add(briefs[k][0]);
+    if (["deploy", "handoff", "maintain"].includes(k))
+      assert.equal(tool(k), null);
+    for (const ai of [false, true]) {
+      const entry = tool(k, ai);
+      if (!entry) continue;
+      assert.equal(entry.staff, briefs[k][0]);
+      assert.equal(entry.approval, true);
+      assert.equal(entry.effect, "draft");
+      assert.deepEqual(
+        entry.permissions,
+        lanes.web.includes(k) ? ["tools.use"] : ["tools.use", "finance.read"],
+      );
+      assert.equal(entry.timeout, ai ? 45000 : 2000);
+      assert.equal(entry.inputBytes, 8192);
+      assert.equal(entry.outputBytes, 12288);
+      if (ai) assert.equal(entry.id, "ai.content");
+      ids.add(entry.id);
+    }
+  }
+  assert.equal(staff.size, 7);
+  assert.equal(ids.size, 14);
+});

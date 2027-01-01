@@ -113,6 +113,8 @@ test.before(async () => {
   assert.equal(process.env.STUDIO_TEST_DB, "isolated");
   admin = await connect(process.env.ADMIN_DATABASE_URL);
   app = await connect(process.env.DATABASE_URL);
+  assert.equal((await one(app, "select studio.dispatch_ready() ok")).ok, false);
+  await admin.query("select studio.activate_dispatch(studio.runtime_epoch())");
   const url = new URL(process.env.DATABASE_URL);
   url.username = "studio_runner";
   url.password = randomUUID();
@@ -402,7 +404,9 @@ test("Dừng tiến trình ở ranh giới nhận, thực thi, trước lưu và
   }
 });
 test("Ưu tiên trong văn phòng, công bằng giữa hai văn phòng, giới hạn 2 worker", async () => {
-  await admin.query("update studio.worker_pulse set beat=now()-interval '1 minute'");
+  await admin.query(
+    "update studio.worker_pulse set beat=now()-interval '1 minute'",
+  );
   await login();
   const a = await create(data, "normal"),
     b = await create(data, "high");
@@ -430,4 +434,358 @@ test("Ưu tiên trong văn phòng, công bằng giữa hai văn phòng, giới h
     [[a.tenant, c.tenant]],
   );
   await release(w, w2, w3);
+});
+
+test("02E · quyền kích hoạt, hồ sơ và giới hạn 10 mục tiêu tự động", async () => {
+  for (const db of [app, worker]) {
+    await assert.rejects(db.query("select studio.activate_dispatch('lab')"), {
+      code: "42501",
+    });
+    await assert.rejects(db.query("select * from studio.dispatch_gate"), {
+      code: "42501",
+    });
+  }
+  await login();
+  const all = [];
+  for (let i = 0; i < 11; i++) {
+    const g = await create(web);
+    await g.act("approve");
+    if (i === 10) await assert.rejects(g.toggle(), /quota/);
+    else {
+      await g.toggle();
+      all.push(g);
+    }
+  }
+  for (const g of all) await g.toggle(false);
+});
+
+test("02E · hai phiên tranh lượt 2.000, bảo toàn bàn giao, lịch sử và audit", async () => {
+  const g = await armed(web);
+  await tick();
+  await g.act("accept");
+  await g.toggle(false);
+  const { tenant, id } = g;
+  const original = await one(
+    app,
+    "select * from studio.execution_runs where goal=$1",
+    id,
+  );
+  assert.equal(original.status, "approved");
+  const audit = await one(
+    admin,
+    "select array_agg(id order by id) ids from studio.audit where office_id=$1",
+    tenant,
+  );
+  // Synthetic historical volume only, outside the rolling hourly window.
+  await admin.query(
+    `insert into studio.execution_runs(id,office_id,goal,step,kind,staff,actor,tool,provider,input_version,task_version,origin,status,payload,started,finished)
+   select gen_random_uuid(),office_id,goal,step,kind,staff,actor,tool,provider,0,n+100,origin,'failed','{}',now()-interval '2 hours',now()-interval '2 hours'
+   from studio.execution_runs cross join generate_series(1,1998) n where id=$1`,
+    [original.id],
+  );
+  const count = async () =>
+    (
+      await one(
+        app,
+        "select count(*)::int n from studio.execution_runs where office_id=$1",
+        tenant,
+      )
+    ).n;
+  assert.equal(await count(), 1999);
+  const peer = await connect(process.env.DATABASE_URL);
+  const token = await one(app, "select current_setting('studio.token') value");
+  await peer.query("select set_config('studio.token',$1,false)", [token.value]);
+  const h = await create(web);
+  await h.act("approve");
+  const commands = await Promise.all(
+    [g, h].map(async (obj, i) => {
+      const ticket = randomUUID(),
+        version = (await obj.read()).version;
+      const call = async (delta, op, input) =>
+        one(
+          i ? peer : app,
+          "select studio.execute_step($1,$2,$3,$4,$5,$6) result",
+          tenant,
+          obj.id,
+          version + delta,
+          ticket,
+          op,
+          input,
+        );
+      return {
+        obj,
+        ticket,
+        call,
+        start: () => call(0, "run", { origin: "fixture", input: web }),
+      };
+    }),
+  );
+  const both = await Promise.allSettled(commands.map((c) => c.start()));
+  const idx = both.findIndex((x) => x.status === "fulfilled");
+  assert.notEqual(idx, -1);
+  assert.equal(both[1 - idx].status, "rejected");
+  const winner = commands[idx],
+    loser = commands[1 - idx];
+  const result = await perform(both[idx].value.result);
+  assert.equal((await winner.call(1, "finish", result)).result, "review");
+  await winner.obj.act("accept");
+  assert.equal(await count(), 2000);
+  await assert.rejects(loser.start(), /quota/);
+  assert.equal((await loser.obj.read()).state, "ready");
+  await loser.obj.toggle();
+  await tick();
+  assert.equal(
+    (
+      await one(
+        app,
+        "select problem from studio.auto_queue where goal=$1",
+        loser.obj.id,
+      )
+    ).problem,
+    "quota",
+  );
+  await loser.obj.toggle(false);
+  assert.equal(await count(), 2000);
+  assert.deepEqual(
+    await one(
+      app,
+      "select * from studio.execution_runs where id=$1",
+      original.id,
+    ),
+    original,
+  );
+  assert.ok(
+    (
+      await one(
+        admin,
+        "select array_agg(id) @> $2::bigint[] ok from studio.audit where office_id=$1",
+        tenant,
+        audit.ids,
+      )
+    ).ok,
+  );
+});
+
+test("02E · người dùng từ chối, đổi hồ sơ và chạy lại bằng worker", async () => {
+  const g = await armed(web);
+  await tick();
+  const old = await g.read();
+  await g.act("reject");
+  await g.act("retry");
+  await assert.rejects(
+    app.query("select studio.set_auto($1,$2,$3,true,$4,'fixture')", [
+      g.tenant,
+      g.id,
+      old.version,
+      web,
+    ]),
+    /stale/,
+  );
+  await app.query("select studio.set_auto($1,$2,$3,true,$4,'fixture')", [
+    g.tenant,
+    g.id,
+    (await g.read()).version,
+    { ...web, site: "Cửa hàng mới" },
+  ]);
+  await tick();
+  const rows = (
+    await app.query(
+      "select status,payload->>'site' site from studio.execution_runs where goal=$1 order by task_version",
+      [g.id],
+    )
+  ).rows;
+  assert.deepEqual(rows, [
+    { status: "rejected", site: web.site },
+    { status: "review", site: "Cửa hàng mới" },
+  ]);
+  await g.act("cancel");
+});
+
+test("02E · hạn mức giờ 24, kích thước và trần gia hạn", async () => {
+  const g = await armed(web);
+  const w = randomUUID(),
+    job = await work(w);
+  const q = await one(
+    admin,
+    `select extract(epoch from lease-started)::float span
+    from studio.auto_queue a join studio.execution_runs r on r.id=a.ticket where a.goal=$1`,
+    g.id,
+  );
+  assert.ok(q.span > 0 && q.span <= 15);
+  await admin.query(
+    "update studio.execution_runs set started=now()-interval '53 seconds' where id=$1",
+    [job.ticket],
+  );
+  assert.equal(await work(w, "renew", job.ticket), true);
+  assert.equal(
+    (
+      await one(
+        admin,
+        `select lease=started+interval '60 seconds' limited
+    from studio.auto_queue a join studio.execution_runs r on r.id=a.ticket where a.goal=$1`,
+        g.id,
+      )
+    ).limited,
+    true,
+  );
+  assert.equal(
+    await work(w, "finish", job.ticket, (await perform(job)).result),
+    "review",
+  );
+  await g.act("accept");
+  await admin.query(
+    `insert into studio.execution_runs(id,office_id,goal,step,kind,staff,actor,tool,provider,input_version,task_version,origin,status,payload,started,finished)
+   select gen_random_uuid(),office_id,goal,step,kind,staff,actor,tool,provider,0,n+100,origin,'failed','{}',now()-interval '10 minutes',now()-interval '10 minutes'
+   from studio.execution_runs cross join generate_series(1,22) n where id=$1`,
+    [job.ticket],
+  );
+  const last = await work(w);
+  assert.equal(last.kind, "spec");
+  assert.equal(
+    await work(w, "finish", last.ticket, (await perform(last)).result),
+    "review",
+  );
+  await g.act("accept");
+  assert.equal(await work(w), null);
+  assert.equal(
+    (
+      await one(
+        app,
+        "select problem from studio.auto_queue where goal=$1",
+        g.id,
+      )
+    ).problem,
+    "quota",
+  );
+  assert.equal(
+    (
+      await one(
+        app,
+        "select count(*)::int n from studio.execution_runs where goal=$1",
+        g.id,
+      )
+    ).n,
+    24,
+  );
+  await assert.rejects(
+    admin.query(
+      "update studio.execution_runs set payload=jsonb_build_object('x',repeat('a',8193)) where id=$1",
+      [last.ticket],
+    ),
+    { code: "23514" },
+  );
+  await assert.rejects(
+    admin.query(
+      "update studio.execution_runs set result=jsonb_build_object('x',repeat('a',12289)) where id=$1",
+      [last.ticket],
+    ),
+    { code: "23514" },
+  );
+  await g.toggle(false);
+  await release(w);
+});
+
+test("02E · 10 văn phòng, một người quản lý chung, khóa A vẫn bàn giao đúng tại B", async () => {
+  const main = await armed(web);
+  const session = (
+    await one(app, "select current_setting('studio.token') as sid")
+  ).sid;
+  const offices = [main.tenant];
+  for (let i = 1; i < 10; i++) {
+    await login();
+    const { office_id: o } = await one(app, "select * from studio.me()");
+    await app.query(
+      "select studio.manage_member($1,$2,'manager','active',array['tools.use'])",
+      [o, main.user],
+    );
+    offices.push(o);
+  }
+  await app.query("select set_config('studio.token',$1,false)", [session]);
+  assert.equal(
+    (await app.query("select * from studio.my_offices()")).rowCount,
+    10,
+  );
+  const jobs = [main];
+  for (let i = 1; i < offices.length; i++) {
+    await app.query("select studio.switch_office($1,$2)", [
+      offices[i - 1],
+      offices[i],
+    ]);
+    const g = await create(web, i % 2 ? "normal" : "high");
+    await g.act("approve");
+    await g.toggle();
+    jobs.push(g);
+    await assert.rejects(app.query("select * from studio.auto_queue"), {
+      code: "42501",
+    });
+    assert.deepEqual(
+      (await app.query("select goal,office_id from studio.auto_queue")).rows,
+      [{ goal: g.id, office_id: g.tenant }],
+    );
+    await assert.rejects(
+      app.query("select studio.set_auto($1,$2,1,false,null,null)", [
+        main.tenant,
+        main.id,
+      ]),
+    );
+  }
+  await app.query("select studio.switch_office($1,$2)", [
+    offices.at(-1),
+    offices[1],
+  ]);
+  await admin.query("update studio.offices set enabled=false where id=$1", [
+    main.tenant,
+  ]);
+  const pair = [launch(["worker.mjs"]), launch(["worker.mjs"])];
+  try {
+    for (let i = 0; i < 100; i++) {
+      if (
+        (
+          await one(
+            admin,
+            "select count(*)::int n from studio.execution_runs where actor=$1 and status='review'",
+            main.user,
+          )
+        ).n === 9
+      )
+        break;
+      await sleep(200);
+    }
+    assert.equal(
+      (await app.query("select * from studio.execution_runs")).rowCount,
+      1,
+    );
+    await jobs[1].act("accept");
+    for (let i = 0; i < 40; i++) {
+      if ((await jobs[1].read()).state === "review") break;
+      await sleep(150);
+    }
+    const totals = await one(
+      admin,
+      `select count(*)::int n,count(distinct r.office_id)::int offices,
+      count(*) filter(where r.office_id=$2)::int locked,
+      count(distinct r.worker_id)::int workers,
+      count(*) filter(where r.parent is not null and p.status='approved' and p.office_id=r.office_id and p.goal=r.goal)::int linked
+      from studio.execution_runs r left join studio.execution_runs p on p.id=r.parent where r.actor=$1 and r.status in ('review','approved')`,
+      main.user,
+      main.tenant,
+    );
+    assert.deepEqual(totals, {
+      n: 10,
+      offices: 9,
+      locked: 0,
+      workers: 2,
+      linked: 1,
+    });
+    assert.equal((await jobs[1].read()).state, "review");
+  } finally {
+    await Promise.all(
+      pair.map(async (p) => {
+        if (p.exitCode === null) {
+          p.kill("SIGTERM");
+          await once(p, "exit");
+        }
+      }),
+    );
+  }
 });

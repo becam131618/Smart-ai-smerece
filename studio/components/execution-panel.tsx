@@ -15,6 +15,7 @@ const states: Record<string, string> = {
   rejected: "Đã trả lại",
 };
 const errors: Record<string, string> = {
+  restart: "Ủy quyền đã dừng sau khi khởi động lại. Hãy kiểm tra trước khi bật lại.",
   quota: "Chờ hạn mức hoặc xử lý dung lượng",
   manual: "Bước tiếp theo cần làm thủ công",
   interrupted: "Đã dừng lượt, kiểm tra số lần thử khi tiếp tục",
@@ -55,6 +56,7 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
         {g.alive ? "có tín hiệu" : "chưa có tín hiệu mới"}
         {g.heartbeat && " · " + g.heartbeat.toLocaleString("vi-VN")}
       </small>
+      {!g.dispatch_ready && <p>Điều phối nền đang khóa. Cần quản trị viên xác nhận môi trường trước khi bật.</p>}
       {g.problem && errors[g.problem] && <p>{errors[g.problem]}</p>}
       {g.automatic && (
         <form action={executeDraft}>
@@ -161,9 +163,9 @@ export function ExecutionPanel({ g, user }: { g: Objective; user: User }) {
               <small>
                 Chỉ chạy công cụ theo quy tắc. Từng kết quả vẫn cần người duyệt.
               </small>
-              <button name="execute" value="auto">
+              {g.dispatch_ready && <button name="execute" value="auto">
                 Bật tự động cho mục tiêu này
-              </button>
+              </button>}
               {step.kind === "content" && tool("content", true)?.available && (
                 <>
                   <small>

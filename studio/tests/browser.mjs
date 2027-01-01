@@ -1191,6 +1191,53 @@ try {
   await reopened.waitForURL(/runState=approved/);
   await resultCard.getByText(/draft.market · Đã duyệt/).waitFor();
   assert.equal(await resultCard.getByText(/draft.source · Đã kiểm tra/).count(),0);
+  // Independent accounts are not needed. Each device signs in with its own cookie.
+  const desk = await page(), phone = await page(), shared = email();
+  await desk.setViewportSize({width:1440,height:900});
+  await auth(desk,false,shared);
+  await loginManager(phone,shared,password,"/office");
+  await go(desk,"/office?m=director");
+  await desk.locator("#objectives [name=objective]").fill("Tìm sản phẩm Affiliate cho sinh viên");
+  await desk.locator("#objectives [value=planGoal]").click();
+  const current = p => p.locator("#objectives article").filter({hasText:"Affiliate"});
+  await current(desk).locator("[value=approve]").waitFor();
+  await go(phone,"/office?m=director");
+  const mobileGoal=current(phone);
+  await mobileGoal.locator("[value=approve]").click();
+  await mobileGoal.locator("details").filter({has:phone.locator("[name=payload]")}).locator("summary").click();
+  await mobileGoal.locator("[name=origin]").selectOption("fixture");
+  await mobileGoal.locator("[name=payload]").fill(JSON.stringify({
+    source:"Thử đồng bộ",asOf:"2026-06-05",mode:"Affiliate",audience:"Sinh viên",
+    products:[{name:"Bút",supplier:"Xưởng thử",price:100000,rate:10,terms:"Sau đối soát",other:2000}],
+    orders:10,ads:16000,
+  }));
+  await mobileGoal.locator("[value=auto]").click();
+  await mobileGoal.locator("[value=off]").waitFor();
+  for(const kind of ["market","source","analysis","strategy","content","calendar"]){
+    await promisify(execFile)(process.execPath,["worker.mjs","--once"],{env:{
+      PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH,WORKER_DATABASE_URL:workerURL.href
+    }});
+    await desk.reload();
+    await current(desk).getByText("draft."+kind+" · Đã kiểm tra cấu trúc",{exact:false}).waitFor();
+    await phone.reload();
+    await mobileGoal.locator("[value=accept]").click();
+    await mobileGoal.getByText("draft."+kind+" · Đã duyệt").waitFor();
+  }
+  await mobileGoal.locator("[value=off]").click();
+  await mobileGoal.locator("[value=off]").waitFor({state:"detached"});
+  await desk.reload();
+  const history=current(desk);
+  await history.getByText("Trang sau",{exact:true}).click();
+  await history.getByText("draft.market · Đã duyệt").waitFor();
+  await history.getByText("Trang trước",{exact:true}).click();
+  await history.getByText("draft.calendar · Đã duyệt").waitFor();
+  await history.locator("[name=step]").selectOption({index:1});
+  await history.locator("[name=since]").fill("2020-01-01");
+  await history.locator("[name=runState]").selectOption("approved");
+  await history.getByText("Lọc lịch sử").click();
+  await history.getByText("draft.market · Đã duyệt").waitFor();
+  assert.equal(await history.getByText("draft.calendar · Đã duyệt").count(),0);
+  console.log("02E · 2 context, 6 lượt có duyệt, phân trang, lọc ngày, bước và trạng thái");
   console.log("Kế hoạch website, chuyển giao, tải lại, điều hướng Affiliate và liên kết duyệt");
   assert.deepEqual(errors, []);
   console.log(

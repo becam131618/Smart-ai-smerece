@@ -55,3 +55,9 @@ done
 ```
 
 Dùng checkout có lịch sử 02B, Node 24, dependencies đã cài và mô hình đã xác minh chạy tại loopback. Không chạy trên mục tiêu khách hàng. Xem [kết quả](../reports/02C.2.md) và [số liệu](../reports/02C.2/metrics.json). Chỉ báo semantic kiểm tra phòng và hình thức, không thay thế rà soát ngữ nghĩa. Dừng đúng có điểm nhưng không phải suy luận AI. Không dùng mô hình làm Giám đốc tự chủ.
+
+## 02E · Khóa kết quả
+
+Đã kiểm tra sáu checksum trong studio/tests/quality/SHA256SUMS gồm dữ liệu, thang điểm và mã chấm. Không chạy lại benchmark hoặc tải model. Ngưỡng đồng thời 16/20, 85% và không vi phạm điều kiện bắt buộc. Kết quả cũ 0.5B có gợi ý 14,825 và 21/40, bản C đạt 5 và 10/40. Tập mới 1.5B có gợi ý 16,8 và 15/20, bản C đạt 4 và 4/20. Không bản nào đạt cả ba điều kiện. Không cộng ca bị quy tắc chặn thành lần suy luận. Xem [kết quả chi tiết](../reports/02C.2.md).
+
+PlanningAdapter nhận Source, tên model và AbortSignal, trả đề xuất, số liệu và provider. planner.ts giới hạn từ vựng, kiểm tra phạm vi, phụ thuộc và schema trước áp dụng. Transport giả lập kiểm tra lỗi, timeout, hủy và dữ liệu trả về. Context 2.048, đầu ra tối đa 240 token, timeout 45 giây, không suy ra chi phí khi không có dữ liệu. Địa chỉ Ollama loopback, model cho ai.content, định dạng show/generate và ràng buộc provider trong SQL vẫn chuyên biệt. Đổi model nội bộ cần kiểm tra lại allowlist, schema và chất lượng. Đổi nhà cung cấp cần adapter riêng, chấp thuận dữ liệu và chi phí, kiểm tra quyền cùng giới hạn ở server và database. Chưa thử máy chủ riêng hoặc API Cloud. Không thay quy trình bàn giao chỉ để đổi provider.
