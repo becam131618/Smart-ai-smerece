@@ -42,6 +42,7 @@ const inputs = [
   ["unit", "Đơn vị"],
   ["category", "Danh mục"],
   ["terms", "Điều kiện Affiliate khai báo"],
+  ["region", "Thị trường (ghi VN nếu có căn cứ)"],
 ];
 export async function Observations({
   data,

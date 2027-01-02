@@ -1,3 +1,9 @@
+# Cửa sổ 03C
+
+Cắt theo ngày UTC từ hôm nay trừ N−1 đến hôm nay, N bằng 7, 30 hoặc 90. Không yêu cầu 180 ngày. Khi đủ giá trị, so trung bình 3 ngày đầu với 3 ngày cuối trong 7 ngày, 15 với 15 trong 30 ngày, 45 với 45 trong 90 ngày. Ngày giữa kỳ 7 ngày chỉ tham gia trung bình toàn kỳ. Dữ liệu thiếu chỉ hiện thống kê các mốc có thật. Ứng viên không cần đủ kỳ. So chênh lệch hai phần chỉ là chỉ báo, chưa chứng minh ổn định hay nhu cầu mua. Báo cáo cũ hiện theo thời điểm lập, không dùng chiều biến động cũ cho danh sách hôm nay.
+
+Xem [quy trình hiện hành](03C_PRODUCT_DISCOVERY.md). Phần v1 dưới đây chỉ để đối chiếu lịch sử.
+
 # Phân tích v1 · studio/lib/research.ts
 
 Mỗi chuỗi có một từ khóa, chỉ tiêu, nguồn và tham chiếu bản xuất. Trùng bốn trường sau chuẩn hóa NFC, chữ thường với cùng ngày đầu và dãy giá trị thì chỉ tính một lần. Khác nội dung với cùng định danh gây mâu thuẫn. Hai chuỗi cùng từ khóa, chỉ tiêu và ngày cuối nhưng khác chiều cũng chặn đề xuất. Không cộng nguồn hoặc coi hai lần đọc là hai xác nhận. Chưa tự phát hiện mọi khác biệt về địa bàn, sai số đo hoặc dữ liệu khai gian.

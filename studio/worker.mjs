@@ -41,6 +41,7 @@ export async function runWorker({
         data,
       ])
     ).rows[0].packet;
+  let nextScan = 0;
   async function tick() {
     const {
       rows: [identity],
@@ -49,7 +50,13 @@ export async function runWorker({
     );
     if (!identity?.safe) throw Error("credential");
     const job = await call("claim");
-    if (!job) return;
+    if (!job) {
+      if (process.env.STUDIO_LOCAL_SCOUT === "approved" && Date.now() >= nextScan) {
+        nextScan = Date.now() + 60000;
+        await pool.query("select studio.refresh_market($1)", [id]);
+      }
+      return;
+    }
     const { ticket } = job;
     await checkpoint("claimed");
     if (!(await call("renew", ticket))) return;

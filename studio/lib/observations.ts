@@ -139,7 +139,7 @@ export function manual(values: Record<string, string>) {
     terms: values.terms || null,
     category: values.category || null,
     brand: null,
-    region: null,
+    region: values.region ? z.literal("VN").parse(values.region) : null,
     list: null,
     unit: values.unit || null,
   });

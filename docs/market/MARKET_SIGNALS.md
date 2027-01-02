@@ -1,3 +1,9 @@
+# Tín hiệu hiện tại từ 03C
+
+Chỉ xem ứng viên trong tối đa 90 ngày, mặc định 90. Báo cáo mới ghi revision 2 trong từng chuỗi, có thể lưu ghi chú sản phẩm với một từ khóa, tham chiếu gốc và các loại views (lượt xem), quote (giá báo VND), idea (khai báo định tính không có số). Không dùng hạng năm khi tìm cơ hội. Tối đa 90 giá trị mới mỗi dòng. Giá tham chiếu Open Prices là tùy chọn. Không yêu cầu nhập từng từ khóa để rà soát dữ liệu đã có.
+
+Xem [quy trình hiện hành](03C_PRODUCT_DISCOVERY.md). Phần v1 dưới đây chỉ để đối chiếu lịch sử.
+
 # Tín hiệu thị trường Việt Nam · v1
 
 Trong Giám đốc AI, lập kế hoạch kinh doanh có hình thức Affiliate hoặc Bán hàng, duyệt kế hoạch thủ công bắt đầu từ Thị trường → Nguồn hàng. Tại Thị trường chọn mục tiêu và nhóm sản phẩm, chọn kỳ, khai ngày công bố chung nếu biết rồi dán từng chuỗi được phép sử dụng. Không nhập thông tin cá nhân, token hay thông tin đăng nhập.

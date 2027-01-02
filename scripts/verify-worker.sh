@@ -66,6 +66,14 @@ psql -X -v ON_ERROR_STOP=1 -d bad27 -c "create function studio.submit_research(u
 if ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/bad27" node db/migrate.mjs >"$tmp/ddl27" 2>&1;then exit 1;fi
 grep -q submit_research "$tmp/ddl27"
 test "$(psql -XAt -d bad27 -c "select max(version) from public.studio_migrations")" = 26
+mkdir "$tmp/v27"
+git archive 2ae2cbd1ec22adea141d7f85cb026c7294a8bf77 db | tar -x -C "$tmp/v27"
+node "$tmp/v27/db/migrate.mjs"
+createdb -T postgres bad28
+psql -X -v ON_ERROR_STOP=1 -d bad28 -c "create table studio.market_picks(dummy int)"
+if ADMIN_DATABASE_URL="${ADMIN_DATABASE_URL%/*}/bad28" node db/migrate.mjs >"$tmp/ddl28" 2>&1;then exit 1;fi
+grep -q market_picks "$tmp/ddl28"
+test "$(psql -XAt -d bad28 -c "select max(version),to_regclass('studio.market_watch') is null from public.studio_migrations")" = "27|t"
 node db/migrate.mjs
 node db/migrate.mjs
 snapshot postgres auto_queue | sed 's/, "observation": null//g' | cmp - "$tmp/v24.state"
@@ -225,4 +233,4 @@ runner --once
 snapshot restored auto_queue |cmp - "$tmp/final"
 test "$(psql -XAt -d restored -c 'select studio.dispatch_ready()')" = f
 node "$tmp/check.mjs" rollback
-echo "023 → 024 → 025 → 026 → 027, DDL, mã cũ, mất kết nối, cách ly bản phục hồi và duyệt thủ công đạt"
+echo "023 → 024 → 025 → 026 → 027 → 028, DDL, mã cũ, mất kết nối, cách ly bản phục hồi và duyệt thủ công đạt"

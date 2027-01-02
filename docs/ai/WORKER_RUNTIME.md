@@ -90,3 +90,11 @@ Rào chắn không thay thế khóa mạng, giám sát bên ngoài hoặc đối
 Chưa triển khai xuất hoặc xóa tự động. Không mặc định Platform Owner có quyền lấy nội dung khách hàng. Đề xuất cảnh báo ở 80% và 90%, xử lý trước 2.000 lượt. Trần này áp dụng cho execution_runs, không phải tổng dung lượng database. Dự toán theo GB-tháng dữ liệu, chỉ mục, WAL và số bản sao cộng lượt phục hồi, phí truyền và nhân công. Đo bằng pg_total_relation_size trên lab đại diện trước khi định giá. Không di chuyển hoặc xóa dòng chỉ để chạy tiếp khi hết hạn mức.
 
 Công cụ đồng bộ kiểm tra thời gian sau khi chạy, có thể trì hoãn event loop và heartbeat. Kiểm tra bằng `node studio/tests/measure-draft.mjs` trên 100 phép tính với 5 sản phẩm và 31 quan sát mỗi hồ sơ. Bài đo cố ý chạy liên tục không có nhịp quét hoặc chờ PostgreSQL. Trước khi cho phép parser nặng cần tiến trình con riêng với hạn mức CPU, bộ nhớ, thời gian cứng và kênh dữ liệu giới hạn. Không đưa credential worker vào tiến trình xử lý nội dung.
+
+## 03C · Rà soát nội bộ mỗi 24 giờ
+
+Mặc định tắt. Chỉ sau khi nguồn nội bộ và công cụ được phê duyệt mới đặt STUDIO_LOCAL_SCOUT=approved cho tiến trình worker hiện có. Đây là cờ vận hành phía máy chủ, không mở quyền truy cập dịch vụ ngoài. Bật riêng tại Thị trường của từng văn phòng. Nếu chưa đủ cả hai điều kiện thì không có cập nhật nền. Cần kiểm tra ngày cập nhật, cờ đã bật không chứng minh worker đang chạy.
+
+Worker ưu tiên công việc đã lên hàng đợi. Khi rảnh, mỗi tiến trình kiểm tra tối đa một lần/phút. Một văn phòng đến hạn mỗi lượt kiểm tra, khóa hàng SKIP LOCKED, chỉ làm mới khi chưa có lần nào hoặc đủ 24 giờ. Không đảm bảo đúng một giờ cố định nếu hết năng lực hoặc phải dừng. Tối đa 40 mã báo cáo và 50 mã báo giá trong snapshot. Khi mở Tổng quan, máy chủ áp dụng lại RLS và phân tích trên các mã này theo ngày hiện tại. Lọc trực tiếp ở Thị trường không kích hoạt dịch vụ ngoài. Không gọi AI hoặc thu phí.
+
+Bài kiểm thử độc lập sau build dùng `bash scripts/verify-studio.sh --scout-lab` trên cơ sở dữ liệu trống tự tạo, Chromium và worker thật với dữ liệu mẫu. Chỉ kích hoạt trên lab này. Tắt tính năng bằng công tắc văn phòng và bỏ biến khi khởi động lại worker. Sau restore xem quy trình đối chiếu và kích hoạt ở trên, sau đó tắt và bật lại theo từng văn phòng được duyệt.

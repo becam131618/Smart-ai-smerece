@@ -608,3 +608,11 @@ Tại **Tích hợp công cụ**, quản lý chọn **Kiểm tra ba sàn**. Máy
 ## 03B · Phân tích thị trường Việt Nam
 
 [Đề nghị nghiệm thu từng phần](reports/03B.md). Nhập tín hiệu có chứng cứ, so hai kỳ, gắn giá tương thích, sàng lọc và duyệt bàn giao trong luồng hiện có. Đã kiểm chứng 10 chủ đề lịch sử, bốn báo cáo lab sang Nguồn hàng. Chưa có chuỗi nhu cầu mua VN hiện hành, chưa được cấp API Google Trends hoặc sàn. Giữ 03A-006 và các ngoại lệ trước. Không bật lịch hoặc triển khai 03C.
+
+## 03C · Điều chỉnh nghiệp vụ theo chỉ thị chủ dự án
+
+Áp dụng [hai cách giao việc và tìm sản phẩm](market/03C_PRODUCT_DISCOVERY.md) từ 03C, không mở 03B.1. Ưu tiên kinh doanh Internet tại Việt Nam, tự bán và Affiliate. Chỉ 7, 30, 90 ngày gần nhất, có thể nghiên cứu sản phẩm mới, độc đáo, có nhu cầu ổn định hoặc có tiềm năng lợi nhuận. Giữ 03B và dữ liệu cũ để đối chiếu. PRD dòng 40–42 và ROADMAP dòng 10 phù hợp, không sửa baseline.
+
+Đã bổ sung sàng lọc nội bộ theo quy tắc trong Giám đốc, Thị trường và Tổng quan, lưu, bỏ qua, duyệt chọn sang Nguồn hàng, công tắc tự tìm và quét tham chiếu qua worker hiện có. Chưa có API khám phá thị trường bên ngoài được cấp quyền, ảnh đủ quyền hay AI tự chủ. Chưa tự động hóa trọn chuỗi sau tìm nguồn. Giữ các điểm duyệt và giới hạn dữ liệu cũ. Chưa đề nghị nghiệm thu toàn bộ 03C.
+
+Kiểm chứng local trên Node 24, pnpm 11.25.0 và PostgreSQL riêng. Cài frozen, lint, typecheck, build, Studio 199/199 (thêm 4), Vite 382/382, server 12/12, Chromium ba cổng × năm kích thước × hai chế độ đạt. Hai lệnh audit không báo lỗ hổng đã biết. Kiểm thử backup đạt 33 ca trước và 20 ca sau phục hồi. Kiểm thử worker đạt nâng cấp đến 028, lỗi DDL chủ đích, cách ly bản phục hồi và quay về thủ công. Chạy riêng --scout-lab ở 390px với dữ liệu mẫu, hai lần khởi động worker thật chỉ làm mới một lần, chọn hồ sơ và chuyển sang Nguồn hàng. Chạy --signals-lab với bốn nhóm lịch sử 03B, không nhóm nào được coi là nhu cầu hiện tại. Chưa đo độ bền lịch cập nhật qua nhiều ngày.

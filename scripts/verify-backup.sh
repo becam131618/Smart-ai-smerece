@@ -19,7 +19,7 @@ export STUDIO_TEST_DB=isolated
 export ADMIN_DATABASE_URL="postgresql://postgres:$PGPASSWORD@$PGHOST:$PGPORT/postgres"
 export DATABASE_URL="postgresql://studio_app:$(openssl rand -hex 24)@$PGHOST:$PGPORT/postgres"
 pnpm run migrate
-node --test tests/isolation.check.mjs tests/operations.check.mjs tests/observations.check.mjs tests/research.check.mjs
+node --test tests/isolation.check.mjs tests/operations.check.mjs tests/observations.check.mjs tests/research.check.mjs tests/scout.check.mjs
 time pg_dump -Fc -f "$tmp/data" postgres
 stat -c "Dump bytes %s" "$tmp/data"
 psql -XAt -d postgres -c "select pg_database_size(current_database()),count(*) filter(where contype='f'),count(*) filter(where contype='p'),count(*) filter(where contype='u'),count(*) filter(where contype='c') from pg_constraint where connamespace='studio'::regnamespace"
@@ -31,6 +31,8 @@ for db in postgres restored; do
   psql -XAt -v ON_ERROR_STOP=1 -d "$db" > "$tmp/$db.counts" <<'SQL'
 select count(*),md5(string_agg(to_jsonb(o)::text,',' order by id)) from studio.market_observations o;
 select count(*),md5(string_agg(to_jsonb(o)::text,',' order by id)) from studio.market_profiles o;
+select count(*),md5(string_agg(to_jsonb(p)::text,',' order by office_id,candidate)) from studio.market_picks p;
+select count(*),md5(string_agg(to_jsonb(w)::text,',' order by office_id)) from studio.market_watch w;
 select 'migration',count(*) from public.studio_migrations;
 select count(*),md5(string_agg(to_jsonb(b)::text,',' order by id)) from studio.market_batches b;
 select count(*),md5(string_agg(to_jsonb(r)::text,',' order by id)) from studio.execution_runs r where observation is not null;

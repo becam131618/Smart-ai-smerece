@@ -42,3 +42,7 @@ market.open-prices v1 thuộc loại E đọc công khai theo [hợp đồng](..
 ### 03B · market.report v1
 
 Công cụ phân tích loại B của bước market, nhân viên 1. Kế thừa tool("market") cho lượt nội bộ, tối đa 3 lần mỗi bước, 24 lượt mỗi giờ và 1 lượt thực thi đồng thời mỗi văn phòng. Đầu vào signals v1 tối đa 12 chuỗi, kết quả văn bản tối đa 2.000 ký tự. Phân tích đồng bộ trên dữ liệu giới hạn, ngân sách kế thừa 2 giây không ngắt được CPU. Không truy cập mạng, không chạy nền. Phải có tools.use và finance.read, mục tiêu có hình thức bán, kế hoạch đã duyệt, chứng cứ và ngày. Trạng thái kiểm thử lab, cần người duyệt. Xem [hợp đồng](../market/MARKET_SIGNALS.md).
+
+### 03C · Sàng lọc trong luồng market.report
+
+Giữ hợp đồng thực thi market.report, phân biệt dữ liệu phân tích mới bằng revision 2 trên từng chuỗi. Nhân viên nghiên cứu áp dụng [quy tắc sàng lọc](../market/03C_PRODUCT_DISCOVERY.md) trên báo giá VN và báo cáo đã duyệt. Cùng yêu cầu quản lý, tools.use, finance.read. Không cấp quyền gọi API ngoài hay tự phê duyệt. [Worker](WORKER_RUNTIME.md) chỉ làm mới danh sách tham chiếu nội bộ khi được bật.

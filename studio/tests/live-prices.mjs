@@ -18,7 +18,10 @@ try {
   await p.fill("[name=password]", randomUUID());
   await p.locator("form button").click();
   await p.waitForURL("**/office");
-  if (process.argv[2] === "--signals-lab") {
+  if (process.argv[2] === "--scout-lab") {
+    const { scoutFlow } = await import("./scout-browser.mjs");
+    await scoutFlow(p, go, db);
+  } else if (process.argv[2] === "--signals-lab") {
     const { signalFlow } = await import("./research-browser.mjs");
     const { default: evidence } = await import(
       "../../docs/reports/03B/vn.json",

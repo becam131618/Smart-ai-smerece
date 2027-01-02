@@ -1,4 +1,5 @@
 "use server";
+import { marketIntent } from "./market-scout";
 import { coordinate } from "./objective-actions";
 import { normalize } from "./catalog";
 import { manages, ledgerPermission } from "./permissions";
@@ -91,6 +92,8 @@ export async function task(form: FormData) {
   if (op === "create") {
     const request = String(form.get("note") ?? "").trim();
     const text = normalize(request);
+    const intent = marketIntent(request);
+    if(intent && await transaction(async(_,u)=>!!u && manages(u) && u.office_id===form.get("scope") && ["tools.use","finance.read"].every(p=>u.permissions.includes(p)))) redirect("/office?"+intent+"#scout");
     if (/\b(web|website|landing page)\b/.test(text) ||
         (/\baffiliate\b/.test(text) && /\b(marketing|noi dung)\b/.test(text))) {
       const goal = new FormData();

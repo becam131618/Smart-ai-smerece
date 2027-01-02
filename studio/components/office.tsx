@@ -1,3 +1,4 @@
+import {MarketScout} from "./market-scout";
 import { Observations } from "./observations";
 import { states, type Objective } from "@/lib/operations";
 import { Objectives } from "./objectives";
@@ -209,7 +210,7 @@ export function Office({
   m,
   id,
 }: {
-  filter:{collection?:string;lookup?:string;originFilter?:string};
+  filter:import("@/lib/market-scout").Filters & {collection?:string;lookup?:string;originFilter?:string};
   data: Space;
   m: string;
   id?: string;
@@ -288,7 +289,7 @@ export function Office({
     </Link>
   );
   if (m === "home")
-    return <><Overview reviewing={waiting.length} working={underway.length} scope={o.id} tasks={tasks} edit={edit} full={left === 0} />{quota}</>;
+    return <><Overview reviewing={waiting.length} working={underway.length} scope={o.id} tasks={tasks} edit={edit} full={left === 0} />{quota}{edit && tools && detail && <MarketScout data={data} home/>}</>;
   if (m === "tasks")
     return <>
       {open}
@@ -327,6 +328,7 @@ export function Office({
   if (m === "director")
     return (
       <div className="stack">
+        {edit && tools && detail && filter.intent && <MarketScout data={data} filter={filter}/>}
         {edit && <Objectives scope={o.id} goals={data.goals} user={user} full={left===0} />}
         <MorningReport tasks={tasks} />
         {edit && <Daily tasks={tasks} />}
@@ -396,7 +398,7 @@ export function Office({
       </div>
     );
   }
-  if (m==="market" || m==="analysis") return <div className="stack">{evidence}<Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit}/></div>;
+  if (m==="market" || m==="analysis") return <div className="stack">{m==="market" && edit && tools && detail && <MarketScout data={data} filter={filter}/>}{evidence}<Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit}/></div>;
   if (Object.hasOwn(rooms, m))
     return <Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit && (m!=="finance" || user.permissions.includes("finance.write"))} />;
   return (
