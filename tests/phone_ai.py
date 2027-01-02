@@ -1,4 +1,4 @@
-"""Chạy sau npm run build trên Linux, giả lập Tailscale và Ollama."""
+"""Chạy sau pnpm run build trên Linux, giả lập Tailscale và Ollama."""
 import os, shutil, subprocess, tempfile
 from pathlib import Path
 from urllib.parse import urlsplit

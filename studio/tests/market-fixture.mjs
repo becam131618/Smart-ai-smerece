@@ -11,8 +11,12 @@ let tikiChecks = 0;
 const original = globalThis.fetch;
 globalThis.fetch = async (input, options) => {
   const url = new URL(input.url || input);
+  if (url.href === "http://127.0.0.1:11434/api/show")
+    return Response.json({details:{family:"fixture"}});
   if (url.href === "http://127.0.0.1:11434/api/generate") {
     const data = JSON.parse(options.body);
+    if (data.model === "fixture-analysis" && data.prompt.startsWith("Trả lời bằng một từ"))
+      return Response.json({done:true,response:"Có"});
     const prompt = JSON.parse(data.prompt);
     if (data.model === "fixture-analysis" && prompt.objective?.startsWith("Xác định nhóm khách"))
       return Response.json({ done: true, response: JSON.stringify({

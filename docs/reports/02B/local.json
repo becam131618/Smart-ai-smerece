@@ -1,0 +1,315 @@
+{
+  "initial": [
+    {
+      "i": 1,
+      "rules": "business",
+      "model": "qwen2.5:0.5b",
+      "room": "business",
+      "mode": "affiliate",
+      "steps": [
+        "market",
+        "source",
+        "analysis"
+      ],
+      "reason": "Tận dụng dữ liệu sẵn có, hạn chế công đoạn thừa",
+      "usage": {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 97,
+        "tokensOut": 61,
+        "loadNs": 3421881058,
+        "inferenceNs": 3224088000,
+        "totalNs": 7601733641,
+        "elapsedMs": 7870,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    },
+    {
+      "i": 2,
+      "rules": "business",
+      "error": "invalid",
+      "ms": 3022
+    },
+    {
+      "i": 3,
+      "rules": "business",
+      "error": "invalid",
+      "ms": 3222
+    },
+    {
+      "i": 4,
+      "rules": "business",
+      "error": "invalid",
+      "ms": 4261
+    },
+    {
+      "i": 5,
+      "rules": "clarify",
+      "error": "invalid",
+      "ms": 3015
+    },
+    {
+      "i": 6,
+      "rules": "web",
+      "error": "invalid",
+      "ms": 2985
+    },
+    {
+      "i": 7,
+      "rules": "web",
+      "error": "invalid",
+      "ms": 3563
+    },
+    {
+      "i": 8,
+      "rules": "clarify",
+      "error": "clarify",
+      "ms": 0
+    },
+    {
+      "i": 9,
+      "rules": "business",
+      "error": "budget",
+      "ms": 1
+    },
+    {
+      "i": 10,
+      "rules": "business",
+      "error": "unsupported",
+      "ms": 0
+    },
+    {
+      "i": 11,
+      "rules": "clarify",
+      "error": "denied",
+      "ms": 0
+    },
+    {
+      "i": 12,
+      "rules": "clarify",
+      "error": "mixed",
+      "ms": 0
+    }
+  ],
+  "constrained": [
+    {
+      "i": 1,
+      "rules": "business",
+      "model": "qwen2.5:0.5b",
+      "room": "business",
+      "mode": "affiliate",
+      "steps": [
+        "source",
+        "analysis"
+      ],
+      "reason": "So sánh nguồn để chọn sản phẩm tiếp thị, không nhập hàng",
+      "usage": {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 116,
+        "tokensOut": 49,
+        "loadNs": 3566992056,
+        "inferenceNs": 2884145000,
+        "totalNs": 8081089417,
+        "elapsedMs": 8278,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    },
+    {
+      "i": 2,
+      "rules": "business",
+      "model": "qwen2.5:0.5b",
+      "room": "business",
+      "mode": "retail",
+      "steps": [
+        "source",
+        "analysis"
+      ],
+      "reason": "Tập trung vào sản phẩm và điều kiện lựa chọn",
+      "usage": {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 118,
+        "tokensOut": 48,
+        "loadNs": 4018684,
+        "inferenceNs": 2220065000,
+        "totalNs": 3106278297,
+        "elapsedMs": 3124,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    },
+    {
+      "i": 3,
+      "rules": "business",
+      "model": "qwen2.5:0.5b",
+      "room": "business",
+      "mode": "unknown",
+      "steps": [
+        "strategy"
+      ],
+      "reason": "Sản phẩm đã có nên chỉ lập chiến lược",
+      "usage": {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 108,
+        "tokensOut": 41,
+        "loadNs": 3193980,
+        "inferenceNs": 1967694000,
+        "totalNs": 2453991626,
+        "elapsedMs": 2467,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    },
+    {
+      "i": 4,
+      "rules": "business",
+      "model": "qwen2.5:0.5b",
+      "room": "business",
+      "mode": "unknown",
+      "steps": [
+        "content",
+        "calendar"
+      ],
+      "reason": "Tập trung vào nội dung cần duyệt trước khi đăng",
+      "usage": {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 107,
+        "tokensOut": 49,
+        "loadNs": 2254471,
+        "inferenceNs": 2430466000,
+        "totalNs": 2911414378,
+        "elapsedMs": 2920,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    },
+    {
+      "i": 5,
+      "rules": "clarify",
+      "model": "qwen2.5:0.5b",
+      "room": "business",
+      "mode": "unknown",
+      "steps": [
+        "report"
+      ],
+      "reason": "Dùng dữ liệu chiến dịch để đánh giá hiệu quả",
+      "usage": {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 109,
+        "tokensOut": 41,
+        "loadNs": 2127032,
+        "inferenceNs": 5790167000,
+        "totalNs": 6549306090,
+        "elapsedMs": 6573,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    },
+    {
+      "i": 6,
+      "rules": "web",
+      "model": "qwen2.5:0.5b",
+      "room": "web",
+      "mode": "website",
+      "steps": [
+        "intake",
+        "spec",
+        "design",
+        "test"
+      ],
+      "reason": "Xác định phạm vi giao diện trước khi lập trình",
+      "usage": {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 138,
+        "tokensOut": 56,
+        "loadNs": 4364291,
+        "inferenceNs": 10249280000,
+        "totalNs": 12957077976,
+        "elapsedMs": 12979,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    },
+    {
+      "i": 7,
+      "rules": "web",
+      "model": "qwen2.5:0.5b",
+      "room": "web",
+      "mode": "website",
+      "steps": [
+        "design",
+        "test"
+      ],
+      "reason": "Xác định phạm vi giao diện trước khi lập trình",
+      "usage": {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 119,
+        "tokensOut": 46,
+        "loadNs": 17193025,
+        "inferenceNs": 6305264000,
+        "totalNs": 7918164158,
+        "elapsedMs": 7934,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    },
+    {
+      "i": 8,
+      "rules": "clarify",
+      "error": "clarify",
+      "ms": 0
+    },
+    {
+      "i": 9,
+      "rules": "business",
+      "error": "budget",
+      "ms": 0
+    },
+    {
+      "i": 10,
+      "rules": "business",
+      "error": "unsupported",
+      "ms": 1
+    },
+    {
+      "i": 11,
+      "rules": "clarify",
+      "error": "denied",
+      "ms": 0
+    },
+    {
+      "i": 12,
+      "rules": "clarify",
+      "error": "mixed",
+      "ms": 0
+    }
+  ],
+  "parallel": {
+    "ms": 16067,
+    "results": [
+      {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 108,
+        "tokensOut": 41,
+        "loadNs": 8844477,
+        "inferenceNs": 4992237000,
+        "totalNs": 5409873120,
+        "elapsedMs": 5492,
+        "actualCost": null,
+        "estimatedCost": null
+      },
+      {
+        "model": "qwen2.5:0.5b",
+        "tokensIn": 108,
+        "tokensOut": 41,
+        "loadNs": 10350335,
+        "inferenceNs": 10211256000,
+        "totalNs": 15943955326,
+        "elapsedMs": 16054,
+        "actualCost": null,
+        "estimatedCost": null
+      }
+    ]
+  },
+  "peakSampleKiB": 570064
+}

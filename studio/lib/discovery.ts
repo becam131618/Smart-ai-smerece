@@ -2,6 +2,7 @@ import {
   searchUrl,
   publicItem,
   readBounded,
+  readHtml,
   listings,
 } from "./public-listings.ts";
 import { z } from "zod";
@@ -206,8 +207,8 @@ export async function discover(
   let res: Response;
   if (input.market === "Shopee công khai" || input.market === "Lazada") {
     const address = searchUrl(input.market, input.keyword);
-    const response = await send(address, { ...opts, redirect: "manual" });
-    const rows = listings(await readBounded(response), input.market);
+    const html = await readHtml(() => send(address, { ...opts, redirect: "manual" }));
+    const rows = listings(html, input.market);
     return { ...input, items: rank(rows, input), at: new Date().toISOString() };
   }
   if (input.market === "Shopee") {

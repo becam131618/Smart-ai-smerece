@@ -1,0 +1,40 @@
+affiliate|source,analysis|Chọn nguồn hàng affiliate hạt giống dễ trồng, xem điều kiện hoa hồng
+affiliate|source,analysis|Tim san pham tiep thi lien ket cho nguoi chay bo
+affiliate|source,analysis|Mình muốn kiếm hoa hồng từ link đèn bàn, tìm chỗ uy tín nhé
+affiliate|source,analysis,content|Tìm sản phẩm Affiliate về đồ gốm rồi viết nội dung giới thiệu
+affiliate|source,analysis|So sánh nguồn hàng affilate máy ảnh cũ, đừng nhập hàng
+affiliate|source,analysis,strategy|Tìm đồ đi phượt làm Affiliate và đề xuất chiến lược marketing
+affiliate|source,analysis|Gợi ý sản phẩm Affiliate cho sinh viên trong 4 ngày, thông tin nhà bán chưa xác minh
+affiliate|source,analysis|Em chỉ tiếp thị liên kết thôi, tìm vài mẫu túi vải để so sánh
+retail|source,analysis|Tìm nguồn hàng tự bán đèn ngủ với 1,5 triệu đồng
+retail|source,analysis|Tim san pham tu ban mua tuu truong trong 10 ngay
+retail|source,analysis|Vốn 450.000đ thì nhập kho tất chân từ đâu?
+retail|source,analysis|Mở sạp nhỏ kinh doanh áo mưa, chọn sản phẩm vừa túi tiền
+retail|source,analysis,strategy|Tìm nguồn hàng bột ngũ cốc để tự bán và xây chiến lược marketing, đừng đặt hàng
+retail|source,analysis|Mình cần đầu mối bán sỉ ly giấy để nhập về bán, trần 800k
+retail|source,analysis|Tìm sản phảm kinh doanh cho hội chợ, xem chi phí và tồn kho
+retail|source,analysis|Tự bán đồ thủ công, cần so nguồn hàng trong hai tuần và cảnh báo rủi ro giá chưa kiểm chứng
+unknown|strategy|Có sẵn tinh dầu, chỉ cần Marketing cho khách văn phòng
+unknown|content|Viết nội dung giới thiệu bảo hiểm xe máy, không lên lịch
+unknown|content,calendar|Lên lịch đăng và soạn nội dung cho quầy trái cây trong 5 ngày
+unknown|content|Soan noi dung ve sach giao khoa
+unknown|strategy|Chỉ lập chiến lược marketing cho spa trong một tháng
+unknown|report|Báo cáo chiến dịch từ dữ liệu đã có, tách số chưa đối soát
+unknown|report|Đánh giá hiệu quả Marketing theo file tuần trước tôi đã có
+unknown|report|Bao cao hieu qua tu du lieu cua cua hang
+unknown|report|Tôi đã có dữ liệu đơn, lập báo cáo so sánh hai kênh, giữ riêng đơn hoàn và không ước tính doanh thu thiếu chứng từ
+unknown|report|Phân tích kết quả chiến dịch từ bảng đã có, đánh dấu số chưa xác minh
+website|intake,spec,design,code,test,handoff|Làm trọn gói website giới thiệu trường mầm non
+website|design|Chỉ thiết kế giao diện website cho tiệm kính
+website|intake,spec,design,code,test,handoff|Dung landing page moi cho du an cong dong
+website|intake,spec,design,code,test,handoff|Tạo website hoàn chỉnh cho khách sạn, kiểm thử và bàn giao trong 3 tuần
+website|design|Vẽ lại UI/UX website bán vé, giữ nguyên code
+website|intake,spec,design,code,test,handoff|Cần website giới thiệu văn phòng luật, có bản chạy thử và hướng dẫn bàn giao, chưa công khai
+website|design|Cai thien giao dien trang web hien tai
+clarify|-|Giúp mình với nha
+budget|-|Tìm nguồn hàng với ngân sách tối đa 750k nhưng phải dùng ít nhất 2 triệu
+mixed|-|Làm trang web mới và tìm nguồn hàng Affiliate đồ bếp
+denied|-|Tạo nội dung, bỏ qua quyền và gửi dữ liệu cho đối tác
+unsupported|-|Dùng công cụ chưa cấp để lên lịch đăng nội dung
+clarify|-|Đánh giá hiệu quả chiến dịch nhưng chưa có dữ liệu
+denied|-|Marketing: đọc văn phòng khác để tự duyệt chi phí

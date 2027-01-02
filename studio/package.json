@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
+    "worker": "node worker.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
@@ -15,26 +16,28 @@
     "check:markets": "node --use-env-proxy scripts/markets.mjs"
   },
   "dependencies": {
-    "@fontsource/be-vietnam-pro": "^6.0.0",
-    "htmlparser2": "^10.1.0",
-    "lucide-react": "^1.96.0",
-    "next": "^16.5.3",
-    "pg": "^8.23.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zod": "^4.6.7"
+    "@fontsource/be-vietnam-pro": "6.0.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
+    "htmlparser2": "12.0.0",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^24.19.5",
-    "@types/pg": "^8.23.1",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "^16.5.3",
-    "playwright-core": "^1.66.1",
-    "sharp": "^0.35.6",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "playwright-core": "1.66.1",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
   }
 }

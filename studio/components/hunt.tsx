@@ -10,7 +10,7 @@ import { money } from "@/lib/rooms";
 import { nominate } from "@/lib/hunt";
 import { SearchForm } from "./search-form";
 import { Photo } from "./product";
-export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
+export function Hunt({ t, connected, scope, tools }: { scope:string; tools:boolean; t?: Task; connected: boolean }) {
   const last = t?.discovery;
   const rejection = t?.history.findLast(h => h.action === "reject");
   const rows = last && t ? comparisonRows(last, t.history, t.plans) : [];
@@ -47,7 +47,7 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
           <small>Chọn đề xuất khác, tìm lại hoặc lưu phiếu sản phẩm mới cho nhiệm vụ này.</small>
         </div>
       )}
-      <SearchForm
+      {tools && <SearchForm
         key={t?.id + ":" + t?.version}
         connected={connected}
         previous={
@@ -58,9 +58,10 @@ export function Hunt({ t, connected }: { t?: Task; connected: boolean }) {
           }
         }
       >
+        <input type="hidden" name="scope" value={scope}/>
         {ref}
-      </SearchForm>{" "}
-      {!t && <ManualSource />}
+      </SearchForm>}{" "}
+      {!t && <ManualSource scope={scope}/>}
       {last && (
         <div className="stack" id="results">
           <div>

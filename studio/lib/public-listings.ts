@@ -1,4 +1,4 @@
-import { Parser } from "htmlparser2";
+import { checkStructure, maxBytes, scriptBlocks } from "./market-html.ts";
 import { z } from "zod";
 
 export type Site = "Lazada" | "Shopee công khai";
@@ -14,11 +14,54 @@ export function searchUrl(site: Site, keyword: string) {
 export async function readBounded(res: Response) {
   return new TextDecoder().decode(await readBytes(res));
 }
+let active = 0;
+
+// Giới hạn cục bộ, dùng chung cho tìm kiếm và kiểm tra trang chi tiết.
+export async function readHtml(load: () => Promise<Response>) {
+  if (active >= 4) throw Error("limited");
+  active++;
+  try {
+    const response = await load();
+    const type = response.headers
+      .get("content-type")
+      ?.split(";")[0]
+      .trim()
+      .toLowerCase();
+    if (
+      response.ok &&
+      type &&
+      !["text/html", "application/xhtml+xml", "text/plain"].includes(type)
+    ) {
+      await response.body?.cancel().catch(() => {});
+      throw Error("invalidSource");
+    }
+    const html = await readBounded(response);
+    // Một số trang công khai trả text/plain. Chỉ đọc khi có dấu hiệu HTML.
+    if ((!type || type === "text/plain") && !html.trimStart().startsWith("<"))
+      throw Error("noStructuredData");
+    return html;
+  } finally {
+    active--;
+  }
+}
+
 export async function readBytes(res: Response) {
-  if (res.status === 429) throw Error("limited");
-  if ([401, 403].includes(res.status)) throw Error("denied");
-  if (res.status >= 300 && res.status < 400) throw Error("redirected");
-  if (!res.ok || !res.body) throw Error("offline");
+  const statusError =
+    res.status === 429
+      ? "limited"
+      : [401, 403].includes(res.status)
+        ? "denied"
+        : res.status >= 300 && res.status < 400
+          ? "redirected"
+          : !res.ok || !res.body
+            ? "offline"
+            : Number(res.headers.get("content-length")) > maxBytes
+              ? "tooLarge"
+              : null;
+  if (statusError || !res.body) {
+    await res.body?.cancel().catch(() => {});
+    throw Error(statusError ?? "offline");
+  }
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -27,12 +70,12 @@ export async function readBytes(res: Response) {
       const { done, value } = await reader.read();
       if (done) break;
       total += value.byteLength;
-      if (total > 6_000_000) throw Error("tooLarge");
+      if (total > maxBytes || chunks.length >= 8192) throw Error("tooLarge");
       chunks.push(value);
     }
     return Buffer.concat(chunks, total);
   } finally {
-    await reader.cancel();
+    await reader.cancel().catch(() => {});
   }
 }
 type Entry = Record<string, unknown>;
@@ -77,64 +120,52 @@ function fromSchema(p: Entry) {
 }
 export function listings(html: string, site: Site | "Tiki") {
   const rows: unknown[] = [];
-  let script = "",
-    type = "",
-    inside = false;
-  const parser = new Parser({
-    onopentag(name, attrs) {
-      if (name === "script") {
-        inside = true;
-        type = attrs.type?.toLowerCase() || "";
-        script = "";
-      }
-    },
-    ontext(text) {
-      if (inside) script += text;
-    },
-    onclosetag(name) {
-      if (name !== "script" || !inside) return;
-      inside = false;
-      try {
-        if (type === "application/ld+json") {
-          for (const item of products(JSON.parse(script))) {
-            const row = fromSchema(item);
-            if (row) rows.push(row);
-          }
-        } else if (
-          site === "Lazada" &&
-          /^\s*window\.pageData\s*=/.test(script)
-        ) {
-          const page = JSON.parse(
-            script
-              .replace(/^\s*window\.pageData\s*=\s*/, "")
-              .trim()
-              .replace(/;$/, ""),
-          );
-          for (const p of objects(page?.mods?.listItems)) {
-            if (p.currency && p.currency !== "VND") continue;
-            if (p.inStock === false) continue;
-            rows.push({
-              name: p.name,
-              link: p.itemUrl,
-              image: p.image,
-              price: p.price,
-              supplier: p.sellerName,
-              rating: p.ratingScore,
-              itemId: p.itemId,
-              sold: p.sold,
-            });
-          }
+  for (const { type, text: script } of scriptBlocks(html)) {
+    const lazada = site === "Lazada" && /^\s*window\.pageData\s*=/.test(script);
+    if (type !== "application/ld+json" && !lazada) continue;
+    checkStructure(script);
+    try {
+      if (type === "application/ld+json") {
+        for (const item of products(JSON.parse(script))) {
+          const row = fromSchema(item);
+          if (row) rows.push(row);
+          if (rows.length === 100) return rows;
         }
-      } catch {
-        /* Ignore malformed independent blocks. */
+      } else if (lazada) {
+        const page = JSON.parse(
+          script
+            .replace(/^\s*window\.pageData\s*=\s*/, "")
+            .trim()
+            .replace(/;$/, ""),
+        );
+        for (const p of objects(page?.mods?.listItems)) {
+          if (p.currency && p.currency !== "VND") continue;
+          if (p.inStock === false) continue;
+          rows.push({
+            name: p.name,
+            link: p.itemUrl,
+            image: p.image,
+            price: p.price,
+            supplier: p.sellerName,
+            rating: p.ratingScore,
+            itemId: p.itemId,
+            sold: p.sold,
+          });
+          if (rows.length === 100) return rows;
+        }
       }
-    },
-  });
-  parser.end(html);
-  if (!rows.length && site === "Lazada" && html.includes("/_____tmd_____/punish?"))
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw Error("invalidSource");
+    }
+  }
+  if (
+    !rows.length &&
+    site === "Lazada" &&
+    html.includes("/_____tmd_____/punish?")
+  )
     throw Error("denied");
   if (!rows.length) throw Error("noStructuredData");
-  return rows.slice(0, 100);
+  return rows;
 }
 const str = z.string().trim().min(1).max(2000);
 const number = z

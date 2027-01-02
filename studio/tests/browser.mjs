@@ -1,4 +1,9 @@
+import {signalFlow} from "./research-browser.mjs";
+import {priceFlow} from "./prices-browser.mjs";
 // Chỉ chạy với cụm PostgreSQL thử nghiệm riêng, tạo dữ liệu thật trên cụm đó.
+import { promisify } from "node:util";
+import {execFile} from "node:child_process";
+import { Client } from "pg";
 import { chromium } from "playwright-core";
 import { provision } from "../db/owner.mjs";
 import { randomUUID } from "node:crypto";
@@ -39,14 +44,148 @@ async function denied(p, path) {
   await p.waitForURL("**/storefront?auth=login&error=access");
   assert.equal(await p.locator("aside").count(), 0);
 }
-async function auth(p, admin) {
+async function auth(p, admin, address = admin ? root : email(), office = "Văn phòng thử nghiệm") {
   await go(p, "/storefront?auth=" + (admin ? "login" : "register"));
-  if (!admin) await p.fill("[name=name]", "Văn phòng thử nghiệm");
-  await p.fill("[name=email]", admin ? root : email());
+  if (!admin) await p.fill("[name=name]", office);
+  await p.fill("[name=email]", address);
   await p.fill("[name=password]", password);
   await p.locator("form button").click();
   await p.waitForURL(base + (admin ? "/owner" : "/office"));
 }
+async function loginManager(p, address, secret, expected) {
+  await go(p, "/storefront?auth=login");
+  await p.fill("[name=email]", address);
+  await p.fill("[name=password]", secret);
+  await p.click("form button");
+  await p.waitForURL(base + expected);
+}
+
+async function checkOfficeSwitch() {
+  const desktop = await page(), mobile = await page(), host = await page();
+  const address = email();
+  await desktop.setViewportSize({width:1440,height:900});
+  await auth(desktop,false,address,"Văn phòng chính");
+  await go(desktop,"/office?m=settings");
+  const code = (await desktop.getByText(/Mã tài khoản của bạn/).innerText()).split(" · ").at(-1);
+  assert.ok(code);
+  await auth(host,false,email(),"Văn phòng cộng tác");
+  await go(host,"/office?m=settings");
+  await host.getByText("Thêm tài khoản hiện có").click();
+  const add = host.locator("form:has(input[name=target]:not([readonly]))").filter({hasText:"Lưu thành viên"});
+  await add.locator("input[name=target]").fill(code);
+  await add.locator("select[name=role]").selectOption("manager");
+  await add.locator("button").click();
+  await host.getByText("Đã lưu thay đổi.").waitFor();
+  await loginManager(mobile,address,password,"/office");
+  await go(desktop,"/office?m=director");
+  await desktop.locator("textarea[name=note]").fill("Phiếu cũ chưa gửi");
+  const tab = await desktop.context().newPage();
+  await go(tab,"/office");
+  const select = p=>p.locator("header select[name=target]");
+  const original = await select(tab).inputValue();
+  const target = await select(tab).locator("option").filter({hasText:"Văn phòng cộng tác"}).getAttribute("value");
+  assert.ok(target && target !== original);
+  await select(tab).selectOption(target);
+  await tab.locator('header [value=switch]').click();
+  await tab.waitForURL("**/office?m=home&status=saved");
+  assert.equal(await select(tab).inputValue(), target);
+  await tab.getByText("Chưa có quyền xem").first().waitFor();
+  await desktop.locator("[value=create]").click();
+  await desktop.waitForURL("**/office?m=director&status=error");
+  await mobile.reload();
+  assert.equal(await select(mobile).inputValue(),original);
+  await fits(mobile);
+  await mobile.locator(".goal textarea").fill("Việc chỉ thuộc văn phòng chính");
+  await mobile.locator(".goal button").click();
+  await mobile.locator("#task-review").waitFor();
+  await tab.reload();
+  assert.equal(await tab.getByText(/Việc chỉ thuộc|Phiếu cũ chưa gửi/).count(),0);
+  await go(tab,"/office?m=finance");
+  await tab.getByText("Bạn chưa được cấp quyền xem sổ tài chính.").waitFor();
+  await go(host,"/office?m=settings");
+  await host.locator("summary").filter({hasText:code}).click();
+  const form = host.locator("details[open] form").filter({hasText:"Lưu thành viên"});
+  await form.locator("[name=state]").selectOption("revoked");
+  await form.locator("button").click();
+  await host.getByText("Đã lưu thay đổi.").waitFor();
+  await denied(tab,"/office");
+  await mobile.reload();
+  await mobile.locator("#task-review").waitFor();
+  for (const p of [desktop,mobile,host]) await p.context().close();
+}
+
+async function checkTaskLinks(client, id) {
+  const peer = await page();
+  const address = email();
+  await auth(peer, false, address, "Văn phòng B");
+  await peer.setViewportSize({ width: 360, height: 540 });
+  const note = peer.locator(".goal textarea");
+  await note.fill("   ");
+  await peer.locator(".goal button").click();
+  assert.equal(await note.evaluate(el => el.matches(":invalid")), true);
+  await note.fill("Nhiệm vụ riêng B " + "Kiểm tra dữ liệu tiếng Việt dài ".repeat(10));
+  await note.focus();
+  await fits(peer);
+  assert.equal(await peer.locator(".dock").isVisible(), false);
+  await peer.locator(".goal button").click();
+  await peer.locator("#task-review").waitFor();
+  const other = new URL(peer.url()).searchParams.get("id");
+  assert.ok(other && other !== id);
+  for (const query of ["id=", "id=" + randomUUID(), "id=" + id + "&id=" + other, "id=" + other]) {
+    await go(client, "/office?m=director&" + query);
+    await client.getByText("Không tìm thấy nhiệm vụ trong văn phòng này.").waitFor();
+    assert.equal(await client.locator("#task-review").count(), 0);
+    assert.equal(await client.getByText("Nhiệm vụ riêng B").count(), 0);
+  }
+  await client.getByText("Về danh sách nhiệm vụ").click();
+  await client.locator("#task-review").waitFor();
+  assert.equal(await client.locator("#task-review [name=id]").first().inputValue(), id);
+  await go(client, "/office?m=director&id=" + id);
+
+  // Chỉ thay vai trò và thời hạn của tài khoản ngẫu nhiên vừa tạo trên cụm thử.
+  const db = new Client({ connectionString: process.env.ADMIN_DATABASE_URL });
+  await db.connect();
+  try {
+    const account = await db.query(
+      "update studio.office_memberships m set role='viewer' from studio.accounts a where a.email=$1 and a.id=m.account_id and m.role='workspace_owner' returning a.id",
+      [address],
+    );
+    assert.equal(account.rowCount, 1);
+    // Biểu mẫu đã mở trước lúc đổi quyền vẫn phải bị chặn ở máy chủ.
+    await peer.locator("#task-review [value=pause]").click();
+    await peer.waitForURL("**/office?m=director&status=error");
+    const unchanged = await db.query("select paused,version from studio.tasks where id=$1", [other]);
+    assert.deepEqual(unchanged.rows, [{ paused: false, version: 0 }]);
+    await go(peer, "/office?m=director&id=" + other);
+    await peer.reload();
+    await peer.locator("#task-review h3", { hasText: "Nhiệm vụ riêng B" }).waitFor();
+    assert.equal(await peer.locator("[value=create], [value=pause], [value=approve]").count(), 0);
+    await go(peer, "/office");
+    await peer.getByText(/Bạn chỉ có quyền xem/).waitFor();
+    assert.equal(await peer.locator(".goal").count(), 0);
+    await fits(peer);
+    const destinations = await peer.locator("aside nav a").evaluateAll(links=>links.map(link=>link.href));
+    for (const url of destinations) {
+      await peer.goto(url);
+      await peer.locator("main h1").waitFor();
+      assert.equal(await peer.locator("main [value=create],main [value=approve],main [value=pause]").count(),0);
+      await fits(peer);
+    }
+    await denied(peer, "/owner");
+    await go(peer, "/office?m=tools");
+    assert.equal(await peer.getByRole("button", { name:"Kiểm tra ba sàn" }).count(), 0);
+    const expired = await db.query(
+      "update studio.sessions set expires=now()-interval '1 second' where account_id=$1",
+      [account.rows[0].id],
+    );
+    assert.equal(expired.rowCount, 1);
+    await denied(peer, "/office");
+  } finally {
+    await db.end();
+    await peer.context().close();
+  }
+}
+
 async function fits(p) {
   await p.evaluate(() => document.fonts.ready);
   assert.ok(
@@ -55,13 +194,21 @@ async function fits(p) {
   );
 }
 async function matrix(p, name) {
-  for (const width of [360, 390, 768, 1440]) {
+  for (const width of [360, 390, 768, 1024, 1440]) {
     await p.setViewportSize({ width, height: 900 });
     for (const theme of ["light", "dark"]) {
       if ((await p.locator("html").getAttribute("data-theme")) !== theme)
         await p.locator(".theme").click();
       await p.waitForSelector("html[data-theme=" + theme + "]");
       await fits(p);
+      if (screens && ["overview","owner","storefront"].includes(name) && [390,1440].includes(width)) {
+        await mkdir(screens, { recursive: true });
+        const portal = name === "overview" ? "office" : name;
+        await p.screenshot({
+          path: [screens + "/" + portal, width === 390 ? "mobile" : "desktop", theme].join("-") + ".png",
+          animations: "disabled",
+        });
+      }
       if (
         screens &&
         (width === 1440 || width === 390) &&
@@ -76,8 +223,8 @@ async function matrix(p, name) {
     }
   }
   await p.locator(".theme").click();
-  if (await p.locator(".desktop").count()) {
-    await p.locator(".desktop").click();
+  if (await p.locator("button.desktop").count()) {
+    await p.locator("button.desktop").click();
     await p.locator(".compact").waitFor();
     await fits(p);
   }
@@ -92,8 +239,10 @@ async function navigation(p, n) {
     await p.locator("header .mobile").click();
     await p.getByTitle(title, { exact: true }).click();
     await p.waitForURL(url);
+    await p.locator("aside nav a[aria-current=page]").waitFor({state:"attached"});
+    assert.equal(await p.locator("aside nav a[aria-current=page]").getAttribute("title"), title);
     await p
-      .getByRole("heading", { level: 1, name: title, exact: true })
+      .getByRole("heading", { level: 1, name: title === "Tổng quan" ? "Tổng quan văn phòng" : title, exact: true })
       .waitFor();
     await fits(p);
   }
@@ -106,27 +255,100 @@ try {
     admin = await page();
   await go(client, "/");
   await client.waitForURL(base + "/storefront");
+  assert.equal(await client.locator("html").getAttribute("data-theme"), "dark");
+  await client.locator(".theme").click();
+  await client.reload();
+  await client.waitForSelector("html[data-theme=light]");
   await matrix(client, "storefront");
+  for (const anchor of ["features", "process", "plans", "help"]) {
+    await client.locator('a[href="/storefront#' + anchor + '"]').first().click();
+    await client.waitForURL(base + "/storefront#" + anchor);
+    await client.locator("#" + anchor).waitFor();
+  }
+  await client.getByText(/Gói dự kiến, chưa mở thanh toán/).waitFor();
   await denied(client, "/owner");
   await denied(client, "/office");
-  await auth(client, false);
+  const manager = email();
+  await auth(client, false, manager);
   await denied(client, "/owner");
   await go(client, "/office");
-  await navigation(client, 16);
-  await client.getByLabel("Tìm chức năng").click();
+  await matrix(client, "overview");
+  await client.locator("button.desktop").click();
+  await client.locator(".shell:not(.compact)").waitFor();
+  assert.equal(await client.locator("aside").evaluate(el => el.offsetWidth),252);
+  await client.evaluate(() => window.scrollTo(0,document.body.scrollHeight));
+  await client.getByText("Chưa đo mức tiêu thụ AI").waitFor();
+  assert.equal(await client.locator(".navGroup").count(), 4);
+  assert.equal(await client.locator(".metrics .panel").count(), 4);
+  await client.getByText("Chưa đủ dữ liệu", {exact:true}).waitFor();
+  await client.locator(".metrics a").last().click();
+  await client.locator("#pending").waitFor();
+  await client.goBack();
+  await client.locator(".metrics").waitFor();
+  await client.reload();
+  await client.locator(".goal").waitFor();
+  await navigation(client, 15);
+  for (const [parent, child] of [["strategy","campaign"],["sales","customers"]]) {
+    await go(client, "/office?m=" + parent);
+    await client.locator('main nav a[href="?m=' + child + '"]').click();
+    await client.waitForURL(base + "/office?m=" + child);
+    await client.reload();
+    await client.locator('aside a[aria-current][href="?m=' + parent + '"]').waitFor({state:"attached"});
+    await fits(client);
+  }
+  if (process.env.CHECK_DISCOVERY === "yes") {
+    await go(client, "/office?m=tools");
+    const localAI = client.getByRole("region", {name:"Ollama cục bộ"});
+    await localAI.getByText("Kiểm tra Ollama").click();
+    await localAI.getByText(/đã tạo phản hồi thử thành công/).waitFor();
+    const markets = client.getByRole("region", {name:"Kiểm tra nguồn hàng"});
+    await markets.getByText("Kiểm tra ba sàn").click();
+    await markets.getByText("Shopee công khai", { exact: true }).waitFor();
+    await markets.getByText("Lazada", { exact: true }).waitFor();
+    await markets.getByText("Tiki", { exact: true }).waitFor();
+    await markets.getByText(/Nguồn đang giới hạn truy cập/).waitFor();
+    await matrix(client, "tools");
+    await go(client, "/office");
+  }
+  const search = client.getByRole("button", {name:"Tìm chức năng"});
+  await search.focus();
+  await client.keyboard.press("Enter");
+  await client.getByRole("dialog").waitFor();
+  await client.keyboard.press("Escape");
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  await search.click();
   await client.fill("[type=search]", "giam doc");
   await client.locator(".pop a").click();
+  await client.waitForURL(base + "/office?m=director");
+  await client.locator("[value=create]").waitFor();
   await client.fill(
     "textarea[name=note]",
     "Tìm tai nghe không dây dưới 500.000 đồng",
   );
+  const mobile = await page();
+  await loginManager(mobile, manager, password, "/office");
+  await go(mobile, "/office?m=director");
+  await client.setViewportSize({ width: 1440, height: 900 });
   await client.locator("[value=create]").click();
-  await client.locator("[value=pause]").click();
+  await client.locator("[value=pause]").waitFor();
+  await mobile.reload();
+  await mobile.locator("#task-review h3", { hasText: "Tìm tai nghe" }).waitFor();
+  await mobile.locator("[value=pause]").click();
+  await mobile.locator("[value=resume]").waitFor();
+  await client.reload();
+  await client.locator("[value=resume]").waitFor();
+  await mobile.locator("header .mobile").click();
+  await mobile.getByTitle("Đăng xuất").click();
+  await mobile.waitForURL(base + "/storefront");
+  await denied(mobile, "/office");
+  await loginManager(mobile, manager, password, "/office");
+  await client.reload();
   await client.locator("[value=resume]").click();
   await client.locator("[value=pause]").waitFor();
   await matrix(client, "office");
   const id = new URL(client.url()).searchParams.get("id");
   assert.ok(id);
+  await checkTaskLinks(client, id);
   const coordination = client.getByRole("region",{name:"Điều phối phòng ban"});
   await coordination.getByText("Phân công phòng ban",{exact:true}).click();
   await coordination.locator("[name=destination]").selectOption("market");
@@ -489,7 +711,7 @@ try {
         await quotes.getByText("Trình đơn dự kiến").click();
         await quotes.getByText("Khách thử · Chờ duyệt").waitFor();
       }
-      for (const width of [360, 390, 768, 1440]) {
+      for (const width of [360, 390, 768, 1024, 1440]) {
         await client.setViewportSize({ width, height: 844 });
         await fits(client);
         await client.locator(".theme").click();
@@ -534,7 +756,7 @@ try {
         await dashboard.getByText(value, { exact: true }).first().waitFor();
       await dashboard.getByText("Chi tiết theo sản phẩm (1)").click();
       await dashboard.getByRole("link", { name: /Đang bán hàng/ }).waitFor();
-      for (const width of [360, 390, 768, 1440]) {
+      for (const width of [360, 390, 768, 1024, 1440]) {
         await client.setViewportSize({ width, height: 844 });
         await fits(client);
         await client.locator(".theme").click();
@@ -739,6 +961,14 @@ try {
     await assistant.getByText("Điền điểm cần kiểm tra vào ô trống").click();
     assert.equal(await client.inputValue("[name=risk]"), "Ghi chú tự nhập");
     await fits(client);
+    await go(client, "/office");
+    await client.locator(".metrics a").last().click();
+    const pending = client.locator("#pending a").filter({hasText:"Duyệt sản phẩm"});
+    await pending.first().waitFor();
+    const expected = new URL(directorUrl).searchParams.get("id");
+    await client.locator('#pending a[href*="' + expected + '"]').click();
+    await client.locator("#task-review").waitFor();
+    assert.equal(new URL(client.url()).searchParams.get("id"), expected);
     await client.goto(directorUrl);
     await director.getByText("Sản phẩm đang chờ duyệt").waitFor();
     assert.equal(await director.getByText("Trình quản lý duyệt").count(), 0);
@@ -817,6 +1047,24 @@ try {
       assert.ok(await client.locator('a[href="' + link + '"]').count());
     }
   }
+  // Tái hiện văn phòng thử bổ sung đã dùng để chụp ảnh Owner 01B.
+  const touch = await page();
+  await touch.setViewportSize({ width: 390, height: 800 });
+  await auth(touch, false, email(), "Nhóm tiếp thị và chăm sóc khách hàng thử nghiệm");
+  const submit = touch.locator(".goal button");
+  await touch.fill(".goal textarea", "Thử trạng thái đang gửi");
+  await touch.route("**/office", async route => {
+    if (route.request().method() === "POST")
+      await new Promise(resolve => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await submit.click();
+  await touch.locator(".goal [aria-busy=true]").waitFor();
+  assert.ok(await submit.isDisabled());
+  await touch.locator("#task-review").waitFor();
+  await go(touch, "/office");
+  assert.deepEqual(await touch.locator(".metrics a strong").allTextContents(), ["1", "0"]);
+  await touch.context().close();
   await auth(admin, true);
   await denied(admin, "/office");
   await go(admin, "/owner");
@@ -831,13 +1079,173 @@ try {
   await form.locator("button").click();
   await admin.getByText("Đã lưu thay đổi.").waitFor();
   await denied(client, "/office");
+  await denied(mobile, "/office");
+  await mobile.context().close();
+  const refused = "/storefront?auth=login&error=invalid";
+  await loginManager(client, manager, password, refused);
+  const auditDb = new Client({ connectionString: process.env.ADMIN_DATABASE_URL });
+  await auditDb.connect();
+  try {
+    const stale = await auditDb.query(
+      "select 1 from studio.sessions s join studio.accounts a on a.id=s.account_id where a.email=$1",
+      [manager],
+    );
+    assert.equal(stale.rowCount, 0, "Đăng nhập bị từ chối không để lại phiên");
+  } finally {
+    await auditDb.end();
+  }
+  await form.locator("select").selectOption("yes");
+  await form.locator("[name=limit]").fill("0");
+  await Promise.all([
+    admin.waitForResponse(r => r.request().method() === "POST" && r.url().includes("/owner")),
+    form.locator("button").click(),
+  ]);
+  await go(admin, "/owner?m=limits");
+  assert.equal(await form.locator("[name=limit]").inputValue(), "0");
+  assert.equal(await form.locator("select").inputValue(), "yes");
+  await go(admin, "/owner?m=audit");
+  await admin.getByText(/Mở quyền · Hạn mức 0/).first().waitFor();
+  await go(admin, "/owner?m=accounts");
+  await admin.getByText(manager).first().waitFor();
+  await denied(client, "/office");
+  await loginManager(client, manager, randomUUID(), refused);
+  await loginManager(client, manager, password, "/office");
+  await go(client, "/office?m=director");
+  await go(client, "/office");
+  await client.locator(".directorBox").getByText("Đã đạt hạn mức nhiệm vụ.").waitFor();
+  assert.equal(await client.locator(".goal").count(), 0);
+  await go(client, "/office?m=director");
+  await client.fill("textarea[name=note]", "Vượt hạn mức");
+  await client.click("[value=create]");
+  await client.getByText("Đã đạt hạn mức nhiệm vụ.").waitFor();
   await admin.locator("header .mobile").click();
   await admin.getByTitle("Đăng xuất").click();
   await admin.waitForURL(base + "/storefront");
   await denied(admin, "/owner");
+  await checkOfficeSwitch();
+  const planner=await page();
+  await auth(planner,false);
+  await go(planner,"/office?m=director");
+  const panel=planner.locator("#objectives");
+  await panel.locator("[name=objective]").fill("Thiết kế website giới thiệu dịch vụ");
+  const commands=["planGoal","approve","start","fixture","accept","pause","resume"];
+  for(const [version,op] of commands.entries()){
+    await panel.locator("button[value="+op+"]").click();
+    await panel.locator("article > form [name=version][value='"+version+"']").waitFor({state:"attached"});
+  }
+  await planner.reload();
+  await panel.getByText(/Đầu vào đã duyệt v3/).waitFor();
+  assert.equal(await panel.locator("li").count(),8);
+  assert.equal(await panel.getByText(/nguồn hàng/).count(),0);
+  for(const width of [360,390,768,1024,1440]){
+    await planner.setViewportSize({width,height:844});
+    assert.ok(await planner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Kế hoạch ở "+width);
+  }
+  await go(planner,"/office");
+  await planner.locator(".goal textarea").fill("Tìm sản phẩm Affiliate và lập kế hoạch Marketing");
+  await planner.locator(".goal button").click();
+  await panel.locator("article").filter({hasText:"Kinh doanh"}).getByText(/Danh sách nguồn hàng/).waitFor();
+  await go(planner,"/office?m=tasks");
+  await planner.locator("#pending a").filter({hasText:"Affiliate"}).click();
+  await planner.waitForURL(/director#goal-/);
+  const anchor=new URL(planner.url()).hash;
+  await panel.locator(anchor+" [value=approve]").waitFor();
+  const assigned = panel.locator(anchor);
+  await assigned.locator("[value=approve]").click();
+  const execution = assigned.locator("details").filter({has: planner.locator("[name=execute]")});
+  await execution.locator("summary").click();
+  await execution.locator("[name=origin]").selectOption("fixture");
+  await execution.locator("[name=payload]").fill(JSON.stringify({
+    source:"Phòng thử", asOf:"2026-01-05", mode:"Affiliate", audience:"Sinh viên",
+    products:[{name:"Bút",supplier:"Xưởng thử",price:100000,rate:10,terms:"Sau đối soát",other:2000}],
+    orders:10, ads:16000,
+  }));
+  await execution.locator("[value=run]").click();
+  await assigned.getByText(/bình quân 100000/).waitFor();
+  await planner.reload();
+  await assigned.locator("[value=accept]").click();
+  await assigned.getByText(/draft.market · Đã duyệt/).waitFor();
+  if (!(await execution.evaluate(x=>x.open))) await execution.locator("summary").click();
+  await execution.locator("[value=auto]").click();
+  await assigned.locator("[value=off]").waitFor();
+  const nextURL = planner.url();
+  const context = planner.context();
+  await planner.close();
+  const workerURL=new URL(process.env.DATABASE_URL);
+  workerURL.username="studio_runner";
+  workerURL.password=randomUUID();
+  const labDB = new Client({connectionString:process.env.ADMIN_DATABASE_URL});
+  await labDB.connect();
+  try{
+    await labDB.query("alter role studio_runner password '"+workerURL.password+"'");
+  }finally{await labDB.end()}
+  await promisify(execFile)(process.execPath,["worker.mjs","--once"],{env:{
+    PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH,WORKER_DATABASE_URL:workerURL.href
+  }});
+  const reopened=await context.newPage();
+  await reopened.goto(nextURL);
+  const resultCard=reopened.locator(anchor);
+  await resultCard.getByText(/draft.source · Đã kiểm tra cấu trúc/).waitFor();
+  await resultCard.locator("[value=off]").click();
+  await resultCard.locator("[value=off]").waitFor({state:"detached"});
+  await resultCard.locator("[name=runState]").selectOption("approved");
+  await resultCard.getByText("Lọc lịch sử").click();
+  await reopened.waitForURL(/runState=approved/);
+  await resultCard.getByText(/draft.market · Đã duyệt/).waitFor();
+  assert.equal(await resultCard.getByText(/draft.source · Đã kiểm tra/).count(),0);
+  // Independent accounts are not needed. Each device signs in with its own cookie.
+  const desk = await page(), phone = await page(), shared = email();
+  await desk.setViewportSize({width:1440,height:900});
+  await auth(desk,false,shared);
+  await loginManager(phone,shared,password,"/office");
+  await go(desk,"/office?m=director");
+  await desk.locator("#objectives [name=objective]").fill("Tìm sản phẩm Affiliate cho sinh viên");
+  await desk.locator("#objectives [value=planGoal]").click();
+  const current = p => p.locator("#objectives article").filter({hasText:"Affiliate"});
+  await current(desk).locator("[value=approve]").waitFor();
+  await go(phone,"/office?m=director");
+  const mobileGoal=current(phone);
+  await mobileGoal.locator("[value=approve]").click();
+  await mobileGoal.locator("details").filter({has:phone.locator("[name=payload]")}).locator("summary").click();
+  await mobileGoal.locator("[name=origin]").selectOption("fixture");
+  await mobileGoal.locator("[name=payload]").fill(JSON.stringify({
+    source:"Thử đồng bộ",asOf:"2026-06-05",mode:"Affiliate",audience:"Sinh viên",
+    products:[{name:"Bút",supplier:"Xưởng thử",price:100000,rate:10,terms:"Sau đối soát",other:2000}],
+    orders:10,ads:16000,
+  }));
+  await mobileGoal.locator("[value=auto]").click();
+  await mobileGoal.locator("[value=off]").waitFor();
+  for(const kind of ["market","source","analysis","strategy","content","calendar"]){
+    await promisify(execFile)(process.execPath,["worker.mjs","--once"],{env:{
+      PATH:process.env.PATH,LD_LIBRARY_PATH:process.env.LD_LIBRARY_PATH,WORKER_DATABASE_URL:workerURL.href
+    }});
+    await desk.reload();
+    await current(desk).getByText("draft."+kind+" · Đã kiểm tra cấu trúc",{exact:false}).waitFor();
+    await phone.reload();
+    await mobileGoal.locator("[value=accept]").click();
+    await mobileGoal.getByText("draft."+kind+" · Đã duyệt").waitFor();
+  }
+  await mobileGoal.locator("[value=off]").click();
+  await mobileGoal.locator("[value=off]").waitFor({state:"detached"});
+  await desk.reload();
+  const history=current(desk);
+  await history.getByText("Trang sau",{exact:true}).click();
+  await history.getByText("draft.market · Đã duyệt").waitFor();
+  await history.getByText("Trang trước",{exact:true}).click();
+  await history.getByText("draft.calendar · Đã duyệt").waitFor();
+  await history.locator("[name=step]").selectOption({index:1});
+  await history.locator("[name=since]").fill("2020-01-01");
+  await history.locator("[name=runState]").selectOption("approved");
+  await history.getByText("Lọc lịch sử").click();
+  await history.getByText("draft.market · Đã duyệt").waitFor();
+  assert.equal(await history.getByText("draft.calendar · Đã duyệt").count(),0);
+  await priceFlow(desk,go);
+  await signalFlow(desk,go,"Gia dụng mẫu","Máy xay;index;Mẫu thử;VN 01;2025-01-01;1,2,3,4,5,6,7,8,9,10,11,12,13,14");
+  console.log("02E · 2 context, 6 lượt có duyệt, phân trang, lọc ngày, bước và trạng thái");
+  console.log("Kế hoạch website, chuyển giao, tải lại, điều hướng Affiliate và liên kết duyệt");
   assert.deepEqual(errors, []);
   console.log(
-    "Đạt 3 giao diện × 4 kích thước × 2 chế độ, 29 mục, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",
+    "Đạt 3 giao diện × 5 kích thước × 2 chế độ, 28 mục chính, 2 tab, 11 phiếu sau tải lại, quy trình, thu hồi và chặn truy cập",
   );
 } finally {
   await browser.close();

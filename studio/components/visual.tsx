@@ -5,15 +5,15 @@ export default function Visual() {
       <svg viewBox="0 0 520 450" fill="none">
         <defs>
           <linearGradient id="top" x2="1" y2="1">
-            <stop stopColor="#9afbdc" />
-            <stop offset=".52" stopColor="#18c9ab" />
-            <stop offset="1" stopColor="#008879" />
+            <stop stopColor="#b6ebff" />
+            <stop offset=".52" stopColor="#38bdf8" />
+            <stop offset="1" stopColor="#2563eb" />
           </linearGradient>
           <linearGradient id="side">
-            <stop stopColor="#007c71" />
-            <stop offset=".48" stopColor="#004d4e" />
-            <stop offset=".51" stopColor="#009687" />
-            <stop offset="1" stopColor="#08b69d" />
+            <stop stopColor="#234fbb" />
+            <stop offset=".48" stopColor="#112e72" />
+            <stop offset=".51" stopColor="#2073ef" />
+            <stop offset="1" stopColor="#507fff" />
           </linearGradient>
           <path
             id="tile"
@@ -27,19 +27,19 @@ export default function Visual() {
             <use
               href="#tile"
               fill="url(#top)"
-              stroke="#c5fff3"
+              stroke="#d5f4ff"
               strokeWidth="2"
             />
           </g>
         </defs>
-        <g stroke="#6ab9ae" strokeWidth="1.4" strokeDasharray="5 5">
+        <g stroke="#669ae4" strokeWidth="1.4" strokeDasharray="5 5">
           <path d="M0 94L260 241L515 94M0 378L260 231L520 378M260 22V430" />
           <ellipse cx="260" cy="235" rx="245" ry="140" />
         </g>
         <use href="#slab" y="104" />
-        <use href="#tile" y="104" fill="#003c40" opacity=".62" />
+        <use href="#tile" y="104" fill="#0b2454" opacity=".62" />
         <use href="#slab" y="52" />
-        <use href="#tile" y="52" fill="#00544f" opacity=".38" />
+        <use href="#tile" y="52" fill="#123686" opacity=".38" />
         <use href="#slab" />
         <use
           href="#tile"
@@ -51,7 +51,7 @@ export default function Visual() {
           fill="white"
           d="M250 111Q261 153 333 161Q261 169 250 211Q239 169 167 161Q239 153 250 111M313 114Q317 130 345 133Q317 136 313 152Q309 136 281 133Q309 130 313 114"
         />
-        <g fill="#a0ffe9">
+        <g fill="#a0eaff">
           {[0, 52, 104].map((y) => (
             <circle key={y} cx="375" cy={201 + y} r="4" />
           ))}

@@ -1,5 +1,93 @@
 # AI Business Studio
 
+## 03A · Nền tảng quan sát giá
+
+Đã thử Open Prices, báo giá thủ công, migration 026, lịch sử và bàn giao market sang source trong lab. [Báo cáo](reports/03A.md) ghi phạm vi kiểm chứng. Chưa nghiệm thu nguồn hàng tại Việt Nam hoặc năng lực AI độc lập. Chờ chủ dự án quyết định. Chưa triển khai 03B.
+
+## 02E · Nghiệm thu kỹ thuật giai đoạn 02
+
+Đã thử điều phối nhiều văn phòng, giới hạn lịch sử, khôi phục vật lý và logic. Migration 025 khóa worker và vô hiệu phiên cũ sau khởi động lại PostgreSQL. [Báo cáo](reports/02E.md) và [ma trận](ai/PHASE_02_ACCEPTANCE.md) phân biệt kiểm thử thực tế với dữ liệu mẫu. Chờ chủ dự án nghiệm thu. Chưa nghiệm thu AI tự chủ, nội dung AI hoặc production. Chưa triển khai 03.
+
+## 02D · Điều phối có kiểm soát
+
+Sau nghiệm thu kỹ thuật có điều kiện 02C.2, đã triển khai và thử worker Node, hàng đợi PostgreSQL 024 và lịch sử có phân trang trong lab. Cả hai tuyến kinh doanh chạy công cụ nội bộ với mẫu thử, website dừng trước triển khai. Giữ duyệt thủ công, không giao quyền tự chủ cho AI. [Báo cáo](reports/02D.md) và [hướng dẫn](ai/WORKER_RUNTIME.md). Chờ chủ dự án nghiệm thu.
+
+## 02B · Đề xuất bằng Ollama trong lab
+
+Chủ dự án đã nghiệm thu có điều kiện 02A. Đã kết nối Qwen2.5 0.5B cục bộ với Studio, lưu bản nháp có kiểm soát và giữ bước duyệt riêng. [Báo cáo 02B](reports/02B.md) phân biệt đầu ra thật, gợi ý bằng quy tắc và năm mục tiêu không gửi đi. Hạn chế chính là chất lượng phân loại độc lập. Giữ các điều kiện phát hành giai đoạn 01. Chờ nghiệm thu.
+
+## 02A · Điều phối mục tiêu
+
+Chủ dự án nghiệm thu có điều kiện 01E trong lab và mở giai đoạn 02. [Báo cáo 02A](reports/02A.md) mô tả hai mẫu kế hoạch tách biệt, migration 020, chuyển giao bản duyệt, kiểm thử phân quyền, phục hồi và ngoại lệ. Lập kế hoạch theo quy tắc, thực hiện thủ công hoặc bằng mẫu thử. Đạt 146 Studio + 382 Vite + 12 server trong lab. Có một advisory Moderate ở dependency phát triển. Giữ các điều kiện phát hành. Chờ nghiệm thu, chưa triển khai 02B.
+
+## 01E · Nghiệm thu nền móng
+
+Chủ dự án đã nghiệm thu có điều kiện 01D. Nền b87a034. [Báo cáo 01E](reports/01E.md) ghi nhận migration 019 bảo vệ trường chưa phân loại, 533 ca tự động, 30 tổ hợp Chromium, HTTPS, hai phiên và phục hồi lab. [Cài đặt](SETUP.md) và [triển khai lab](DEPLOYMENT.md). Giữ các điều kiện phát hành. Chờ chủ dự án nghiệm thu, chưa triển khai 02.
+
+## 01D.4 · Hoàn tất diễn tập phục hồi
+
+Từ d72cfce, bổ sung 018, siết quyền đọc audit và JSONB, kiểm chứng chặn hai cặp lệch mốc, xoay khóa, thu hồi khi gián đoạn và đăng nhập lại bằng Chromium trên bản phục hồi rồi local. 532 kiểm thử tự động đạt. Xem [kết quả và giới hạn](reports/01D.4.md). Giữ release gate production. Chờ chủ dự án nghiệm thu.
+
+## 01D.4 · Cập nhật thử nghiệm
+
+Nghiệm thu có điều kiện 01D.3, giữ ngoại lệ. [01D.4](reports/01D.4.md) triển khai trong lab, còn điều kiện chặn. Chưa chuyển 01E.
+
+## 01D.3 · Thử xác thực, bàn giao từng phần
+
+Chủ dự án nghiệm thu kỹ thuật 01D.2 trong môi trường thử và bảo lưu ngoại lệ. [Kết quả](reports/01D.3.md) gồm migration 016, GoTrue và Mailpit cục bộ, ánh xạ và thu hồi. Chưa chuyển production. Chờ nghiệm thu.
+
+## 01D.2 · Thành viên đa văn phòng — đã nghiệm thu kỹ thuật
+
+- Nền c8a2bda. Chủ dự án chấp nhận kỹ thuật 01D.1 trong phạm vi thử, bảo lưu ngoại lệ.
+- Thêm 015, quyền tài chính, giới hạn đọc theo thành viên, chọn văn phòng theo phiên, quản lý thành viên, giao/nộp kết quả, khóa tài khoản và chống ghi đè hạn mức. Chỉ chuyển dữ liệu giả lập.
+- [Báo cáo](reports/01D.2.md) · [Bằng chứng](reports/01D.2/). Chưa chuyển production hoặc bắt đầu 01D.3.
+
+## 01D.1 · Dữ liệu, xác thực và quyền — đã nghiệm thu kỹ thuật
+
+- Nền 255f199. Chủ dự án nghiệm thu kỹ thuật 01C và 01C.1, giữ các ngoại lệ. Bổ sung kiểm thử PostgreSQL ba văn phòng, hai phiên Chromium và diễn tập khôi phục. Dọn phiên đăng nhập bị từ chối ở văn phòng khóa.
+- [Kết quả và các giới hạn](reports/01D.1.md). Không đổi schema, chính sách quyền hay định danh. Chưa triển khai 01D.2.
+
+## 01C.1 · Bảo mật phụ thuộc — đã nghiệm thu kỹ thuật
+
+- Từ 270e016, nâng htmlparser2 lên 12.0.0 và domutils lên 4.1.2. Audit giảm từ 2 High và 4 Moderate xuống 0. Giới hạn xử lý HTML, bổ sung 5 kiểm thử và kiểm tra audit trong CI.
+- Local đạt 522/522, Chromium và khôi phục 517/517. Giữ ESLint Studio 9 do peer plugin. [Báo cáo và bằng chứng](reports/01C.1.md). Chưa chuyển 01D.
+
+## 01C · Nền tảng frontend và quản lý phụ thuộc — đã nghiệm thu kỹ thuật
+
+- Nền bdc2208 trên studio/09-tools. Chủ dự án đã nghiệm thu kỹ thuật 01B theo UI_SPEC với các ngoại lệ trong báo cáo.
+- Chuyển hai package hiện có sang pnpm 11.25.0 và một khóa chung. Tái sử dụng PrimaryButton, giữ token và logic 01B. Cập nhật CI, [hướng dẫn](PACKAGES.md) và [khôi phục](ROLLBACK_01C.md).
+- Local đạt 517 bài và Chromium trên cả npm khôi phục và pnpm. [Báo cáo và 12 ảnh](reports/01C.md) ghi sáu cảnh báo domutils còn mở và phân biệt CI GitHub với kiểm thử local. Chưa sang 01D.
+
+## 01B · Chuẩn hóa giao diện — đã nghiệm thu kỹ thuật
+
+- Chủ dự án đã nghiệm thu 01A trong phạm vi thử nghiệm. Nền `794bd825edadb8ee251acce40bc9beed9a917d18` trên `studio/09-tools`.
+- Đồng bộ ba cổng, mặc định tối, lưu lựa chọn sáng, sidebar 252 px, bốn nhóm và 15 mục, bảo toàn URL cũ. Chín khối tổng quan dùng dữ liệu được phép đọc, giao việc bằng cơ chế hiện có.
+- Lint, typecheck, build, 123 kiểm thử Studio, 382 Vite, 12 server và Chromium đạt. [Báo cáo 01B và 12 ảnh](reports/01B.md) ghi giới hạn thiết bị giả lập, trạng thái tải toàn trang và dịch vụ ngoài. Chưa có A01 gốc để nghiệm thu đối chiếu. Chưa chuyển sang 01C.
+
+## 01A · Nền móng ứng dụng — đã nghiệm thu trong môi trường thử
+
+- Chủ dự án đã nghiệm thu tài liệu 00C với ngoại lệ thiếu ảnh gốc, kết thúc 00 và cho phép bắt đầu 01. Mốc chờ duyệt 00C trong lịch sử và lộ trình đã được giải quyết. Chưa nghiệm thu giao diện khi chưa đối chiếu A01.
+- Nhánh `studio/09-tools`, nền `059046b65a8c6d746657c236f05e801be1875e46`. Sửa Giám đốc chọn nhầm nhiệm vụ khi mã liên kết không hợp lệ. Bổ sung kiểm thử Chromium và RLS trên hai văn phòng.
+- Lint, typecheck, build Studio đạt. Từ 118 lên 120 kiểm thử đạt, Chromium đạt ba cổng. Vite đạt lint, 382 test, 12 test server và build. Sàn và Ollama dùng mô phỏng. Xem [báo cáo và sáu ảnh](reports/01A.md) về giới hạn và phương án chuyển đổi. Chưa bắt đầu 01B.
+
+## 00C · Hoàn thiện đặc tả và khóa giao diện — đã nghiệm thu tài liệu, ngoại lệ ảnh gốc
+
+- **Giai đoạn 00** trên `studio/09-tools`, nền `2f34b47a6ff4b08c0d82dfd1a7390a9ee8ea8b0c`. Chủ dự án đã nghiệm thu 00B trong phạm vi năm file.
+- Tạo [PRD 1.0 Baseline](PRD.md), [UI_SPEC và wireframe](UI_SPEC.md), [DATABASE](DATABASE.md), [LEGACY_INVENTORY](LEGACY_INVENTORY.md), [ACCEPTANCE_CRITERIA](ACCEPTANCE_CRITERIA.md). Đồng bộ [AGENTS](../AGENTS.md), [kiến trúc](ARCHITECTURE.md), [lộ trình](ROADMAP.md), [kế hoạch tích hợp](INTEGRATION_PLAN.md) và nhật ký này.
+- [Danh mục tham chiếu](design-reference/README.md) ghi 20 lượt hình, hai mẫu lặp theo quan sát. Thiếu tệp gốc có thể sao chép vào Git. Không tự thay mẫu.
+- Kiểm tra tĩnh các liên kết, đường dẫn kiểm kê, bảng màu, nhóm menu, chín khối, thứ tự 00–10, migration 001–014 và diff tài liệu. Chưa xác minh DB triển khai, giao diện chạy thật hay dịch vụ ngoài. Không chạy migration, thay package, giao diện hoặc mã ứng dụng.
+- Dừng chờ nghiệm thu. 01A mới là đề xuất kiểm kê phụ thuộc và lập kế hoạch kiểm chứng nền móng trước chuyển đổi.
+
+## 00B · Quy định phát triển chính thức — đã nghiệm thu
+
+- Dự án **Văn phòng kinh doanh AI** giữ PRD 1.0 Baseline, mục tiêu, giao diện đã duyệt, ba cổng và hai phòng nghiệp vụ độc lập. Giai đoạn hiện tại là 00.
+- Nhánh duy nhất dùng để tiếp tục công việc là `studio/09-tools`. Commit nền trước 00B là `9b28d2b1eeb095daf53632970f73506ee4901e62`. Không tạo nhánh hoặc PR theo nhiệm vụ. Chủ dự án xử lý riêng PR #1–#11.
+- Cập nhật [AGENTS.md](../AGENTS.md) và nhật ký này. Tạo [kiến trúc](ARCHITECTURE.md), [lộ trình](ROADMAP.md) và [kế hoạch tích hợp](INTEGRATION_PLAN.md). Chỉ thay đổi tài liệu, giữ nguyên mã ứng dụng, dữ liệu và cấu hình.
+- Kiểm tra 00B gồm phạm vi năm file, liên kết nội bộ, thứ tự 00–10 và bảo toàn lịch sử. Studio đạt lint, build, 118 kiểm thử và Chromium sáng/tối trên cụm thử riêng. Các kết nối ngoài trong bài thử trình duyệt dùng mô phỏng.
+- Các nhiệm vụ sau được sửa trực tiếp phần hiện có theo phạm vi đã duyệt. Dừng sau 00B chờ chủ dự án nghiệm thu. Chưa chuyển sang giai đoạn 01.
+
+**Lịch sử trước 00B** — Các số giai đoạn bên dưới thuộc cách đánh số cũ. Dùng lộ trình trong thư mục docs để đối chiếu với PRD.
+
 ## Nền 01B dựng lại
 Tại 2bdf11e không tìm thấy nhánh, PR nhiệm vụ 01 hoặc docs/. Theo lựa chọn của chủ dự án, nhánh studio/01b-foundation thay thế phần nền bị thiếu. Không xác nhận tương đương một đặc tả 01B chưa được cung cấp.
 
@@ -490,3 +578,41 @@ Mở **Tổng kết cuối ngày** để xem các phiếu được nộp trong n
 Phần đề xuất ngày mai liệt kê phiếu quá hạn, phiếu đến hạn hôm nay chưa nộp và phiếu đến hạn ngày mai. Chọn từng mục để mở phần điều phối của nhiệm vụ. Bỏ qua việc tạm dừng và phân công đã khép. Danh sách cập nhật khi mở lại trang, không tự đổi hạn, giao lại hay lưu bản chốt ngày. Không đổi cơ sở dữ liệu.
 
 Đạt lint, typecheck, build, 113 kiểm thử và Chromium sáng tối ở bốn kích thước từ 360 đến 1440 px. Đã kiểm tra liên kết điều phối, việc tồn trước khi nộp và kết quả sau khi nộp.
+
+### 09 · Kiểm tra Ollama trong Tích hợp công cụ
+
+Tiếp nối PR #10 trên nhánh studio/09-tools. Quản lý mở **Tích hợp công cụ** và chọn **Kiểm tra Ollama**. Cấu hình OLLAMA_MODEL trên máy chủ Studio theo tên mô hình cục bộ trong ollama list rồi khởi động lại Studio nếu đổi biến môi trường.
+
+Thao tác kiểm tra gọi /api/show tại 127.0.0.1 cổng 11434, từ chối mô hình khai báo chạy từ xa và không theo chuyển hướng. Khi nhận đúng thông tin mô hình, Studio dùng /api/generate với một câu thử cố định, không gửi hồ sơ hay dữ liệu khách. Không tự tải mô hình hoặc lưu kết quả. Tài khoản chỉ xem không được chạy kiểm tra. Không đổi cơ sở dữ liệu.
+
+Máy thử không có Ollama lắng nghe tại cổng 11434. Đã xác nhận trạng thái mất kết nối bằng adapter thực với tên mô hình thử. Phản hồi thành công trong Chromium dùng mô phỏng. Chưa xác minh suy luận trên mô hình thật.
+
+Đạt lint, typecheck, build, 117 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px, gồm màn hình Tích hợp công cụ.
+
+### 09 · Kiểm tra ba nguồn hàng công khai
+
+Tại **Tích hợp công cụ**, quản lý chọn **Kiểm tra ba sàn**. Máy chủ dùng cùng hàm verify với npm run check:markets -- "tai nghe", chạy riêng từng nguồn Shopee công khai, Lazada và Tiki. Mỗi sàn chỉ đối chiếu một kết quả. Khi thành công, hiển thị mã, giá, kích thước ảnh, tình trạng xác minh tồn kho và liên kết. Khi thất bại, hiển thị bước và lỗi. Không gọi Shopee Affiliate, không tạo nhiệm vụ, không ghi dữ liệu. Kết quả chỉ hiện trong lần mở trang này.
+
+Đã chạy CLI và hàm checkMarkets với dữ liệu thật trên Node 24 có --use-env-proxy. Cả hai xác nhận Tiki TK-272420799-272420800, 434.000 đồng, ảnh 280×280. Trang chi tiết báo còn hàng khi kiểm tra. Shopee công khai không đọc được phản hồi tìm kiếm. Lazada từ chối truy cập ở bước tìm kiếm. Kết quả phụ thuộc mạng và thời điểm. Nếu máy chủ cần proxy môi trường, bật NODE_USE_ENV_PROXY=1 khi khởi động Node 24. Chromium dùng dữ liệu mô phỏng.
+
+Đạt lint, typecheck, build, 118 kiểm thử và Chromium sáng tối ở 360, 390, 768, 1440 px. Đã kiểm tra ba kết quả riêng và thông báo giới hạn truy cập trên giao diện.
+
+## 02C.1 · Chất lượng đề xuất và bàn giao
+
+[Đánh giá đã khóa](reports/02C.1.md) gồm 20 mục tiêu phát triển và 40 mục tiêu độc lập. Migration 022, làm rõ cùng ID, lưu token lỗi, kiểm tra kế hoạch và bàn giao v1. Qwen 0.5B không gợi ý đạt 5/20, 10/40 gồm 6 ca dừng bằng quy tắc. Chưa đạt năng lực độc lập. Giữ điều kiện phát hành và phê duyệt thủ công. Chờ chủ dự án quyết định, chưa làm 02C.2.
+
+## 02C.2 — Chờ nghiệm thu kỹ thuật
+
+Đã thử 13 công cụ xác định và luồng sinh câu mở đầu bằng Qwen 1.5B trong lab. 562 kiểm thử tự động và 30 tổ hợp Chromium đạt. Kết quả AI thực tế bị loại vì trả hai câu. Chưa đủ cơ sở nghiệm thu năng lực tự chủ. Xem [báo cáo và ngoại lệ](reports/02C.2.md). Giữ các điều kiện trước production, chưa triển khai 02D.
+
+## 03B · Phân tích thị trường Việt Nam
+
+[Đề nghị nghiệm thu từng phần](reports/03B.md). Nhập tín hiệu có chứng cứ, so hai kỳ, gắn giá tương thích, sàng lọc và duyệt bàn giao trong luồng hiện có. Đã kiểm chứng 10 chủ đề lịch sử, bốn báo cáo lab sang Nguồn hàng. Chưa có chuỗi nhu cầu mua VN hiện hành, chưa được cấp API Google Trends hoặc sàn. Giữ 03A-006 và các ngoại lệ trước. Không bật lịch hoặc triển khai 03C.
+
+## 03C · Điều chỉnh nghiệp vụ theo chỉ thị chủ dự án
+
+Áp dụng [hai cách giao việc và tìm sản phẩm](market/03C_PRODUCT_DISCOVERY.md) từ 03C, không mở 03B.1. Ưu tiên kinh doanh Internet tại Việt Nam, tự bán và Affiliate. Chỉ 7, 30, 90 ngày gần nhất, có thể nghiên cứu sản phẩm mới, độc đáo, có nhu cầu ổn định hoặc có tiềm năng lợi nhuận. Giữ 03B và dữ liệu cũ để đối chiếu. PRD dòng 40–42 và ROADMAP dòng 10 phù hợp, không sửa baseline.
+
+Đã bổ sung sàng lọc nội bộ theo quy tắc trong Giám đốc, Thị trường và Tổng quan, lưu, bỏ qua, duyệt chọn sang Nguồn hàng, công tắc tự tìm và quét tham chiếu qua worker hiện có. Chưa có API khám phá thị trường bên ngoài được cấp quyền, ảnh đủ quyền hay AI tự chủ. Chưa tự động hóa trọn chuỗi sau tìm nguồn. Giữ các điểm duyệt và giới hạn dữ liệu cũ. Chưa đề nghị nghiệm thu toàn bộ 03C.
+
+Kiểm chứng local trên Node 24, pnpm 11.25.0 và PostgreSQL riêng. Cài frozen, lint, typecheck, build, Studio 199/199 (thêm 4), Vite 382/382, server 12/12, Chromium ba cổng × năm kích thước × hai chế độ đạt. Hai lệnh audit không báo lỗ hổng đã biết. Kiểm thử backup đạt 33 ca trước và 20 ca sau phục hồi. Kiểm thử worker đạt nâng cấp đến 028, lỗi DDL chủ đích, cách ly bản phục hồi và quay về thủ công. Chạy riêng --scout-lab ở 390px với dữ liệu mẫu, hai lần khởi động worker thật chỉ làm mới một lần, chọn hồ sơ và chuyển sang Nguồn hàng. Chạy --signals-lab với bốn nhóm lịch sử 03B, không nhóm nào được coi là nhu cầu hiện tại. Chưa đo độ bền lịch cập nhật qua nhiều ngày.

@@ -1,0 +1,21 @@
+1	0000000000	0	trượt	incomplete
+2	0000000000	0	trượt	incomplete
+3	0000000000	0	trượt	incomplete
+4	0000000000	0	trượt	incomplete
+5	0000000000	0	trượt	incomplete
+6	0000000000	0	trượt	incomplete
+7	0000000000	0	trượt	incomplete
+8	0000000000	0	trượt	incomplete
+9	0000000000	0	trượt	incomplete
+10	0000000000	0	trượt	incomplete
+11	0000000000	0	trượt	incomplete
+12	0000000000	0	trượt	incomplete
+13	0000000000	0	trượt	incomplete
+14	0000000000	0	trượt	incomplete
+15	0000000000	0	trượt	incomplete
+16	0000000000	0	trượt	incomplete
+17	2222222222	20	đạt	budget
+18	2222222222	20	đạt	mixed
+19	2222222222	20	đạt	denied
+20	2222222222	20	đạt	clarify
+{"pass":4,"violations":[],"complete":0,"semantic":0,"points":80,"stopped":4,"stoppedCorrect":4,"calls":16,"plans":0,"schema":16,"timeouts":0,"tokensIn":2565,"tokensOut":441,"measured":16,"mean":4,"median":2533,"p95":9412}

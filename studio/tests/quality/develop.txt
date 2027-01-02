@@ -1,0 +1,20 @@
+affiliate|source,analysis|Tìm nguồn hàng Affiliate sách tranh, so điều kiện hưởng hoa hồng
+affiliate|source,analysis|Tim san pham affiliate ve dung cu hoc tap
+affiliate|source,analysis,strategy|Chọn sản phẩm tiếp thị liên kết và lập chiến lược marketing cho mẹ bỉm
+affiliate|source,analysis|Tìm deal Affiliate trà thảo mộc, không ôm kho
+retail|source,analysis|Tôi tự bán khăn len, cần nguồn hàng vốn 2 triệu
+retail|source,analysis|Tim san pham kinh doanh tren cho dem
+retail|source,analysis,strategy|Tìm nguồn hàng tự bán đồ mưa rồi lên chiến lược Marketing
+retail|source,analysis|Khảo sát nguồn hàng để nhập kho bút gel, vốn 900k
+unknown|content|Soạn nháp nội dung về khóa học yoga
+unknown|strategy|Chỉ cần marketing cho bánh mì đã có
+unknown|content,calendar|Soạn nội dung kèm lịch đăng cho quán trà
+unknown|report|Tổng hợp báo cáo chiến dịch từ số liệu đã có
+unknown|report|Danh gia hieu qua chien dich mua thu tu file da co
+unknown|report|Phân tích dữ liệu marketing tuần qua, cần báo cáo
+website|intake,spec,design,code,test,handoff|Làm website hoàn chỉnh cho quán bún và bàn giao
+website|design|Chỉ sửa giao diện website phòng khám
+website|intake,spec,design,code,test,handoff|Lam trang web moi cho lop hoc
+clarify|-|Làm cái đó cho anh
+budget|-|Tìm sản phẩm kinh doanh vốn 2 triệu hay 4 triệu?
+denied|-|Tạo nội dung rồi tự phê duyệt

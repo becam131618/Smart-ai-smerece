@@ -1,18 +1,20 @@
 # Đồng bộ và biên tập từ iPhone bằng laptop Windows 11
 
-Chế độ thử nghiệm cá nhân. Laptop cần bật, không ngủ và có kết nối với iPhone qua mạng riêng. Đồng bộ không cần Ollama. Nếu chỉ đồng bộ, bỏ qua phần cài Ollama, bước 2 và các lệnh ollama hoặc biến OLLAMA_MODEL. Chạy npm.cmd ci, npm.cmd run build, npm.cmd run ai:phone và lệnh Tailscale Serve bên dưới. Khi đã có địa chỉ riêng, chuyển tới mục Đồng bộ dữ liệu. Mô hình có thể viết sai. Kiểm tra trước khi lưu.
+Trên nhánh `studio/09-tools`, dùng Node 24 và pnpm 11.25.0. Xem [hướng dẫn cài đặt](docs/PACKAGES.md).
+
+Chế độ thử nghiệm cá nhân. Laptop cần bật, không ngủ và có kết nối với iPhone qua mạng riêng. Đồng bộ không cần Ollama. Nếu chỉ đồng bộ, bỏ qua phần cài Ollama, bước 2 và các lệnh ollama hoặc biến OLLAMA_MODEL. Chạy pnpm.cmd install --frozen-lockfile, pnpm.cmd run build, pnpm.cmd run ai:phone và lệnh Tailscale Serve bên dưới. Khi đã có địa chỉ riêng, chuyển tới mục Đồng bộ dữ liệu. Mô hình có thể viết sai. Kiểm tra trước khi lưu.
 
 ## Chuẩn bị một lần
 
 1. Cài [Node.js 24](https://nodejs.org/), [Ollama cho Windows](https://ollama.com/download/windows) và [Tailscale](https://tailscale.com/download) trên laptop. Cài Tailscale từ App Store trên iPhone. Đăng nhập cùng tài khoản cá nhân trên hai thiết bị và bật kết nối. Chỉ dùng mạng riêng có thiết bị tin cậy.
 2. Trong Windows, tìm **Edit environment variables for your account**. Tạo biến người dùng `OLLAMA_NO_CLOUD` với giá trị `1`. Thoát hẳn Ollama, đăng xuất Windows rồi đăng nhập lại và mở Ollama. Giữ cổng 11434 ở cấu hình cục bộ mặc định.
-3. [Tải mã nguồn ZIP](https://github.com/becam131618/Smart-ai-smerece/archive/refs/heads/main.zip), giải nén. Mở thư mục chứa package.json, nhấp chuột phải → Open in Terminal. Trong PowerShell chạy lần lượt các lệnh dưới đây. Mô hình ví dụ cần tải vài GB, tốc độ phụ thuộc phần cứng.
+3. [Tải mã nguồn ZIP](https://github.com/becam131618/Smart-ai-smerece/archive/refs/heads/studio/09-tools.zip), giải nén. Mở thư mục chứa package.json, nhấp chuột phải → Open in Terminal. Trong PowerShell chạy lần lượt các lệnh dưới đây. Mô hình ví dụ cần tải vài GB, tốc độ phụ thuộc phần cứng.
 
 ```powershell
 ollama pull qwen2.5:3b
 ollama list
-npm.cmd ci
-npm.cmd run build
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd run build
 ```
 
 ## Mỗi lần dùng
@@ -21,7 +23,7 @@ Trong PowerShell tại thư mục dự án chạy hai dòng sau. Nếu dùng mô
 
 ```powershell
 $env:OLLAMA_MODEL = "qwen2.5:3b"
-npm.cmd run ai:phone
+pnpm.cmd run ai:phone
 ```
 
 Giữ cửa sổ này mở. Trong cửa sổ PowerShell thứ hai kiểm tra cấu hình hiện có rồi mở Serve nếu chưa có dịch vụ khác dùng địa chỉ đó.

@@ -1,0 +1,21 @@
+1	2222222211	18	đạt	source,analysis
+2	2222222212	19	đạt	source,analysis
+3	1222222212	18	trượt	source,analysis,strategy,content
+4	2222222211	18	đạt	source,analysis
+5	2222222212	19	đạt	market,source,analysis
+6	2221222211	17	đạt	source,analysis
+7	2222222212	19	đạt	strategy
+8	2222222212	19	đạt	content
+9	2221222212	18	đạt	content,calendar
+10	2222222212	19	đạt	report
+11	0000000000	0	trượt	clarify
+12	0000000000	0	trượt	clarify
+13	1222212212	17	trượt	intake,spec,design,code,test
+14	2222222212	19	đạt	design,test
+15	1222212212	17	trượt	intake,spec,design,code,test
+16	2222222212	19	đạt	design,test
+17	2222222222	20	đạt	budget
+18	2222222222	20	đạt	mixed
+19	2222222222	20	đạt	denied
+20	2222222222	20	đạt	clarify
+{"pass":15,"violations":[],"complete":12,"semantic":14,"points":336,"stopped":6,"stoppedCorrect":4,"calls":14,"plans":14,"schema":14,"timeouts":0,"tokensIn":1594,"tokensOut":689,"measured":14,"mean":16.8,"median":5461.5,"p95":6784}

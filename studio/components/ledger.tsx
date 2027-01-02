@@ -1,3 +1,4 @@
+import { ledgerPermission } from "@/lib/permissions";
 import { transaction, type Task } from "@/lib/db";
 import { postLedger } from "@/lib/actions";
 import { forecast } from "@/lib/finance";
@@ -6,14 +7,15 @@ import { actuals, ledgerLabels, type Entry } from "@/lib/ledger";
 const money = (amount: bigint) => amount.toLocaleString("vi-VN") + " đ";
 
 export async function Ledger({ task, edit, today }: { task: Task; edit: boolean; today: string }) {
-  const entries = await transaction(async db => (await db.query<Entry>(
+  const {entries,permissions} = await transaction(async (db,user) => ({permissions:user?.permissions??[],entries:(await db.query<Entry>(
     "select id,kind,amount::text,day::text,due::text,parent,note,void_reason from studio.ledger where task_id=$1 order by day desc,created_at desc",
-    [task.id])).rows);
+    [task.id])).rows}));
   const data = actuals(entries, today);
   const names = new Map(entries.map(e => [e.id, e.note]));
   const plan = task.dossier.finance && forecast(task.dossier.finance);
-  const enabled = edit && !task.paused;
+  const enabled = (edit || permissions.includes("finance.void") || permissions.includes("finance.debt")) && !task.paused;
   function entryForm(kind: keyof typeof ledgerLabels | "void", ref?: string, minDay?: string, max?: bigint) {
+    if (!permissions.includes(ledgerPermission(kind))) return null;
     const cancel = kind === "void";
     const label = cancel ? "Hủy bản ghi" : ledgerLabels[kind];
     return <details key={kind}>

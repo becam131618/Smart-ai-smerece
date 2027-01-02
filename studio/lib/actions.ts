@@ -1,10 +1,16 @@
 "use server";
+import { marketIntent } from "./market-scout";
+import { coordinate } from "./objective-actions";
+import { normalize } from "./catalog";
+import { manages, ledgerPermission } from "./permissions";
 import { projection } from "./quotes";
 import { outcomes } from "./contacts";
 import { parseMetrics } from "./performance";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { cookies, headers } from "next/headers";
+import { authRequest, exchange, labMode } from "./auth-provider";
+import { serverAuth } from "./ssr";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { transaction } from "./db";
 export async function sign(form: FormData) {
@@ -20,8 +26,25 @@ export async function sign(form: FormData) {
   if (!data.success || (register && !data.data.name))
     redirect(back + "&error=invalid");
   const { email, password, name } = data.data;
+  const lab = labMode();
+  const allowed = await transaction(async db =>
+    (await db.query("select studio.auth_gate($1,$2) ok",[email,register ? "register" : "login"])).rows[0].ok
+  ).catch(() => false);
+  if (!allowed || (lab && register)) redirect(back + "&error=invalid");
+  const jar = await cookies();
+  const external = lab ? await (async()=>{
+    const auth=serverAuth({getAll:()=>[],setAll:items=>{
+      for(const {name,value,options} of items) jar.set(name,value,{...options,httpOnly:true,maxAge:value?600:0});
+    }}).auth;
+    const {data:{session}}=await auth.signInWithPassword({email,password});
+    if (!session) return null;
+    const mapped=await exchange(session.access_token);
+    if (!mapped) await auth.signOut({scope:"local"});
+    return mapped;
+  })().catch(()=>null) : null;
+  if (lab && !external) redirect(back + "&error=invalid");
   const result = await transaction(async (db) => {
-    const token = (
+    const token = lab ? external?.token : (
       await db.query("select studio.authenticate($1,$2,$3) token", [
         email,
         password,
@@ -31,34 +54,60 @@ export async function sign(form: FormData) {
     if (!token) return null;
     await db.query("select set_config('studio.token',$1,true)", [token]);
     const role = (await db.query("select role from studio.me()")).rows[0]?.role;
-    return role ? { role, token } : null;
+    if (!role) {
+      // authenticate đã tạo phiên nhưng văn phòng không còn được truy cập.
+      await db.query("select studio.logout()");
+      return null;
+    }
+    return { role, token };
   }).catch((e) => (e.code === "23505" ? null : undefined));
   if (!result)
     redirect(back + "&error=" + (result === null ? "invalid" : "db"));
-  const host = (await headers()).get("host") || "";
-  (await cookies()).set("studio_session", result.token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host),
-    path: "/",
-    maxAge: 43200,
-  });
+  const options = {
+    httpOnly: true, sameSite: "lax" as const, path: "/",
+    secure: !(process.env.STUDIO_TEST_DB === "isolated" &&
+      new URL(process.env.DATABASE_URL || "").hostname === "127.0.0.1"),
+    maxAge: lab ? 600 : 43200,
+  };
+  jar.set("studio_session", result.token, options);
+
   redirect(result.role === "owner" ? "/owner" : "/office");
 }
 export async function logout() {
   await transaction(async (db) => {
     await db.query("select studio.logout()");
   });
-  (await cookies()).delete("studio_session");
+  const jar = await cookies();
+  const access = jar.get("verified_access")?.value;
+  if (labMode() && access) await authRequest("logout?scope=local", {}, access).catch(() => null);
+  for (const {name} of jar.getAll()) if (/^studio_access(\.\d+)?$/.test(name)) jar.delete(name);
+  jar.delete("studio_session");
   redirect("/storefront");
 }
 export async function task(form: FormData) {
   const op = z
     .enum(["create", "approve", "pause", "resume"])
     .parse(form.get("op"));
+  // Keep single sales tickets, but never feed website design into sourcing.
+  if (op === "create") {
+    const request = String(form.get("note") ?? "").trim();
+    const text = normalize(request);
+    const intent = marketIntent(request);
+    if(intent && await transaction(async(_,u)=>!!u && manages(u) && u.office_id===form.get("scope") && ["tools.use","finance.read"].every(p=>u.permissions.includes(p)))) redirect("/office?"+intent+"#scout");
+    if (/\b(web|website|landing page)\b/.test(text) ||
+        (/\baffiliate\b/.test(text) && /\b(marketing|noi dung)\b/.test(text))) {
+      const goal = new FormData();
+      goal.set("command", "planGoal");
+      goal.set("objective", request);
+      goal.set("scope", String(form.get("scope")));
+      goal.set("nonce", crypto.randomUUID());
+      return coordinate(goal);
+    }
+  }
   const base = "/office?m=director";
   const result = await transaction(async (db, user) => {
-    if (user?.role !== "manager") throw Error();
+    if (!manages(user)) throw Error();
+    if (op === "create" && user?.office_id !== form.get("scope")) throw Error("staleOffice");
     const note = z
       .string()
       .trim()
@@ -75,7 +124,7 @@ export async function task(form: FormData) {
     ]);
     if (op === "approve") {
       // Check while task_action still holds the row lock, before committing the transition.
-      const { rows } = await db.query("select stage,library_version from studio.tasks where id=$1", [id]);
+      const { rows } = await db.query("select stage,library_version from studio.visible_tasks() where not directed and id=$1", [id]);
       if (rows[0].stage === 3 && form.get("reportRevision") !== String(rows[0].library_version))
         throw Error("stale");
     }
@@ -90,16 +139,17 @@ export async function configure(form: FormData) {
   const ok = await transaction(async (db, user) => {
     if (user?.role !== "owner") throw Error();
     const limit = form.get("limit");
-    await db.query("select studio.configure($1,$2,$3)", [
+    await db.query("select studio.configure($1,$2,$3,$4)", [
       z.uuid().parse(form.get("id")),
       z.enum(["yes", "no"]).parse(form.get("enabled")) === "yes",
       limit === ""
         ? null
         : z.coerce.number().int().min(0).max(100000).parse(limit),
+      z.string().regex(/^\d+$/).parse(form.get("revision")),
     ]);
     return true;
-  }).catch(() => false);
-  redirect("/owner?m=offices&status=" + (ok ? "saved" : "error"));
+  }).catch(e => e.code === "P0002" ? "conflict" : false);
+  redirect("/owner?m=offices&status=" + (ok === "conflict" ? "conflict" : ok ? "saved" : "error"));
 }
 
 import { parseSheet, rooms } from "./rooms";
@@ -108,13 +158,14 @@ export async function saveSheet(form: FormData) {
   const room = String(form.get("room"));
   if (!Object.hasOwn(rooms, room)) redirect("/office");
   const status = await transaction(async (db, user) => {
-    if (user?.role !== "manager") throw Error();
+    if (!manages(user)) throw Error();
     const version = z.coerce
       .number()
       .int()
       .nonnegative()
       .parse(form.get("version"));
     const values = parseSheet(room, form);
+    if (room === "finance" && !user?.permissions.includes("finance.write")) throw Error();
     await db.query("select studio.save_sheet($1,$2,$3,$4)", [
       id,
       version,
@@ -124,7 +175,7 @@ export async function saveSheet(form: FormData) {
     // save_sheet holds the row lock. Roll back if new metrics invalidated the preview.
     if (room === "strategy" && form.has("budgetRevision")) {
       const revision = z.coerce.number().int().nonnegative().parse(form.get("budgetRevision"));
-      const current = await db.query("select library_version from studio.tasks where id=$1", [id]);
+      const current = await db.query("select library_version from studio.visible_tasks() where not directed and id=$1", [id]);
       if (current.rows[0]?.library_version !== revision) throw Object.assign(new Error(), { code: "P0002" });
     }
     return "saved";
@@ -139,7 +190,7 @@ export async function rejectProduct(form: FormData) {
   const back = "/office?m=director&id=" + id;
   if (!reason.success) redirect(back + "&status=reason");
   const saved = await transaction(async (db, user) => {
-    if (user?.role !== "manager") return false;
+    if (!manages(user)) return false;
     await db.query("select studio.reject_product($1,$2,$3)", [id, version, reason.data]);
     return true;
   }).catch(() => false);
@@ -157,7 +208,7 @@ export async function editContent(input: unknown) {
   const { id, version, revision, date, decision, draft } = data.data;
   try {
     await transaction(async (db, user) => {
-      if (user?.role !== "manager") throw Error();
+      if (!manages(user)) throw Error();
       await db.query("select studio.edit_content($1,$2,$3,$4,$5,$6)",
         [id, version, revision, date, decision, decision === "pending" ? draft : null]);
     });
@@ -180,7 +231,7 @@ export async function planPost(input: unknown) {
   const { id, version, revision, index, command, day, time } = parsed.data;
   try {
     await transaction(async (db, user) => {
-      if (user?.role !== "manager") throw Error();
+      if (!manages(user)) throw Error();
       await db.query("select studio.plan_post($1,$2,$3,$4,$5,$6,$7)",
         [id, version, revision, index, command, day, time]);
     });
@@ -204,7 +255,7 @@ export async function saveMetrics(input: unknown, values: unknown) {
   const { id, version, revision, index } = parsed.data;
   try {
     await transaction(async (db, user) => {
-      if (user?.role !== "manager") throw Error();
+      if (!manages(user) || !user?.permissions.includes("finance.write")) throw Error();
       await db.query("select studio.save_metrics($1,$2,$3,$4,$5)",
         [id, version, revision, index, metrics]);
     });
@@ -220,7 +271,7 @@ export async function saveMetrics(input: unknown, values: unknown) {
 export async function switchLead(form: FormData) {
   const id = z.uuid().parse(form.get("id"));
   const ok = await transaction(async (db, user) => {
-    if (user?.role !== "manager") throw Error();
+    if (!manages(user)) throw Error();
     const version = z.int().nonnegative().parse(Number(z.string().min(1).parse(form.get("version"))));
     const index = z.int().min(-1).parse(Number(z.string().min(1).parse(form.get("index"))));
     await db.query("select studio.switch_lead($1,$2,$3)", [id, version, index]);
@@ -233,7 +284,7 @@ export async function recordContact(form: FormData) {
   const id = z.uuid().parse(form.get("id"));
   const room = form.get("roomName") === "sales" ? "sales" : "customers";
   const status = await transaction(async (db, user) => {
-    if (user?.role !== "manager") throw Error();
+    if (!manages(user)) throw Error();
     const version = z.coerce.number().int().nonnegative().parse(form.get("version"));
     const outcome = z.enum(outcomes).parse(form.get("outcome"));
     const detail = z.string().trim().min(1).max(800).parse(form.get("detail"));
@@ -252,7 +303,7 @@ export async function reviewQuote(form: FormData) {
   const decision = z.enum(["pending", "approved", "returned"]).parse(form.get("decision"));
   const submit = decision === "pending";
   const status = await transaction(async (db, user) => {
-    if (user?.role !== "manager") throw Error();
+    if (!manages(user) || !user?.permissions.includes("finance.write")) throw Error();
     const number = (key: string) => z.coerce.number().int().parse(z.string().min(1).parse(form.get(key)));
     const affiliate = form.get("affiliate") === "yes";
     const inputs = submit ? {
@@ -274,9 +325,10 @@ export async function reviewQuote(form: FormData) {
 export async function postLedger(form: FormData) {
   const id = z.uuid().parse(form.get("id"));
   const status = await transaction(async (db, user) => {
-    if (user?.role !== "manager" || form.get("confirm") !== "yes") throw Error();
+    if (!manages(user) || form.get("confirm") !== "yes") throw Error();
     const version = z.string().regex(/^\d+$/).parse(form.get("version"));
     const action = z.enum(["income", "expense", "receivable", "payable", "payment", "void"]).parse(form.get("kind"));
+    if (!user?.permissions.includes(ledgerPermission(action))) throw Error();
     const amount = action === "void" ? null : z.string().regex(/^[1-9]\d{0,11}$/).parse(form.get("amount"));
     const day = action === "void" ? null : z.iso.date().parse(form.get("day"));
     const due = ["receivable", "payable"].includes(action) ? z.iso.date().parse(form.get("due")) : null;

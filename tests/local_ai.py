@@ -1,4 +1,4 @@
-"""Chạy cùng npm run ai với OLLAMA_MODEL=mock, khi Ollama đã tắt."""
+"""Chạy cùng pnpm run ai với OLLAMA_MODEL=mock, khi Ollama đã tắt."""
 import json
 import shutil
 from http.server import HTTPServer, BaseHTTPRequestHandler

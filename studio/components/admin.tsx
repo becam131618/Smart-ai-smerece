@@ -1,4 +1,6 @@
+import { PrimaryButton } from "@/components/ui/primary-button";
 import Link from "next/link";
+import { membership } from "@/lib/member-actions";
 import { configure } from "@/lib/actions";
 import type { Space } from "@/lib/db";
 import { actions, staff, stages } from "@/lib/catalog";
@@ -48,6 +50,11 @@ export function Admin({ data, m }: { data: Space; m: string }) {
             </Link>
           ))}
         </div>
+        <section className="panel stack">
+          <h3>Gói thuê và tài nguyên</h3>
+          <p>{offices.filter(o => o.task_limit !== null).length} văn phòng đã đặt hạn mức nhiệm vụ.</p>
+          <p>Chưa kết nối thanh toán gói thuê. Chưa có số liệu chi phí và doanh thu nền tảng.</p>
+        </section>
         {links}
         <section className="panel">
           <h3>Phân bổ hạn mức</h3>
@@ -74,10 +81,15 @@ export function Admin({ data, m }: { data: Space; m: string }) {
         {accounts.map((u) => (
           <div className="entry" key={u.id}>
             {u.email}
+            {u.role!=="owner" && <form action={membership}>
+              <input type="hidden" name="operation" value="account"/>
+              <input type="hidden" name="target" value={u.id}/>
+              <button className="outlineBtn" name="active" value={u.enabled?"no":"yes"}>{u.enabled?"Khóa tài khoản":"Mở tài khoản"}</button>
+            </form>}
             <p>
               {u.role === "owner"
                 ? "Chủ hệ thống"
-                : (u.role === "manager" ? "Quản lý" : "Chỉ xem") +
+                : "Văn phòng gốc" +
                   " · " +
                   offices.find((o) => o.id === u.office_id)?.name}
             </p>
@@ -100,6 +112,7 @@ export function Admin({ data, m }: { data: Space; m: string }) {
         {offices.map((o) => (
           <form className="panel stack" key={o.id} action={configure}>
             <h3>{o.name}</h3>
+            <input type="hidden" name="revision" value={o.revision}/>
             <input type="hidden" name="id" value={o.id} />
             <div className="flex flex-wrap gap-4 items-end">
               <label>
@@ -119,7 +132,7 @@ export function Admin({ data, m }: { data: Space; m: string }) {
                   defaultValue={o.task_limit ?? ""}
                 />
               </label>
-              <button className="primary">Lưu thay đổi</button>
+              <PrimaryButton>Lưu thay đổi</PrimaryButton>
             </div>
           </form>
         ))}

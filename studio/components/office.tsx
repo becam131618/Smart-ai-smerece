@@ -1,4 +1,16 @@
+import {MarketScout} from "./market-scout";
+import { Observations } from "./observations";
+import { states, type Objective } from "@/lib/operations";
+import { Objectives } from "./objectives";
+import { Sessions } from "./sessions";
+import { PrimaryButton } from "@/components/ui/primary-button";
+import { queues } from "@/lib/overview";
+import { Overview, ReviewList } from "./overview";
+import { MarketCheck } from "./market-check";
+import { OllamaCheck } from "./ollama-check";
 import { EveningReport } from "./evening";
+import { Memberships, AssignedWork } from "./members";
+import { labels as roleLabels, manages } from "@/lib/permissions";
 import { Daily } from "./daily";
 import { RoomPerformance } from "./room-performance";
 import { MorningReport } from "./morning";
@@ -74,7 +86,7 @@ function reviewHistory(t: Task) {
     return { ...h, label };
   });
 }
-function Review({ t, edit }: { t: Task; edit: boolean }) {
+function Review({ t, edit, allowQuotes }: { t: Task; edit: boolean; allowQuotes:boolean }) {
   const ids = (
     <>
       <input type="hidden" name="id" value={t.id} />
@@ -115,7 +127,7 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
       <Product t={t} />
       <DirectorReport t={t} edit={edit} />
       <MarketingReview t={t} />
-      {t.stage >= 3 && <Quotes t={t} edit={edit} director />}
+      {t.stage >= 3 && <Quotes t={t} edit={edit && allowQuotes} director />}
       {edit && t.stage === 0 && !t.paused && (
         <Link className="primary" href={"?m=source&id=" + t.id}>
           Tìm và xếp hạng sản phẩm <ArrowRight />
@@ -139,10 +151,10 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
                 placeholder={prompts[t.stage]}
               />
             </label>
-            <button name="op" value="approve" className="primary">
+            <PrimaryButton name="op" value="approve">
               {labels[t.stage]}
               <ArrowRight />
-            </button>
+            </PrimaryButton>
           </form>
         )
       )}
@@ -193,10 +205,12 @@ function Review({ t, edit }: { t: Task; edit: boolean }) {
   );
 }
 export function Office({
+  filter,
   data,
   m,
   id,
 }: {
+  filter:import("@/lib/market-scout").Filters & {collection?:string;lookup?:string;originFilter?:string};
   data: Space;
   m: string;
   id?: string;
@@ -207,24 +221,49 @@ export function Office({
     offices: [o],
   } = data;
   const active = tasks.filter((t) => t.stage < 4);
-  const edit = user.role === "manager";
-  const current = tasks.find((t) => t.id === id) ?? active[0] ?? tasks[0];
+  const edit = manages(user);
+  const detail = user.permissions.includes("finance.read");
+  const tools = user.permissions.includes("tools.use");
+  if(m==="finance" && !detail) return <p className="panel">Bạn chưa được cấp quyền xem sổ tài chính.</p>;
+  const current = id === undefined
+    ? active[0] ?? tasks[0]
+    : tasks.find((t) => t.id === id);
+  if (m === "director" && id !== undefined && !current)
+    return (
+      <section className="panel stack">
+        <p role="alert">Không tìm thấy nhiệm vụ trong văn phòng này.</p>
+        <Link href="?m=director">Về danh sách nhiệm vụ</Link>
+      </section>
+    );
+  const used = active.length + data.directedCount;
+  const waiting = data.goals.filter(g=>g.state==="plan"||g.state==="review");
+  const underway = data.goals.filter(g=>g.state==="running");
+  const left = o.task_limit === null ? null : Math.max(0, o.task_limit - used);
   const quota = (
     <section className="panel stack">
       <h3>Hạn mức tài nguyên</h3>
       <p>
-        {active.length} nhiệm vụ đang mở ·{" "}
+        {used} nhiệm vụ đang mở ·{" "}
         {o.task_limit === null ? "Chưa đặt giới hạn" : "Tối đa " + o.task_limit}
       </p>
-      {!!o.task_limit && <progress value={active.length} max={o.task_limit} />}
+      {!!o.task_limit && <progress value={used} max={o.task_limit} />}
+      {left !== null && <p className={left <= (o.task_limit ?? 0)*0.2 ? "warning" : ""}>
+        {left === 0 ? "Đã hết hạn mức" : (left <= (o.task_limit ?? 0)*0.2 ? "Sắp hết · " : "") + "Còn " + left + " nhiệm vụ"}
+      </p>}
       <small>Chưa đo mức tiêu thụ AI</small>
     </section>
   );
-  function list(items: Task[]) {
+  function list(items: Task[], plans: Objective[] = []) {
     return (
       <section className="panel">
-        <h3>Nhiệm vụ ({items.length})</h3>
-        {!items.length && <p>Chưa có nhiệm vụ ở đây.</p>}
+        <h3>Nhiệm vụ ({items.length + plans.length})</h3>
+        {!items.length && !plans.length && <p>Chưa có nhiệm vụ ở đây.</p>}
+        {plans.map(g=>(
+          <Link key={g.id} className="line justify-between" href={"?m=director#goal-"+g.id}>
+            <span>{g.title}<small className="block">{states[g.state]}</small></span>
+            <ArrowRight />
+          </Link>
+        ))}
         {items.map((t) => (
           <Link
             className="line justify-between"
@@ -250,29 +289,20 @@ export function Office({
     </Link>
   );
   if (m === "home")
-    return (
-      <div className="stack">
-        <section className="banner stack">
-          <small>ĐIỀU PHỐI CÔNG VIỆC</small>
-          <h2>{o.name}</h2>
-          <p>
-            {active.length} nhiệm vụ đang mở · {tasks.length - active.length} đã
-            hoàn thành
-          </p>
-          {open}
-        </section>
-        <div className="columns">
-          <div className="stack">
-            <section className="panel">
-              <h3>Quy trình bán hàng</h3>
-              <Flow stage={-1} />
-            </section>
-            {list(tasks)}
-          </div>
-          {quota}
-        </div>
-      </div>
-    );
+    return <><Overview reviewing={waiting.length} working={underway.length} scope={o.id} tasks={tasks} edit={edit} full={left === 0} />{quota}{edit && tools && detail && <MarketScout data={data} home/>}</>;
+  if (m === "tasks")
+    return <>
+      {open}
+      <ReviewList tasks={tasks} goals={waiting} />
+      <section id="running"><h3>Đang xử lý</h3>{list(queues(tasks).running,underway)}</section>
+      {data.goals.some(g=>["ready","failed","cancelled"].includes(g.state)) &&
+        <section><h3>Các kế hoạch khác</h3>{list([],data.goals.filter(g=>["ready","failed","cancelled"].includes(g.state)))}</section>}
+      <section><h3>Tạm dừng</h3>{list(active.filter(t => t.paused),data.goals.filter(g=>g.state==="paused"))}</section>
+      <section><h3>Hoàn thành</h3>{list(tasks.filter(t => t.stage >= 4),data.goals.filter(g=>g.state==="done"))}</section>
+      <AssignedWork data={data}/>
+      <WorkQueue tasks={tasks} />
+      <section className="panel"><h3>Quy trình bán hàng</h3><Flow stage={-1} /></section>
+    </>;
   if (m === "staff")
     return (
       <div className="stack">
@@ -286,27 +316,32 @@ export function Office({
         <div className="panel">
           <h3>{o.name}</h3>
           <p>
-            {user.email} · {edit ? "Quản lý" : "Chỉ xem"}
+            {user.email} · {roleLabels[user.role]}
           </p>
           <Link href="/storefront#plans">Xem các gói dự kiến</Link>
         </div>
+        <Memberships data={data}/>
+        <Sessions />
         {quota}
       </div>
     );
   if (m === "director")
     return (
       <div className="stack">
+        {edit && tools && detail && filter.intent && <MarketScout data={data} filter={filter}/>}
+        {edit && <Objectives scope={o.id} goals={data.goals} user={user} full={left===0} />}
         <MorningReport tasks={tasks} />
         {edit && <Daily tasks={tasks} />}
         <EveningReport tasks={tasks} />
         <RoomPerformance tasks={tasks} />
         <WorkQueue tasks={tasks} />
-        <OfficeFinance tasks={tasks} />
+        {detail && <OfficeFinance scope={o.id} tasks={tasks} />}
         <BusinessReport tasks={tasks} />
         <div className="columns">
         <div className="stack">
           {edit && (
             <form className="panel stack" action={task}>
+              <input type="hidden" name="scope" value={o.id}/>
               <label>
                 Giao nhiệm vụ
                 <textarea
@@ -320,16 +355,17 @@ export function Office({
                 <p className="mr-auto">
                   Tạo nhiệm vụ rồi chọn nguồn để tìm hàng
                 </p>
-                <button className="primary" name="op" value="create">
+                <PrimaryButton name="op" value="create">
                   <Plus />
                   Tạo nhiệm vụ
-                </button>
+                </PrimaryButton>
               </div>
             </form>
           )}
           {current ? (
             <Review
               key={current.id + current.version}
+              allowQuotes={user.permissions.includes("finance.write")}
               t={current}
               edit={edit}
             />
@@ -348,22 +384,28 @@ export function Office({
         </div>
       </div>
     );
+  const evidence = edit && tools && detail && <Observations data={data} m={m} filter={filter} />;
   if (m === "source") {
     const t = id ? tasks.find((t) => t.id === id) : undefined;
     return (
       <div className="stack">
         {edit && (!id || (t?.stage === 0 && !t.paused)) && (
-          <Hunt t={t} connected={paired(o.id)} />
+          <Hunt scope={o.id} tools={tools} t={t} connected={paired(o.id)} />
         )}
+        {evidence}
         {edit && id && <Link href="?m=source">Tìm cho nhiệm vụ mới →</Link>}
-        <Room m={m} id={id} tasks={tasks} edit={edit} />
+        <Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit} />
       </div>
     );
   }
+  if (m==="market" || m==="analysis") return <div className="stack">{m==="market" && edit && tools && detail && <MarketScout data={data} filter={filter}/>}{evidence}<Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit}/></div>;
   if (Object.hasOwn(rooms, m))
-    return <Room m={m} id={id} tasks={tasks} edit={edit} />;
+    return <Room grants={user.permissions} m={m} id={id} tasks={tasks} edit={edit && (m!=="finance" || user.permissions.includes("finance.write"))} />;
   return (
     <div className="cards">
+      {evidence}
+      <MarketCheck edit={edit && tools} />
+      <OllamaCheck edit={edit && tools} />
       {[
         ["Shopee Affiliate", "https://affiliate.shopee.vn/"],
         ["Lazada", "https://www.lazada.vn/"],
@@ -373,7 +415,7 @@ export function Office({
           <small>
             {label === "Shopee Affiliate" && paired(o.id)
               ? "Đã cấu hình · Chưa kiểm tra API"
-              : "Chưa kết nối"}
+              : label === "Lazada" ? "Trang chính thức · Chưa kết nối tài khoản" : "Chưa kết nối"}
           </small>
           <h3>{label}</h3>
           <p>Đăng nhập trên sàn chưa cấp quyền dữ liệu cho Studio.</p>

@@ -1,36 +1,33 @@
 name: Studio
 on:
+  push:
+    branches: [studio/09-tools]
   pull_request:
-    paths: ['studio/**', '.github/workflows/studio.yml']
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: studio
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci
-      - name: PostgreSQL tạm cho kiểm thử
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - name: Báo cáo advisory và chặn High hoặc Critical
+        run: |
+          report="$RUNNER_TEMP/audit.json"
+          result=0
+          pnpm audit --json > "$report" || result=$?
+          node scripts/check-audit.mjs "$report" "$result"
+      - name: Vite, kiểm thử server và bản dựng ngoại tuyến
+        run: pnpm run verify:legacy && test -s dist/sw.js
+      - run: pnpm --dir studio run lint
+      - run: pnpm --dir studio run typecheck
+      - run: pnpm --dir studio run build
+      - name: Studio, RLS và Chromium trên cụm riêng
         run: |
           export PATH="$(pg_config --bindir):$PATH"
-          pw=$(openssl rand -hex 24)
-          echo "$pw" > "$RUNNER_TEMP/pw"
-          initdb -D "$RUNNER_TEMP/db" -U postgres --auth=scram-sha-256 --pwfile="$RUNNER_TEMP/pw"
-          pg_ctl -D "$RUNNER_TEMP/db" -o "-k /tmp -h 127.0.0.1 -p 54612" -l "$RUNNER_TEMP/pg.log" start
-          export ADMIN_DATABASE_URL="postgresql://postgres:$pw@127.0.0.1:54612/postgres"
-          export DATABASE_URL="postgresql://studio_app:$(openssl rand -hex 24)@127.0.0.1:54612/postgres"
-          npm run migrate
-          npm run migrate
-          npm test
-          npm run lint
-          npm run typecheck
-          npm run build
-          env -u ADMIN_DATABASE_URL STUDIO_TEST_DB=isolated node --import ./tests/market-fixture.mjs node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3210 &
-          curl -fsS --retry-connrefused --retry 6 http://127.0.0.1:3210/storefront >/dev/null
-          CHROME_PATH="$(which google-chrome)" STUDIO_TEST_DB=isolated CHECK_DISCOVERY=yes npm run test:browser
+          CHROME_PATH="$(which google-chrome)" pnpm run verify:studio
